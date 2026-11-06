@@ -1,0 +1,11 @@
+# secrets
+.env
+.env.*
+
+# large / generated (README: data/ and outputs/ are gitignored)
+data/
+outputs/
+
+# python
+__pycache__/
+*.pyc

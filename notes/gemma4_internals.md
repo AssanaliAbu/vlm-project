@@ -1,0 +1,78 @@
+# Gemma 4 E4B internals: verified facts
+
+**Source checked:** `transformers==5.15.0` on the RunPod dev pod, at
+`/workspace/venv/lib/python3.12/site-packages/transformers/models/gemma4/`.
+Model: `google/gemma-4-E4B-it`, snapshot `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` (`config.json` says it was written with `transformers 5.5.0.dev0`).
+Line numbers refer to `modeling_gemma4.py` unless another file is named. Runtime checks: `m1_checks.py` and `m1_pool_check.py`, run on the pod on 2026-11-05 (RTX A5000, bf16).
+
+✅ = verified in code/config (and at runtime where noted), ❌ = belief was wrong, ⚠️ = verified, with a caveat that matters for us.
+
+## Beliefs from CLAUDE.md
+
+| Belief | Status | Evidence |
+|---|---|---|
+| `vision_config`: hidden 768, intermediate 3072, 16 layers, 12 heads, patch 16, `pooling_kernel_size` 3, `default_output_length` 280, `position_embedding_size` 10240, `use_clipped_linears` true, `standardize` false | ✅ | `config.json` → `vision_config` (also head_dim 64, `rope_theta` 100, `gelu_pytorch_tanh`) |
+| Top-level `vision_soft_tokens_per_image` 280; text hidden size 2560 | ✅ | `config.json` |
+| Patch embed `Linear(3*16*16, 768, bias=False)` | ✅ | L587 |
+| Learned x and y position tables: **added** | ✅ | Table shape `(2, 10240, 768)` (L588). `x_emb + y_emb` (L606–608) is added to the patch projection (L621). Padding positions get zero embedding (L609). |
+| Axial 2D RoPE in vision attention | ✅ | `Gemma4VisionRotaryEmbedding` L707–775: head_dim 64 split into an x half and a y half, same frequencies for each axis. |
+| Padding patches have position −1 | ✅ | `image_processing_gemma4.py` L115 pads positions with −1; L2038 `padding_positions = (pixel_position_ids == -1).all(-1)` |
+| Pooler inside `Gemma4VisionModel` (`vision_tower.pooler`) | ✅ | L2011 |
+| Parameter-free average pool by position, `k = sqrt(in_len/out_len)` | ✅ | `_avg_pool_by_positions` L637–662; `k = int((input_seq_len // length) ** 0.5)` (L646), where both lengths are **padded** (`max_patches` and `max_patches // k²`) |
+| Then scaled by `sqrt(hidden_size)` | ✅ | L687, done in fp32; the pooler returns fp32 (L684–688) |
+| Output length = `num_patches // pooling_kernel_size**2` | ✅ | L2035–2036, computed from padded `max_patches`; empty pooled slots are stripped afterwards (L2055) |
+| Projector `embed_vision`: RMSNorm `with_scale=False` → `Linear(768, 2560, bias=False)` | ✅ | L2079–2080, L2089–2090; RMSNorm L197–215. Runtime: 1.97M params. |
+| `_SUPPORTED_SOFT_TOKENS = (70, 140, 280, 560, 1120)`, `max_patches = max_soft_tokens * 9` | ✅ | `image_processing_gemma4.py` L29, L220. Precisely: `max_patches = max_soft_tokens * pooling_kernel_size**2`. |
+| Aspect-preserving resize, sides rounded down to multiples of 48 px | ⚠️ | `image_processing_gemma4.py` L51–55: the multiple is `pooling_kernel_size * patch_size`, so **48 px for k=3 and 96 px for k=6**. Bicubic with antialias (L186–191). |
+| `do_normalize: false` | ✅ | `processor_config.json`; `image_processing_gemma4.py` L145 |
+| Sequence `<boi>` + N image tokens + `<eoi>` | ✅ | `processing_gemma4.py` `replace_image_token` L169–171. No row separators or 2D markers inside the image span. |
+| Processor computes N from `pooling_kernel_size` | ✅ | `image_processing_gemma4.py` L248; `processing_gemma4.py` L229, L244 |
+| Vision tower ~150M params | ⚠️ | Runtime: **167.4M** |
+
+## Open questions from CLAUDE.md, answered
+
+1. **Decoder layers and attention pattern.** 42 layers: 35 sliding-window (window 512) and 7 full-attention, repeating 5 sliding : 1 full (`config.json` `layer_types`). 8 query heads, 2 KV heads, head_dim 256 (global head_dim 512). `num_kv_shared_layers: 18` (KV sharing across layers). Full-attention RoPE θ = 1e6 with `partial_rotary_factor` 0.25; sliding RoPE θ = 1e4.
+   - **Image tokens use plain causal attention in E4B.** `text_config.use_bidirectional_attention` is `None` (runtime-confirmed), so L2398–2409 takes the `create_masks_for_generate` path; the bidirectional-vision mask (L2093–2145) is only for models with `use_bidirectional_attention == "vision"`.
+   - LLM positions are plain 1D `arange` (L2383–2386). The LLM gets **no explicit 2D position or row width** for image tokens; it has to infer layout from order.
+   - At 560+ image tokens, the sliding layers (window 512) can't see the whole image at once. Not an issue at 140.
+2. **How PLE treats image-token positions.** Token-identity PLE uses `pad_token_id` at image positions (L2309–2320). The context part is projected from the **merged** `inputs_embeds`, which include the image features (text-model forward L1664 → `project_per_layer_inputs` L1768–1803, combined as `(context + identity) / sqrt(2)`). So merger output reaches the LLM through both the residual stream and the per-layer inputs.
+3. **Grids not divisible by k.** ⚠️ **Silent corruption, no error.** The window index is `floor(x/k) + (max_x // k) * floor(y/k)` (L656–658). If the patch-grid width isn't divisible by k, windows wrap into the next row (runtime test on a 4×9 grid with k=3: window 1 mixed column 3 of rows 0–2 with columns 0–2 of rows 3–5). The only guard is `k² · length == padded_len` (L648). The processor avoids this by rounding sides to multiples of `k·16` px, so **any custom resize must keep both patch-grid sides divisible by k.** Every window is divided by k² (L659), which is only right when all k² patches are real.
+4. **Exact pixel preprocessing.** Convert to RGB → aspect-preserving bicubic resize (antialias) → rescale by 1/255 (`processor_config.json`) → in the model, `2 * (x − 0.5)`, i.e. to [−1, 1] (L616). No mean/std normalization.
+5. **Where to add the residual.** On the pooled tokens **before the `* sqrt(768)` at L687**. Equivalently, replace `Gemma4VisionPooler.forward`, since it already receives `hidden_states` (encoder output), `pixel_position_ids` and `padding_positions`.
+   - ⚠️ **The sqrt(768) scale, and any per-token magnitude, is cancelled downstream.** `embed_vision` applies RMSNorm without a learned scale (L2080, L2089), so only each pooled vector's **direction** reaches the LLM. Runtime: embeddings with vs without the scale differ only by bf16 noise (min cosine 0.999987). A merger can change token direction, not token norm.
+6. **`transformers` version.** 5.15.0 has `gemma4` and runs E4B end-to-end. Pin `transformers==5.15.0` (the checkpoint was written with 5.5.0.dev0, so earlier 5.x may work, but untested).
+
+## From the Gemma 4 Technical Report (arXiv:2607.02770, HTML version)
+
+**E4B vision results by token budget** (Table 6 at 1120 tokens, Table 12 at 280 tokens; **both in thinking mode**):
+
+| Benchmark | 1120 tokens | 280 tokens | Change | Budget-sensitive? |
+|---|---|---|---|---|
+| InfographicVQA | 70.0 | 54.8 | **−15.2 pts** | **Yes, strongly** |
+| OmniDocBench 1.5 (edit distance, lower is better) | 0.181 | 0.307 | **+70% error** | **Yes, strongly** |
+| MMMU-Pro | 52.6 | 51.4 | −1.2 | Barely |
+| MATH-Vision | 59.5 | 59.2 | −0.3 | No |
+| MedXPertQA MM | 28.7 | 28.7 | 0 | No |
+
+- All Gemma 4 numbers in the report are **thinking mode** (Table 5 caption: "All models are in thinking mode unless explicitly stated"; Table 6 says "(thinking)"). The model-card numbers are the same 1120-token thinking-mode figures. Our non-thinking runs (rule 5) **won't reproduce them**, so the README's "MMMU-Pro ≈ 52.6" harness check needs thinking mode at 1120 tokens, or a different anchor.
+- The report doesn't say which InfographicVQA split it used (val vs server-scored test).
+- Architecture claims that match the code: 150M encoder is 768 wide, 3072 MLP, 12 heads, 16 layers (Table 10); axial 2D-RoPE with non-causal attention plus 2D absolute position embeddings (§2.1); 5-to-1 local:global attention, KV sharing 18/42, global keys reused as values in all models **except** E2B/E4B (§2, matches `attention_k_eq_v: false`).
+- **The vision encoder was kept frozen during pre-training** (§2.2: "As with the vision encoder, we keep weights frozen during pre-training"). So the LLM learned to read a fixed encoder through the 3×3 pool and the projector, the same interface our merger sits on.
+
+## Other findings that affect the plan
+
+- **Rule 6 leak confirmed.** `Gemma4Processor._get_num_multimodal_tokens` (`processing_gemma4.py` L221–222) runs `images_kwargs = Gemma4ProcessorKwargs._defaults.get("images_kwargs", {})` and then `images_kwargs.update(kwargs)`, mutating the **class-level** defaults. Runtime: after one call with `max_soft_tokens=1120`, the defaults went from `{'do_convert_rgb': True}` to `{'do_convert_rgb': True, 'max_soft_tokens': 1120}`. Keep setting `max_soft_tokens` (and `pooling_kernel_size`) explicitly on every call.
+- **Arm A needs no custom pooler code.** Setting `model.config.vision_config.pooling_kernel_size = 6` (the same object as `vision_tower.config`, runtime-confirmed) and calling the processor with `max_soft_tokens=140, pooling_kernel_size=6` gives `max_patches = 5040`, the same patch budget as stock-560. Runtime on a 1000×750 synthetic invoice:
+
+  | Setting | Resized px | Patch grid | Image tokens | Answer |
+  |---|---|---|---|---|
+  | stock-140 | 624×480 | 39×30 | 130 | `24.74` |
+  | stock-280 | 912×672 | 57×42 | 266 | `$24.74` |
+  | stock-560 | 1296×960 | 81×60 | 540 | `$24.74` |
+  | Arm A (6×6 at 560 budget) | 1248×960 | 78×60 | 130 | `24.74` |
+
+  ⚠️ Arm A's resolution differs slightly from stock-560 (96-px vs 48-px rounding). For the fixed-resolution arms, use one custom resize on the 192-px grid (CLAUDE.md convention) for every arm, so A/B/CA/Conv/Attn/prune all see identical patches.
+- **k=6 pooling is numerically correct.** HF k=6 vs an fp32 6×6 reference from the same encoder output: per-token relative L2 ≤ 2.1e-3, min cosine 0.999998. The max absolute gap (~55) comes from bf16 rounding: `_avg_pool_by_positions` casts back to bf16 (L662) **before** scaling, and ViT outlier channels reach |x| ≈ 3×10⁴ after scaling.
+- ⚠️ **Rule 2's example tolerance can't be met in pooled space.** "max abs diff < 1e-3" fails under bf16 at these magnitudes. Proposal (needs sign-off, since it changes a hard-rule example): run the step-0 check in **fp32** and require the trainable residual to be exactly zero at init (zero-init `W_o` or α = 0 makes it bitwise zero), plus per-token relative L2 < 1e-5 vs the fp32 k×k average. Then a bf16 end-to-end check: identical greedy outputs on a small set.
+- **The vision tower returns a flat `[N_valid, 768]` tensor** (padding stripped at L2055), not `[B, H, W, 768]`. The merger wrapper must rebuild the grid from `pixel_position_ids` (inside the pooler, before stripping, is the easiest place).
+- LLM-side image-token count and vision output must match exactly (`torch_compilable_check`, L2330–2334), so the processor and model `k` must always change together.
