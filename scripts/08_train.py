@@ -186,7 +186,7 @@ summary = {"run": run, "arm": args.arm, "train_projector": args.train_projector,
            "accum": args.accum, "max_samples": args.max_samples, "steps": step, "samples_used": n_used,
            "rows_seen": n_seen, "skipped_long_answer": n_skip, "source_counts": src_count,
            "data_manifest_sha256": mix_sha, "mix_dir": args.mix,
-           "elapsed_s": round(el), "samples_per_s": round(n_used / el, 3), "git": "no git repo",
+           "elapsed_s": round(el), "samples_per_s": round(n_used / el, 3), "git": os.environ.get("GIT_COMMIT", "unknown"),
            "loss": "KL(teacher k=3, original projector || student k=6 + merger/trained projector), "
                    "answer tokens, teacher-forced"}
 json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w"), indent=1)

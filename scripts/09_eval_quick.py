@@ -109,7 +109,8 @@ def boot(x, reps=2000):
     return m[int(.025 * reps)], m[int(.975 * reps)]
 
 
-lines = [f"{args.name} ({args.ckpt}) vs stored runs; full val, non-thinking, greedy, ANLS", ""]
+lines = [f"{args.name} ({args.ckpt}) vs stored runs; full val, non-thinking, greedy, ANLS; "
+         f"git {os.environ.get('GIT_COMMIT', 'unknown')}", ""]
 for ds in ["InfographicVQA", "DocVQA"]:
     qs = sorted({q for (s, d, q) in rows if d == ds and all((s2, d, q) in rows for s2 in settings)})
     lines.append(f"## {ds} (n={len(qs)})")
