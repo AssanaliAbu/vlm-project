@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-10 (hybrid pilot: pod set up, smoke test in progress, full pipeline not launched yet, no results)
+**Last updated:** 2026-11-10 04:40 UTC (hybrid pilot pipeline running since 04:26 UTC; smoke tests passed; no pilot results yet)
 
 ## 1. Where the project stands, in five lines
 
@@ -139,12 +139,26 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | EXITED since 2026-11-06; cannot restart (host GPUs taken) | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING; pilot smoke test in progress, then `run_hybrid_pilot.sh` | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
+| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING `run_hybrid_pilot.sh` since 2026-11-10 04:26:35 UTC from commit `199cebb`; expected to finish about 09:20–09:30 UTC, then stops itself | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
 Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to
 `/workspace/code/<commit>/` and runs with `GIT_COMMIT=<commit>`. Training mix: 4,000 Cauldron
 train-split images, manifest sha256 `878b43aa…99b3` (`outputs/results/smoke_armA/data/`), must
 match after any rebuild. Budget ledger: `notes/budget.md`.
+
+**Pilot smoke test (2026-11-10, commit `199cebb`, all passed, no code changes):** rebuilt mix
+sha matches `878b43aa…99b3`; hybrid step 0 equals Stock-140 bit for bit (fp32 and bf16, 3 test
+images, 100 training images aligned, 5/5 identical greedy answers); training 1.55 samples/s on
+the A40, peak 16.8 GB, 0 misaligned samples; eval 0.70 s per question. Projected pipeline time
+4.9 h ≈ $2.90. **Preliminary latency, 6 items only (A40, TTFT ms): Stock-140 94, Stock-280 119,
+Stock-560 221, Arm A 6×6 179, hybrid 211.** If the full run confirms it, the hybrid costs about
+as much as Stock-560 to first token and the 6×6 arm costs more than Stock-280, so neither can
+win on TTFT; the case would rest on token count alone. `scripts/13_latency.py` times vision in
+a separate pass, which made its vision share unreliable (hybrid: 202 of 211 ms); the fixed
+`scripts/15_latency_hooks.py` (commit `e8e7a91`) is queued on the pod to run right after the
+pipeline. Also: a test of script 15 overlapped the pipeline's `13` run for about 15 s at
+04:30 UTC, so `outputs/results/latency/` may be slightly perturbed; use `latency_v2`.
+`scripts/pull_pilot_results.sh` copies results into `outputs/` every 5 minutes.
 
 Results expected from the pilot (pull into `outputs/` and commit): `/workspace/results/latency/`,
 `/workspace/results/smoke_armA/{preds,summary}_hybH*`, `…_hybBwide*`, `/workspace/ckpt_hybrid/`.
