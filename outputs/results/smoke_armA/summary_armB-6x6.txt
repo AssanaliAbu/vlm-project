@@ -1,0 +1,21 @@
+armB-6x6 (/workspace/ckpt/armB_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS
+
+## InfographicVQA (n=2801)
+stock-140    ANLS=0.351  95% CI [0.334, 0.368]
+stock-280    ANLS=0.467  95% CI [0.450, 0.485]
+stock-560    ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6     ANLS=0.261  95% CI [0.245, 0.276]
+armB-6x6     ANLS=0.307  95% CI [0.292, 0.322]
+armB-6x6 - armA-6x6: +0.046  paired 95% CI [+0.033, +0.060]
+armB-6x6 - stock-140: -0.044  paired 95% CI [-0.059, -0.029]
+armB-6x6 - stock-560: -0.254  paired 95% CI [-0.272, -0.236]
+
+## DocVQA (n=5349)
+stock-140    ANLS=0.653  95% CI [0.641, 0.665]
+stock-280    ANLS=0.783  95% CI [0.773, 0.793]
+stock-560    ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6     ANLS=0.326  95% CI [0.315, 0.339]
+armB-6x6     ANLS=0.466  95% CI [0.453, 0.477]
+armB-6x6 - armA-6x6: +0.139  paired 95% CI [+0.129, +0.150]
+armB-6x6 - stock-140: -0.187  paired 95% CI [-0.201, -0.174]
+armB-6x6 - stock-560: -0.385  paired 95% CI [-0.398, -0.372]

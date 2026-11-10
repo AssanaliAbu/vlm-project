@@ -1,0 +1,29 @@
+{
+ "run": "armB_quick_s0",
+ "arm": "B",
+ "train_projector": false,
+ "trainable_params": 492608,
+ "trainable_merger": 492608,
+ "trainable_projector": 0,
+ "seed": 0,
+ "lr": 0.001,
+ "proj_lr": null,
+ "accum": 8,
+ "max_samples": 4000,
+ "steps": 499,
+ "samples_used": 3998,
+ "rows_seen": 4000,
+ "skipped_long_answer": 2,
+ "source_counts": {
+  "docvqa": 1398,
+  "textvqa": 600,
+  "chartqa": 600,
+  "infographic_vqa": 1400
+ },
+ "data_manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3",
+ "mix_dir": "/workspace/data/mix_quick",
+ "elapsed_s": 2044,
+ "samples_per_s": 1.956,
+ "git": "16c43c84d59bc0fe9952bab07672c3f151c84f27",
+ "loss": "KL(teacher k=3, original projector || student k=6 + merger/trained projector), answer tokens, teacher-forced"
+}

@@ -1,0 +1,17 @@
+Arm A test, full val split (lmms-lab/DocVQA), non-thinking, greedy, ANLS
+
+## InfographicVQA (n=2801)
+stock-140  ANLS=0.351  95% CI [0.334, 0.368]
+stock-280  ANLS=0.467  95% CI [0.450, 0.485]
+stock-560  ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6   ANLS=0.261  95% CI [0.245, 0.276]
+armA - stock-140: -0.090  paired 95% CI [-0.106, -0.075]
+armA - stock-560: -0.300  paired 95% CI [-0.318, -0.281]
+
+## DocVQA (n=5349)
+stock-140  ANLS=0.653  95% CI [0.641, 0.665]
+stock-280  ANLS=0.783  95% CI [0.773, 0.793]
+stock-560  ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6   ANLS=0.326  95% CI [0.315, 0.339]
+armA - stock-140: -0.327  paired 95% CI [-0.340, -0.314]
+armA - stock-560: -0.524  paired 95% CI [-0.537, -0.511]

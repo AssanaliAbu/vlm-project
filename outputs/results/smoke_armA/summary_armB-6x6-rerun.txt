@@ -1,0 +1,25 @@
+armB-6x6-rerun (/workspace/ckpt_rerun/armB_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS; git 16c43c84d59bc0fe9952bab07672c3f151c84f27
+
+## InfographicVQA (n=2801)
+stock-140    ANLS=0.351  95% CI [0.334, 0.368]
+stock-280    ANLS=0.467  95% CI [0.450, 0.485]
+stock-560    ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6     ANLS=0.261  95% CI [0.245, 0.276]
+armB-6x6     ANLS=0.307  95% CI [0.292, 0.322]
+armB-6x6-rerun ANLS=0.313  95% CI [0.297, 0.327]
+armB-6x6-rerun - armA-6x6: +0.052  paired 95% CI [+0.039, +0.065]
+armB-6x6-rerun - armB-6x6: +0.006  paired 95% CI [-0.003, +0.015]
+armB-6x6-rerun - stock-140: -0.038  paired 95% CI [-0.053, -0.024]
+armB-6x6-rerun - stock-560: -0.248  paired 95% CI [-0.267, -0.230]
+
+## DocVQA (n=5349)
+stock-140    ANLS=0.653  95% CI [0.641, 0.665]
+stock-280    ANLS=0.783  95% CI [0.773, 0.793]
+stock-560    ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6     ANLS=0.326  95% CI [0.315, 0.339]
+armB-6x6     ANLS=0.466  95% CI [0.453, 0.477]
+armB-6x6-rerun ANLS=0.473  95% CI [0.461, 0.486]
+armB-6x6-rerun - armA-6x6: +0.147  paired 95% CI [+0.136, +0.158]
+armB-6x6-rerun - armB-6x6: +0.007  paired 95% CI [+0.001, +0.015]
+armB-6x6-rerun - stock-140: -0.180  paired 95% CI [-0.193, -0.167]
+armB-6x6-rerun - stock-560: -0.377  paired 95% CI [-0.390, -0.365]

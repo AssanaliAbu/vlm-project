@@ -1,0 +1,25 @@
+armP-6x6 (/workspace/ckpt/armnone+P_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS; git 16c43c84d59bc0fe9952bab07672c3f151c84f27
+
+## InfographicVQA (n=2801)
+stock-140    ANLS=0.351  95% CI [0.334, 0.368]
+stock-280    ANLS=0.467  95% CI [0.450, 0.485]
+stock-560    ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6     ANLS=0.261  95% CI [0.245, 0.276]
+armB-6x6     ANLS=0.307  95% CI [0.292, 0.322]
+armP-6x6     ANLS=0.314  95% CI [0.298, 0.330]
+armP-6x6 - armA-6x6: +0.053  paired 95% CI [+0.041, +0.066]
+armP-6x6 - armB-6x6: +0.007  paired 95% CI [-0.002, +0.017]
+armP-6x6 - stock-140: -0.037  paired 95% CI [-0.052, -0.022]
+armP-6x6 - stock-560: -0.247  paired 95% CI [-0.265, -0.229]
+
+## DocVQA (n=5349)
+stock-140    ANLS=0.653  95% CI [0.641, 0.665]
+stock-280    ANLS=0.783  95% CI [0.773, 0.793]
+stock-560    ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6     ANLS=0.326  95% CI [0.315, 0.339]
+armB-6x6     ANLS=0.466  95% CI [0.453, 0.477]
+armP-6x6     ANLS=0.470  95% CI [0.457, 0.482]
+armP-6x6 - armA-6x6: +0.143  paired 95% CI [+0.133, +0.154]
+armP-6x6 - armB-6x6: +0.004  paired 95% CI [-0.003, +0.011]
+armP-6x6 - stock-140: -0.183  paired 95% CI [-0.197, -0.171]
+armP-6x6 - stock-560: -0.381  paired 95% CI [-0.394, -0.368]

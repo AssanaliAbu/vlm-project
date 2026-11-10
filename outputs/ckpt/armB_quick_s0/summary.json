@@ -1,0 +1,25 @@
+{
+ "run": "armB_quick_s0",
+ "arm": "B",
+ "trainable_params": 492608,
+ "seed": 0,
+ "lr": 0.001,
+ "accum": 8,
+ "max_samples": 4000,
+ "steps": 499,
+ "samples_used": 3998,
+ "rows_seen": 4000,
+ "skipped_long_answer": 2,
+ "source_counts": {
+  "docvqa": 1398,
+  "textvqa": 600,
+  "chartqa": 600,
+  "infographic_vqa": 1400
+ },
+ "data_manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3",
+ "mix_dir": "/workspace/data/mix_quick",
+ "elapsed_s": 2106,
+ "samples_per_s": 1.898,
+ "git": "no git repo",
+ "loss": "KL(teacher k=3 || student k=6+merger), answer tokens, teacher-forced"
+}
