@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-10 (hybrid pilot launched on pod, results pending)
+**Last updated:** 2026-11-10 (hybrid pilot: pod set up, smoke test in progress, full pipeline not launched yet, no results)
 
 ## 1. Where the project stands, in five lines
 
@@ -15,7 +15,7 @@ Details live in the files linked from each section; this file must stay true on 
    (B, P) recover only about half of that gap. Stock-140 needs no training and wins.
 3. So the original headline ("smarter merging beats downscaling") is currently false. The
    diagnosis is the more valuable result.
-4. Running now: the **hybrid pilot**, which asks whether a residual read from high-res patches
+4. In progress: the **hybrid pilot**, which asks whether a residual read from high-res patches
    can beat Stock-140 when added *on top of* Stock-140 tokens. It decides the project's direction.
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
@@ -139,7 +139,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | EXITED since 2026-11-06; cannot restart (host GPUs taken) | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING the hybrid pilot | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
+| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING; pilot smoke test in progress, then `run_hybrid_pilot.sh` | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
 Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to
 `/workspace/code/<commit>/` and runs with `GIT_COMMIT=<commit>`. Training mix: 4,000 Cauldron
