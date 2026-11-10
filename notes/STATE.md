@@ -1,0 +1,168 @@
+# Project state: read this first
+
+Single entry point for anyone (human or AI) picking the project up with no memory of earlier
+sessions. Update it whenever a result lands, a decision is made, or the plan changes.
+Details live in the files linked from each section; this file must stay true on its own.
+
+**Last updated:** 2026-11-10 (hybrid pilot launched on pod, results pending)
+
+## 1. Where the project stands, in five lines
+
+1. Goal (README): retrofit a tiny trainable merger onto a frozen Gemma 4 E4B, so 6×6 pooling
+   (140 tokens) of a high-resolution image keeps the accuracy that 3×3 pooling (560 tokens) has.
+2. Main finding so far: **6×6 averaging of high-res features is far worse than simply
+   downscaling the image** (Gemma's own 140-token mode, "Stock-140"), and two trained arms
+   (B, P) recover only about half of that gap. Stock-140 needs no training and wins.
+3. So the original headline ("smarter merging beats downscaling") is currently false. The
+   diagnosis is the more valuable result.
+4. Running now: the **hybrid pilot**, which asks whether a residual read from high-res patches
+   can beat Stock-140 when added *on top of* Stock-140 tokens. It decides the project's direction.
+5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
+
+## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
+
+InfographicVQA val n = 2,801; DocVQA val n = 5,349. Evidence: `notes/results_log.md`,
+per-item predictions in `outputs/results/smoke_armA/`.
+
+| Setting | Tokens | Trainable | InfoVQA | DocVQA | Code commit |
+|---|---|---|---|---|---|
+| Stock-140 (downscale, 3×3 pool) | ~126 | 0 | 0.351 | 0.653 | `smoke_armA.py` = `scripts/05` |
+| Stock-280 | | 0 | 0.467 | 0.783 | same |
+| Stock-560 | ~532 | 0 | 0.561 | 0.851 | same |
+| Arm A: 6×6 avg at 560-budget resolution, untrained | ~126 | 0 | 0.261 | 0.326 | same |
+| Arm B: 6×6 avg + MLP on the average (original run) | ~126 | 0.49M | 0.307 | 0.466 | pre-git, unrecoverable |
+| **Arm B re-run (reference)** | ~126 | 0.49M | 0.313 | 0.473 | `16c43c8` |
+| Arm P: 6×6 avg + retrained projector (VisionZip‡ recipe) | ~126 | 1.97M | 0.314 | 0.470 | train `7a47506`, eval `16c43c8` |
+
+What these establish:
+
+- **F1. Feature averaging loses to pixel downscaling at equal tokens.** Arm A − Stock-140 =
+  −0.090 (InfoVQA), −0.327 (DocVQA). Errors are wrong readings (digits, names), not format.
+- **F2. Trained arms that only see the averaged token plateau at the same level.**
+  P − B(re-run) = +0.001 / −0.003: a 4× larger projector retune equals a 0.5M MLP. Both stay
+  below Stock-140 by about 0.04 / 0.18. Suggests the 6×6 average destroys information
+  (not proven: both arms may be limited by the 4K-sample pilot in the same way).
+- **F3. Run-to-run noise floor ≈ 0.007 ANLS.** Two nominally identical Arm B runs differ by
+  +0.006 / +0.007. The paired bootstrap resamples questions, not training runs. Differences
+  between trained arms under about 0.01 are noise; real claims need ≥3 seeds.
+- **F4. The high-res path carries some information the downscaled path misses** (free analysis
+  of stored predictions, `scripts/14_resolution_sensitive_subset.py`; right = ANLS ≥ 0.5):
+  on the questions Stock-140 gets wrong but Stock-560 gets right (708 InfoVQA, 1,063 DocVQA),
+  Arm A is right on 20% / 15%, Arm B on 24% / 27%, Stock-280 on 57% / 70%. An oracle taking
+  the better of Stock-140 and Arm B reaches accuracy 0.468 / 0.752, vs Stock-140 0.386 / 0.689
+  and Stock-280 0.500 / 0.807. Upper bound only: any two different models inflate an oracle.
+- **F5. Not measured yet: latency.** The milestone-1 latency go/no-go was skipped until the
+  pilot (`scripts/13_latency.py`). Rough *unmeasured* compute estimate: 6×6 at high resolution
+  costs about as much as Stock-280, because the ViT runs on 5,040 patches instead of 1,260.
+  If that holds, the fair accuracy bar is Stock-280, not Stock-140.
+
+Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
+Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
+
+## 3. What the literature already says (checked 2026-11-10)
+
+- **Downsampling beats token-compression methods** on common benchmarks:
+  VTC-Bench, "Are We Using the Right Benchmark", ACL 2026, https://arxiv.org/abs/2510.07143
+  → our finding F1 is a Gemma 4 instance of a known effect, not a new discovery.
+  Their proposal: judge methods on the samples where downsampling fails (we do this in F4).
+- **Random pruning and pooling beat FastV / SparseVLM**: Wen et al., ACL 2025 Findings,
+  https://arxiv.org/pdf/2502.11501. Similar: UniPruneBench https://arxiv.org/pdf/2511.02650v2,
+  https://arxiv.org/html/2512.07580 (Qwen2.5-VL), IVC-Prune (ICLR 2026) https://arxiv.org/html/2602.03060v1
+- Nothing found that tests this on Gemma 4 or on a model trained at several token budgets.
+- From memory, **not yet verified against the papers**: Honeybee (C-Abstractor vs D-Abstractor)
+  and Cambrian-1 (SVA) compare conv vs attention connectors in full training; Qwen2-VL and
+  InternVL merge neighbouring patches by ordered concat + projection; LLaVA-HR and Mini-Gemini
+  inject high-res features into a low-res path in full training. Verify before citing.
+- Gemma 4 tech report facts are in `notes/gemma4_internals.md` (all its vision numbers are in
+  thinking mode, so they are not comparable to ours).
+
+## 4. Assessment and plan
+
+**Can we compete with training-free reducers (FastV, VisionZip, SparseVLM)?** Not on their
+terms (many models, 8–20 benchmarks, saturated field, and the field's own critiques show
+downsampling beats them). The narrow slice we can claim: *at equal token count, a small learned
+residual from high-res patches beats downscaling on resolution-sensitive document questions, on
+a frozen budget-trained VLM.* Compete on token budget (context length, memory), not on TTFT.
+
+**Hybrid design (under test):** base = Stock-140 tokens; the merger adds a zero-init residual
+computed from the high-res patch grid (exactly 6× the token grid). Step 0 = Stock-140.
+This is a pilot exception to CLAUDE.md's "base path is always the k×k average"; CLAUDE.md
+changes only if the user adopts the design.
+
+**Hybrid pilot (commit `199cebb`, scripts `10`–`13`, `run_hybrid_pilot.sh`):**
+- Arm `H` (`HiResConv`, 1,402,656 params) reads the high-res patches.
+- Control `Bwide` (1,402,512 params) sees only the Stock-140 token; same training.
+- Same teacher (3×3 pool of high-res patches), KL loss, 4K mix, steps, seed as Arm B.
+- **Decision rule, fixed before results** (`notes/decisions.md`): GO if H − Stock-140 ≥ +0.02
+  on at least one set (paired CI excluding 0), not negative on the other, and H − Bwide ≥ +0.01.
+  KILL if H − Stock-140 < +0.01 on both, or H ≈ Bwide. Between: one larger-data run.
+- Latency table for Stock-140/280/560, Arm A and the hybrid is produced by the same pipeline.
+
+**If GO, next steps in order:** (1) 3 seeds for H and Bwide; (2) capacity upper bound and a
+3-point learning-rate check scored on a held-out split of the *training* mix; (3) merger
+families on the hybrid base as tools for one hypothesis, "the lost information is spatial
+arrangement inside the window": order-blind (MLP, CA = LLaVA-UHD v3 content-adaptive pooling)
+vs order-aware (Conv = low-rank 6×6 stride-6 convolution, Attn + slot-position bias);
+(4) **shuffle ablation** (permute the 36 patches inside each window): an order-aware arm's
+gain should vanish, an order-blind arm should not change; (5) one or two cheap untrained
+baselines at 140 tokens (uniform subsampling, one easy-to-port training-free method).
+
+**If KILL:** the project becomes a diagnostic study: why post-hoc token reduction fails on a
+budget-trained VLM (F1–F4 + latency + probes), with the hybrid as a negative result.
+
+**Cut from scope (decided in discussion, 2026-11-09/10):** Mamba merger (not required: the
+course asks for CNNs *and* Transformers/Mambas; a 36-token window removes Mamba's advantage),
+4×4 and 12×12 windows, most of the 10-benchmark list. Keep InfoVQA, DocVQA, ChartQA test and
+one general set. The LoRA ceiling is optional (one run).
+
+**External input considered:** "Astra" proposed a position-aware residual `y = Pool(X) + R(X)`
+with zero-init, compared against original pooling and content-adaptive pooling at matched
+params/data/tokens, with spatial and counting evals and measured TTFT. Adopted as the
+order-aware arms above. Note: ordered concat + linear is exactly a k×k stride-k convolution.
+
+## 5. Course requirements this must satisfy (PhD semester project)
+
+Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
+level (data, ML/DL process, problem, methods/algorithms); (3) completeness (introduction,
+motivation and related work, methodology, results and analysis, discussion and conclusion),
+like the reference papers, with more than 10 citations.
+Recommended: at least two similar but different evaluation datasets (met: InfoVQA + DocVQA);
+CNNs and Transformers/Mambas for image data (met by the Conv and Attn mergers).
+
+Research questions as currently framed: RQ1 why feature averaging loses to downscaling;
+RQ2 whether the loss is information or capacity; RQ3 whether spatial order inside the window
+is the missing information (CNN vs Transformer comparison sits here); RQ4 accuracy vs measured
+latency against Gemma's own budgets.
+
+## 6. Infrastructure and running jobs
+
+| Pod | GPU / price | State (2026-11-10) | Notes |
+|---|---|---|---|
+| `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | EXITED since 2026-11-06; cannot restart (host GPUs taken) | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
+| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING the hybrid pilot | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
+
+Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to
+`/workspace/code/<commit>/` and runs with `GIT_COMMIT=<commit>`. Training mix: 4,000 Cauldron
+train-split images, manifest sha256 `878b43aa…99b3` (`outputs/results/smoke_armA/data/`), must
+match after any rebuild. Budget ledger: `notes/budget.md`.
+
+Results expected from the pilot (pull into `outputs/` and commit): `/workspace/results/latency/`,
+`/workspace/results/smoke_armA/{preds,summary}_hybH*`, `…_hybBwide*`, `/workspace/ckpt_hybrid/`.
+
+## 7. Open decisions for the user
+
+1. After the pilot: adopt the hybrid as the main design (changes a CLAUDE.md rule) or switch
+   to the diagnostic study.
+2. Add a private git remote: the repository exists only on the laptop.
+3. Delete the stranded A5000 pod `788aei08o78hc5` to stop its disk billing.
+4. `test.R` (unrelated coursework, contains a student ID) is deliberately untracked.
+
+## 8. Working agreements (also in the assistant's memory)
+
+- Commit every finished unit of work; no Claude co-author trailer; never commit `.env`.
+- Every result maps to a commit; new experiments get new scripts, logged results' scripts are
+  not edited in place.
+- Ask before any spend over about $5; always stop pods when idle; pipelines end with a stop.
+- Routine operations (commits, pod handling, log polling) go to Opus 5.5 subagents; planning,
+  research and interpretation stay with the main model.
+- Feedback style: blunt, verdict first, critical points before wins.

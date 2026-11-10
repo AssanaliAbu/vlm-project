@@ -1,0 +1,22 @@
+
+## InfographicVQA (n=2801)  accuracy (ANLS>=0.5): stock-140=0.386, stock-280=0.500, stock-560=0.590, armA-6x6=0.297, armB-6x6-rerun=0.356, armP-6x6=0.355
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 708 (25.3%)
+   stock-280        right on 0.566 of the subset
+   armA-6x6         right on 0.201 of the subset
+   armB-6x6-rerun   right on 0.237 of the subset
+   armP-6x6         right on 0.240 of the subset
+   vs stock-140: armA-6x6         wins  204  loses  453  oracle-union accuracy 0.459
+   vs stock-140: armB-6x6-rerun   wins  230  loses  315  oracle-union accuracy 0.468
+   vs stock-140: armP-6x6         wins  225  loses  311  oracle-union accuracy 0.466
+   vs stock-140: stock-280        wins  462  loses  143  oracle-union accuracy 0.551
+
+## DocVQA (n=5349)  accuracy (ANLS>=0.5): stock-140=0.689, stock-280=0.807, stock-560=0.868, armA-6x6=0.375, armB-6x6-rerun=0.527, armP-6x6=0.521
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 1063 (19.9%)
+   stock-280        right on 0.697 of the subset
+   armA-6x6         right on 0.150 of the subset
+   armB-6x6-rerun   right on 0.265 of the subset
+   armP-6x6         right on 0.265 of the subset
+   vs stock-140: armA-6x6         wins  194  loses 1871  oracle-union accuracy 0.725
+   vs stock-140: armB-6x6-rerun   wins  336  loses 1202  oracle-union accuracy 0.752
+   vs stock-140: armP-6x6         wins  333  loses 1230  oracle-union accuracy 0.751
+   vs stock-140: stock-280        wins  790  loses  156  oracle-union accuracy 0.836

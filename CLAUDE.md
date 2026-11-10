@@ -2,6 +2,8 @@
 
 Read README.md first for the research goal, research questions, arms, data and evaluation plan. This file covers **how** to work here.
 
+**Then read `notes/STATE.md`**: the current findings, plan, running jobs and open decisions. It is the hand-over file for a session with no memory of earlier work; update it whenever a result lands, a decision is made or the plan changes, and commit it.
+
 ## Project in one paragraph
 
 We retrofit a tiny trainable merger onto a **frozen** Gemma 4 E4B (`google/gemma-4-E4B-it`, `model_type: gemma4`). At a fixed input resolution we enlarge the vision pooling window (3×3 → 6×6, i.e. 560 → 140 tokens). The merger reads the unpooled ViT patches and adds a **zero-initialized residual** to the average-pooled tokens. We compare merger families (post-pool MLP, LLaVA-UHD v3 CA-pooling, CNN, attention) at equal data, steps and parameters, and measure accuracy vs real latency.

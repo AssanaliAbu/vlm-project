@@ -61,3 +61,21 @@ Train + eval from **commit `16c43c8`** (`git archive` checkout `/workspace/code/
 | Arm P − Arm B re-run | +0.001 | −0.003 |
 
 **Reading:** two nominally identical runs differ by about 0.006–0.007 ANLS, and on DocVQA the paired CI even excludes 0. Possible causes are non-deterministic CUDA kernels (bf16 attention/matmul reductions, not seeded away) and any untracked difference in the original code. The paired bootstrap resamples *items*, not *training runs*, so it does not cover this variance. **Consequence:** differences between trained arms below about 0.01 are within run-to-run noise. Key comparisons need ≥3 seeds per arm, with the seed variance reported next to the item-level CI. P vs B is a tie under either reference.
+
+## 2026-11-10: Resolution-sensitive subset (analysis of stored predictions, no new runs)
+
+Script: `scripts/14_resolution_sensitive_subset.py`; output in `outputs/results/smoke_armA/summary_resolution_sensitive_subset.txt`. Right = ANLS ≥ 0.5. Subset = Stock-140 wrong and Stock-560 right (the questions that need resolution; logic from VTC-Bench, arXiv 2510.07143).
+
+| | InfographicVQA val | DocVQA val |
+|---|---|---|
+| Subset size | 708 of 2,801 (25.3%) | 1,063 of 5,349 (19.9%) |
+| Arm A right on the subset | 20.1% | 15.0% |
+| Arm B (re-run) right on the subset | 23.7% | 26.5% |
+| Arm P right on the subset | 24.0% | 26.5% |
+| Stock-280 right on the subset | 56.6% | 69.7% |
+| Arm B vs Stock-140 over all questions: wins / losses | 230 / 315 | 336 / 1,202 |
+| Accuracy: Stock-140 | 0.386 | 0.689 |
+| Accuracy: oracle max(Stock-140, Arm B) | 0.468 | 0.752 |
+| Accuracy: Stock-280 | 0.500 | 0.807 |
+
+**Reading:** the high-res 6×6 path answers some questions the downscaled path cannot, even untrained (Arm A). An oracle combining Stock-140 with Arm B gains 0.06–0.08 accuracy over Stock-140, but stays below Stock-280. The oracle is an upper bound (any two different models inflate it). This motivated the hybrid pilot: Stock-140 tokens as the base, high-res residual on top (`notes/decisions.md`, 2026-11-10).
