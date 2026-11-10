@@ -3,7 +3,7 @@
 .env.*
 
 # large / generated
-data/
+/data/
 # outputs/ is tracked since 2026-11-10 (predictions, summaries, logs) so results history is
 # kept; only checkpoint weights stay out of git (backed up locally in outputs/ckpt/)
 outputs/**/*.pt
