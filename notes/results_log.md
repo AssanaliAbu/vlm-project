@@ -79,3 +79,24 @@ Script: `scripts/14_resolution_sensitive_subset.py`; output in `outputs/results/
 | Accuracy: Stock-280 | 0.500 | 0.807 |
 
 **Reading:** the high-res 6×6 path answers some questions the downscaled path cannot, even untrained (Arm A). An oracle combining Stock-140 with Arm B gains 0.06–0.08 accuracy over Stock-140, but stays below Stock-280. The oracle is an upper bound (any two different models inflate it). This motivated the hybrid pilot: Stock-140 tokens as the base, high-res residual on top (`notes/decisions.md`, 2026-11-10).
+
+## 2026-11-10: Latency go/no-go (first measurement; `latency_v2` will confirm)
+
+`scripts/13_latency.py`, commit `199cebb`, pod `9yaespnw20v7jv` (NVIDIA A40), bs 1, 60 items (30 InfoVQA + 30 DocVQA val), 5 warm-ups, medians, non-thinking, bf16, HF `generate(max_new_tokens=1)`. Files: `outputs/results/latency/`. Caveats: the vision time comes from a separate pass before the TTFT pass (fixed in `scripts/15_latency_hooks.py`, queued to run after the pipeline); a test process overlapped this run for about 15 s. TTFT excludes CPU preprocessing.
+
+| Setting | Image tokens | ViT patches | TTFT ms | Vision ms | TTFT − vision ms | TTFT vs Stock-560 |
+|---|---|---|---|---|---|---|
+| Stock-140 | 123 | 1,107 | 105.4 | 32.0 | 71.9 | 0.46× |
+| Stock-280 | 266 | 2,394 | 124.9 | 48.0 | 76.2 | 0.55× |
+| Stock-560 | 530 | 4,770 | 227.5 | 114.0 | 113.2 | 1.00× |
+| Arm A (6×6 at 560-budget resolution) | 123 | 4,428 | 186.9 | 113.8 | 71.5 | 0.82× |
+| Hybrid (Stock-140 + high-res ViT pass) | 123 | 5,535 | 218.9 | 146.1 | 70.3 | 0.97× |
+
+Ratios are medians of per-item ratios. Arm A / Stock-280 = 1.49×.
+
+**Reading:**
+- **The vision encoder is about half of TTFT at high resolution** (114 of 228 ms for Stock-560). Cutting 530 → 123 tokens while keeping the ViT at high resolution (Arm A) saves only 41 ms (18%). Downscaling saves 103 ms (Stock-280, 45%) or 122 ms (Stock-140, 54%), because it shrinks the ViT input too.
+- **The 6×6 design is dominated on TTFT.** Any 6×6 arm costs 187 ms, 1.49× Stock-280 (125 ms), and Stock-280 scores 0.467 / 0.783 against Arm B's 0.313 / 0.473. README RQ4 ("keep resolution and merge smarter beats downscale and pool on accuracy vs measured latency") is answered **no** on this GPU.
+- **The hybrid costs the same as Stock-560** (219 vs 228 ms). It cannot win on TTFT, since its training teacher is about Stock-560. Its only possible advantage is token count (context length, KV-cache memory, many images).
+- **The same bound applies to every post-encoder token reducer** (FastV, VisionZip, SparseVLM, learned mergers) run at high resolution on this model: at most about 18% TTFT saving at 140 tokens, whatever the method. On Gemma 4 E4B, resolution is the efficient lever, not token count.
+- Scope: one GPU (A40), bf16, HF `generate` with its fixed overhead, batch size 1. Ratios may differ on phone-class hardware.

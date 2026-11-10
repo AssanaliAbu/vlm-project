@@ -1,0 +1,24 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+hybrid arm H: trainable params = 1,402,656
+[PASS] float32 doc: high-res grid == 6 x token grid (tokens (13, 10), patches lo 1170 hi 4680)
+[PASS] float32 doc: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 doc: residual bitwise zero 
+[PASS] float32 doc: residual path is live (perturbed W_o changes the output) 
+[PASS] float32 noise: high-res grid == 6 x token grid (tokens (14, 9), patches lo 1134 hi 4536)
+[PASS] float32 noise: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 noise: residual bitwise zero 
+[PASS] float32 noise: residual path is live (perturbed W_o changes the output) 
+[PASS] float32 tall: high-res grid == 6 x token grid (tokens (5, 23), patches lo 1035 hi 4140)
+[PASS] float32 tall: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 tall: residual bitwise zero 
+[PASS] float32 tall: residual path is live (perturbed W_o changes the output) 
+[PASS] bfloat16 doc: high-res grid == 6 x token grid (tokens (13, 10), patches lo 1170 hi 4680)
+[PASS] bfloat16 doc: hybrid == stock-140 pooler output (bitwise) 
+[PASS] bfloat16 noise: high-res grid == 6 x token grid (tokens (14, 9), patches lo 1134 hi 4536)
+[PASS] bfloat16 noise: hybrid == stock-140 pooler output (bitwise) 
+[PASS] bfloat16 tall: high-res grid == 6 x token grid (tokens (5, 23), patches lo 1035 hi 4140)
+[PASS] bfloat16 tall: hybrid == stock-140 pooler output (bitwise) 
+[PASS] grid alignment on 300 training images (0 misaligned)
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  10%|█         | 210/2076 [00:00<00:00, 2078.94it/s]Loading weights:  20%|██        | 418/2076 [00:00<00:00, 1883.71it/s]Loading weights:  29%|██▉       | 608/2076 [00:00<00:00, 1768.85it/s]Loading weights:  38%|███▊      | 786/2076 [00:01<00:04, 291.45it/s] Loading weights:  43%|████▎     | 899/2076 [00:02<00:04, 276.11it/s]Loading weights:  47%|████▋     | 980/2076 [00:02<00:04, 267.28it/s]Loading weights:  50%|█████     | 1042/2076 [00:02<00:04, 256.92it/s]Loading weights:  53%|█████▎    | 1091/2076 [00:03<00:04, 243.49it/s]Loading weights:  54%|█████▍    | 1131/2076 [00:03<00:03, 251.48it/s]Loading weights:  56%|█████▋    | 1168/2076 [00:03<00:03, 238.28it/s]Loading weights:  58%|█████▊    | 1200/2076 [00:03<00:03, 227.45it/s]Loading weights:  59%|█████▉    | 1228/2076 [00:03<00:03, 222.06it/s]Loading weights:  60%|██████    | 1254/2076 [00:03<00:03, 215.54it/s]Loading weights:  62%|██████▏   | 1279/2076 [00:04<00:03, 211.39it/s]Loading weights:  63%|██████▎   | 1307/2076 [00:04<00:03, 221.89it/s]Loading weights:  64%|██████▍   | 1331/2076 [00:04<00:03, 221.87it/s]Loading weights:  65%|██████▌   | 1355/2076 [00:04<00:03, 216.17it/s]Loading weights:  66%|██████▋   | 1378/2076 [00:04<00:03, 215.85it/s]Loading weights:  68%|██████▊   | 1405/2076 [00:04<00:03, 212.30it/s]Loading weights:  73%|███████▎  | 1511/2076 [00:04<00:01, 424.54it/s]Loading weights:  80%|████████  | 1670/2076 [00:04<00:00, 732.56it/s]Loading weights:  89%|████████▉ | 1844/2076 [00:04<00:00, 999.66it/s]Loading weights:  96%|█████████▌| 1993/2076 [00:05<00:00, 1133.11it/s]Loading weights: 100%|██████████| 2076/2076 [00:05<00:00, 404.01it/s] 
+[PASS] full model bf16: identical greedy outputs at init (20/20) 
+STEP-0 HYBRID PASSED

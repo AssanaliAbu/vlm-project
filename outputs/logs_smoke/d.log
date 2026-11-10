@@ -1,0 +1,13 @@
+[2026-11-10T04:23:04Z] step d commit 199cebbfa99c16fcde466e55fd556cdc76570b8d
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  15%|█▍        | 304/2076 [00:00<00:00, 3027.27it/s]Loading weights:  29%|██▉       | 607/2076 [00:00<00:00, 2601.57it/s]Loading weights:  42%|████▏     | 871/2076 [00:02<00:03, 308.66it/s] Loading weights:  49%|████▉     | 1021/2076 [00:02<00:03, 307.07it/s]Loading weights:  54%|█████▍    | 1124/2076 [00:02<00:03, 312.00it/s]Loading weights:  58%|█████▊    | 1202/2076 [00:03<00:02, 314.03it/s]Loading weights:  61%|██████    | 1265/2076 [00:03<00:02, 316.63it/s]Loading weights:  63%|██████▎   | 1318/2076 [00:03<00:02, 327.56it/s]Loading weights:  66%|██████▌   | 1367/2076 [00:03<00:02, 319.29it/s]Loading weights:  68%|██████▊   | 1410/2076 [00:03<00:02, 326.02it/s]Loading weights:  82%|████████▏ | 1711/2076 [00:03<00:00, 777.84it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 1308.05it/s]Loading weights: 100%|██████████| 2076/2076 [00:03<00:00, 520.63it/s] 
+Latency, NVIDIA A40, bs 1, 6 items (3 InfoVQA + 3 DocVQA val), 1 warm-ups, medians; git 199cebbfa99c16fcde466e55fd556cdc76570b8d
+
+| Setting | Image tokens | ViT patches | Vision ms | TTFT ms | Vision share | Preprocess ms |
+|---|---|---|---|---|---|---|
+| stock-140 | 122 | 1102 | 42.9 | 94.4 | 45% | 17.1 |
+| stock-280 | 270 | 2434 | 71.3 | 119.4 | 60% | 13.3 |
+| stock-560 | 525 | 4725 | 121.2 | 221.2 | 55% | 25.7 |
+| armA-6x6 | 122 | 4410 | 112.7 | 178.8 | 63% | 64.0 |
+| hybrid | 122 | 5512 | 201.9 | 211.0 | 96% | 103.6 |
+[2026-11-10T04:23:55Z] EXIT 0 total_seconds 51

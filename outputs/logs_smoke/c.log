@@ -1,0 +1,41 @@
+[2026-11-10T04:24:47Z] step c commit 199cebbfa99c16fcde466e55fd556cdc76570b8d
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 241/2076 [00:00<00:00, 2388.67it/s]Loading weights:  23%|██▎       | 480/2076 [00:00<00:00, 2022.69it/s]Loading weights:  33%|███▎      | 686/2076 [00:00<00:00, 1947.05it/s]Loading weights:  43%|████▎     | 883/2076 [00:02<00:04, 258.22it/s] Loading weights:  48%|████▊     | 1006/2076 [00:02<00:04, 261.89it/s]Loading weights:  53%|█████▎    | 1095/2076 [00:03<00:03, 256.79it/s]Loading weights:  56%|█████▌    | 1162/2076 [00:03<00:03, 258.22it/s]Loading weights:  59%|█████▊    | 1216/2076 [00:03<00:03, 253.85it/s]Loading weights:  61%|██████    | 1260/2076 [00:03<00:03, 252.94it/s]Loading weights:  63%|██████▎   | 1298/2076 [00:03<00:03, 245.63it/s]Loading weights:  64%|██████▍   | 1331/2076 [00:04<00:03, 245.45it/s]Loading weights:  66%|██████▌   | 1362/2076 [00:04<00:02, 239.97it/s]Loading weights:  67%|██████▋   | 1390/2076 [00:04<00:02, 239.80it/s]Loading weights:  68%|██████▊   | 1417/2076 [00:04<00:02, 229.48it/s]Loading weights:  80%|███████▉  | 1658/2076 [00:04<00:00, 676.59it/s]Loading weights:  91%|█████████ | 1887/2076 [00:04<00:00, 1042.05it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 1245.49it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 436.79it/s] 
+loaded /workspace/ckpt_smoke/hybH_quick_s0/merger_final.pt: hybrid arm H
+smoke-hybH (/workspace/ckpt_smoke/hybH_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS; git 199cebbfa99c16fcde466e55fd556cdc76570b8d
+
+## InfographicVQA (n=20; hybrid residual applied on 20)
+stock-140        ANLS=0.442  95% CI [0.242, 0.650]
+stock-280        ANLS=0.630  95% CI [0.410, 0.830]
+stock-560        ANLS=0.763  95% CI [0.575, 0.922]
+armA-6x6         ANLS=0.300  95% CI [0.100, 0.500]
+armB-6x6-rerun   ANLS=0.530  95% CI [0.311, 0.750]
+smoke-hybH       ANLS=0.500  95% CI [0.300, 0.700]
+smoke-hybH - stock-140: +0.058  paired 95% CI [+0.000, +0.158]
+smoke-hybH - stock-280: -0.130  paired 95% CI [-0.280, +0.000]
+smoke-hybH - stock-560: -0.263  paired 95% CI [-0.460, -0.075]
+smoke-hybH - armB-6x6-rerun: -0.030  paired 95% CI [-0.250, +0.170]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 7
+   stock-280        right on 0.571
+   armB-6x6-rerun   right on 0.286
+   smoke-hybH       right on 0.143
+vs stock-140: smoke-hybH wins 1, loses 0
+
+## DocVQA (n=20; hybrid residual applied on 20)
+stock-140        ANLS=0.738  95% CI [0.537, 0.912]
+stock-280        ANLS=0.935  95% CI [0.822, 1.000]
+stock-560        ANLS=0.928  95% CI [0.816, 1.000]
+armA-6x6         ANLS=0.455  95% CI [0.250, 0.665]
+armB-6x6-rerun   ANLS=0.593  95% CI [0.388, 0.779]
+smoke-hybH       ANLS=0.732  95% CI [0.537, 0.914]
+smoke-hybH - stock-140: -0.005  paired 95% CI [-0.155, +0.145]
+smoke-hybH - stock-280: -0.202  paired 95% CI [-0.441, +0.000]
+smoke-hybH - stock-560: -0.196  paired 95% CI [-0.419, +0.004]
+smoke-hybH - armB-6x6-rerun: +0.140  paired 95% CI [-0.165, +0.442]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 4
+   stock-280        right on 1.000
+   armB-6x6-rerun   right on 0.750
+   smoke-hybH       right on 0.000
+vs stock-140: smoke-hybH wins 1, loses 1
+
+[2026-11-10T04:25:55Z] EXIT 0 total_seconds 68

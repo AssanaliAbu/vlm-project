@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-10 04:40 UTC (hybrid pilot pipeline running since 04:26 UTC; smoke tests passed; no pilot results yet)
+**Last updated:** 2026-11-10 04:50 UTC (pilot pipeline running since 04:26 UTC; latency measured; accuracy results pending, expected about 09:30 UTC)
 
 ## 1. Where the project stands, in five lines
 
@@ -13,8 +13,8 @@ Details live in the files linked from each section; this file must stay true on 
 2. Main finding so far: **6×6 averaging of high-res features is far worse than simply
    downscaling the image** (Gemma's own 140-token mode, "Stock-140"), and two trained arms
    (B, P) recover only about half of that gap. Stock-140 needs no training and wins.
-3. So the original headline ("smarter merging beats downscaling") is currently false. The
-   diagnosis is the more valuable result.
+3. So the original headline ("smarter merging beats downscaling") is currently false, on
+   accuracy (F1, F2) and on latency (F5). The diagnosis is the more valuable result.
 4. In progress: the **hybrid pilot**, which asks whether a residual read from high-res patches
    can beat Stock-140 when added *on top of* Stock-140 tokens. It decides the project's direction.
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
@@ -51,10 +51,15 @@ What these establish:
   Arm A is right on 20% / 15%, Arm B on 24% / 27%, Stock-280 on 57% / 70%. An oracle taking
   the better of Stock-140 and Arm B reaches accuracy 0.468 / 0.752, vs Stock-140 0.386 / 0.689
   and Stock-280 0.500 / 0.807. Upper bound only: any two different models inflate an oracle.
-- **F5. Not measured yet: latency.** The milestone-1 latency go/no-go was skipped until the
-  pilot (`scripts/13_latency.py`). Rough *unmeasured* compute estimate: 6×6 at high resolution
-  costs about as much as Stock-280, because the ViT runs on 5,040 patches instead of 1,260.
-  If that holds, the fair accuracy bar is Stock-280, not Stock-140.
+- **F5. Latency: the vision encoder is half the cost, so post-encoder token reduction saves
+  little** (A40, 60 items, first measurement; `latency_v2` will confirm; `notes/results_log.md`).
+  TTFT ms: Stock-140 105, Stock-280 125, Stock-560 228, Arm A 6×6 187, hybrid 219.
+  Keeping the ViT at high resolution and cutting 530 → 123 tokens saves only 18% of TTFT;
+  downscaling saves 45–54%. Consequences: (a) every 6×6 arm costs 1.49× Stock-280 and is far
+  less accurate, so **README RQ4 is answered no**; (b) the hybrid costs the same as Stock-560,
+  so it can only be justified by token count (context, memory, many images), never by TTFT;
+  (c) the same 18% ceiling applies to every post-encoder reducer (FastV, VisionZip, learned
+  mergers) on this model. On Gemma 4 E4B, resolution is the efficient lever, not token count.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -109,6 +114,11 @@ baselines at 140 tokens (uniform subsampling, one easy-to-port training-free met
 
 **If KILL:** the project becomes a diagnostic study: why post-hoc token reduction fails on a
 budget-trained VLM (F1–F4 + latency + probes), with the hybrid as a negative result.
+
+**Idea to consider later (not planned, not tested):** since the ViT is the cost, the efficient
+place to save is *before or inside* the encoder: run the high-res pass only on the image regions
+that need it (text-dense windows), or merge tokens inside the ViT. A selective high-res residual
+would keep the hybrid's accuracy on small text at a fraction of its extra vision cost.
 
 **Cut from scope (decided in discussion, 2026-11-09/10):** Mamba merger (not required: the
 course asks for CNNs *and* Transformers/Mambas; a 36-token window removes Mamba's advantage),

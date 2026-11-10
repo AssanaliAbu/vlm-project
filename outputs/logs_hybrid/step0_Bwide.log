@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+hybrid arm Bwide: trainable params = 1,402,512
+[PASS] float32 doc: high-res grid == 6 x token grid (tokens (13, 10), patches lo 1170 hi 4680)
+[PASS] float32 doc: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 doc: residual bitwise zero 
+[PASS] float32 doc: residual path is live (perturbed W_o changes the output) 
+[PASS] float32 noise: high-res grid == 6 x token grid (tokens (14, 9), patches lo 1134 hi 4536)
+[PASS] float32 noise: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 noise: residual bitwise zero 
+[PASS] float32 noise: residual path is live (perturbed W_o changes the output) 
+[PASS] float32 tall: high-res grid == 6 x token grid (tokens (5, 23), patches lo 1035 hi 4140)
+[PASS] float32 tall: hybrid == stock-140 pooler output (bitwise) 
+[PASS] float32 tall: residual bitwise zero 
+[PASS] float32 tall: residual path is live (perturbed W_o changes the output) 
+[PASS] bfloat16 doc: high-res grid == 6 x token grid (tokens (13, 10), patches lo 1170 hi 4680)
+[PASS] bfloat16 doc: hybrid == stock-140 pooler output (bitwise) 
+[PASS] bfloat16 noise: high-res grid == 6 x token grid (tokens (14, 9), patches lo 1134 hi 4536)
+[PASS] bfloat16 noise: hybrid == stock-140 pooler output (bitwise) 
+[PASS] bfloat16 tall: high-res grid == 6 x token grid (tokens (5, 23), patches lo 1035 hi 4140)
+[PASS] bfloat16 tall: hybrid == stock-140 pooler output (bitwise) 
+STEP-0 HYBRID PASSED
