@@ -58,7 +58,41 @@ class PostPoolMLP(Merger):
         return scale * self.w_o(self.act(self.fc(avg / scale)))
 
 
-MERGERS = {"B": PostPoolMLP}
+class HiResConv(Merger):
+    """Hybrid pilot (2026-11-10): residual read from a HIGH-RES patch grid, added to a base token.
+
+    `patches` is the high-res grid [B, H, W, D]; `avg` is the base token grid [B, H/k, W/k, D].
+    In the hybrid setup the base is the stock low-res token (downscaled image, 3x3 pool), not
+    the k x k average of `patches`. Branch: per-patch RMS-norm -> Linear(D, r) -> k x k conv
+    with stride k (order-aware: each window slot has its own weights) -> + Linear(base) -> GELU
+    -> zero-init W_o, rescaled by the base token's RMS. Zero at init (rule 2).
+    """
+
+    def __init__(self, dim: int = 768, r: int = 32, hidden: int = 512, k: int = 6):
+        super().__init__()
+        self.reduce = nn.Linear(dim, r)
+        self.conv = nn.Conv2d(r, hidden, k, stride=k)
+        self.fc_b = nn.Linear(dim, hidden)
+        self.act = nn.GELU()
+        self.w_o = nn.Linear(hidden, dim)
+        nn.init.zeros_(self.w_o.weight)
+        nn.init.zeros_(self.w_o.bias)
+
+    def residual(self, patches, avg, k):
+        x = self.reduce(patches / _rms(patches))
+        x = self.conv(x.permute(0, 3, 1, 2)).permute(0, 2, 3, 1)
+        scale = _rms(avg)
+        return scale * self.w_o(self.act(x + self.fc_b(avg / scale)))
+
+
+class PostPoolMLPWide(PostPoolMLP):
+    """Control for the hybrid pilot: sees only the base token; params matched to HiResConv."""
+
+    def __init__(self, dim: int = 768, hidden: int = 912):
+        super().__init__(dim, hidden)
+
+
+MERGERS = {"B": PostPoolMLP, "Bwide": PostPoolMLPWide, "H": HiResConv}
 
 
 def build_merger(name: str, **kw) -> Merger:

@@ -31,3 +31,33 @@ Train: `scripts/08_train.py --arm B --mix /workspace/data/mix_quick --max_sample
 | Share of the A → Stock-140 gap closed | ~51% | ~43% |
 
 **Reading:** a 0.5M MLP that sees only the averaged token, trained 35 min on 4K samples, recovers about half the gap to Stock-140. It still stays clearly below Stock-140. Caveat: the mix includes InfoVQA/DocVQA *train* splits, so part of the gain may be in-domain adaptation. Arm B is the capacity control the window-aware mergers (CA/Conv/Attn) must beat on the same mix.
+
+## 2026-11-06: Arm P, quick pilot (no merger, 6×6 + trained projector, VisionZip‡-style)
+
+Train: `scripts/08_train.py --arm none --train_projector --mix /workspace/data/mix_quick --max_samples 4000`, **code = commit `7a47506`** (pod checkout predates `git archive`, so `summary.json` says `"git": "no git repo"`; sha256 of `08_train.py`, `09_eval_quick.py`, `modules.py` on the pod in `/workspace/ckpt/armP_code_sha256.txt` match `git show 7a47506:<file>` exactly). Seed 0, projector lr 1e-4 (20-step warmup, cosine to 10%), accum 8, 499 steps, 3,998 samples, 2,098 s on RTX A5000 (1.91 samples/s). Trainable: `model.embed_vision.weight` only, 1,966,080 params (vision tower + LLM frozen; rule 1 amendment). Teacher used the frozen original projector. KL 1.30 → 0.57 (Arm B ended at 0.64). Same mix sha `878b43aa…99b3`. Eval: `scripts/09_eval_quick.py` at **commit `16c43c8`**, preds in `preds_armP-6x6.jsonl`.
+
+| | InfographicVQA val (n=2,801) | DocVQA val (n=5,349) |
+|---|---|---|
+| Arm A (untrained 6×6) | 0.261 | 0.326 |
+| Arm B (0.49M merger) | 0.307 | 0.466 |
+| **Arm P (1.97M projector)** | **0.314** [0.298, 0.330] | **0.470** [0.457, 0.482] |
+| Stock-140 | 0.351 | 0.653 |
+| Arm P − Arm A (paired) | +0.053 [+0.041, +0.066] | +0.143 [+0.133, +0.154] |
+| **Arm P − Arm B (paired)** | **+0.007 [−0.002, +0.017]** | **+0.004 [−0.003, +0.011]** |
+| Arm P − Stock-140 (paired) | −0.037 [−0.052, −0.022] | −0.183 [−0.197, −0.171] |
+
+**Reading:** retuning the projector (4× the parameters, VisionZip‡'s recipe) and a 0.5M post-pool MLP land in the same place; the difference is not significant on either set. Its lower train KL (0.57 vs 0.64) does not transfer to eval. Both mechanisms only re-map the *averaged* token, and both plateau about 0.04 (InfoVQA) / 0.18 (DocVQA) below Stock-140. This is consistent with the bottleneck being **information destroyed by the 6×6 average**, not a distribution mismatch the LLM can't read: anything that sees only the average hits the same ceiling. The test is whether a merger that reads the unpooled window (CA / S2D / Attn) breaks through it.
+
+## 2026-11-06: Arm B re-run on committed code (reproducibility check)
+
+Train + eval from **commit `16c43c8`** (`git archive` checkout `/workspace/code/16c43c8…/`, `"git"` recorded in `summary.json`). Identical arguments, seed 0, mix sha `878b43aa…99b3`, 499 steps, 3,998 samples, 2,044 s. Final logged KL 0.627 (original run: 0.641; the same LR at every logged step). Checkpoint `/workspace/ckpt_rerun/armB_quick_s0/merger_final.pt`, preds `preds_armB-6x6-rerun.jsonl`. **This run replaces the original Arm B as the reference** (the original's exact code is unrecoverable; equivalent by inspection only).
+
+| | InfographicVQA val | DocVQA val |
+|---|---|---|
+| Arm B (original, pre-git code) | 0.307 | 0.466 |
+| **Arm B re-run (`16c43c8`)** | **0.313** [0.297, 0.327] | **0.473** [0.461, 0.486] |
+| Re-run − original (paired) | +0.006 [−0.003, +0.015] | +0.007 [+0.001, +0.015] |
+| Re-run − Stock-140 (paired) | −0.038 [−0.053, −0.024] | −0.180 [−0.193, −0.167] |
+| Arm P − Arm B re-run | +0.001 | −0.003 |
+
+**Reading:** two nominally identical runs differ by about 0.006–0.007 ANLS, and on DocVQA the paired CI even excludes 0. Possible causes are non-deterministic CUDA kernels (bf16 attention/matmul reductions, not seeded away) and any untracked difference in the original code. The paired bootstrap resamples *items*, not *training runs*, so it does not cover this variance. **Consequence:** differences between trained arms below about 0.01 are within run-to-run noise. Key comparisons need ≥3 seeds per arm, with the seed variance reported next to the item-level CI. P vs B is a tie under either reference.

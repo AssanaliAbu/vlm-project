@@ -74,6 +74,65 @@ class MergerPatch:
         return out * pooler.root_hidden_size, mask  # same scale, same fp32 return as stock
 
 
+class HybridPatch:
+    """Hybrid pilot (2026-11-10): stock low-res tokens + a zero-init residual from a high-res
+    encoding of the same image. Replaces `vision_tower.pooler.forward`.
+
+    mode "stock":   plain Gemma pooling.
+    mode "capture": plain Gemma pooling, and keep this call's pooler inputs (the high-res ViT
+                    output, positions, padding) as the residual's source.
+    mode "hybrid":  low-res call. Output = Gemma's own pooled tokens + merger.residual(high-res
+                    grid, base tokens), added before the sqrt(768) scale. At init the residual
+                    is zero, so the output is bit-identical to stock low-res pooling.
+    The high-res grid must be exactly `k_hi` x the low-res token grid on both sides.
+    """
+
+    def __init__(self, model, merger: Merger, k_hi: int = 6):
+        self.merger, self.k_hi = merger, k_hi
+        self.mode, self.hi = "stock", None
+        self.pooler = model.model.vision_tower.pooler
+        self._orig_forward = self.pooler.forward
+        self.pooler.forward = self._forward
+
+    def remove(self):
+        self.pooler.forward = self._orig_forward
+
+    def _forward(self, hidden_states, pixel_position_ids, padding_positions, output_length=None):
+        if self.mode == "capture":
+            self.hi = (hidden_states.detach(), pixel_position_ids, padding_positions)
+        if self.mode != "hybrid":
+            return self._orig_forward(hidden_states, pixel_position_ids, padding_positions, output_length)
+        if self.hi is None:
+            raise RuntimeError("hybrid mode needs a captured high-res encoding")
+        pooler, (hi_h, hi_pos, hi_pad) = self.pooler, self.hi
+        hs = hidden_states.masked_fill(padding_positions.unsqueeze(-1), 0.0)
+        base, mask = pooler._avg_pool_by_positions(hs, pixel_position_ids, output_length)  # Gemma's own avg
+        k = int((hs.shape[1] // output_length) ** 0.5)
+        out = base.float()
+        res_rows = []
+        for b in range(hs.shape[0]):
+            _, H, W = _grid_from_positions(hs[b], pixel_position_ids[b], ~padding_positions[b])
+            if H % k or W % k:
+                raise ValueError(f"low-res grid {W}x{H} not divisible by k={k}")
+            h, w = H // k, W // k
+            hi_grid, Hh, Wh = _grid_from_positions(hi_h[b], hi_pos[b], ~hi_pad[b])
+            if (Hh, Wh) != (h * self.k_hi, w * self.k_hi):
+                raise ValueError(f"high-res grid {Wh}x{Hh} != {self.k_hi} x token grid {w}x{h}")
+            base_grid = out[b, : h * w].reshape(1, h, w, -1)
+            r = self.merger.residual(hi_grid[None].float(), base_grid, self.k_hi)[0].reshape(h * w, -1)
+            pad = torch.zeros(out.shape[1] - r.shape[0], r.shape[1], device=r.device, dtype=r.dtype)
+            res_rows.append(torch.cat([r, pad], 0))
+        out = out + torch.stack(res_rows, 0)
+        return out * pooler.root_hidden_size, mask  # same scale, same fp32 return as stock
+
+
+def token_grid(position_ids: torch.Tensor, k: int):
+    """(w, h) of the pooled token grid for one image's patch positions [N, 2] and window k."""
+    valid = (position_ids != -1).all(-1)
+    p = position_ids[valid]
+    return (int(p[:, 0].max()) + 1) // k, (int(p[:, 1].max()) + 1) // k
+
+
 class TrainableProjector(torch.nn.Module):
     """Trainable stand-in for `model.model.embed_vision` (CLAUDE.md rule 1 amendment, 2026-11-06).
 

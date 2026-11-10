@@ -6,7 +6,7 @@ Rates come from the RunPod catalog read at the time each resource was created.
 
 | Date | Pod id | GPU / cloud / DC | Rate | Purpose | Status |
 |---|---|---|---|---|---|
-| 2026-11-05 | 788aei08o78hc5 (`vlm-gemma4-dev`) | RTX A5000 24 GB / Secure / CA-MTL-1 | $0.27/hr GPU + 50 GB persistent volume disk | Dev box: env setup, milestone-1 internals, Arm A smoke test (E4B doesn't fit the local 6 GB GPU) | running |
+| 2026-11-05 | 788aei08o78hc5 (`vlm-gemma4-dev`) | RTX A5000 24 GB / Secure / CA-MTL-1 | $0.27/hr GPU + 50 GB persistent volume disk | Dev box: env setup, milestone-1 internals, Arm A smoke test, Arm B/P pilots + B re-run (E4B doesn't fit the local 6 GB GPU) | **stopped 2026-11-06 ~18:29 UTC** (from inside via `runpodctl stop pod`; volume disk kept, bills at the stopped rate) |
 
 ## Spend estimates
 
@@ -18,3 +18,5 @@ Rates come from the RunPod catalog read at the time each resource was created.
 ## Notes
 
 - 2026-11-05: Paid dev pod used for debugging, a deliberate exception to CLAUDE.md's "debug on free GPUs" (the user asked for RunPod; cost is well under the $5 ask-first threshold). **Stop the pod when idle**: a running pod bills even when nothing runs on it.
+- 2026-11-06: Pipeline finished 09:36 UTC; the pod then sat **idle ~9 h (~$2.40 wasted)** before being stopped at ~18:29 UTC. Running total ≈ $6 (≈$3 by 06:30 UTC + ~12 h × $0.27); confirm against RunPod billing. Fix: end every pod pipeline script with `runpodctl stop pod $RUNPOD_POD_ID` (CLAUDE.md workflow rule). The key/ID are in `/proc/1/environ`, not the SSH session's env.
+- 2026-11-10: **Hybrid pilot estimate** (A5000, $0.27/hr): step-0 + latency ~15 min; 2 arms × (train ~36 min at ~1.9 samples/s + full-val eval ~70 min) ≈ 3.5 h; pod start + smoke test ~20 min → **~4 h ≈ $1.10**. Under the $5 ask-first line. Smoke test (40 samples train, 20-item eval) runs first and its samples/s is checked against this estimate. Pipeline stops the pod on exit.
