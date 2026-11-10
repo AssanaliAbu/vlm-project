@@ -61,6 +61,16 @@ What these establish:
   (c) the same 18% ceiling applies to every post-encoder reducer (FastV, VisionZip, learned
   mergers) on this model. On Gemma 4 E4B, resolution is the efficient lever, not token count.
 
+- **F6. Scoreboard of "does anything we proposed beat anything?" (2026-11-10).** Only one
+  win so far, over a training-free baseline at equal tokens and equal latency: Arm A is exactly
+  the "pooling" baseline of the pruning literature (a 2×2 average of the Stock-560 tokens), and
+  the trained arms beat it: B(re-run) − A = +0.052 / +0.147, P − A = +0.053 / +0.143. Everything
+  else is a loss or a tie: B and P lose to Stock-140 (−0.04 / −0.18) and to Stock-280, which is
+  also faster; B ties P. Never run: FastV / VisionZip / SparseVLM / uniform subsampling on
+  Gemma, general-VQA sets, more than one seed. Hybrid arm H finished training at 05:24 UTC:
+  mean training KL over the last 100 steps 0.52, vs 0.83 (Arm B re-run) and 0.81 (Arm P) on
+  the same samples; that is a training-loss signal only, the eval decides.
+
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
 
