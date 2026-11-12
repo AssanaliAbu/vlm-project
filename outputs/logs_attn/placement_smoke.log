@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  28%|██▊       | 572/2076 [00:00<00:00, 5704.84it/s]Loading weights:  55%|█████▌    | 1143/2076 [00:01<00:01, 888.02it/s]Loading weights:  68%|██████▊   | 1411/2076 [00:01<00:00, 859.67it/s]Loading weights:  86%|████████▌ | 1780/2076 [00:01<00:00, 1183.92it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1267.88it/s]
+[calibration] 3 questions, 5s: {"qend": {"chosen": "rel:best1", "layers": [34], "auroc": {"raw:best1": 0.8667, "raw:best3": 0.8528, "raw:best5": 0.821, "rel:best1": 1.0, "rel:best3": 0.9861, "rel:best5": 1.0}}, "gen": {"chosen": "relgen:best1", "layers": [41], "auroc": {"gen:best1": 0.9556, "gen:best3": 0.9508, "gen:best5": 0.919, "relgen:best1": 1.0, "relgen:best3": 1.0, "relgen:best5": 1.0}}}
+questions: 12, skipped: 0; git ab634e5a21141ee3c94123a10b1f9f0806d092c0
+DONE
+rc24 0
+rc25 0

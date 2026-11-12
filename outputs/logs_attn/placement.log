@@ -1,0 +1,29 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 669/2076 [00:00<00:00, 6687.09it/s]Loading weights:  64%|██████▍   | 1338/2076 [00:01<00:00, 861.85it/s]Loading weights:  79%|███████▉  | 1645/2076 [00:01<00:00, 1015.95it/s]Loading weights:  95%|█████████▌| 1979/2076 [00:01<00:00, 1284.68it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1263.52it/s]
+[calibration] 125 questions, 33s: {"qend": {"chosen": "rel:best1", "layers": [29], "auroc": {"raw:best1": 0.7759, "raw:best3": 0.7394, "raw:best5": 0.7134, "rel:best1": 0.8086, "rel:best3": 0.7941, "rel:best5": 0.8031}}, "gen": {"chosen": "gen:best1", "layers": [29], "auroc": {"gen:best1": 0.8684, "gen:best3": 0.8607, "gen:best5": 0.8503, "relgen:best1": 0.8665, "relgen:best3": 0.8668, "relgen:best5": 0.8576}}}
+[20] DocVQA 81s (4.0 s/question)
+[40] DocVQA 146s (3.6 s/question)
+[60] DocVQA 204s (3.4 s/question)
+[80] DocVQA 295s (3.7 s/question)
+[100] DocVQA 371s (3.7 s/question)
+[120] DocVQA 440s (3.7 s/question)
+[140] DocVQA 517s (3.7 s/question)
+[160] DocVQA 601s (3.8 s/question)
+[180] DocVQA 686s (3.8 s/question)
+[200] DocVQA 764s (3.8 s/question)
+[220] DocVQA 839s (3.8 s/question)
+[240] DocVQA 915s (3.8 s/question)
+[260] InfographicVQA 1004s (3.9 s/question)
+[280] InfographicVQA 1070s (3.8 s/question)
+[300] InfographicVQA 1125s (3.7 s/question)
+[320] InfographicVQA 1196s (3.7 s/question)
+[340] InfographicVQA 1246s (3.7 s/question)
+[360] InfographicVQA 1302s (3.6 s/question)
+[380] InfographicVQA 1361s (3.6 s/question)
+[400] InfographicVQA 1430s (3.6 s/question)
+[420] InfographicVQA 1526s (3.6 s/question)
+[440] InfographicVQA 1598s (3.6 s/question)
+[460] InfographicVQA 1660s (3.6 s/question)
+[480] InfographicVQA 1735s (3.6 s/question)
+questions: 486, skipped: 0; git ab634e5a21141ee3c94123a10b1f9f0806d092c0
+DONE

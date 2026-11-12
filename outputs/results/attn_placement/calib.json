@@ -1,0 +1,32 @@
+{
+ "n_calib": 125,
+ "n_layers": 42,
+ "qend": {
+  "chosen": "rel:best1",
+  "layers": [
+   29
+  ],
+  "auroc": {
+   "raw:best1": 0.7759,
+   "raw:best3": 0.7394,
+   "raw:best5": 0.7134,
+   "rel:best1": 0.8086,
+   "rel:best3": 0.7941,
+   "rel:best5": 0.8031
+  }
+ },
+ "gen": {
+  "chosen": "gen:best1",
+  "layers": [
+   29
+  ],
+  "auroc": {
+   "gen:best1": 0.8684,
+   "gen:best3": 0.8607,
+   "gen:best5": 0.8503,
+   "relgen:best1": 0.8665,
+   "relgen:best3": 0.8668,
+   "relgen:best5": 0.8576
+  }
+ }
+}

@@ -1,0 +1,116 @@
+G2b: sharp rows before the question; located subset; oracle rows = the answer's rows +/- 1.
+
+Calibration (n=3): last question token -> rel:best1 layers [34] {'raw:best1': 0.8667, 'raw:best3': 0.8528, 'raw:best5': 0.821, 'rel:best1': 1.0, 'rel:best3': 0.9861, 'rel:best5': 1.0}; last prompt token -> relgen:best1 layers [41] {'gen:best1': 0.9556, 'gen:best3': 0.9508, 'gen:best5': 0.919, 'relgen:best1': 1.0, 'relgen:best3': 1.0, 'relgen:best5': 1.0}
+
+## DocVQA, split test (n=3)
+
+Row AUROC: last question token 0.802, last prompt token 0.856 (0.5 = chance). Share of the oracle rows inside the band: random_band3 0.11, qend_band3 0.44, gen_band3 0.78, gen_top3 0.78, gen_mass50 0.58, gen_band5 1.00; rows per page 13.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.667 | +0.000 [+0.000, +0.000] |  | 129 | 0.0 | 105 |
+| before_row_oracle | 0.667 | +0.000 [+0.000, +0.000] |  | 261 | 3.3 | 142 |
+| before_random_band3 | 0.667 | +0.000 [+0.000, +0.000] |  | 249 | 3.0 | 139 |
+| before_qend_band3 | 0.667 | +0.000 [+0.000, +0.000] |  | 249 | 3.0 | 139 |
+| before_gen_band3 | 0.667 | +0.000 [+0.000, +0.000] |  | 249 | 3.0 | 139 |
+| before_gen_top3 | 0.667 | +0.000 [+0.000, +0.000] |  | 249 | 3.0 | 139 |
+| before_gen_mass50 | 0.667 | +0.000 [+0.000, +0.000] |  | 232 | 2.7 | 133 |
+| before_gen_band5 | 0.667 | +0.000 [+0.000, +0.000] |  | 329 | 5.0 | 158 |
+| repeatq_row_oracle | 0.980 | +0.313 [+0.000, +0.940] |  | 261 | 3.3 | 142 |
+| repeatq_qend_band3 | 0.667 | +0.000 [+0.000, +0.000] |  | 249 | 3.0 | 139 |
+
+Paired comparisons (95% CI):
+- before_gen_band3 − before_random_band3: +0.000 [+0.000, +0.000]
+- before_qend_band3 − before_random_band3: +0.000 [+0.000, +0.000]
+- before_gen_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+- before_gen_band3 − before_row_oracle: +0.000 [+0.000, +0.000]
+- before_gen_top3 − before_gen_band3: +0.000 [+0.000, +0.000]
+- before_gen_mass50 − before_gen_band3: +0.000 [+0.000, +0.000]
+- before_gen_band5 − before_gen_band3: +0.000 [+0.000, +0.000]
+- repeatq_row_oracle − before_row_oracle: +0.313 [+0.000, +0.940]
+- repeatq_qend_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+
+## InfographicVQA, split test (n=6)
+
+Row AUROC: last question token 0.671, last prompt token 0.656 (0.5 = chance). Share of the oracle rows inside the band: random_band3 0.17, qend_band3 0.22, gen_band3 0.39, gen_top3 0.33, gen_mass50 0.48, gen_band5 0.36; rows per page 17.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.807 | +0.000 [+0.000, +0.000] |  | 118 | 0.0 | 103 |
+| before_row_oracle | 1.000 | +0.193 [+0.000, +0.527] | 100% | 222 | 4.5 | 132 |
+| before_random_band3 | 0.833 | +0.027 [+0.000, +0.080] | 14% | 190 | 3.0 | 123 |
+| before_qend_band3 | 0.833 | +0.027 [-0.473, +0.527] | 14% | 190 | 3.0 | 123 |
+| before_gen_band3 | 0.833 | +0.027 [-0.473, +0.527] | 14% | 190 | 3.0 | 123 |
+| before_gen_top3 | 0.833 | +0.027 [+0.000, +0.080] | 14% | 190 | 3.0 | 123 |
+| before_gen_mass50 | 0.667 | -0.140 [-0.500, +0.080] | -73% | 169 | 2.3 | 117 |
+| before_gen_band5 | 0.833 | +0.027 [+0.000, +0.080] | 14% | 238 | 5.0 | 136 |
+| repeatq_row_oracle | 1.000 | +0.193 [+0.000, +0.527] | 100% | 222 | 4.5 | 132 |
+| repeatq_qend_band3 | 1.000 | +0.193 [+0.000, +0.527] | 100% | 190 | 3.0 | 123 |
+
+Paired comparisons (95% CI):
+- before_gen_band3 − before_random_band3: +0.000 [-0.500, +0.500]
+- before_qend_band3 − before_random_band3: +0.000 [-0.500, +0.500]
+- before_gen_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+- before_gen_band3 − before_row_oracle: -0.167 [-0.500, +0.000]
+- before_gen_top3 − before_gen_band3: +0.000 [-0.500, +0.500]
+- before_gen_mass50 − before_gen_band3: -0.167 [-0.667, +0.333]
+- before_gen_band5 − before_gen_band3: +0.000 [-0.500, +0.500]
+- repeatq_row_oracle − before_row_oracle: +0.000 [+0.000, +0.000]
+- repeatq_qend_band3 − before_qend_band3: +0.167 [+0.000, +0.500]
+
+## pooled, split test (n=9)
+
+Row AUROC: last question token 0.714, last prompt token 0.723 (0.5 = chance). Share of the oracle rows inside the band: random_band3 0.15, qend_band3 0.30, gen_band3 0.52, gen_top3 0.48, gen_mass50 0.52, gen_band5 0.57; rows per page 17.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.760 | +0.000 [+0.000, +0.000] |  | 122 | 0.0 | 103 |
+| before_row_oracle | 0.889 | +0.129 [+0.000, +0.369] | 100% | 235 | 4.1 | 135 |
+| before_random_band3 | 0.778 | +0.018 [+0.000, +0.053] | 14% | 210 | 3.0 | 129 |
+| before_qend_band3 | 0.778 | +0.018 [-0.316, +0.351] | 14% | 210 | 3.0 | 129 |
+| before_gen_band3 | 0.778 | +0.018 [-0.316, +0.351] | 14% | 210 | 3.0 | 129 |
+| before_gen_top3 | 0.778 | +0.018 [+0.000, +0.053] | 14% | 210 | 3.0 | 129 |
+| before_gen_mass50 | 0.667 | -0.093 [-0.333, +0.053] | -73% | 190 | 2.4 | 123 |
+| before_gen_band5 | 0.778 | +0.018 [+0.000, +0.053] | 14% | 268 | 5.0 | 143 |
+| repeatq_row_oracle | 0.993 | +0.233 [+0.000, +0.536] | 181% | 235 | 4.1 | 135 |
+| repeatq_qend_band3 | 0.889 | +0.129 [+0.000, +0.369] | 100% | 210 | 3.0 | 129 |
+
+Paired comparisons (95% CI):
+- before_gen_band3 − before_random_band3: +0.000 [-0.333, +0.333]
+- before_qend_band3 − before_random_band3: +0.000 [-0.333, +0.333]
+- before_gen_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+- before_gen_band3 − before_row_oracle: -0.111 [-0.333, +0.000]
+- before_gen_top3 − before_gen_band3: +0.000 [-0.333, +0.333]
+- before_gen_mass50 − before_gen_band3: -0.111 [-0.444, +0.222]
+- before_gen_band5 − before_gen_band3: +0.000 [-0.333, +0.333]
+- repeatq_row_oracle − before_row_oracle: +0.104 [+0.000, +0.313]
+- repeatq_qend_band3 − before_qend_band3: +0.111 [+0.000, +0.333]
+
+## DocVQA, split calib (n=3)
+
+Row AUROC: last question token 1.000, last prompt token 1.000 (0.5 = chance). Share of the oracle rows inside the band: random_band3 0.56, qend_band3 1.00, gen_band3 1.00, gen_top3 1.00, gen_mass50 1.00, gen_band5 1.00; rows per page 13.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.917 | +0.000 [+0.000, +0.000] |  | 129 | 0.0 | 105 |
+| before_row_oracle | 0.917 | +0.000 [+0.000, +0.000] |  | 245 | 2.7 | 137 |
+| before_random_band3 | 0.583 | -0.333 [-1.000, +0.000] |  | 257 | 3.0 | 141 |
+| before_qend_band3 | 0.917 | +0.000 [+0.000, +0.000] |  | 257 | 3.0 | 141 |
+| before_gen_band3 | 0.917 | +0.000 [+0.000, +0.000] |  | 257 | 3.0 | 141 |
+| before_gen_top3 | 0.917 | +0.000 [+0.000, +0.000] |  | 257 | 3.0 | 141 |
+| before_gen_mass50 | 0.917 | +0.000 [+0.000, +0.000] |  | 225 | 2.3 | 132 |
+| before_gen_band5 | 0.917 | +0.000 [+0.000, +0.000] |  | 342 | 5.0 | 162 |
+| repeatq_row_oracle | 0.917 | +0.000 [+0.000, +0.000] |  | 245 | 2.7 | 137 |
+| repeatq_qend_band3 | 0.917 | +0.000 [+0.000, +0.000] |  | 257 | 3.0 | 141 |
+
+Paired comparisons (95% CI):
+- before_gen_band3 − before_random_band3: +0.333 [+0.000, +1.000]
+- before_qend_band3 − before_random_band3: +0.333 [+0.000, +1.000]
+- before_gen_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+- before_gen_band3 − before_row_oracle: +0.000 [+0.000, +0.000]
+- before_gen_top3 − before_gen_band3: +0.000 [+0.000, +0.000]
+- before_gen_mass50 − before_gen_band3: +0.000 [+0.000, +0.000]
+- before_gen_band5 − before_gen_band3: +0.000 [+0.000, +0.000]
+- repeatq_row_oracle − before_row_oracle: +0.000 [+0.000, +0.000]
+- repeatq_qend_band3 − before_qend_band3: +0.000 [+0.000, +0.000]
+
