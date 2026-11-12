@@ -142,3 +142,47 @@ Script: `scripts/16_oracle_budget_router.py`; output `outputs/results/smoke_armA
 | Right at no budget | 34.0% | 10.3% |
 
 **Reading:** most questions do not need the high budget (73–79% are as well served by 140 tokens), so choosing the budget per question has large headroom: Stock-560 accuracy or better at about half its latency. A **cascade is the wrong design**: on InfoVQA it costs more than always running Stock-560, because a third of the questions fail at every budget and pay for all three attempts. The headroom is in deciding **up front**, before the expensive pass. A learned router must beat the random-mixture line, which is the right control. Prior work exists for the general idea (CARES, VisionThink, AwaRes; see `notes/STATE.md` section 3).
+
+## 2026-11-12: G1 oracle test of adaptive tokenization (frozen Gemma, no training)
+
+Pod `sl1cuffq015q1g` (L40S), commit `d417b84` (scripts `17`, `18`, `19`, `run_mixed_oracle.sh`); self-tests passed on 3 of 3 items in both passes (injected coarse == stock-140 answers; injected fine == stock high-res answers; sparse encoding of all patches == full ViT pass in fp32, max rel L2 about 2e-5). Non-thinking, greedy, same prompt and ANLS as all earlier runs. **Located subset only**: validation questions whose gold answer OCR found on the page in 1–5 places (DocVQA 250 of 295 scanned, 85%; InfographicVQA 236 of 400 scanned, 59%); biased toward extractive, readable answers. The oracle region is derived from the answer's position, so it is an upper bound for any selector. "box" = answer cells + 1 cell around (median 15 of 130 cells); "row" = the answer's token rows ± 1, full width (median 36 cells). Files: `outputs/results/mixed_oracle/`, `outputs/answer_locs/`.
+
+**DocVQA, n = 250 (complete).** Est. TTFT is interpolated from the A40 latency table, not measured.
+
+| Setting | ANLS | vs coarse (paired 95% CI) | Gap recovered | Image tokens | Est. TTFT ms |
+|---|---|---|---|---|---|
+| coarse (= Stock-140) | 0.667 | – | – | 129 | 105 |
+| fine_all (Stock-560 level) | 0.824 | +0.157 [+0.111, +0.209] | – | 516 | 222 |
+| append_box (coarse page + sharp tokens of the box, as image 2) | 0.794 | +0.127 [+0.079, +0.174] | 81% | 200 | 221 |
+| inplace_box | 0.749 | +0.082 [+0.031, +0.135] | 52% | 182 | 220 |
+| sparse_append_box (sharp tokens from a ViT pass over the box only) | 0.771 | +0.104 [+0.056, +0.156] | 66% | 200 | 125 |
+| crop_box (coarse page + zoomed pixel crop as image 2, stock path) | 0.848 | +0.181 [+0.134, +0.230] | 115% | 257 | 141 |
+| only_box (sharp tokens of the box, nothing else) | 0.678 | +0.011 [−0.053, +0.072] | 7% | 71 | 219 |
+| append_shift_box (control: same shape, wrong place) | 0.656 | −0.011 [−0.050, +0.025] | −7% | 200 | 221 |
+| append_qk_box (raw q·k picks the cells) | 0.645 | −0.022 [−0.067, +0.024] | −14% | 200 | 221 |
+| append_row | 0.849 | +0.182 [+0.135, +0.231] | 116% | 284 | 227 |
+| inplace_row | 0.841 | +0.174 [+0.123, +0.224] | 111% | 246 | 223 |
+| **sparse_append_row** | **0.857** | +0.190 [+0.143, +0.240] | 121% | 284 | 148 |
+| crop_row | 0.835 | +0.168 [+0.121, +0.218] | 107% | 254 | 141 |
+| only_row | 0.817 | +0.150 [+0.099, +0.203] | 96% | 156 | 220 |
+| append_shift_row (control) | 0.659 | −0.008 [−0.043, +0.024] | −5% | 284 | 227 |
+| append_qk_row | 0.656 | −0.012 [−0.060, +0.038] | −7% | 284 | 227 |
+| Stock-140 / 280 / 560 (stored runs, same questions) | 0.668 / 0.778 / 0.826 | | | 126 / 266 / 530 | 105 / 125 / 228 (measured) |
+
+Paired comparisons (95% CI): append_box − shifted control +0.137 [+0.093, +0.186]; append_row − shifted control +0.190 [+0.145, +0.242]; sparse_append_box − append_box −0.022 [−0.058, +0.013]; sparse_append_row − append_row +0.008 [−0.020, +0.038]; crop_box − append_box +0.054 [+0.020, +0.090]; only_row − append_row −0.032 [−0.073, +0.010]; only_box − append_box −0.115 [−0.170, −0.063]; append_row − fine_all +0.025 [−0.013, +0.062]. Raw q·k AUROC against the oracle box cells: mean 0.54 (0.5 = chance).
+
+**InfographicVQA, n = 143 (partial: pass 2 was still running when this was written; update when final).** coarse 0.473, fine_all 0.647; append_box 0.622 (86% of the gap), sparse_append_box 0.605, crop_box 0.660, append_row 0.638, sparse_append_row 0.619, crop_row 0.675, only_row 0.576, shifted controls 0.437 / 0.444; append_box − shifted +0.185 [+0.114, +0.258]; raw q·k: append_qk − shifted +0.058 [+0.013, +0.108] (box), AUROC 0.54.
+
+**Decision rule (fixed in `notes/decisions.md` before the run), applied to DocVQA:**
+- *Mixed tokens readable:* **GO.** append_box recovers 81% and append_row 116% of the gap; both beat their shifted control by far more than 0.03 with CIs excluding 0.
+- *Sparse encoding usable (within 0.02 of full-context tokens):* **yes for row** (+0.008), **marginal miss for box** (−0.022, CI includes 0).
+- *Crop fallback:* also works (107–115% of the gap), with no token surgery.
+- *Raw q·k:* no better than a wrong region on DocVQA, slightly better on InfoVQA; AUROC about 0.54. The selector has to be trained.
+
+**Reading:**
+- **Frozen Gemma can use a few sharp tokens when they come from the right place, and only then.** The same number of sharp tokens from a wrong place gives nothing (−0.01), so the gain is information from the answer region, not extra tokens.
+- **With a perfect selector the frontier moves:** sparse_append_row reaches 0.857 at 284 tokens and an estimated 148 ms, against Stock-280's 0.778 at 125 ms and Stock-560's 0.826 at 228 ms (measured) on the same questions. The box oracle at Stock-280's cost only equals Stock-280 (0.771 vs 0.778): a tight box is too little context; a band of rows is the useful unit.
+- **"Pass only the relevant tokens" works for a row band** (only_row: 96% of the gap at 156 tokens) and fails for a tight box (7%).
+- **A zoomed crop as a second image is as good or better** (crop_box 0.848 > fine_all 0.824), probably because the processor upscales the crop beyond Stock-560 detail; it needs no custom token handling.
+- **Order matters less than expected:** appending the sharp tokens as a second image is at least as good as weaving them into the page.
+- **Limits:** oracle regions use the answer's position; one run; located subset; TTFT estimated, not measured; the trained selector does not exist yet, and the untrained q·k score does not find the region.

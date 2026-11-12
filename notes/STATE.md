@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 18:30 UTC (G1 relaunched 18:21 UTC from commit d417b84 after a slow-OCR incident; pass 1 running on 250 DocVQA + 54 InfoVQA located questions; no G1 results yet)
+**Last updated:** 2026-11-12 19:10 UTC (G1 passed on DocVQA; InfoVQA pass 2 finishing, pod stops itself about 19:35 UTC; next: train the selector)
 
 ## 1. Where the project stands, in five lines
 
@@ -15,9 +15,9 @@ Details live in the files linked from each section; this file must stay true on 
    (B, P) recover only about half of that gap. Stock-140 needs no training and wins.
 3. So the original headline ("smarter merging beats downscaling") is currently false, on
    accuracy (F1, F2) and on latency (F5). The diagnosis is the more valuable result.
-4. The **hybrid pilot** ran on 2026-11-10 (F7): a small module on Stock-140 tokens beats
-   Stock-140 by 0.02–0.03 ANLS, the first win at equal tokens, but a control without any
-   high-res input gains about the same. Decision pending the control's full DocVQA eval.
+4. Direction since 2026-11-12: **question-conditioned adaptive tokenization** (blurry page +
+   sharp tokens only for the regions a selector marks). Gate G1 passed with a perfect selector
+   (F9). The hybrid (F7) is closed as dataset adaptation. Next: train a real selector (G3).
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
@@ -88,6 +88,17 @@ What these establish:
   0.669 (the control a real router must beat). A try-low-then-escalate cascade is a bad design
   (InfoVQA: 284 ms, slower than always using 560), so the decision must be made up front.
   7.0% (InfoVQA) / 2.8% (DocVQA) of questions are right at a lower budget but wrong at 560.
+
+- **F9. G1 passed: frozen Gemma can use sharp tokens for the right region** (oracle regions from
+  OCR answer locations, no training; DocVQA located subset n = 250; `notes/results_log.md`
+  2026-11-12). coarse 0.667 (129 tokens) → fine_all 0.824 (516). Coarse page + sharp tokens of
+  the answer's row band: 0.849–0.857 at 284 tokens; from a ViT pass over only that band
+  (sparse) 0.857 at an *estimated* 148 ms, vs Stock-280 0.778 at 125 ms and Stock-560 0.826 at
+  228 ms. Same number of sharp tokens from a wrong place: 0.659 (no gain). Tight box: 0.794
+  (appended), 0.771 (sparse). Only the row band, no coarse page: 0.817 at 156 tokens. Zoomed crop
+  as a second image: 0.835–0.848. Raw (untrained) q·k finds the region no better than chance
+  (AUROC 0.54), so the selector must be trained. InfoVQA (partial, n = 143) shows the same
+  pattern. Upper bound only: the oracle knows where the answer is.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
