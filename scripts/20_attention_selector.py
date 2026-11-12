@@ -7,7 +7,9 @@ AFTER the question; then Gemma answers. Attention is causal, so in deployment th
 streaming pass; here it is run as separate passes, which gives the same outputs.
 
 Phase 1 (calibration): on the first half of the DocVQA located questions, measure for every LLM
-layer how well row attention matches the oracle rows (AUROC), and choose the layer set.
+layer how well row attention matches the oracle rows (AUROC), raw and relative to the attention
+of the token right after the image (a free, streaming-valid version of ViCrop's relative
+attention, arXiv 2502.17422), and choose the kind and the layer set.
 Phase 2: on all located questions, run these settings (non-thinking, greedy, same prompt/ANLS):
   coarse               blurry page only (= stock-140)
   before_row_oracle    blurry page + sharp oracle band, band BEFORE the question (G1's sparse_append_row)
@@ -103,11 +105,17 @@ def row_attention(b1, b_after, C, w, h):
     att = out.attentions
     assert att is not None and att[0].shape[-1] == ids.numel(), "LLM attentions not returned"
     res = []
-    for p in (q_end, gen):
+    for p in (q_end, gen, e):  # e = first token after the image: it has seen the page, not the question
         a = torch.stack([x[0, :, p, s:e].float().mean(0) for x in att])          # [L, w*h]
         r = a.reshape(len(att), h, w).sum(-1)
         res.append((r / r.sum(-1, keepdim=True).clamp_min(1e-9)).cpu())
-    return res[0], res[1], ti, q_end
+    # relative attention (after ViCrop, arXiv 2502.17422, which divides by the attention under a
+    # generic instruction to remove question-independent "register" attention). Here the reference
+    # is the attention of the token right after the image, in the same pass, so it costs nothing
+    # and stays valid in a streaming pass.
+    rel = res[0] / res[2].clamp_min(1e-6)
+    rel = rel / rel.sum(-1, keepdim=True).clamp_min(1e-9)
+    return {"raw": res[0], "rel": rel, "gen": res[1]}, ti, q_end
 
 
 def select_score(q_rows, layers):
@@ -145,29 +153,34 @@ def prepare(ex, loc):
 
 # ---------------- phase 1: choose the attention layers on the calibration half ----------------
 t0 = time.time()
-calib_rows = []  # (q_end [L, h], oracle [h])
+calib_rows = []  # ({"raw", "rel", "gen": [L, h]}, oracle [h])
 for j, ex, loc in stream("DocVQA", {i: locs["DocVQA"][i] for i in CALIB}) if CALIB else []:
     pr = prepare(ex, loc)
     if pr is None: continue
     img, q, b1, hi, w, h, C, oracle, b_after = pr
-    q_rows, g_rows, _, _ = row_attention(b1, b_after, C, w, h)
-    calib_rows.append((q_rows, g_rows, oracle))
-L = calib_rows[0][0].shape[0]
+    att, _, _ = row_attention(b1, b_after, C, w, h)
+    calib_rows.append((att, oracle))
+L = calib_rows[0][0]["raw"].shape[0]
 mean = lambda x: sum(x) / max(len(x), 1)
-per_layer_q = [mean([a for a in (auroc(qr[l], o) for qr, _, o in calib_rows) if a is not None]) for l in range(L)]
-per_layer_g = [mean([a for a in (auroc(gr[l], o) for _, gr, o in calib_rows) if a is not None]) for l in range(L)]
-order = sorted(range(L), key=lambda l: -per_layer_q[l])
-cands = {"best1": order[:1], "best3": order[:3], "best5": order[:5], "all": list(range(L))}
-cand_auc = {k: mean([a for a in (auroc(select_score(qr, v), o) for qr, _, o in calib_rows) if a is not None])
-            for k, v in cands.items()}
+per_layer = {kind: [mean([a for a in (auroc(att[kind][l], o) for att, o in calib_rows) if a is not None])
+                    for l in range(L)] for kind in ("raw", "rel", "gen")}
+cands, cand_auc = {}, {}
+for kind in ("raw", "rel"):  # both are streaming-valid; "gen" is reported only
+    order = sorted(range(L), key=lambda l: -per_layer[kind][l])
+    for name, layers in (("best1", order[:1]), ("best3", order[:3]), ("best5", order[:5]), ("all", list(range(L)))):
+        cands[f"{kind}:{name}"] = (kind, layers)
+        cand_auc[f"{kind}:{name}"] = mean([a for a in (auroc(select_score(att[kind], layers), o)
+                                                         for att, o in calib_rows) if a is not None])
 choice = max(cand_auc, key=cand_auc.get)
-LAYERS = cands[choice]
-json.dump({"n_calib": len(calib_rows), "n_layers": L, "per_layer_auroc_q_end": per_layer_q,
-           "per_layer_auroc_gen": per_layer_g, "candidates": cands, "candidate_auroc": cand_auc,
-           "chosen": choice, "chosen_layers": LAYERS}, open(os.path.join(args.out, "calib.json"), "w"), indent=1)
-print(f"[calibration] {len(calib_rows)} questions, {L} LLM layers, {time.time() - t0:.0f}s. Row AUROC at the "
-      f"last question token: best layers {[(l, round(per_layer_q[l], 3)) for l in order[:5]]}; "
-      f"candidates {({k: round(v, 3) for k, v in cand_auc.items()})}; chosen: {choice} {LAYERS}", flush=True)
+KIND, LAYERS = cands[choice]
+json.dump({"n_calib": len(calib_rows), "n_layers": L, "per_layer_auroc_q_end": per_layer["raw"],
+           "per_layer_auroc_rel": per_layer["rel"], "per_layer_auroc_gen": per_layer["gen"],
+           "candidates": {k: {"kind": v[0], "layers": v[1]} for k, v in cands.items()},
+           "candidate_auroc": cand_auc, "chosen": choice, "chosen_kind": KIND, "chosen_layers": LAYERS},
+          open(os.path.join(args.out, "calib.json"), "w"), indent=1)
+print(f"[calibration] {len(calib_rows)} questions, {L} LLM layers, {time.time() - t0:.0f}s. Row AUROC by "
+      f"candidate (raw = attention at the last question token, rel = divided by pre-question attention): "
+      f"{({k: round(v, 3) for k, v in cand_auc.items()})}; chosen: {choice} {LAYERS}", flush=True)
 
 # ---------------- phase 2: end to end ----------------
 pred_path, meta_path = os.path.join(args.out, "preds.jsonl"), os.path.join(args.out, "meta.jsonl")
@@ -186,8 +199,8 @@ for ds in ["DocVQA", "InfographicVQA"]:
             n_skip += 1; continue
         img, q, b1, hi, w, h, C, oracle, b_after = pr
         split = "calib" if (ds == "DocVQA" and j in CALIB) else "test"
-        q_rows, g_rows, ti1, q_end = row_attention(b1, b_after, C, w, h)
-        score = select_score(q_rows, LAYERS)
+        att, ti1, q_end = row_attention(b1, b_after, C, w, h)
+        score = select_score(att[KIND], LAYERS)
         b_before = batch(proc, q, [img, img], ("image", "image", "text"))
         n_lo = int((b1["image_position_ids"][0] != -1).all(-1).sum())
 
@@ -246,8 +259,11 @@ for ds in ["DocVQA", "InfographicVQA"]:
         fmeta.write(json.dumps({"ds": ds, "qid": qid, "split": split, "w": w, "h": h, "oracle_rows": sel["oracle"],
                                 "sel": {k: v for k, v in sel.items() if k != "oracle"},
                                 "auroc_chosen": auroc(score, oracle),
-                                "auroc_q_end_per_layer": [auroc(q_rows[l], oracle) for l in range(L)],
-                                "auroc_gen_per_layer": [auroc(g_rows[l], oracle) for l in range(L)],
+                                "auroc_q_end_per_layer": [auroc(att["raw"][l], oracle) for l in range(L)],
+                                "auroc_rel_per_layer": [auroc(att["rel"][l], oracle) for l in range(L)],
+                                "auroc_gen_per_layer": [auroc(att["gen"][l], oracle) for l in range(L)],
+                                "auroc_raw_all": auroc(att["raw"].mean(0), oracle),
+                                "auroc_rel_all": auroc(att["rel"].mean(0), oracle),
                                 "recall_topK": len(set(sel["topK"]) & set(sel["oracle"])) / max(K, 1),
                                 "band3_overlap": len(set(sel["band3"]) & set(sel["oracle"])) / max(min(3, K), 1),
                                 "random_band3_overlap": len(set(sel["random_band3"]) & set(sel["oracle"])) / max(min(3, K), 1)}) + "\n")

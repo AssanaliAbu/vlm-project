@@ -183,3 +183,41 @@ https://aclanthology.org/2026.alvr-main.24/, question-guided patch selection), Q
 from the model's attention; from memory, not verified), AwaRes and ERGO (fine-tuned policies),
 "Token-Efficient VLM ... Dynamic Region Proposal" (ICCV 2025, not read). A search that finds
 nothing is not proof that nothing exists.
+
+## 10. ViCrop: "MLLMs Know Where to Look" (arXiv 2502.17422v1, ICLR 2025)
+Read 2026-11-12 from the PDF the user supplied (main paper in full; appendix headings only).
+Code: https://github.com/saccharomycetes/mllms_know (not inspected).
+
+- **Findings:** accuracy drops with the size of the answer region (TextVQA small / medium /
+  large boxes: LLaVA-1.5 39.4 / 47.7 / 50.7); giving the model a crop around the ground-truth
+  box in addition to the image fixes much of it (LLaVA-1.5 small boxes 39.4 → 70.0), shown as a
+  causal intervention. The attention inside the LLM is concentrated on the answer's box in most
+  layers, "even when they provide the wrong answer": the limit is perception, not localization.
+- **Method (training-free):** an importance map from the model's own internals, a sliding-window
+  box, a crop from the original image resized to the model's input size, and its tokens
+  *concatenated* to the original image tokens. Three maps: `rel-att` (attention of the starting
+  answer token to image tokens, divided by the same attention under the generic instruction
+  "Write a general description of the image." to remove question-independent "register"
+  attention; one target layer chosen on a small held-out TextVQA set, LLaVA-1.5 layer 14 of
+  32; averaging all layers works about as well), `grad-att`, `pure-grad`.
+- **Scale and compute:** LLaVA-1.5 and InstructBLIP (Vicuna-7B), fixed 336 / 224 px inputs;
+  TextVQA, V*, POPE, DocVQA, AOKVQA, GQA, VQAv2; an RTX A6000. No training. Within our reach.
+- **Results (LLaVA-1.5, no cropping → rel-att):** TextVQA 47.8 → 55.2, V* 42.4 → 62.3, POPE
+  85.3 → 87.3, DocVQA 16.0 → 19.6; general sets unchanged or slightly up (AOKVQA 59.0 → 60.7,
+  GQA 60.5 → 61.0, VQAv2 75.6 → 76.5). Overhead 1–2 s on the GPU per question; it adds tokens.
+- **Limitations and future work (their words):** "the proposed ViCrop can only focus on one
+  region in the image. We leave extending ViCrop to focus on multiple regions simultaneously for
+  future work"; "Another limitation of the proposed methods is their time overhead and the
+  addition of visual tokens"; "Matryoshka Query Transformer (MQT) ... enables MLLMs to have
+  varying visual context size during inference ... which can further reduce our computational
+  cost through rescaling the cropped image. We leave these inference cost optimizations to
+  future works."; questions about relations and counting are not helped.
+- **What this means for us:** the mechanism of G2 (the model's own attention picks the region,
+  layer chosen on a held-out set, no training) is ViCrop's and must be credited to it. What
+  remains ours is the efficiency direction they list as future work: start from the cheapest
+  native budget of a model trained at several budgets, read the attention at the last question
+  token in the same pass (no extra passes; ViCrop needs the answer token plus a second prompt),
+  encode only the attended rows (position-indexed ViT) and append them, so cost goes *down*
+  relative to full resolution instead of up; several rows rather than one box; an edge-size
+  model; document benchmarks where their base models score 16–20. Their Table 2 is evidence
+  that attention-guided detail does not hurt general benchmarks and helps V*, TextVQA and POPE.

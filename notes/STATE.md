@@ -353,7 +353,9 @@ Unknowns: whether attention on the *blurry* page lands on the answer rows (test:
 top-K row recall against the 486 OCR-located answers, per layer); whether sharp tokens placed
 after the question are read as well as before it; which layers to trust (choose on half of
 the data, test on the other half). Prior work to read first: ViCrop / "MLLMs know where to
-look" (training-free attention-guided crops; from memory), HiDe (arXiv 2510.00054). If
+look" (ICLR 2025, read in full on 2026-11-12: `notes/related_work.md` section 10; it is the
+same mechanism used to ADD tokens and time for accuracy, and it names cost reduction with
+variable token budgets as future work), HiDe (arXiv 2510.00054). If
 attention localizes only moderately, a few hundred trained weights over the per-layer
 attention maps would still be far simpler than the q·k selector of the G3 plan. Cost of the
 test: about $1 (one pass with attention outputs on 486 questions plus the end-to-end runs).

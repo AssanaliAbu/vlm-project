@@ -47,12 +47,14 @@ calib = json.load(open(os.path.join(args.dir, "calib.json")))
 
 L = calib["n_layers"]
 lines = ["Attention-selector test: located subset only; the oracle rows are the answer's rows +/- 1.", "",
-         f"Calibration (first half of DocVQA, n={calib['n_calib']}): row AUROC at the last question token, "
-         f"candidates {({k: round(v, 3) for k, v in calib['candidate_auroc'].items()})}; chosen: {calib['chosen']} "
+         f"Calibration (first half of DocVQA, n={calib['n_calib']}): row AUROC by candidate "
+         f"(raw = attention at the last question token; rel = divided by the pre-question attention): "
+         f"{({k: round(v, 3) for k, v in calib['candidate_auroc'].items()})}; chosen: {calib['chosen']} "
          f"= layers {calib['chosen_layers']} of {L}.", ""]
 top = sorted(range(L), key=lambda l: -calib["per_layer_auroc_q_end"][l])[:8]
-lines.append("Best layers on calibration (layer: AUROC at last question token / at last prompt token): "
-             + ", ".join(f"{l}: {calib['per_layer_auroc_q_end'][l]:.3f} / {calib['per_layer_auroc_gen'][l]:.3f}" for l in top))
+lines.append("Best layers on calibration (layer: raw / relative / at last prompt token): "
+             + ", ".join(f"{l}: {calib['per_layer_auroc_q_end'][l]:.3f} / {calib['per_layer_auroc_rel'][l]:.3f} / "
+                         f"{calib['per_layer_auroc_gen'][l]:.3f}" for l in top))
 lines.append("")
 
 groups = [("DocVQA", "test"), ("InfographicVQA", "test"), ("pooled", "test"), ("DocVQA", "calib")]
@@ -89,11 +91,13 @@ for ds, split in groups:
 # per-layer AUROC on the test split, both read-out positions
 tm = [m for m in meta.values() if m["split"] == "test"]
 if tm:
-    lines.append("Per-layer row AUROC on the test split (layer: last question token / last prompt token):")
+    for k, name in (("auroc_raw_all", "raw, mean of all layers"), ("auroc_rel_all", "relative, mean of all layers")):
+        v = [m[k] for m in tm if m.get(k) is not None]
+        lines.append(f"Test split, row AUROC, {name}: {mean(v):.3f}")
+    lines.append("Per-layer row AUROC on the test split (layer: raw at last question token / relative / last prompt token):")
     for l in range(L):
-        q = [m["auroc_q_end_per_layer"][l] for m in tm if m["auroc_q_end_per_layer"][l] is not None]
-        g = [m["auroc_gen_per_layer"][l] for m in tm if m["auroc_gen_per_layer"][l] is not None]
-        lines.append(f"- {l:2d}: {mean(q):.3f} / {mean(g):.3f}")
+        col = lambda key: mean([m[key][l] for m in tm if m[key][l] is not None])
+        lines.append(f"- {l:2d}: {col('auroc_q_end_per_layer'):.3f} / {col('auroc_rel_per_layer'):.3f} / {col('auroc_gen_per_layer'):.3f}")
 out = "\n".join(lines)
 open(os.path.join(args.dir, "summary.md"), "w").write(out + "\n")
 print(out)
