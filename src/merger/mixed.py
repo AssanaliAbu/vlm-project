@@ -201,7 +201,9 @@ def row_attention(model, inj, b1, b_after, C, w, h, img_tok):
         res.append((r / r.sum(-1, keepdim=True).clamp_min(1e-9)).cpu())
     rel = res[0] / res[2].clamp_min(1e-6)
     rel = rel / rel.sum(-1, keepdim=True).clamp_min(1e-9)
-    return {"raw": res[0], "rel": rel, "gen": res[1]}, ti, q_end
+    relgen = res[1] / res[2].clamp_min(1e-6)
+    relgen = relgen / relgen.sum(-1, keepdim=True).clamp_min(1e-9)
+    return {"raw": res[0], "rel": rel, "gen": res[1], "relgen": relgen, "pre": res[2]}, ti, q_end
 
 
 def select_rows(score, how):
