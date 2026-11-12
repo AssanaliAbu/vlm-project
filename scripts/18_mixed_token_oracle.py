@@ -273,12 +273,20 @@ for ds in ["DocVQA", "InfographicVQA"]:
             ok1 = stock == answer(with_spans(b1, [w * h]), b1, [C])
             tb = with_spans(b1, [4 * w * h])
             ok2 = answer(tb, hi) == answer(tb, b1, [Fine])
+            # sparse encoding of ALL patches must equal the full pass. Checked in fp32 (bf16 rounding
+            # differs with sequence layout, so the bf16 numbers are printed for information only).
             allf = [(fy, fx) for fy in range(2 * h) for fx in range(2 * w)]
-            sp = encode_sparse(hi["pixel_values"], hi["image_position_ids"], allf, 6 * w).float()
-            rel = float(((sp - Fine.float()).norm(dim=-1) / Fine.float().norm(dim=-1)).max())
+            relv = lambda a, b: (a.float() - b.float()).norm(dim=-1) / b.float().norm(dim=-1)
+            rb = relv(encode_sparse(hi["pixel_values"], hi["image_position_ids"], allf, 6 * w), Fine)
+            vt.float()
+            r32 = relv(encode_sparse(hi["pixel_values"], hi["image_position_ids"], allf, 6 * w),
+                       encode(hi["pixel_values"], hi["image_position_ids"]))
+            vt.to(torch.bfloat16)
+            rel = float(r32.max())
             print(f"[self-test {n_tested}] injected coarse == stock-140: {ok1} | injected fine_all == stock "
-                  f"high-res path: {ok2} | sparse(all patches) vs full pass, max rel L2: {rel:.2e}", flush=True)
-            if not (ok1 and ok2 and rel < 5e-2):
+                  f"high-res path: {ok2} | sparse(all patches) vs full pass, rel L2: fp32 max {rel:.2e}; "
+                  f"bf16 max {float(rb.max()):.2e}, median {float(rb.median()):.2e}", flush=True)
+            if not (ok1 and ok2 and rel < 1e-3):
                 print("SELF-TEST FAILED", flush=True); os._exit(1)
             n_tested += 1
 
