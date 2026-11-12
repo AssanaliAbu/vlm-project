@@ -1,0 +1,123 @@
+# Related work: what the closest papers did, what they cost, what they left open
+
+Read on 2026-11-12 from the arXiv HTML full texts by sub-agents (figures not read). Quotes are
+the papers' own words. "Not stated" means the paper does not say. Anything not listed here is
+not verified; see `notes/STATE.md` section 3 for the wider list.
+
+## 1. VTC-Bench: "Are We Using the Right Benchmark" (arXiv 2510.07143v2, ACL 2026)
+https://arxiv.org/html/2510.07143v2
+
+- **Claim:** plain image downsampling often beats token compression methods on common benchmarks.
+- **Compute:** evaluation only, "all the experiments are conducted based on one A800 GPU". No training.
+- **Scale:** Qwen2-VL-7B and LLaVA-OV-7B. Benchmarks: GQA, MMBench (EN/CN), MME, POPE, MMStar,
+  OCRBench, ChartQA. Methods: FastV, VisionZip, PruMerge+, DART, at 75% to 99% compression.
+  DocVQA and InfoVQA are not evaluated. No learned (trained) compression method is studied.
+- **Downsampling baseline:** bicubic resize before the model, token count matched by ratio.
+- **Latency:** none in v2 (v1 had one figure). The vision encoder's cost is not accounted for.
+- **Their explanation:** benchmark simplicity ("a substantial portion of samples ... can be
+  correctly answered using only low-resolution global information"). No mechanism is given.
+- **Limitations (their words):** "Dependence on a Single Base Model: The construction of the
+  sample filtering mechanism is entirely dependent on Qwen2-VL."; "Single Criterion for
+  Filtering"; "Limited Coverage of Methods".
+- **Future work (their words):** "this framework will be extended to more base models that
+  have great dynamic resolution support."
+- **Open for us:** a model trained at several native budgets (Gemma 4); document benchmarks;
+  real latency with the encoder's share; learned compressors (our arms B, P); a mechanism for
+  why averaging features loses to downscaling (our F1, F2, F5).
+
+## 2. CARES: Context-Aware Resolution Selector (arXiv 2510.19496v3, ACL 2026)
+https://arxiv.org/html/2510.19496v3
+
+- **Method:** a selector in front of any VLM picks the lowest sufficient input resolution from
+  {384, 768, 1024} (continuous variant interpolates).
+- **Compute:** GPUs and time not stated. Trains only a classifier head on a frozen, truncated
+  SmolVLM-500M ("approximately 350M parameters"). 80K training samples (20K each from TextVQA,
+  ChartQA, DocVQA, LLaVA-Multi), 6 epochs, batch 32. Labels need 3 target-VLM passes per sample
+  (Granite-Vision), scored with ANLS, thresholds τ = 0.85, δ = 0.1.
+- **Scale:** targets Granite-Vision 3.3-2B, InternVL3-8B, Qwen2.5-VL-72B, GPT-4o; 9 benchmarks
+  incl. DocVQA, InfoVQA, ChartQA, OCRBench.
+- **Latency:** TTFT on an H100, 100 DocVQA examples (e.g. Granite 2B: native 228.6 ms, CARES
+  108.9 ms). Whether the 350M selector's own cost is included in the savings: not stated.
+- **Limitations (their words):** "CARES depends on a frozen proxy VLM for low-resolution
+  features"; "domains requiring extremely fine cues (e.g., dense OCR, medical imagery) may be
+  under-allocated"; "We evaluate single-image, single-turn inputs only"; "We do not study ...
+  detailed cost–latency trade-offs across hardware."
+- **Future work (their words):** "multi-image, video, streaming, and joint resolution–tiling
+  selection are left to future work".
+- **Not in the paper:** an image-only vs question-aware ablation; any Gemma, edge or
+  budget-trained model; a clear cross-domain test ("CARES was trained on document data").
+- **Open for us:** no proxy model (reuse the target's own cheapest vision pass); end-to-end
+  latency including the router; dense OCR as the main test; image-only (CNN) vs question-aware
+  (Transformer) routers; an edge model with native budgets; train on one dataset, test on others.
+
+## 3. PixelPrune (arXiv 2604.00886v1, OPPO)
+https://arxiv.org/html/2604.00886
+
+- **Method:** before the ViT, drop 32×32 px blocks that are exactly predictable from their
+  left/upper/upper-left neighbours (τ = 0 is lossless). Kept tokens keep their original 2D
+  coordinates. Image-only: the question is never used.
+- **Compute:** training-free for documents. Optional distillation and from-scratch runs use
+  32 NVIDIA H20 GPUs (not needed for the main result).
+- **Scale:** Qwen3-VL 2B/4B/8B (NaViT-style encoder), 7 document benchmarks incl. DocVQA,
+  InfoVQA, ChartQA, OCRBench; GUI and general benchmarks.
+- **Latency:** measured (TTFT up to 3.0× faster on long documents, 4.2× on a GUI set), H20 GPUs.
+  23–50% fewer tokens on documents at full accuracy.
+- **Limitations (their words; no dedicated section):** "training-free pruning leaves a gap on
+  grounding tasks"; "ChartQA is the most sensitive to τ ... fine-tuning with PixelPrune may be
+  needed for such tasks under aggressive pruning."
+- **Not in the paper:** Gemma, any edge model, question-aware selection, combination with
+  resolution selection. Code: https://github.com/OPPO-Mente-Lab/PixelPrune (not inspected).
+- **Open for us:** port the training-free idea to Gemma's position-indexed ViT as a second,
+  complementary lever (route the budget, then drop blank blocks); question-aware variant.
+
+## 4. VisionThink (arXiv 2507.13348v1)
+https://arxiv.org/html/2507.13348
+
+- **Method:** the model starts from a 1/4-resolution image and emits a tool call to request
+  the 2× image; trained with reinforcement learning (GRPO) and an LLM judge.
+- **Compute:** fine-tunes Qwen2.5-VL-7B with RL (batch 512, 16 sampled responses per prompt,
+  20K to 130K samples). GPUs not stated. Out of reach for this project.
+- **Limitations (their words):** "we focus on the setting of 2x resolution upscaling and at
+  most two turns of conversations"; on ChartQA "the total number of image tokens used by
+  VisionThink exceeds that of the baseline".
+- **Future work (their words):** "incorporating more visual tools such as cropping";
+  flexible resolution upscaling.
+- **Not in the paper:** small or edge models, frozen models, native token budgets.
+
+## 5. AwaRes: "Look Where It Matters" (arXiv 2603.16932v2)
+https://arxiv.org/html/2603.16932 (appendix after A.3 read only via summary)
+
+- **Method:** a policy answers from a low-res view or requests high-res crops from a fixed set
+  of 10 regions; two prefill passes when it escalates (KV cache reused).
+- **Compute:** LoRA (rank 8) on Qwen2.5-VL-7B, supervised then GRPO, about 50K samples. Labels
+  come from a LLaMA-3.3-70B judge and a Qwen3-VL-235B grounder. Out of reach for this project.
+- **Results (their Table 1, average of 6 benchmarks):** AwaRes 80.30 at 36% of tokens; full
+  resolution 80.46; low resolution 73.39 at 25%; VisionThink 79.23 at 61%.
+- **Limitations (their words):** "We evaluate a single VLM (Qwen2.5-VL-7B) and latency numbers
+  are measured on a single NVIDIA H100-80GB GPU"; "fixed, discrete crop set"; label noise from
+  the judge and grounder, not validated against humans.
+- **Future work (their words):** "Extending the interface to continuous bounding boxes".
+
+## 6. Not read
+- Dyna-ViT (CVPR 2026 Findings): the CVF PDF returned HTTP 403. Known only from a search
+  summary (parameter-free pre-encoder pruning by L2 norm or Sobel magnitude). Do not cite
+  details until read.
+- DocKylin (arXiv 2406.19101), FastVLM, Honeybee, Cambrian-1, LLaVA-HR, Mini-Gemini: not read
+  in this pass.
+
+## 7. What this means for the project
+
+| Their stated gap | What we already have or can do cheaply |
+|---|---|
+| VTC-Bench: one base model; wants "more base models that have great dynamic resolution support" | Gemma 4 E4B, trained at native budgets 70 to 1120 |
+| VTC-Bench: no DocVQA / InfoVQA, no latency, encoder cost ignored | Full-val DocVQA + InfoVQA at three budgets; TTFT with the vision share (F5) |
+| VTC-Bench: only training-free compressors; no mechanism | Trained compressors (arms B, P, hybrid) that also lose; F1/F2 on why |
+| CARES: needs a 350M proxy VLM; its cost is not reported | Router on the target's own cheapest vision pass; end-to-end TTFT |
+| CARES: dense OCR may be under-allocated; no image-only ablation; no edge model | Dense-OCR eval sets; CNN (image-only) vs Transformer (question-aware) routers; E4B |
+| CARES: trained on document data, tested mostly in-domain | Train on one dataset, test on the others |
+| PixelPrune: image-only, no Gemma/edge, not combined with resolution choice | Port the training-free rule to Gemma; route then prune |
+| VisionThink, AwaRes: fine-tune a 7B LLM, two passes, one model, H100 only | Frozen model, tiny head, one up-front decision, edge-size model |
+
+Affordability: VTC-Bench (one GPU, evaluation only), PixelPrune's main result (training-free)
+and a small-scale CARES-style router (frozen features, small head; labels = three budget passes
+per training question) fit the $50 budget. VisionThink and AwaRes do not.

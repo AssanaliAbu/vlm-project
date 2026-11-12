@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 17:00 UTC (hybrid judged dataset adaptation by the user; direction change proposed, waiting for the user's decision)
+**Last updated:** 2026-11-12 18:00 UTC (closest papers read in full; direction change still waiting for the user's decision)
 
 ## 1. Where the project stands, in five lines
 
@@ -111,6 +111,14 @@ Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip
   (https://arxiv.org/html/2603.16932; retrieves high-res crops), an edge-to-server entropy
   cascade (https://arxiv.org/pdf/2512.16349). Not found: a router that needs no extra model and
   reuses the target model's own lowest-budget vision pass, on a budget-trained edge VLM.
+- **Read in full on 2026-11-12: `notes/related_work.md`** (VTC-Bench, CARES, PixelPrune,
+  VisionThink, AwaRes: compute used, limitations and future work in their own words, and the
+  gaps we can fill). Short version: VTC-Bench (one GPU, eval only) asks for "more base models
+  that have great dynamic resolution support", has no DocVQA/InfoVQA, no latency and no learned
+  compressors; CARES names its dependence on a 350M proxy VLM and weak dense-OCR allocation as
+  limitations and has no image-only ablation or edge model; PixelPrune is training-free and
+  image-only, never tried on Gemma; VisionThink and AwaRes fine-tune a 7B LLM (out of reach).
+  Dyna-ViT could not be read (HTTP 403).
 - Nothing found that tests this on Gemma 4 or on a model trained at several token budgets.
 - From memory, **not yet verified against the papers**: Honeybee (C-Abstractor vs D-Abstractor)
   and Cambrian-1 (SVA) compare conv vs attention connectors in full training; Qwen2-VL and
