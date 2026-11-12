@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 19:00 UTC (user finds the budget-router head too small; region-level selection proposed as the larger version; no direction approved yet)
+**Last updated:** 2026-11-12 22:40 UTC (user approved G1; code written, pod being created; no G1 results yet)
 
 ## 1. Where the project stands, in five lines
 
@@ -241,6 +241,17 @@ relevant ones" (drop everything else) is a variant to test against "coarse token
 sharp tokens for relevant regions"; the second keeps page layout and is the safer default.
 Prior art for text-guided selection before the LLM exists (from memory, not verified: TRIM,
 Recoverable Compression, FocusLLaVA; SparseVLM does it inside the LLM).
+
+**G1 in progress (2026-11-12, approved by the user).** Oracle test of adaptive tokenization
+with no training: `scripts/17_ocr_answer_locations.py` (answer locations by OCR),
+`scripts/18_mixed_token_oracle.py` (16 settings per question: coarse, fine_all, and for the
+box and row oracles: inplace, append, only, sparse_append, crop, shifted control, raw q·k),
+`scripts/19_summarize_mixed.py`, pipeline `scripts/run_mixed_oracle.sh`, setup
+`scripts/pod_setup_mixed.sh`. Decision rule in `notes/decisions.md` (2026-11-12). User rules
+added the same day: no computation on the laptop (everything on RunPod); fastest GPU in stock
+if the price is not much higher. On "can we beat AwaRes?": not head-to-head (different,
+fine-tuned 7B model); the fair target is relative: AwaRes keeps 99.8% of full-resolution
+accuracy at 36% of the tokens, which for us means about 0.849 DocVQA ANLS at about 190 tokens.
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
