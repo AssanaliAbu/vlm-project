@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 19:25 UTC (G1 complete on both datasets, passed; pod stopping itself; user wants a simpler mechanism than a trained selector: self-attention selector proposed, not yet approved)
+**Last updated:** 2026-11-12 19:50 UTC (G1 passed and committed; G2 attention-selector test approved by the user, code committed as d8019af, a new pod is being created for it; no G2 results yet)
 
 ## 1. Where the project stands, in five lines
 
@@ -339,7 +339,9 @@ metrics must follow each benchmark's own scoring (lmms-eval) for any comparison 
 numbers.
 
 **Simpler mechanism proposed 2026-11-12 (user: "there has to be a simpler, elegant and natural
-solution to use only relevant tokens"); NOT approved, NOT tested.** Use no trained selector:
+solution to use only relevant tokens"); approved by the user ("go") and being tested as G2:
+`scripts/20_attention_selector.py`, `21_summarize_attention.py`, `run_attention.sh`, decision rule
+in `notes/decisions.md`.** Use no trained selector:
 let Gemma's own attention choose. (1) Gemma reads the blurry page and the question, as it does
 anyway. (2) At the last question token, read how much attention each row of the blurry page
 gets inside the LLM (these are the model's own trained q·k scores between text and image; the
@@ -375,7 +377,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | RUNNING since 2026-11-12 17:07 UTC for the G1 oracle test | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
+| `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | EXITED 2026-11-12 19:24 UTC after G1 (stopped itself; restart failed a minute later, host GPU taken). Results committed in `7385fbc`; nothing else of value on its disk | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
 Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to
