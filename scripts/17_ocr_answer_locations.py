@@ -13,8 +13,9 @@ Usage (from the repo root, in an env with rapidocr-onnxruntime, datasets, pillow
     python scripts/17_ocr_answer_locations.py --n_scan 400 --n_keep 250 \
         --out outputs/answer_locs/val_locs.jsonl
 """
-import argparse, hashlib, json, os, re, time
+import argparse, hashlib, json, os, re, tempfile, time
 import numpy as np
+import rapidocr_onnxruntime
 from datasets import load_dataset
 from rapidocr_onnxruntime import RapidOCR
 
@@ -23,10 +24,19 @@ ap.add_argument("--n_scan", type=int, default=400, help="max questions to scan p
 ap.add_argument("--n_keep", type=int, default=250, help="stop after this many located questions per dataset")
 ap.add_argument("--max_side", type=int, default=3000, help="downscale the page for OCR if its longest side exceeds this")
 ap.add_argument("--out", default="outputs/answer_locs/val_locs.jsonl")
+ap.add_argument("--threads", type=int, default=8,
+                help="onnxruntime threads. The library default (-1 = all visible cores) is far too many "
+                     "in a container whose CPU quota is smaller than the host (128 cores seen, 15 allowed "
+                     "on the RunPod L40S pod: about 60 s per page instead of 3-5 s)")
 args = ap.parse_args()
 os.makedirs(os.path.dirname(args.out), exist_ok=True)
 
-ocr = RapidOCR()
+# RapidOCR reads its thread counts from config.yaml anchors; write a copy with fixed counts
+_cfg = open(os.path.join(os.path.dirname(rapidocr_onnxruntime.__file__), "config.yaml")).read()
+assert "&intra_nums -1" in _cfg and "&inter_nums -1" in _cfg, "unexpected RapidOCR config layout"
+_cfg = _cfg.replace("&intra_nums -1", f"&intra_nums {args.threads}").replace("&inter_nums -1", "&inter_nums 1")
+_tmp = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False); _tmp.write(_cfg); _tmp.close()
+ocr = RapidOCR(config_path=_tmp.name)
 tight = lambda s: re.sub(r"[^0-9a-z]", "", s.lower())
 
 

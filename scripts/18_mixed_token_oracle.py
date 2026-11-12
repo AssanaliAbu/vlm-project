@@ -235,6 +235,8 @@ def inplace_tokens(m, C, Fine, w):
     return torch.cat(out)
 
 
+ALL_SETTINGS = ["coarse", "fine_all"] + [f"{p}_{o}" for o in ("box", "row") for p in
+                                         ("inplace", "append", "only", "sparse_append", "crop", "append_shift", "append_qk")]
 locs = {}
 for r in map(json.loads, open(args.locs)):
     locs.setdefault(r["ds"], {})[r["idx"]] = r
@@ -256,6 +258,8 @@ for ds in ["DocVQA", "InfographicVQA"]:
         loc = want[j]
         qid, question, golds = str(ex["questionId"]), ex["question"], list(ex["answers"])
         assert qid == loc["qid"], f"stream order changed: {qid} != {loc['qid']}"
+        if all((ds, qid, st) in done for st in ALL_SETTINGS):  # finished in an earlier pass
+            continue
         img = ex["image"].convert("RGB")
         b1 = batch(question, [img])                    # stock-140 input, one image
         hi = proc.image_processor(images=[img], max_soft_tokens=140, pooling_kernel_size=6, return_tensors="pt").to(dev)
