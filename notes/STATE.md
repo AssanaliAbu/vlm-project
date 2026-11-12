@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 22:40 UTC (user approved G1; code written, pod being created; no G1 results yet)
+**Last updated:** 2026-11-12 17:15 UTC (G1 pod set up, smoke test starting; no G1 results yet). Note: "Last updated" times written earlier on 2026-11-12 between 17:00 and 22:40 were laptop local time (UTC+5) mislabelled as UTC.
 
 ## 1. Where the project stands, in five lines
 
@@ -285,7 +285,8 @@ latency against Gemma's own budgets.
 
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
-| `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | EXITED since 2026-11-06; cannot restart (host GPUs taken) | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
+| `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
+| `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | RUNNING since 2026-11-12 17:07 UTC for the G1 oracle test | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/`, results in `/workspace/results/mixed_oracle/`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
 Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to

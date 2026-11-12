@@ -7,6 +7,7 @@ Rates come from the RunPod catalog read at the time each resource was created.
 | Date | Pod id | GPU / cloud / DC | Rate | Purpose | Status |
 |---|---|---|---|---|---|
 | 2026-11-05 | 788aei08o78hc5 (`vlm-gemma4-dev`) | RTX A5000 24 GB / Secure / CA-MTL-1 | $0.27/hr GPU + 50 GB persistent volume disk | Dev box: env setup, milestone-1 internals, Arm A smoke test, Arm B/P pilots + B re-run (E4B doesn't fit the local 6 GB GPU) | **stopped 2026-11-06 ~18:29 UTC** (from inside via `runpodctl stop pod`; volume disk kept, bills at the stopped rate) |
+| 2026-11-12 | sl1cuffq015q1g (`vlm-gemma4-g1`) | L40S 48 GB / Secure / EUR-IS-2 | $1.09/hr GPU + 40 GB persistent volume disk | G1 mixed-token oracle test (fastest type in stock under the $1.30/hr cap) | running since 17:07 UTC; pipeline stops it on exit |
 | 2026-11-10 | 9yaespnw20v7jv (`vlm-gemma4-pilot`) | A40 48 GB / Secure / EU-SE-1 | $0.59/hr GPU + 50 GB persistent volume disk | Hybrid pilot (step-0, latency, arms H and Bwide). Replaces the A5000 pod, which could not restart | running since 03:53 UTC; pipeline stops it on exit |
 
 ## Spend estimates
@@ -24,3 +25,4 @@ Rates come from the RunPod catalog read at the time each resource was created.
 - 2026-11-10: A5000 unavailable → pilot moved to an A40 at $0.59/hr; revised estimate ~4.5 h incl. setup ≈ **$2.70** (user approved). First setup attempt failed at unpacking (tar ownership), ~2 min lost. The stopped A5000 pod's 50 GB disk still bills at the stopped rate until deleted.
 - 2026-11-10 04:26 UTC: hybrid pilot pipeline launched (commit `199cebb`). Smoke test measured 1.55 train samples/s and 0.70 s per eval question on the A40 → 2×43 min training + 2×95 min eval + 20 min ≈ **4.9 h ≈ $2.90**, plus ~35 min of setup and smoke before launch (≈ $0.35). Under the $5 ask-first line.
 - 2026-11-12: **G1 mixed-token oracle test estimate.** About 450–500 located questions × 16 generations plus 2 full ViT passes each; on an A40 about 45 min, less on a faster card; OCR on pod CPUs about 15 min; setup and smoke test about 20 min. **About 1.3–1.5 h at ≤ $1.30/hr ≈ $1.50–2.00.** Under the $5 ask-first line; the user approved the run. The pipeline stops the pod on exit (10 min grace for copying results).
+- 2026-11-12: pod `788aei08o78hc5` (A5000) no longer appears in the pod list; `9yaespnw20v7jv` (A40) is still EXITED and its 50 GB disk still bills at the stopped rate.
