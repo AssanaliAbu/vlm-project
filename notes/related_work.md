@@ -170,3 +170,16 @@ per training question) fit the $50 budget. VisionThink and AwaRes do not.
 - **Consequence:** the project's novelty has to be claimed for the research questions and
   findings on this model class (which is what the course criteria ask for), not for the
   mechanism.
+
+## 9. Region-level selection for a frozen VLM (search only, 2026-11-12; nothing read in full)
+
+Query: a small question-aware selector that picks which regions to encode at high resolution,
+from low-resolution features, before the LLM runs, trained from the VLM's own attention, with
+the VLM frozen. No paper matching all of these was found. Adjacent work to read before
+claiming anything: HiDe (arXiv 2510.00054, attention-based zoom-in), QGSA (ACL ALVR 2026,
+https://aclanthology.org/2026.alvr-main.24/, question-guided patch selection), QA-ViT (CVPR
+2024, question injected into the vision encoder), ReVA (arXiv 2608.28707, Grounding DINO boxes
++ LoRA), MaS-VQA (arXiv 2602.15915), ViCrop / "MLLMs know where to look" (training-free crops
+from the model's attention; from memory, not verified), AwaRes and ERGO (fine-tuned policies),
+"Token-Efficient VLM ... Dynamic Region Proposal" (ICCV 2025, not read). A search that finds
+nothing is not proof that nothing exists.

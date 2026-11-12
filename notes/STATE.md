@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 18:00 UTC (closest papers read in full; direction change still waiting for the user's decision)
+**Last updated:** 2026-11-12 19:00 UTC (user finds the budget-router head too small; region-level selection proposed as the larger version; no direction approved yet)
 
 ## 1. Where the project stands, in five lines
 
@@ -189,6 +189,23 @@ dataset and test on others to rule out dataset adaptation. First test (about $1â
 4K training questions at the three budgets, cache Stock-140 features, train routers on the
 laptop, score the accuracy/latency frontier offline. Honest novelty: incremental over CARES
 (differences: no proxy model, native budgets, measured edge latency, frozen model).
+
+**Proposal v2 (2026-11-12, NOT approved): region-level selection instead of a 3-way head.**
+The user's objection to the router: "too small, just training the classification head".
+Larger version with the router as a special case: Gemma looks at the whole page at budget 140,
+a trained selector (image-only CNN vs question-aware Transformer) predicts which regions matter
+for the question, and only those regions are encoded at high resolution. Training signal
+without human labels: where Gemma's own Stock-560 pass attends when answering (self-distillation,
+reusing the teacher machinery), optionally answer locations from OCR. Two ways to feed the
+regions to the frozen model: (a) as a second image (a crop), which Gemma supports natively;
+(b) as a sparse subset of high-res patches with their position ids (needs a check that the
+frozen ViT and pooler tolerate it). Baselines: fixed budgets, whole-image router, random
+regions, edge/entropy saliency (Dyna-ViT style), blank-block removal (PixelPrune style), oracle
+regions. Gates, cheapest first: G1 oracle test (blurry page + sharp crop of the true answer
+region, a few hundred val questions, about $1): does frozen Gemma approach Stock-560 accuracy
+at lower cost? G2: does the Stock-560 pass's attention land on the answer region? G3: train
+selectors. If G1 fails, fall back to the router plus the diagnostic study. Prior-art status:
+`notes/related_work.md` section 9 (crowded area, no exact match found by search).
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
