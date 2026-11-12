@@ -98,12 +98,34 @@ https://arxiv.org/html/2603.16932 (appendix after A.3 read only via summary)
   the judge and grounder, not validated against humans.
 - **Future work (their words):** "Extending the interface to continuous bounding boxes".
 
-## 6. Not read
-- Dyna-ViT (CVPR 2026 Findings): the CVF PDF returned HTTP 403. Known only from a search
-  summary (parameter-free pre-encoder pruning by L2 norm or Sobel magnitude). Do not cite
-  details until read.
+## 6. Dyna-ViT (CVPR 2026 Findings, Yeungnam University)
+Read 2026-11-12 from the PDF the user supplied (8 pages; supplementary not available).
+
+- **Method:** score each patch with a parameter-free proxy (L2 energy by default; Sobel or
+  entropy in ablations), keep the top K% (K = 70 by default), gather those tokens with their
+  positional embeddings and run an unmodified ViT. Patch embedding is still computed densely.
+- **Compute:** "Single NVIDIA T4". Fine-tunes timm ViT-B/16 (ImageNet-21k pretrained) for
+  5 to 10 epochs with the pruning in place; three seeds. Far below our scale.
+- **Scale:** image classification only: a 5-class PASCAL VOC subset (3,875 training images),
+  CIFAR-100, Tiny-ImageNet, all at 224×224. ImageNet-1k only in the supplementary. No VLM, no
+  documents, no frozen-encoder evaluation in the main paper.
+- **Efficiency:** training time per epoch on the T4 and GFLOPs (K = 70%: about 25% faster).
+- **Limitations (their words):** "(i) Patch embeddings are still computed densely; (ii) K is
+  fixed per dataset rather than adapted per image; (iii) the saliency proxy is task-agnostic;
+  and (iv) dense-prediction benchmarks such as COCO or Cityscapes are not evaluated".
+- **Future work (their words):** "We leave dense-prediction evaluation and broader task
+  generalization to future work."
+- **Our reading (not from the paper):** weak evidence. Its baselines look mis-tuned
+  (DynamicViT at 46.0% on VOC and slower than the dense model on Tiny-ImageNet), and pruning
+  "improving" Tiny-ImageNet by 2.8 points is unusual. The L2-energy proxy would rank blank white
+  page regions as most salient, so it is the wrong proxy for documents; an edge or entropy
+  score, or PixelPrune's exact-match rule, fits documents better.
+- **Open for us:** per-image (and per-question) adaptive keep ratio; a task-aware selector;
+  VLMs and documents. All three are things it lists as limitations.
+
+## 6b. Not read
 - DocKylin (arXiv 2406.19101), FastVLM, Honeybee, Cambrian-1, LLaVA-HR, Mini-Gemini: not read
-  in this pass.
+  in this pass. Verify before citing details.
 
 ## 7. What this means for the project
 
@@ -116,8 +138,9 @@ https://arxiv.org/html/2603.16932 (appendix after A.3 read only via summary)
 | CARES: dense OCR may be under-allocated; no image-only ablation; no edge model | Dense-OCR eval sets; CNN (image-only) vs Transformer (question-aware) routers; E4B |
 | CARES: trained on document data, tested mostly in-domain | Train on one dataset, test on the others |
 | PixelPrune: image-only, no Gemma/edge, not combined with resolution choice | Port the training-free rule to Gemma; route then prune |
+| Dyna-ViT: keep ratio fixed per dataset, task-agnostic proxy, classification only | Per-question budget choice; question-aware router; VLM on documents |
 | VisionThink, AwaRes: fine-tune a 7B LLM, two passes, one model, H100 only | Frozen model, tiny head, one up-front decision, edge-size model |
 
-Affordability: VTC-Bench (one GPU, evaluation only), PixelPrune's main result (training-free)
+Affordability: Dyna-ViT (one T4), VTC-Bench (one GPU, evaluation only), PixelPrune's main result (training-free)
 and a small-scale CARES-style router (frozen features, small head; labels = three budget passes
 per training question) fit the $50 budget. VisionThink and AwaRes do not.

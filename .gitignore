@@ -11,3 +11,6 @@ outputs/**/*.pt
 # python
 __pycache__/
 *.pyc
+
+# third-party paper PDFs kept locally for reading, not redistributed
+notes/*.pdf
