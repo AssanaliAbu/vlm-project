@@ -225,6 +225,23 @@ tokens when it encodes only the selected patches; (c) whether the Stock-560 pass
 is a usable training target. Prior art to check: mixed-resolution / quadtree tokenization for
 ViTs (from memory, not verified), plus `notes/related_work.md` section 9.
 
+**User's suggestion (2026-11-12): use the q·k scores between word embeddings and vision
+embeddings to learn the relevant parts, and maybe pass only those.** Assessment: possible, and
+it is the natural core of the selector (score = (W_q·word)·(W_k·vision token), a learned
+bilinear relevance; about 1–2M params). Three variants to keep apart: (1) raw q·k with no
+training (free baseline; may be weak because input word embeddings and projected image tokens
+are not known to be aligned in Gemma: unverified); (2) q·k read from Gemma's own LLM attention
+layers (FastV / SparseVLM style; needs a partial LLM pass first); (3) learned Q and K
+projections, trained by distillation with a penalty on how many regions are opened (gates
+trained through the frozen LLM, as the merger trainer already does). Two cautions from our own
+results: selecting among the *sharp* image's tokens cannot save more than about 18% of TTFT
+(F5) and is what published text-guided pruning already does; so the scores must be computed on
+the *blurry* tokens and used to decide which regions get encoded sharply. "Pass only the
+relevant ones" (drop everything else) is a variant to test against "coarse tokens everywhere +
+sharp tokens for relevant regions"; the second keeps page layout and is the safer default.
+Prior art for text-guided selection before the LLM exists (from memory, not verified: TRIM,
+Recoverable Compression, FocusLLaVA; SparseVLM does it inside the LLM).
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
