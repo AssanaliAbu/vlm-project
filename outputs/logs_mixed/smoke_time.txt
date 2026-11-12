@@ -1,0 +1,4 @@
+start 2026-11-12T17:14:57Z
+end 2026-11-12T17:15:40Z exit 1 wall_s 43
+peak_gpu_mib 15961
+SMOKE_FINISHED

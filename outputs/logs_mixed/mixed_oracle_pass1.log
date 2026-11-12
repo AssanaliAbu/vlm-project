@@ -1,0 +1,59 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:   3%|▎         | 72/2076 [00:00<00:02, 715.44it/s]Loading weights:   7%|▋         | 144/2076 [00:00<00:04, 425.84it/s]Loading weights:   9%|▉         | 194/2076 [00:00<00:04, 446.17it/s]Loading weights:  12%|█▏        | 243/2076 [00:00<00:03, 459.47it/s]Loading weights:  14%|█▍        | 292/2076 [00:00<00:04, 419.76it/s]Loading weights:  16%|█▌        | 337/2076 [00:00<00:04, 384.22it/s]Loading weights:  18%|█▊        | 383/2076 [00:00<00:04, 402.71it/s]Loading weights:  21%|██        | 426/2076 [00:01<00:04, 409.00it/s]Loading weights:  23%|██▎       | 468/2076 [00:01<00:04, 369.51it/s]Loading weights:  24%|██▍       | 508/2076 [00:01<00:04, 359.64it/s]Loading weights:  27%|██▋       | 560/2076 [00:01<00:03, 391.55it/s]Loading weights:  29%|██▉       | 607/2076 [00:01<00:03, 407.24it/s]Loading weights:  31%|███▏      | 649/2076 [00:01<00:03, 384.33it/s]Loading weights:  33%|███▎      | 690/2076 [00:01<00:03, 383.79it/s]Loading weights:  35%|███▌      | 736/2076 [00:01<00:03, 403.41it/s]Loading weights:  37%|███▋      | 777/2076 [00:16<02:12,  9.78it/s] Loading weights:  38%|███▊      | 779/2076 [00:16<02:11,  9.86it/s]Loading weights:  39%|███▉      | 809/2076 [00:17<01:39, 12.75it/s]Loading weights:  40%|████      | 831/2076 [00:17<01:24, 14.72it/s]Loading weights:  41%|████      | 847/2076 [00:18<01:14, 16.50it/s]Loading weights:  41%|████▏     | 860/2076 [00:18<01:07, 17.89it/s]Loading weights:  42%|████▏     | 870/2076 [00:18<00:59, 20.34it/s]Loading weights:  42%|████▏     | 879/2076 [00:19<00:59, 20.20it/s]Loading weights:  43%|████▎     | 894/2076 [00:19<00:45, 25.93it/s]Loading weights:  43%|████▎     | 901/2076 [00:19<00:46, 25.12it/s]Loading weights:  44%|████▍     | 911/2076 [00:20<00:39, 29.68it/s]Loading weights:  44%|████▍     | 917/2076 [00:20<00:41, 27.97it/s]Loading weights:  45%|████▍     | 928/2076 [00:20<00:33, 34.52it/s]Loading weights:  45%|████▍     | 934/2076 [00:20<00:34, 33.13it/s]Loading weights:  46%|████▌     | 946/2076 [00:20<00:29, 38.41it/s]Loading weights:  46%|████▌     | 956/2076 [00:21<00:23, 46.92it/s]Loading weights:  46%|████▋     | 963/2076 [00:21<00:29, 38.38it/s]Loading weights:  47%|████▋     | 979/2076 [00:21<00:21, 51.05it/s]Loading weights:  47%|████▋     | 986/2076 [00:21<00:25, 42.32it/s]Loading weights:  48%|████▊     | 996/2076 [00:22<00:24, 43.67it/s]Loading weights:  48%|████▊     | 1002/2076 [00:22<00:27, 39.05it/s]Loading weights:  49%|████▉     | 1013/2076 [00:22<00:23, 44.33it/s]Loading weights:  49%|████▉     | 1018/2076 [00:22<00:28, 36.85it/s]Loading weights:  50%|████▉     | 1030/2076 [00:22<00:27, 37.95it/s]Loading weights:  50%|████▉     | 1035/2076 [00:23<00:28, 37.12it/s]Loading weights:  50%|█████     | 1047/2076 [00:23<00:23, 42.91it/s]Loading weights:  51%|█████     | 1052/2076 [00:23<00:28, 35.88it/s]Loading weights:  51%|█████▏    | 1064/2076 [00:23<00:21, 47.03it/s]Loading weights:  52%|█████▏    | 1070/2076 [00:23<00:24, 40.46it/s]Loading weights:  52%|█████▏    | 1081/2076 [00:24<00:20, 47.93it/s]Loading weights:  52%|█████▏    | 1087/2076 [00:24<00:29, 33.94it/s]Loading weights:  53%|█████▎    | 1097/2076 [00:24<00:25, 37.83it/s]Loading weights:  53%|█████▎    | 1102/2076 [00:24<00:28, 34.47it/s]Loading weights:  54%|█████▎    | 1115/2076 [00:25<00:21, 43.89it/s]Loading weights:  54%|█████▍    | 1120/2076 [00:25<00:25, 38.23it/s]Loading weights:  55%|█████▍    | 1132/2076 [00:25<00:19, 49.68it/s]Loading weights:  55%|█████▍    | 1138/2076 [00:25<00:21, 43.99it/s]Loading weights:  55%|█████▌    | 1149/2076 [00:25<00:20, 44.58it/s]Loading weights:  56%|█████▌    | 1154/2076 [00:26<00:23, 38.49it/s]Loading weights:  56%|█████▌    | 1162/2076 [00:26<00:20, 45.59it/s]Loading weights:  56%|█████▋    | 1168/2076 [00:26<00:27, 33.32it/s]Loading weights:  57%|█████▋    | 1173/2076 [00:26<00:28, 31.23it/s]Loading weights:  57%|█████▋    | 1178/2076 [00:26<00:30, 29.52it/s]Loading weights:  57%|█████▋    | 1182/2076 [00:27<00:34, 26.12it/s]Loading weights:  57%|█████▋    | 1185/2076 [00:27<00:34, 25.97it/s]Loading weights:  57%|█████▋    | 1193/2076 [00:27<00:28, 31.16it/s]Loading weights:  58%|█████▊    | 1197/2076 [00:27<00:34, 25.63it/s]Loading weights:  58%|█████▊    | 1208/2076 [00:27<00:24, 35.72it/s]Loading weights:  58%|█████▊    | 1212/2076 [00:28<00:34, 24.71it/s]Loading weights:  59%|█████▉    | 1222/2076 [00:28<00:26, 32.05it/s]Loading weights:  59%|█████▉    | 1226/2076 [00:28<00:38, 21.90it/s]Loading weights:  60%|█████▉    | 1236/2076 [00:28<00:27, 30.75it/s]Loading weights:  60%|█████▉    | 1241/2076 [00:29<00:32, 25.54it/s]Loading weights:  60%|██████    | 1250/2076 [00:29<00:27, 29.91it/s]Loading weights:  60%|██████    | 1254/2076 [00:29<00:31, 25.86it/s]Loading weights:  61%|██████    | 1264/2076 [00:29<00:29, 27.95it/s]Loading weights:  61%|██████    | 1268/2076 [00:30<00:27, 28.86it/s]Loading weights:  62%|██████▏   | 1278/2076 [00:30<00:21, 36.90it/s]Loading weights:  62%|██████▏   | 1283/2076 [00:30<00:25, 31.17it/s]Loading weights:  62%|██████▏   | 1292/2076 [00:30<00:20, 37.98it/s]Loading weights:  62%|██████▏   | 1297/2076 [00:30<00:25, 31.09it/s]Loading weights:  63%|██████▎   | 1304/2076 [00:31<00:27, 28.50it/s]Loading weights:  63%|██████▎   | 1308/2076 [00:31<00:27, 28.29it/s]Loading weights:  64%|██████▎   | 1320/2076 [00:31<00:23, 31.68it/s]Loading weights:  64%|██████▍   | 1324/2076 [00:31<00:27, 27.76it/s]Loading weights:  64%|██████▍   | 1334/2076 [00:32<00:22, 33.72it/s]Loading weights:  64%|██████▍   | 1338/2076 [00:32<00:26, 28.12it/s]Loading weights:  65%|██████▍   | 1348/2076 [00:32<00:18, 38.80it/s]Loading weights:  65%|██████▌   | 1353/2076 [00:32<00:23, 31.43it/s]Loading weights:  66%|██████▌   | 1362/2076 [00:32<00:18, 39.34it/s]Loading weights:  66%|██████▌   | 1367/2076 [00:33<00:21, 33.30it/s]Loading weights:  66%|██████▋   | 1376/2076 [00:33<00:17, 40.63it/s]Loading weights:  67%|██████▋   | 1381/2076 [00:33<00:23, 29.89it/s]Loading weights:  67%|██████▋   | 1389/2076 [00:33<00:23, 28.99it/s]Loading weights:  68%|██████▊   | 1404/2076 [00:34<00:16, 40.19it/s]Loading weights:  68%|██████▊   | 1409/2076 [00:34<00:21, 30.89it/s]Loading weights:  68%|██████▊   | 1417/2076 [00:34<00:19, 33.36it/s]Loading weights:  73%|███████▎  | 1508/2076 [00:34<00:03, 163.74it/s]Loading weights:  75%|███████▍  | 1550/2076 [00:34<00:02, 208.58it/s]Loading weights:  78%|███████▊  | 1613/2076 [00:34<00:01, 292.06it/s]Loading weights:  81%|████████  | 1673/2076 [00:34<00:01, 359.07it/s]Loading weights:  83%|████████▎ | 1720/2076 [00:35<00:00, 371.94it/s]Loading weights:  86%|████████▌ | 1789/2076 [00:35<00:00, 439.85it/s]Loading weights:  89%|████████▊ | 1840/2076 [00:35<00:00, 456.97it/s]Loading weights:  92%|█████████▏| 1914/2076 [00:35<00:00, 523.92it/s]Loading weights:  95%|█████████▍| 1971/2076 [00:35<00:00, 496.26it/s]Loading weights:  98%|█████████▊| 2037/2076 [00:35<00:00, 525.95it/s]Loading weights: 100%|██████████| 2076/2076 [00:35<00:00, 58.08it/s] 
+[self-test 0] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 1.81e-05; bf16 max 8.68e-02, median 6.98e-03
+[self-test 1] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 6.76e-06; bf16 max 9.22e-02, median 8.63e-03
+[self-test 2] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 2.67e-05; bf16 max 1.97e-01, median 8.49e-03
+[20] DocVQA 156s (7.8 s/question)
+[40] DocVQA 277s (6.9 s/question)
+[60] DocVQA 379s (6.3 s/question)
+[80] DocVQA 516s (6.5 s/question)
+[100] DocVQA 649s (6.5 s/question)
+[120] DocVQA 765s (6.4 s/question)
+[140] DocVQA 899s (6.4 s/question)
+[160] DocVQA 1034s (6.5 s/question)
+[180] DocVQA 1183s (6.6 s/question)
+[200] DocVQA 1320s (6.6 s/question)
+[220] DocVQA 1458s (6.6 s/question)
+[240] DocVQA 1581s (6.6 s/question)
+[260] InfographicVQA 1715s (6.6 s/question)
+[280] InfographicVQA 1806s (6.5 s/question)
+[300] InfographicVQA 1894s (6.3 s/question)
+
+questions: 304, skipped (grid not aligned): 0; git d417b842197bec49985dcf458c66ce319362c5b8
+
+## DocVQA
+coarse                 n= 250 ANLS=0.667 tokens= 128.9 patches=   1160
+fine_all               n= 250 ANLS=0.824 tokens= 515.6 patches=   5801
+inplace_box            n= 250 ANLS=0.749 tokens= 182.3 patches=   1801
+append_box             n= 250 ANLS=0.794 tokens= 200.1 patches=   1801
+only_box               n= 250 ANLS=0.678 tokens=  71.2 patches=   1801
+sparse_append_box      n= 250 ANLS=0.771 tokens= 200.1 patches=   1801
+crop_box               n= 250 ANLS=0.848 tokens= 256.7 patches=   2310
+append_shift_box       n= 250 ANLS=0.656 tokens= 200.1 patches=   1801
+append_qk_box          n= 250 ANLS=0.645 tokens= 200.1 patches=   1801
+inplace_row            n= 250 ANLS=0.841 tokens= 245.5 patches=   2560
+append_row             n= 250 ANLS=0.849 tokens= 284.4 patches=   2560
+only_row               n= 250 ANLS=0.817 tokens= 155.5 patches=   2560
+sparse_append_row      n= 250 ANLS=0.857 tokens= 284.4 patches=   2560
+crop_row               n= 250 ANLS=0.835 tokens= 254.5 patches=   2290
+append_shift_row       n= 250 ANLS=0.659 tokens= 284.4 patches=   2560
+append_qk_row          n= 250 ANLS=0.656 tokens= 284.4 patches=   2560
+
+## InfographicVQA
+coarse                 n=  54 ANLS=0.493 tokens= 124.0 patches=   1116
+fine_all               n=  54 ANLS=0.623 tokens= 496.1 patches=   5582
+inplace_box            n=  54 ANLS=0.593 tokens= 167.0 patches=   1632
+append_box             n=  54 ANLS=0.579 tokens= 181.4 patches=   1632
+only_box               n=  54 ANLS=0.508 tokens=  57.3 patches=   1632
+sparse_append_box      n=  54 ANLS=0.569 tokens= 181.4 patches=   1632
+crop_box               n=  54 ANLS=0.647 tokens= 252.0 patches=   2268
+append_shift_box       n=  54 ANLS=0.447 tokens= 181.4 patches=   1632
+append_qk_box          n=  54 ANLS=0.489 tokens= 181.4 patches=   1632
+inplace_row            n=  54 ANLS=0.612 tokens= 207.3 patches=   2116
+append_row             n=  54 ANLS=0.589 tokens= 235.1 patches=   2116
+only_row               n=  54 ANLS=0.537 tokens= 111.0 patches=   2116
+sparse_append_row      n=  54 ANLS=0.595 tokens= 235.1 patches=   2116
+crop_row               n=  54 ANLS=0.650 tokens= 251.7 patches=   2266
+append_shift_row       n=  54 ANLS=0.446 tokens= 235.1 patches=   2116
+append_qk_row          n=  54 ANLS=0.506 tokens= 235.1 patches=   2116
+DONE

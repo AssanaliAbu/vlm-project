@@ -1,0 +1,29 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 297/2076 [00:00<00:00, 2945.49it/s]Loading weights:  29%|██▊       | 592/2076 [00:00<00:00, 2723.76it/s]Loading weights:  42%|████▏     | 866/2076 [00:02<00:04, 285.97it/s] Loading weights:  49%|████▉     | 1021/2076 [00:02<00:03, 284.55it/s]Loading weights:  54%|█████▍    | 1126/2076 [00:03<00:03, 286.69it/s]Loading weights:  58%|█████▊    | 1204/2076 [00:03<00:03, 280.38it/s]Loading weights:  61%|██████    | 1264/2076 [00:03<00:02, 275.76it/s]Loading weights:  63%|██████▎   | 1313/2076 [00:03<00:02, 265.82it/s]Loading weights:  65%|██████▌   | 1354/2076 [00:04<00:02, 258.32it/s]Loading weights:  67%|██████▋   | 1389/2076 [00:04<00:02, 247.36it/s]Loading weights:  75%|███████▍  | 1555/2076 [00:04<00:01, 446.78it/s]Loading weights:  94%|█████████▍| 1947/2076 [00:04<00:00, 1029.86it/s]Loading weights: 100%|██████████| 2076/2076 [00:04<00:00, 457.06it/s] 
+[self-test 0] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 1.81e-05; bf16 max 8.68e-02, median 6.98e-03
+[self-test 1] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 6.76e-06; bf16 max 9.22e-02, median 8.63e-03
+[self-test 2] injected coarse == stock-140: True | injected fine_all == stock high-res path: True | sparse(all patches) vs full pass, rel L2: fp32 max 2.67e-05; bf16 max 1.97e-01, median 8.49e-03
+
+questions: 6, skipped (grid not aligned): 0; git f3b7457e62abcf7d307e1f1be5be6fddac867181
+
+## DocVQA
+coarse                 n=   6 ANLS=0.792 tokens= 129.0 patches=   1161
+fine_all               n=   6 ANLS=0.952 tokens= 516.0 patches=   5805
+inplace_box            n=   6 ANLS=0.928 tokens= 174.5 patches=   1707
+append_box             n=   6 ANLS=0.792 tokens= 189.7 patches=   1707
+only_box               n=   6 ANLS=0.667 tokens=  60.7 patches=   1707
+sparse_append_box      n=   6 ANLS=0.792 tokens= 189.7 patches=   1707
+crop_box               n=   6 ANLS=0.792 tokens= 257.5 patches=   2318
+append_shift_box       n=   6 ANLS=0.625 tokens= 189.7 patches=   1707
+append_qk_box          n=   6 ANLS=0.625 tokens= 189.7 patches=   1707
+inplace_row            n=   6 ANLS=0.973 tokens= 222.0 patches=   2277
+append_row             n=   6 ANLS=0.928 tokens= 253.0 patches=   2277
+only_row               n=   6 ANLS=0.932 tokens= 124.0 patches=   2277
+sparse_append_row      n=   6 ANLS=0.792 tokens= 253.0 patches=   2277
+crop_row               n=   6 ANLS=0.928 tokens= 255.7 patches=   2301
+append_shift_row       n=   6 ANLS=0.625 tokens= 253.0 patches=   2277
+append_qk_row          n=   6 ANLS=0.458 tokens= 253.0 patches=   2277
+
+## InfographicVQA
+DONE
+exit 0

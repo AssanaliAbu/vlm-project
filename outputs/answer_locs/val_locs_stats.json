@@ -1,0 +1,16 @@
+{
+ "DocVQA": {
+  "scanned": 0,
+  "located": 250,
+  "no_match": 0,
+  "too_many": 0,
+  "pages_ocr": 0
+ },
+ "InfographicVQA": {
+  "scanned": 400,
+  "located": 236,
+  "no_match": 152,
+  "too_many": 12,
+  "pages_ocr": 53
+ }
+}

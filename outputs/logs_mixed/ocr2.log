@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+DONE DocVQA: {'scanned': 0, 'located': 250, 'no_match': 0, 'too_many': 0, 'pages_ocr': 0}
+InfographicVQA: {'scanned': 100, 'located': 66, 'no_match': 32, 'too_many': 2, 'pages_ocr': 14} 68s
+InfographicVQA: {'scanned': 150, 'located': 97, 'no_match': 50, 'too_many': 3, 'pages_ocr': 22} 91s
+InfographicVQA: {'scanned': 175, 'located': 112, 'no_match': 60, 'too_many': 3, 'pages_ocr': 24} 104s
+InfographicVQA: {'scanned': 225, 'located': 147, 'no_match': 74, 'too_many': 4, 'pages_ocr': 30} 116s
+InfographicVQA: {'scanned': 250, 'located': 159, 'no_match': 86, 'too_many': 5, 'pages_ocr': 35} 148s
+InfographicVQA: {'scanned': 325, 'located': 184, 'no_match': 132, 'too_many': 9, 'pages_ocr': 41} 180s
+InfographicVQA: {'scanned': 350, 'located': 195, 'no_match': 143, 'too_many': 12, 'pages_ocr': 43} 184s
+InfographicVQA: {'scanned': 375, 'located': 219, 'no_match': 144, 'too_many': 12, 'pages_ocr': 48} 197s
+DONE InfographicVQA: {'scanned': 400, 'located': 236, 'no_match': 152, 'too_many': 12, 'pages_ocr': 53}

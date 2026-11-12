@@ -1,0 +1,9 @@
+[2026-11-12T17:19:33Z] code at /workspace/code/f3b7457e62abcf7d307e1f1be5be6fddac867181, commit f3b7457e62abcf7d307e1f1be5be6fddac867181
+[2026-11-12T18:21:39Z] relaunch: first pipeline killed at about 18:21Z (OCR step too slow, GPU idle); new layout, commit d417b842197bec49985dcf458c66ce319362c5b8
+[2026-11-12T18:21:39Z] code at /workspace/code/d417b842197bec49985dcf458c66ce319362c5b8, commit d417b842197bec49985dcf458c66ce319362c5b8
+[2026-11-12T18:21:39Z] pass 1 on 304 located questions
+[2026-11-12T18:54:44Z] pass 1 done
+[2026-11-12T18:54:44Z] OCR finished; pass 2 on 486 located questions
+[2026-11-12T19:13:27Z] pass 2 done
+[2026-11-12T19:13:37Z] PIPELINE DONE
+[2026-11-12T19:13:37Z] pipeline exit code 0; stopping pod in 600s
