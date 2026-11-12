@@ -290,6 +290,39 @@ ANLS: coarse 0.792 (129 tokens), fine_all 0.952 (516), inplace_box 0.928 (175), 
 `scripts/run_mixed_oracle.sh`, an Opus subagent monitors, copies results into `outputs/` and
 confirms the pod stops.
 
+**Plan for the selector (G3), proposed 2026-11-12, not yet approved or built.**
+- *What it selects:* rows of the coarse token grid (about 10–14 rows per page), because the row
+  band is what worked in G1 (F9); cell-level selection is a later extension. Top-K rows, later
+  a threshold so the number of rows (and tokens) adapts per question, including zero rows.
+- *Model (the user's q·k idea, learned):* question word embeddings from Gemma's frozen table
+  and the coarse vision tokens after `embed_vision` (both 2,560-d), each projected to about
+  256-d by a trained W_q / W_k; scores = q·k; pooled over question words; a small layer over
+  the grid for context; pooled per row. About 1–2M params. Gemma stays frozen and is not in the
+  training loop.
+- *Labels, cheapest first:* (A) OCR answer rows on training pages (free labels, extractive
+  answers only); (D) utility labels: for each training question, try each candidate band and
+  record how much it raises the probability of the gold answer (about 10 teacher-forced passes
+  per question, about $2 for 4K questions; needs no OCR and covers non-extractive answers);
+  (B) Gemma's own attention from the Stock-560 pass (unverified); (C) end-to-end gates with a
+  token penalty through the frozen LLM (most expensive). Start with A, add D.
+- *Baselines the selector must beat:* random rows, a position prior (answers' usual rows,
+  no image, no question), an image-only CNN over the coarse grid (no question; also the
+  course's CNN vs Transformer comparison), raw q·k (already at chance), and the oracle as the
+  ceiling.
+- *Evaluation:* row recall on held-out questions; then end to end on the located subset
+  (against the oracle) and on the FULL validation sets (honest numbers, non-extractive
+  questions included), with measured TTFT, against Stock-140/280/560; train on DocVQA-train
+  labels and test on InfoVQA / ChartQA to check for dataset adaptation.
+- *Data:* train splits only, deduplicated against eval hashes (rule 4); the existing 4K mix has
+  1,400 DocVQA + 1,400 InfoVQA training questions; a larger mix is cheap because Gemma is not
+  trained.
+- *Proposed G3 rule (to be fixed before the run):* on the DocVQA located subset the trained
+  selector with the oracle's token count recovers at least half of the coarse → oracle-band
+  gain (ANLS ≥ 0.762) and beats the position prior and the image-only CNN by ≥ 0.02; on the
+  full DocVQA validation set it lies above the Stock-140 → Stock-560 line at its measured TTFT.
+- *Cost estimate:* about $2–3 (feature caching, OCR on pod CPUs in parallel processes, selector
+  training in minutes, one full-validation evaluation).
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
