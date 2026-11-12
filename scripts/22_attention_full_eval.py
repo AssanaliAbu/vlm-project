@@ -1,0 +1,116 @@
+"""Attention-selected sharp rows on the FULL validation sets (no oracle, no OCR, no training).
+
+Follow-up to G2 (scripts/20). For every validation question of InfographicVQA and DocVQA:
+Gemma reads the blurry Stock-140 page and the question; the rows with the most LLM attention at
+the last question token are encoded sharply (ViT pass over those rows only) and appended after
+the question; Gemma answers. The attention kind, layers and selection rule are fixed on the
+command line from the G2 calibration (never tuned on these runs). The same script also answers
+from the blurry page alone ("coarse") in the same run, for paired comparisons. Non-thinking,
+greedy, same prompt and ANLS as every earlier run. The model runs with eager attention.
+
+Saved per question: both predictions, the selected rows, token and patch counts, and the
+per-layer row attention (raw and relative) for later analysis.
+
+Usage: python scripts/22_attention_full_eval.py --kind rel --layers 34 --select band3 \
+           --name attn-rel34-band3 --out /workspace/results/attn_full [--n 0] [--datasets DocVQA]
+"""
+import argparse, json, os, sys, time
+import numpy as np
+import torch
+from datasets import load_dataset
+from transformers import AutoProcessor, Gemma4ForConditionalGeneration
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from merger.mixed import (Injector, anls, batch, encode, encode_sparse, fine_list_rows,  # noqa: E402
+                          row_attention, select_rows, with_spans)
+from merger.patch_gemma import set_pooling_kernel, token_grid  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--kind", required=True, choices=["raw", "rel"])
+ap.add_argument("--layers", type=int, nargs="+", required=True)
+ap.add_argument("--select", default="band3", help="band3 | top3 | mass50 | bandN | topN")
+ap.add_argument("--name", required=True, help="setting name written to the predictions")
+ap.add_argument("--datasets", nargs="+", default=["InfographicVQA", "DocVQA"])
+ap.add_argument("--out", default="/workspace/results/attn_full")
+ap.add_argument("--n", type=int, default=0, help="questions per dataset (0 = full validation set)")
+ap.add_argument("--no_coarse", action="store_true", help="skip the same-run blurry-only answer")
+args = ap.parse_args()
+os.makedirs(args.out, exist_ok=True)
+
+MID = "google/gemma-4-E4B-it"
+proc = AutoProcessor.from_pretrained(MID)
+model = Gemma4ForConditionalGeneration.from_pretrained(MID, dtype=torch.bfloat16, device_map="cuda",
+                                                       attn_implementation="eager").eval()
+model.requires_grad_(False)
+set_pooling_kernel(model, 3)
+vt, dev = model.model.vision_tower, "cuda"
+inj = Injector(model)
+img_tok = proc.tokenizer.convert_tokens_to_ids(proc.image_token)
+COARSE = "coarse-eager"
+
+
+@torch.no_grad()
+def answer(text_inputs, real, token_sets):
+    kw = dict(text_inputs)
+    kw["pixel_values"], kw["image_position_ids"] = real["pixel_values"], real["image_position_ids"]
+    inj.feats = inj.project(token_sets)
+    try:
+        o = model.generate(**kw, max_new_tokens=32, do_sample=False)
+    finally:
+        inj.feats = None
+    return proc.decode(o[0, kw["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+
+
+pred_path = os.path.join(args.out, f"preds_{args.name}.jsonl")
+done = set()
+if os.path.exists(pred_path):
+    done = {(r["ds"], r["qid"], r["setting"]) for r in map(json.loads, open(pred_path))}
+fout = open(pred_path, "a")
+att_store, t0, n_q, n_misaligned = {}, time.time(), 0, 0
+print(f"setting {args.name}: kind={args.kind} layers={args.layers} select={args.select}; "
+      f"git {os.environ.get('GIT_COMMIT', 'unknown')}", flush=True)
+for ds in args.datasets:
+    for j, ex in enumerate(load_dataset("lmms-lab/DocVQA", ds, split="validation", streaming=True)):
+        if args.n and j >= args.n: break
+        qid, q, golds = str(ex["questionId"]), ex["question"], list(ex["answers"])
+        want = [s for s in ([] if args.no_coarse else [COARSE]) + [args.name] if (ds, qid, s) not in done]
+        if not want: continue
+        img = ex["image"].convert("RGB")
+        b1 = batch(proc, q, [img], ("image", "text"))
+        hi = proc.image_processor(images=[img], max_soft_tokens=140, pooling_kernel_size=6, return_tensors="pt").to(dev)
+        w, h = token_grid(b1["image_position_ids"][0], 3)
+        aligned = token_grid(hi["image_position_ids"][0], 3) == (2 * w, 2 * h)
+        n_misaligned += not aligned
+        C = encode(vt, b1["pixel_values"], b1["image_position_ids"])
+        n_lo = int((b1["image_position_ids"][0] != -1).all(-1).sum())
+        ti1 = with_spans(b1, [w * h], img_tok)
+        base = {"ds": ds, "qid": qid, "question": q, "answers": golds, "lo_patches": n_lo}
+        if COARSE in want:
+            pred = answer(ti1, b1, [C])
+            fout.write(json.dumps({**base, "setting": COARSE, "pred": pred, "anls": anls(pred, golds), "rows": [],
+                                   "n_image_tokens": w * h, "hi_patches": 0}) + "\n")
+        if args.name in want:
+            rows = []
+            if aligned:
+                b_after = batch(proc, q, [img, img], ("image", "text", "image"))
+                att, _, _ = row_attention(model, inj, b1, b_after, C, w, h, img_tok)
+                rows = select_rows(att[args.kind][args.layers].mean(0), args.select)
+                att_store[f"{ds}__{qid}"] = torch.stack([att["raw"], att["rel"]]).numpy().astype(np.float16)
+                S = encode_sparse(vt, hi["pixel_values"], hi["image_position_ids"], fine_list_rows(rows, w), 6 * w)
+                ti, sets = with_spans(b_after, [w * h, S.shape[0]], img_tok), [C, S]
+            else:  # grids do not line up (not seen so far): fall back to the blurry page
+                ti, sets = ti1, [C]
+            pred = answer(ti, b1, sets)
+            fout.write(json.dumps({**base, "setting": args.name, "pred": pred, "anls": anls(pred, golds),
+                                   "rows": rows, "grid": [w, h], "applied": bool(aligned),
+                                   "n_image_tokens": int((ti["input_ids"] == img_tok).sum()),
+                                   "hi_patches": 36 * w * len(rows)}) + "\n")
+        fout.flush(); n_q += 1
+        if n_q % 200 == 0:
+            print(f"[{n_q}] {ds} {time.time() - t0:.0f}s ({(time.time() - t0) / n_q:.2f} s/question)", flush=True)
+            np.savez_compressed(os.path.join(args.out, f"row_attention_{args.name}.npz"), **att_store)
+fout.close()
+np.savez_compressed(os.path.join(args.out, f"row_attention_{args.name}.npz"), **att_store)
+print(f"questions: {n_q}, grids not aligned: {n_misaligned}, {time.time() - t0:.0f}s", flush=True)
+print("DONE", flush=True)
+os._exit(0)

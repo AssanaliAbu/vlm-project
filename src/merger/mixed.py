@@ -163,3 +163,59 @@ def anls(pred, golds, tau=0.5):  # identical to the earlier eval scripts
         nl = lev(p, g) / max(len(p), len(g), 1)
         best = max(best, 1 - nl if nl < tau else 0.0)
     return best
+
+
+@torch.no_grad()
+def row_attention(model, inj, b1, b_after, C, w, h, img_tok):
+    """LLM attention to the coarse image tokens, summed per page row, one distribution per layer.
+
+    Same computation as in scripts/20_attention_selector.py (commit 6404bba). Returns
+    ({"raw", "rel", "gen": [L, h]}, text inputs of the one-image prompt, q_end).
+    raw: attention of the last token shared with the prompt that has a second image appended
+         after the question (so it is valid in a streaming pass);
+    rel: raw divided by the attention of the token right after the image (seen the page, not the
+         question), renormalised: a free version of ViCrop's relative attention;
+    gen: attention of the last prompt token (not streaming-valid; information only).
+    The model must be loaded with attn_implementation="eager".
+    """
+    ti = with_spans(b1, [w * h], img_tok)
+    ids = ti["input_ids"][0]
+    s, e = image_runs(ids, img_tok)[0]
+    ids2 = with_spans(b_after, [w * h, 4], img_tok)["input_ids"][0]
+    n = min(ids.numel(), ids2.numel())
+    diff = (ids[:n] != ids2[:n]).nonzero().flatten()
+    q_end, gen = (int(diff[0]) if diff.numel() else n) - 1, ids.numel() - 1
+    assert q_end >= e + 3, "shared prefix does not cover the question"
+    inj.feats = inj.project([C])
+    try:
+        out = model(**ti, pixel_values=b1["pixel_values"], image_position_ids=b1["image_position_ids"],
+                    output_attentions=True)
+    finally:
+        inj.feats = None
+    att = out.attentions
+    assert att is not None and att[0].shape[-1] == ids.numel(), "LLM attentions not returned"
+    res = []
+    for p in (q_end, gen, e):
+        a = torch.stack([x[0, :, p, s:e].float().mean(0) for x in att])
+        r = a.reshape(len(att), h, w).sum(-1)
+        res.append((r / r.sum(-1, keepdim=True).clamp_min(1e-9)).cpu())
+    rel = res[0] / res[2].clamp_min(1e-6)
+    rel = rel / rel.sum(-1, keepdim=True).clamp_min(1e-9)
+    return {"raw": res[0], "rel": rel, "gen": res[1]}, ti, q_end
+
+
+def select_rows(score, how):
+    """Rows to sharpen from a row score [h]. how: "band3", "top3", "mass50", or "topN" / "bandN"."""
+    h = score.numel()
+    order = score.argsort(descending=True).tolist()
+    if how == "mass50":
+        cum, rows = 0.0, []
+        for r in order[:5]:
+            rows.append(r); cum += float(score[r])
+            if cum >= 0.5: break
+        return sorted(rows)
+    k = min(int(how[4:] if how.startswith("band") else how[3:]), h)
+    if how.startswith("band"):
+        start = int(torch.stack([score[i:i + k].sum() for i in range(h - k + 1)]).argmax())
+        return list(range(start, start + k))
+    return sorted(order[:k])
