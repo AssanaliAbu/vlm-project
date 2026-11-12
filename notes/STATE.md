@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-10 04:50 UTC (pilot pipeline running since 04:26 UTC; latency measured; accuracy results pending, expected about 09:30 UTC)
+**Last updated:** 2026-11-12 16:30 UTC (hybrid pilot finished 2026-11-10; H result complete, control's DocVQA eval partially copied and being fetched; decision pending that)
 
 ## 1. Where the project stands, in five lines
 
@@ -15,8 +15,9 @@ Details live in the files linked from each section; this file must stay true on 
    (B, P) recover only about half of that gap. Stock-140 needs no training and wins.
 3. So the original headline ("smarter merging beats downscaling") is currently false, on
    accuracy (F1, F2) and on latency (F5). The diagnosis is the more valuable result.
-4. In progress: the **hybrid pilot**, which asks whether a residual read from high-res patches
-   can beat Stock-140 when added *on top of* Stock-140 tokens. It decides the project's direction.
+4. The **hybrid pilot** ran on 2026-11-10 (F7): a small module on Stock-140 tokens beats
+   Stock-140 by 0.02–0.03 ANLS, the first win at equal tokens, but a control without any
+   high-res input gains about the same. Decision pending the control's full DocVQA eval.
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
@@ -70,6 +71,15 @@ What these establish:
   Gemma, general-VQA sets, more than one seed. Hybrid arm H finished training at 05:24 UTC:
   mean training KL over the last 100 steps 0.52, vs 0.83 (Arm B re-run) and 0.81 (Arm P) on
   the same samples; that is a training-loss signal only, the eval decides.
+
+- **F7. Hybrid pilot (one seed, preliminary): a small trained module on top of Stock-140 beats
+  Stock-140, but mostly not because of the high-res patches.** Arm H (reads high-res patches):
+  InfoVQA 0.367 (+0.016 [+0.006, +0.027] vs Stock-140), DocVQA 0.685 (+0.032 [+0.024, +0.039]).
+  Control Bwide (same size, sees only the Stock-140 token): InfoVQA 0.376 (+0.024), DocVQA
+  +0.017 on the first 876 items only. H − Bwide: −0.008 (InfoVQA), +0.012 (DocVQA, 876 items),
+  neither CI excludes 0. The control costs Stock-140 latency; H costs Stock-560 latency. Both
+  stay 0.10 below Stock-280. The training mix holds the train splits of both eval sets, so an
+  out-of-domain check is needed. Details: `notes/results_log.md` (2026-11-10 hybrid pilot).
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -159,7 +169,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | EXITED since 2026-11-06; cannot restart (host GPUs taken) | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | RUNNING `run_hybrid_pilot.sh` since 2026-11-10 04:26:35 UTC from commit `199cebb`; expected to finish about 09:20–09:30 UTC, then stops itself | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
+| `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
 Pod setup from scratch: `scripts/pod_setup.sh`. Code is shipped with `git archive` to
 `/workspace/code/<commit>/` and runs with `GIT_COMMIT=<commit>`. Training mix: 4,000 Cauldron

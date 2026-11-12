@@ -100,3 +100,29 @@ Ratios are medians of per-item ratios. Arm A / Stock-280 = 1.49×.
 - **The hybrid costs the same as Stock-560** (219 vs 228 ms). It cannot win on TTFT, since its training teacher is about Stock-560. Its only possible advantage is token count (context length, KV-cache memory, many images).
 - **The same bound applies to every post-encoder token reducer** (FastV, VisionZip, SparseVLM, learned mergers) run at high resolution on this model: at most about 18% TTFT saving at 140 tokens, whatever the method. On Gemma 4 E4B, resolution is the efficient lever, not token count.
 - Scope: one GPU (A40), bf16, HF `generate` with its fixed overhead, batch size 1. Ratios may differ on phone-class hardware.
+
+## 2026-11-10: Hybrid pilot (Stock-140 base + residual), arm H and control Bwide
+
+Pod `9yaespnw20v7jv` (A40), commit `199cebb`, pipeline `scripts/run_hybrid_pilot.sh` (04:26–about 09:00 UTC). Step 0 passed for both arms (`outputs/logs_hybrid/step0_*.log`). Both arms: 499 steps, 3,998 samples, seed 0, lr 1e-3, mix sha `878b43aa…99b3`, 0 misaligned samples, Gemma fully frozen. Student input = stock-140 (max_soft_tokens 140, 3×3 pool); teacher = high-res patches pooled 3×3. Arm `H` (`HiResConv`, 1,402,656 params, reads the 5,040 high-res patches): 1.53 samples/s, mean train KL over the last 100 steps 0.524. Control `Bwide` (MLP on the stock-140 token only, 1,402,512 params, no high-res input): 1.54 samples/s, last-100 KL 0.553. Eval: `scripts/12_eval_hybrid.py`, full val; preds `preds_hybH.jsonl`, `preds_hybBwide.jsonl`.
+
+**Status of the control's eval when this was written (2026-11-12):** InfoVQA complete; DocVQA only the first 876 of 5,349 items had been copied off the pod before the local watcher died. The full file is being fetched; the DocVQA control numbers below are partial and will be replaced.
+
+| | InfographicVQA val (n=2,801) | DocVQA val |
+|---|---|---|
+| Stock-140 | 0.351 | 0.653 (n=5,349) |
+| **Arm H** | **0.367** [0.350, 0.384] | **0.685** [0.673, 0.696] (n=5,349) |
+| H − Stock-140 (paired) | **+0.016** [+0.006, +0.027] | **+0.032** [+0.024, +0.039] |
+| H − Stock-280 (paired) | −0.100 [−0.116, −0.084] | −0.099 [−0.109, −0.089] |
+| H − Arm B re-run (paired) | +0.055 [+0.040, +0.069] | +0.212 [+0.199, +0.225] |
+| **Control Bwide** | **0.376** | 0.673 (first 876 items only) |
+| Bwide − Stock-140 (paired) | **+0.024** [+0.013, +0.035] | +0.017 [−0.003, +0.038] (876 items) |
+| **H − Bwide (paired)** | **−0.008** [−0.018, +0.002] | +0.012 [−0.005, +0.029] (876 items) |
+
+Resolution-sensitive subset (Stock-140 wrong, Stock-560 right; right = ANLS ≥ 0.5), InfoVQA, 708 items: Stock-280 right on 56.6%, Arm B 23.7%, Bwide 23.0%, H 19.2%. Wins/losses vs Stock-140 over all InfoVQA items: Bwide 214/137, H 168/118. DocVQA (H, full): right on 29.4% of 1,063; wins/losses 360/190.
+
+**Reading (preliminary until the control's DocVQA eval is complete):**
+- **First result that beats Stock-140 at the same token count.** Both arms are above Stock-140 with paired CIs excluding zero on InfoVQA, and H on DocVQA (+0.032, above the 0.02 bar and the ~0.007 noise floor).
+- **On InfoVQA the gain does not come from the high-res patches.** The control, which never sees them, gains as much or more (+0.024 vs +0.016; H − Bwide = −0.008, CI includes 0), and recovers more of the resolution-sensitive questions (23.0% vs 19.2%). So that gain is what a small MLP on the Stock-140 tokens learns from being distilled toward Stock-560 on in-domain training images.
+- **On DocVQA, H may add something beyond the control** (+0.012 on 876 items, CI includes 0). The full control eval decides.
+- **Practical note:** the control costs nothing extra at inference (Stock-140 latency, 105 ms, plus a 1.4M MLP), while H costs as much as Stock-560 (219 ms). A gain that the control also gets should be claimed for the control.
+- **Caveats:** one seed; the training mix contains the *train* splits of InfoVQA and DocVQA, so the gain may be in-domain adaptation and needs an out-of-domain check; both arms stay 0.10 below Stock-280.
