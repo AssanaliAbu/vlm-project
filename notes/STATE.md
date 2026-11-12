@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 17:15 UTC (G1 pod set up, smoke test starting; no G1 results yet). Note: "Last updated" times written earlier on 2026-11-12 between 17:00 and 22:40 were laptop local time (UTC+5) mislabelled as UTC.
+**Last updated:** 2026-11-12 17:25 UTC (G1 full pipeline running on pod sl1cuffq015q1g since 17:19 UTC from commit f3b7457; results expected about 18:30–19:00 UTC)
 
 ## 1. Where the project stands, in five lines
 
@@ -266,6 +266,18 @@ Beating AwaRes outright is unlikely and is not promised. Cost: inference-only sw
 model on those six benchmarks, a few dollars each. Order: G1 on Gemma, then the same oracle
 test on Qwen2.5-VL-7B (does a frozen Qwen read mixed tokens? its ViT uses window attention, so
 sparse encoding needs care), then train selectors on both. Gemma stays the edge-model story.
+
+**G1 smoke test (2026-11-12 17:17 UTC, commit `f3b7457`, 6 DocVQA questions; not evidence,
+direction only).** Verified exactly on 3 of 3 items: injecting our own coarse tokens gives the
+same greedy answers as stock-140, and injecting all fine tokens gives the same answers as the
+stock high-res path, so the injection mechanism (`core.get_image_features` override plus
+resized image-token spans) is correct. Sparse encoding of all patches equals the full ViT pass
+in fp32 (max relative L2 about 2e-5); in bf16 the two differ by 0.7–0.9% median and 9–20% max
+per token, which is rounding that depends on sequence layout, not a logic error. Six-question
+ANLS: coarse 0.792 (129 tokens), fine_all 0.952 (516), inplace_box 0.928 (175), inplace_row
+0.973 (222), only_row 0.932 (124), append_shift (control) 0.625, sparse_append 0.792. Full run:
+`scripts/run_mixed_oracle.sh`, an Opus subagent monitors, copies results into `outputs/` and
+confirms the pod stops.
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
