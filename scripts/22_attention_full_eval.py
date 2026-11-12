@@ -1,9 +1,9 @@
 """Attention-selected sharp rows on the FULL validation sets (no oracle, no OCR, no training).
 
 Follow-up to G2 (scripts/20). For every validation question of InfographicVQA and DocVQA:
-Gemma reads the blurry Stock-140 page and the question; the rows with the most LLM attention at
-the last question token are encoded sharply (ViT pass over those rows only) and appended after
-the question; Gemma answers. The attention kind, layers and selection rule are fixed on the
+Gemma reads the blurry Stock-140 page and the question; the rows with the most LLM attention are
+encoded sharply (ViT pass over those rows only) and given to Gemma before the question (default;
+G2 showed that rows appended after the question are read worse), then Gemma answers. The attention kind, layers and selection rule are fixed on the
 command line from the G2 calibration (never tuned on these runs). The same script also answers
 from the blurry page alone ("coarse") in the same run, for paired comparisons. Non-thinking,
 greedy, same prompt and ANLS as every earlier run. The model runs with eager attention.
@@ -11,8 +11,8 @@ greedy, same prompt and ANLS as every earlier run. The model runs with eager att
 Saved per question: both predictions, the selected rows, token and patch counts, and the
 per-layer row attention (raw and relative) for later analysis.
 
-Usage: python scripts/22_attention_full_eval.py --kind rel --layers 34 --select band3 \
-           --name attn-rel34-band3 --out /workspace/results/attn_full [--n 0] [--datasets DocVQA]
+Usage: python scripts/22_attention_full_eval.py --kind relgen --layers 29 --select band3 --place before \
+           --name attn-relgen29-band3-before --out /workspace/results/attn_full [--n 0] [--datasets DocVQA]
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -26,7 +26,11 @@ from merger.mixed import (Injector, anls, batch, encode, encode_sparse, fine_lis
 from merger.patch_gemma import set_pooling_kernel, token_grid  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--kind", required=True, choices=["raw", "rel"])
+ap.add_argument("--kind", required=True, choices=["raw", "rel", "gen", "relgen"],
+                help="raw/rel: attention at the last question token; gen/relgen: at the last prompt token")
+ap.add_argument("--place", default="before", choices=["before", "after", "repeat"],
+                help="where the sharp rows go: before the question (two passes in deployment), after it "
+                     "(one pass; reads worse, G2), or after it with the question repeated (one pass)")
 ap.add_argument("--layers", type=int, nargs="+", required=True)
 ap.add_argument("--select", default="band3", help="band3 | top3 | mass50 | bandN | topN")
 ap.add_argument("--name", required=True, help="setting name written to the predictions")
@@ -47,6 +51,7 @@ vt, dev = model.model.vision_tower, "cuda"
 inj = Injector(model)
 img_tok = proc.tokenizer.convert_tokens_to_ids(proc.image_token)
 COARSE = "coarse-eager"
+LAYOUT = {"before": ("image", "image", "text"), "repeat": ("image", "text", "image", "text")}
 
 
 @torch.no_grad()
@@ -67,7 +72,7 @@ if os.path.exists(pred_path):
     done = {(r["ds"], r["qid"], r["setting"]) for r in map(json.loads, open(pred_path))}
 fout = open(pred_path, "a")
 att_store, t0, n_q, n_misaligned = {}, time.time(), 0, 0
-print(f"setting {args.name}: kind={args.kind} layers={args.layers} select={args.select}; "
+print(f"setting {args.name}: kind={args.kind} layers={args.layers} select={args.select} place={args.place}; "
       f"git {os.environ.get('GIT_COMMIT', 'unknown')}", flush=True)
 for ds in args.datasets:
     for j, ex in enumerate(load_dataset("lmms-lab/DocVQA", ds, split="validation", streaming=True)):
@@ -95,9 +100,10 @@ for ds in args.datasets:
                 b_after = batch(proc, q, [img, img], ("image", "text", "image"))
                 att, _, _ = row_attention(model, inj, b1, b_after, C, w, h, img_tok)
                 rows = select_rows(att[args.kind][args.layers].mean(0), args.select)
-                att_store[f"{ds}__{qid}"] = torch.stack([att["raw"], att["rel"]]).numpy().astype(np.float16)
+                att_store[f"{ds}__{qid}"] = torch.stack([att[k] for k in ("raw", "rel", "gen", "relgen")]).numpy().astype(np.float16)
                 S = encode_sparse(vt, hi["pixel_values"], hi["image_position_ids"], fine_list_rows(rows, w), 6 * w)
-                ti, sets = with_spans(b_after, [w * h, S.shape[0]], img_tok), [C, S]
+                b_place = b_after if args.place == "after" else batch(proc, q, [img, img], LAYOUT[args.place])
+                ti, sets = with_spans(b_place, [w * h, S.shape[0]], img_tok), [C, S]
             else:  # grids do not line up (not seen so far): fall back to the blurry page
                 ti, sets = ti1, [C]
             pred = answer(ti, b1, sets)
