@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 19:45 UTC (G2 attention-selector test running on pod rlk1vxmd416i7j since 19:42 UTC from commit 6404bba; results expected about 20:25 UTC; pod stops itself 30 min after the run ends)
+**Last updated:** 2026-11-12 19:50 UTC (G2 running; interim numbers on 81 calibration-half questions below; held-out results expected about 20:15 UTC)
 
 ## 1. Where the project stands, in five lines
 
@@ -359,6 +359,19 @@ variable token budgets as future work), HiDe (arXiv 2510.00054). If
 attention localizes only moderately, a few hundred trained weights over the per-layer
 attention maps would still be far simpler than the q·k selector of the G3 plan. Cost of the
 test: about $1 (one pass with attention outputs on 486 questions plus the end-to-end runs).
+
+**G2 interim (2026-11-12 19:49 UTC; 81 DocVQA questions, all from the CALIBRATION half that
+chose the layer, so slightly optimistic; replace with the held-out numbers).** Calibration
+(n = 125): row AUROC of single-layer attention at the last question token 0.776 raw, 0.809
+relative to the pre-question token (chosen: relative, layer 29 of 42); all layers averaged
+0.583 / 0.701; attention at the last prompt token reaches 0.87 (not streaming-valid).
+End to end, ANLS: coarse 0.687; oracle band before the question 0.864, after the question
+0.788 (after − before −0.077 [−0.148, −0.013]); attention band of 3 rows placed before 0.816,
+after 0.755; attention top-K after 0.799; adaptive mass50 after 0.801 at 236 tokens and 2.6
+rows; random band 0.672. Reading so far: the model's own attention selects useful rows without
+training (0.82 AUROC on these, 79% of the oracle rows inside the band vs 35% for a random
+band), and sharp rows are read better BEFORE the question than after it. Placing them before
+costs only re-reading the question (about 30 tokens) if the coarse-page prefix is cached.
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
