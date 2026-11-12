@@ -41,3 +41,5 @@ settings: [{"name": "attn-gen29-band3-before", "kind": "gen", "layers": [29], "s
 [7600] DocVQA 9355s (1.23 s/question)
 [7800] DocVQA 9639s (1.24 s/question)
 [8000] DocVQA 9873s (1.23 s/question)
+questions: 8150, grids not aligned: 0, 10079s
+DONE
