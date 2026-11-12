@@ -207,3 +207,35 @@ Run facts: pass 1 (304 questions) 18:21–18:54 UTC at about 6.5 s/question, pas
 - **A zoomed crop as a second image is as good or better** (crop_box 0.848 > fine_all 0.824), probably because the processor upscales the crop beyond Stock-560 detail; it needs no custom token handling.
 - **Order matters less than expected:** appending the sharp tokens as a second image is at least as good as weaving them into the page.
 - **Limits:** oracle regions use the answer's position; one run; located subset; TTFT estimated, not measured; the trained selector does not exist yet, and the untrained q·k score does not find the region.
+
+## 2026-11-12: G2, Gemma's own attention as the row selector (no training)
+
+Pod `rlk1vxmd416i7j` (RTX 5090, Community, $0.69/hr), commit `6404bba` (`scripts/20`, `21`, `run_attention.sh`), 19:42–20:12 UTC, 3.6 s/question, exit code 0; eager attention; self-tests passed. 486 located questions × 10 settings; files in `outputs/results/attn_selector/` (commit `c97d4ea`). Selector: row attention at the last question token, relative to the token right after the image, **layer 29 of 42**, chosen on the calibration half (first 125 DocVQA located questions; row AUROC there: raw best layer 0.776, relative best layer 0.809, all layers averaged 0.583 / 0.701). All claims below use the held-out questions: 125 DocVQA + 236 InfographicVQA.
+
+**Localization (row AUROC of the chosen attention against the oracle rows; 0.5 = chance):** DocVQA 0.826, InfoVQA 0.658, pooled 0.716. Share of the oracle rows inside the 3-row attention band: DocVQA 0.79 (random band 0.36), InfoVQA 0.53 (0.28). Per layer on the held-out set, attention read at the last prompt token localizes better than at the last question token (layer 29: 0.785 vs 0.707 raw / 0.716 relative); layers 23, 29, 35, 41 stand out, the rest are near chance.
+
+| Setting (held out) | DocVQA n=125 | InfoVQA n=236 | Pooled n=361 | vs coarse, pooled (paired 95% CI) | Image tokens |
+|---|---|---|---|---|---|
+| coarse (blurry page) | 0.621 | 0.428 | 0.495 | – | 127 |
+| before_row_oracle (oracle band before the question) | 0.829 | 0.612 | 0.687 | +0.193 [+0.147, +0.239] | 267 |
+| after_row_oracle (oracle band after the question) | 0.745 | 0.544 | 0.614 | +0.119 [+0.081, +0.158] | 267 |
+| after_row_shift (control: wrong place) | 0.652 | 0.396 | 0.484 | −0.010 [−0.041, +0.018] | 267 |
+| after_attn_topK | 0.721 | 0.462 | 0.552 | +0.057 [+0.025, +0.092] | 267 |
+| after_attn_top3 | 0.705 | 0.461 | 0.545 | +0.051 [+0.017, +0.086] | 239 |
+| after_attn_band3 | 0.702 | 0.455 | 0.540 | +0.046 [+0.008, +0.084] | 239 |
+| **before_attn_band3** | **0.758** | **0.518** | **0.601** | **+0.107 [+0.068, +0.148]** | 239 |
+| after_random_band3 (control) | 0.617 | 0.448 | 0.507 | +0.012 [−0.021, +0.045] | 239 |
+| after_attn_mass50 (adaptive rows) | 0.678 | 0.456 | 0.533 | +0.038 [+0.005, +0.074] | 239 |
+
+Paired, pooled: after_row_oracle − before_row_oracle −0.074 [−0.116, −0.033]; after_attn_band3 − after_random_band3 +0.034 [−0.002, +0.072] (DocVQA +0.084 [+0.022, +0.153]; InfoVQA +0.007 [−0.036, +0.052]); after_attn_band3 − before_attn_band3 −0.061 [−0.097, −0.026].
+
+**Decision rule (fixed before the run), pooled held-out set:**
+1. *Placement after the question:* **fails.** Sharp rows after the question are read 0.07 worse than before it, for the oracle and for the attention band, on both datasets.
+2. *Localization:* **moderate** pooled (0.716); strong on DocVQA (0.826), weak on InfoVQA (0.658).
+3. *Training-free selector, one streaming pass (after placement):* **fails** (39% of the oracle gain, below the 50% bar; margin over a random band not significant pooled, significant on DocVQA only).
+
+**Reading:**
+- The model's attention does carry the location, mainly in a few late layers, and best on plain documents. On infographics (17 rows, text everywhere) it is much less precise.
+- The single-pass idea (append the sharp rows after the question) costs accuracy: the model uses sharp tokens better when they come before the question. This was not expected and holds in every comparison.
+- Post hoc, not covered by the rule: the same attention band placed **before** the question reaches 0.601 pooled, +0.107 over the blurry page and 55% of the before-placed oracle gain (DocVQA 66%, InfoVQA 49%). G2 had no random control for this placement; G2b (`scripts/24`) adds it, a better read-out position and a question-repeat layout.
+- Limits: located subset; one run; calibration and test come from the same dataset family; latency not measured.

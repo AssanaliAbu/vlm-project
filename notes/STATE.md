@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 19:50 UTC (G2 running; interim numbers on 81 calibration-half questions below; held-out results expected about 20:15 UTC)
+**Last updated:** 2026-11-12 20:25 UTC (G2 finished: attention locates the rows, but the one-pass 'after the question' design fails its rule; G2b (before placement with controls) running on the same pod since 20:20 UTC, results about 20:55 UTC)
 
 ## 1. Where the project stands, in five lines
 
@@ -360,18 +360,19 @@ attention localizes only moderately, a few hundred trained weights over the per-
 attention maps would still be far simpler than the q·k selector of the G3 plan. Cost of the
 test: about $1 (one pass with attention outputs on 486 questions plus the end-to-end runs).
 
-**G2 interim (2026-11-12 19:49 UTC; 81 DocVQA questions, all from the CALIBRATION half that
-chose the layer, so slightly optimistic; replace with the held-out numbers).** Calibration
-(n = 125): row AUROC of single-layer attention at the last question token 0.776 raw, 0.809
-relative to the pre-question token (chosen: relative, layer 29 of 42); all layers averaged
-0.583 / 0.701; attention at the last prompt token reaches 0.87 (not streaming-valid).
-End to end, ANLS: coarse 0.687; oracle band before the question 0.864, after the question
-0.788 (after − before −0.077 [−0.148, −0.013]); attention band of 3 rows placed before 0.816,
-after 0.755; attention top-K after 0.799; adaptive mass50 after 0.801 at 236 tokens and 2.6
-rows; random band 0.672. Reading so far: the model's own attention selects useful rows without
-training (0.82 AUROC on these, 79% of the oracle rows inside the band vs 35% for a random
-band), and sharp rows are read better BEFORE the question than after it. Placing them before
-costs only re-reading the question (about 30 tokens) if the coarse-page prefix is cached.
+**G2 result (2026-11-12, held-out n = 361; `notes/results_log.md`).** Gemma's attention (layer
+29 of 42, relative to the pre-question token) locates the answer rows with row AUROC 0.826 on
+DocVQA and 0.658 on InfoVQA (pooled 0.716). By the pre-registered rule the one-pass design
+fails: sharp rows appended AFTER the question are read worse than rows placed before it (oracle
+−0.074 [−0.116, −0.033]) and the attention band placed after gains only 39% of the oracle gain
+(+0.046 over the blurry page; not significantly above a random band pooled). Post hoc, the same
+band placed BEFORE the question gains +0.107 [+0.068, +0.148] (0.601 vs 0.495; DocVQA 0.758 vs
+0.621; InfoVQA 0.518 vs 0.428), about 55% of the oracle gain. **G2b** (`scripts/24`, `25`,
+`run_placement.sh`, commit `ab634e5`; rule in `notes/decisions.md`) is running on pod
+`rlk1vxmd416i7j` since 20:20 UTC: before placement with a random control, attention read at the
+last prompt token (better localization: 0.785 at layer 29), adaptive and wider bands, and a
+one-pass layout that repeats the question after the sharp rows. The full-validation follow-up
+(`scripts/22`, `23`) is written for the after placement and must be adapted before use.
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
