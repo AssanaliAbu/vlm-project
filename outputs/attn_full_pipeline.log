@@ -1,0 +1,1 @@
+[2026-11-12T20:55:38Z] code at /workspace/code/74bc53163da7772d69e9241b033a2c3ac8462b78, commit 74bc53163da7772d69e9241b033a2c3ac8462b78; specs: name=attn-gen29-band3-before,kind=gen,layers=29,select=band3,place=before name=attn-rel29-band3-repeat,kind=rel,layers=29,select=band3,place=repeat

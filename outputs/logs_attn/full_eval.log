@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 458/2076 [00:00<00:00, 4568.21it/s]Loading weights:  44%|████▍     | 915/2076 [00:01<00:01, 696.03it/s] Loading weights:  54%|█████▍    | 1129/2076 [00:01<00:01, 671.29it/s]Loading weights:  61%|██████▏   | 1274/2076 [00:01<00:01, 657.76it/s]Loading weights:  67%|██████▋   | 1386/2076 [00:01<00:01, 651.12it/s]Loading weights:  80%|███████▉  | 1660/2076 [00:02<00:00, 937.28it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 987.08it/s]
+settings: [{"name": "attn-gen29-band3-before", "kind": "gen", "layers": [29], "select": "band3", "place": "before"}, {"name": "attn-rel29-band3-repeat", "kind": "rel", "layers": [29], "select": "band3", "place": "repeat"}]; git 74bc53163da7772d69e9241b033a2c3ac8462b78
+[200] InfographicVQA 228s (1.14 s/question)
+[400] InfographicVQA 498s (1.24 s/question)
+[600] InfographicVQA 725s (1.21 s/question)
+[800] InfographicVQA 932s (1.17 s/question)
+[1000] InfographicVQA 1154s (1.15 s/question)
+[1200] InfographicVQA 1367s (1.14 s/question)
+[1400] InfographicVQA 1560s (1.11 s/question)
+[1600] InfographicVQA 1780s (1.11 s/question)
