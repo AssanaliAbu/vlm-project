@@ -253,6 +253,20 @@ if the price is not much higher. On "can we beat AwaRes?": not head-to-head (dif
 fine-tuned 7B model); the fair target is relative: AwaRes keeps 99.8% of full-resolution
 accuracy at 36% of the tokens, which for us means about 0.849 DocVQA ANLS at about 190 tokens.
 
+**User's goal stated 2026-11-12: a result worth putting on arXiv, ideally beating a published
+number.** Plan if G1 passes (not yet approved in detail): published numbers exist only on other
+models, so add a second model for a like-for-like table. AwaRes and VisionThink both report
+Qwen2.5-VL-7B on DocVQA, ChartQA, OCRBench, POPE, RealWorldQA and V* with lmms-eval. Their
+Table 1 averages (accuracy at share of tokens): full resolution 80.46 at 1.00; AwaRes 80.30 at
+0.36; VisionThink 79.23 at 0.61; low resolution 73.39 at 0.25; VisionZip 76.47, SparseVLM 75.11,
+Holo-V 73.92, all at 0.70. Targets in order of realism for a FROZEN model with a ~1M selector:
+(1) beat every training-free pruning method at about half their tokens; (2) beat VisionThink
+(79.23) at fewer tokens; (3) come within about 1 point of AwaRes without any LLM fine-tuning.
+Beating AwaRes outright is unlikely and is not promised. Cost: inference-only sweeps of a 7B
+model on those six benchmarks, a few dollars each. Order: G1 on Gemma, then the same oracle
+test on Qwen2.5-VL-7B (does a frozen Qwen read mixed tokens? its ViT uses window attention, so
+sparse encoding needs care), then train selectors on both. Gemma stays the edge-model story.
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
