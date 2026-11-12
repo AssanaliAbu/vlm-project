@@ -207,6 +207,24 @@ at lower cost? G2: does the Stock-560 pass's attention land on the answer region
 selectors. If G1 fails, fall back to the router plus the diagnostic study. Prior-art status:
 `notes/related_work.md` section 9 (crowded area, no exact match found by search).
 
+**Proposal v2, sharpened with the user (2026-11-12; user: "this is interesting"; still no go
+for paid runs).** The user's wording: "the vision encoder attention and the textual embedding
+attention that decides the token number". Precise form: *question-conditioned adaptive
+tokenization*. (1) Stock-140 pass gives a grid of coarse tokens; each coarse cell covers
+exactly 2×2 Stock-560 tokens (6×6 high-res patches; alignment verified on 4,000 training images
+in the hybrid pilot). (2) A small cross-attention selector uses the question's token embeddings
+(Gemma's own frozen embedding table, 2,560-d) as queries over the coarse vision tokens after
+`embed_vision` (also 2,560-d, the same space) and scores every cell. (3) Each cell is kept
+coarse (1 token) or split into its 4 fine tokens; with r split cells the image costs
+140 + 3r tokens and about 36r extra ViT patches, so the attention scores set the token count
+per question. r = 0 is Stock-140, r = all is Stock-560. Free baseline: cosine similarity
+between question embeddings and projected coarse tokens, no training. Unverified, to test
+before building: (a) whether the frozen LLM reads a sequence that mixes coarse and fine tokens
+(fallback: fine regions as a second image); (b) whether the frozen ViT gives usable fine
+tokens when it encodes only the selected patches; (c) whether the Stock-560 pass's attention
+is a usable training target. Prior art to check: mixed-resolution / quadtree tokenization for
+ViTs (from memory, not verified), plus `notes/related_work.md` section 9.
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
