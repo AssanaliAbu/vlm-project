@@ -1,0 +1,27 @@
+{
+ "run": "hybBwide_quick_s0",
+ "arm": "Bwide",
+ "hybrid": true,
+ "trainable_params": 1402512,
+ "seed": 0,
+ "lr": 0.001,
+ "accum": 8,
+ "max_samples": 4000,
+ "steps": 499,
+ "samples_used": 3998,
+ "rows_seen": 4000,
+ "skipped_long_answer": 2,
+ "skipped_misaligned_grid": 0,
+ "source_counts": {
+  "docvqa": 1398,
+  "textvqa": 600,
+  "chartqa": 600,
+  "infographic_vqa": 1400
+ },
+ "data_manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3",
+ "mix_dir": "/workspace/data/mix_quick",
+ "elapsed_s": 2603,
+ "samples_per_s": 1.536,
+ "git": "199cebbfa99c16fcde466e55fd556cdc76570b8d",
+ "loss": "KL(teacher: high-res patches pooled 3x3 || student: stock-140 input + merger residual), answer tokens, teacher-forced"
+}

@@ -126,3 +126,19 @@ Resolution-sensitive subset (Stock-140 wrong, Stock-560 right; right = ANLS ≥ 
 - **On DocVQA, H may add something beyond the control** (+0.012 on 876 items, CI includes 0). The full control eval decides.
 - **Practical note:** the control costs nothing extra at inference (Stock-140 latency, 105 ms, plus a 1.4M MLP), while H costs as much as Stock-560 (219 ms). A gain that the control also gets should be claimed for the control.
 - **Caveats:** one seed; the training mix contains the *train* splits of InfoVQA and DocVQA, so the gain may be in-domain adaptation and needs an out-of-domain check; both arms stay 0.10 below Stock-280.
+
+## 2026-11-12: Oracle budget routing among Gemma's native budgets (analysis of stored predictions)
+
+Script: `scripts/16_oracle_budget_router.py`; output `outputs/results/smoke_armA/summary_oracle_budget_router.txt`. Uses per-item predictions of Stock-140/280/560 and the measured TTFT (A40: 105 / 125 / 228 ms). Right = ANLS ≥ 0.5. Oracles are upper bounds (they also exploit chance disagreement between budgets).
+
+| | InfographicVQA val | DocVQA val |
+|---|---|---|
+| Stock-140 / 280 / 560 (fixed) | 0.351 / 0.467 / 0.561 | 0.653 / 0.783 / 0.851 |
+| **Oracle router** (picks the cheapest sufficient budget, pays once) | **0.602 at 122 ms** | **0.850 at 116 ms** |
+| Budget picked: 140 / 280 / 560 | 73% / 16% / 11% | 79% / 15% / 6% |
+| Random mixture of Stock-140/560 at the same mean latency | 0.380 | 0.669 |
+| Oracle cascade (tries 140 → 280 → 560, pays for each attempt) | 0.602 at 284 ms | 0.850 at 181 ms |
+| Right at a lower budget but wrong at 560 | 7.0% of questions | 2.8% |
+| Right at no budget | 34.0% | 10.3% |
+
+**Reading:** most questions do not need the high budget (73–79% are as well served by 140 tokens), so choosing the budget per question has large headroom: Stock-560 accuracy or better at about half its latency. A **cascade is the wrong design**: on InfoVQA it costs more than always running Stock-560, because a third of the questions fail at every budget and pay for all three attempts. The headroom is in deciding **up front**, before the expensive pass. A learned router must beat the random-mixture line, which is the right control. Prior work exists for the general idea (CARES, VisionThink, AwaRes; see `notes/STATE.md` section 3).

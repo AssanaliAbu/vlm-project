@@ -1,0 +1,35 @@
+hybH (/workspace/ckpt_hybrid/hybH_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS; git 199cebbfa99c16fcde466e55fd556cdc76570b8d
+
+## InfographicVQA (n=2801; hybrid residual applied on 2801)
+stock-140        ANLS=0.351  95% CI [0.334, 0.368]
+stock-280        ANLS=0.467  95% CI [0.450, 0.485]
+stock-560        ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6         ANLS=0.261  95% CI [0.245, 0.276]
+armB-6x6-rerun   ANLS=0.313  95% CI [0.297, 0.327]
+hybH             ANLS=0.367  95% CI [0.350, 0.384]
+hybH - stock-140: +0.016  paired 95% CI [+0.006, +0.027]
+hybH - stock-280: -0.100  paired 95% CI [-0.116, -0.084]
+hybH - stock-560: -0.194  paired 95% CI [-0.210, -0.176]
+hybH - armB-6x6-rerun: +0.055  paired 95% CI [+0.040, +0.069]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 708
+   stock-280        right on 0.566
+   armB-6x6-rerun   right on 0.237
+   hybH             right on 0.192
+vs stock-140: hybH wins 168, loses 118
+
+## DocVQA (n=5349; hybrid residual applied on 5349)
+stock-140        ANLS=0.653  95% CI [0.641, 0.665]
+stock-280        ANLS=0.783  95% CI [0.773, 0.793]
+stock-560        ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6         ANLS=0.326  95% CI [0.315, 0.339]
+armB-6x6-rerun   ANLS=0.473  95% CI [0.461, 0.486]
+hybH             ANLS=0.685  95% CI [0.673, 0.696]
+hybH - stock-140: +0.032  paired 95% CI [+0.024, +0.039]
+hybH - stock-280: -0.099  paired 95% CI [-0.109, -0.089]
+hybH - stock-560: -0.166  paired 95% CI [-0.177, -0.155]
+hybH - armB-6x6-rerun: +0.212  paired 95% CI [+0.199, +0.225]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 1063
+   stock-280        right on 0.697
+   armB-6x6-rerun   right on 0.265
+   hybH             right on 0.294
+vs stock-140: hybH wins 360, loses 190

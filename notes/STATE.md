@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 16:30 UTC (hybrid pilot finished 2026-11-10; H result complete, control's DocVQA eval partially copied and being fetched; decision pending that)
+**Last updated:** 2026-11-12 17:00 UTC (hybrid judged dataset adaptation by the user; direction change proposed, waiting for the user's decision)
 
 ## 1. Where the project stands, in five lines
 
@@ -81,6 +81,14 @@ What these establish:
   stay 0.10 below Stock-280. The training mix holds the train splits of both eval sets, so an
   out-of-domain check is needed. Details: `notes/results_log.md` (2026-11-10 hybrid pilot).
 
+- **F8. Per-question budget selection has large headroom** (free analysis, `scripts/16_oracle_budget_router.py`).
+  An oracle that picks the cheapest sufficient native budget up front reaches ANLS 0.602 at a
+  mean 122 ms on InfoVQA and 0.850 at 116 ms on DocVQA, vs Stock-560's 0.561 / 0.851 at 228 ms;
+  73–79% of questions need only 140 tokens. A random mixture at the same latency gets 0.380 /
+  0.669 (the control a real router must beat). A try-low-then-escalate cascade is a bad design
+  (InfoVQA: 284 ms, slower than always using 560), so the decision must be made up front.
+  7.0% (InfoVQA) / 2.8% (DocVQA) of questions are right at a lower budget but wrong at 560.
+
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
 
@@ -93,6 +101,16 @@ Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip
 - **Random pruning and pooling beat FastV / SparseVLM**: Wen et al., ACL 2025 Findings,
   https://arxiv.org/pdf/2502.11501. Similar: UniPruneBench https://arxiv.org/pdf/2511.02650v2,
   https://arxiv.org/html/2512.07580 (Qwen2.5-VL), IVC-Prune (ICLR 2026) https://arxiv.org/html/2602.03060v1
+- **Checked 2026-11-12: the obvious "use the right lever" methods are also published.**
+  Dropping redundant patches *before* the encoder, training-free: PixelPrune
+  https://huggingface.co/papers/2604.00886 (weaker on position-sensitive tasks), Dyna-ViT (CVPR
+  2026 Findings), V-PRUNE, FlashGaze (video), DocKylin's Adaptive Pixel Slimming (AAAI 2025,
+  https://arxiv.org/abs/2406.19101v4). Choosing the resolution per query: CARES (ACL 2026,
+  https://arxiv.org/html/2510.19496v1; needs a separate 350M proxy VLM), VisionThink
+  (https://arxiv.org/pdf/2507.13348; RL fine-tuning, the model requests high-res), AwaRes
+  (https://arxiv.org/html/2603.16932; retrieves high-res crops), an edge-to-server entropy
+  cascade (https://arxiv.org/pdf/2512.16349). Not found: a router that needs no extra model and
+  reuses the target model's own lowest-budget vision pass, on a budget-trained edge VLM.
 - Nothing found that tests this on Gemma 4 or on a model trained at several token budgets.
 - From memory, **not yet verified against the papers**: Honeybee (C-Abstractor vs D-Abstractor)
   and Cambrian-1 (SVA) compare conv vs attention connectors in full training; Qwen2-VL and
@@ -150,6 +168,19 @@ with zero-init, compared against original pooling and content-adaptive pooling a
 params/data/tokens, with spatial and counting evals and measured TTFT. Adopted as the
 order-aware arms above. Note: ordered concat + linear is exactly a k×k stride-k convolution.
 
+**Proposed direction change (2026-11-12, NOT yet approved by the user).** The user judges the
+hybrid's gain to be dataset adaptation (F7), so the merger/hybrid line ends as a negative
+result. Proposal: keep the diagnosis (F1, F2, F5) as the first half and make the method what it
+implies: *self-routed budget selection*. Run Gemma's cheapest vision pass (Stock-140 ViT, 32 ms),
+let a tiny head (features + question) choose the native budget up front, and reuse the features
+when it stays at 140. Compare an image-only CNN router with a question-aware Transformer router
+(course requirement, and a real hypothesis: is the needed resolution a property of the image or
+of the image-question pair?), against fixed budgets and the random-mixture line; train on one
+dataset and test on others to rule out dataset adaptation. First test (about $1–2): label
+4K training questions at the three budgets, cache Stock-140 features, train routers on the
+laptop, score the accuracy/latency frontier offline. Honest novelty: incremental over CARES
+(differences: no proxy model, native budgets, measured edge latency, frozen model).
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
@@ -193,10 +224,16 @@ pipeline. Also: a test of script 15 overlapped the pipeline's `13` run for about
 Results expected from the pilot (pull into `outputs/` and commit): `/workspace/results/latency/`,
 `/workspace/results/smoke_armA/{preds,summary}_hybH*`, `…_hybBwide*`, `/workspace/ckpt_hybrid/`.
 
+**Stranded files (2026-11-12):** pod `9yaespnw20v7jv` could not be restarted (4 attempts, host
+GPUs taken). Still on its disk: the control's full DocVQA eval (`preds_hybBwide.jsonl` beyond
+item 876, `summary_hybBwide.txt`) and `results/latency_v2/`. Locally we have H complete and the
+control's InfoVQA complete. Latency can be re-measured with `scripts/15_latency_hooks.py` in
+any later GPU session.
+
 ## 7. Open decisions for the user
 
-1. After the pilot: adopt the hybrid as the main design (changes a CLAUDE.md rule) or switch
-   to the diagnostic study.
+1. Approve or reject the proposed direction change to self-routed budget selection
+   (section 4). The hybrid is not adopted, so CLAUDE.md's base-path rule stays as is.
 2. Add a private git remote: the repository exists only on the laptop.
 3. Delete the stranded A5000 pod `788aei08o78hc5` to stop its disk billing.
 4. `test.R` (unrelated coursework, contains a student ID) is deliberately untracked.

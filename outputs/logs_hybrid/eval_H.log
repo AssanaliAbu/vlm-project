@@ -1,0 +1,79 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:   3%|▎         | 65/2076 [00:00<00:03, 629.00it/s]Loading weights:   6%|▌         | 128/2076 [00:00<00:05, 374.46it/s]Loading weights:   8%|▊         | 171/2076 [00:00<00:06, 287.23it/s]Loading weights:  10%|▉         | 204/2076 [00:00<00:06, 268.58it/s]Loading weights:  12%|█▏        | 247/2076 [00:00<00:05, 307.18it/s]Loading weights:  14%|█▎        | 281/2076 [00:00<00:05, 301.86it/s]Loading weights:  15%|█▌        | 318/2076 [00:01<00:05, 300.78it/s]Loading weights:  17%|█▋        | 359/2076 [00:01<00:05, 324.10it/s]Loading weights:  19%|█▉        | 393/2076 [00:01<00:09, 184.31it/s]Loading weights:  20%|██        | 419/2076 [00:01<00:08, 196.66it/s]Loading weights:  21%|██▏       | 445/2076 [00:01<00:09, 177.56it/s]Loading weights:  23%|██▎       | 476/2076 [00:01<00:07, 202.49it/s]Loading weights:  24%|██▍       | 504/2076 [00:02<00:07, 219.06it/s]Loading weights:  26%|██▌       | 530/2076 [00:02<00:07, 207.50it/s]Loading weights:  27%|██▋       | 561/2076 [00:02<00:07, 203.57it/s]Loading weights:  28%|██▊       | 584/2076 [00:02<00:07, 189.82it/s]Loading weights:  29%|██▉       | 610/2076 [00:02<00:07, 202.83it/s]Loading weights:  30%|███       | 632/2076 [00:02<00:07, 181.96it/s]Loading weights:  32%|███▏      | 674/2076 [00:02<00:05, 236.65it/s]Loading weights:  34%|███▎      | 700/2076 [00:02<00:06, 226.21it/s]Loading weights:  35%|███▌      | 736/2076 [00:03<00:05, 256.76it/s]Loading weights:  35%|███▌      | 736/2076 [00:20<00:05, 256.76it/s]Loading weights:  37%|███▋      | 759/2076 [00:20<03:59,  5.50it/s] Loading weights:  37%|███▋      | 761/2076 [00:20<03:54,  5.60it/s]Loading weights:  38%|███▊      | 781/2076 [00:21<02:57,  7.28it/s]Loading weights:  38%|███▊      | 796/2076 [00:21<02:31,  8.47it/s]Loading weights:  39%|███▉      | 807/2076 [00:22<02:02, 10.37it/s]Loading weights:  39%|███▉      | 818/2076 [00:22<01:45, 11.94it/s]Loading weights:  40%|███▉      | 827/2076 [00:22<01:32, 13.56it/s]Loading weights:  40%|████      | 834/2076 [00:22<01:18, 15.77it/s]Loading weights:  41%|████      | 843/2076 [00:23<01:16, 16.15it/s]Loading weights:  41%|████      | 848/2076 [00:23<01:14, 16.58it/s]Loading weights:  41%|████      | 852/2076 [00:23<01:11, 17.23it/s]Loading weights:  41%|████      | 856/2076 [00:23<01:03, 19.26it/s]Loading weights:  41%|████▏     | 860/2076 [00:24<01:02, 19.37it/s]Loading weights:  42%|████▏     | 864/2076 [00:24<01:03, 19.22it/s]Loading weights:  42%|████▏     | 868/2076 [00:24<01:01, 19.59it/s]Loading weights:  42%|████▏     | 878/2076 [00:24<00:51, 23.34it/s]Loading weights:  42%|████▏     | 881/2076 [00:25<00:53, 22.29it/s]Loading weights:  43%|████▎     | 894/2076 [00:25<00:37, 31.66it/s]Loading weights:  43%|████▎     | 898/2076 [00:25<00:49, 23.65it/s]Loading weights:  44%|████▍     | 911/2076 [00:26<00:42, 27.70it/s]Loading weights:  44%|████▍     | 914/2076 [00:26<01:02, 18.54it/s]Loading weights:  45%|████▍     | 925/2076 [00:26<00:41, 28.05it/s]Loading weights:  45%|████▍     | 930/2076 [00:27<00:57, 19.77it/s]Loading weights:  46%|████▌     | 945/2076 [00:27<00:36, 30.64it/s]Loading weights:  46%|████▌     | 950/2076 [00:27<00:41, 26.91it/s]Loading weights:  46%|████▋     | 962/2076 [00:27<00:35, 31.09it/s]Loading weights:  47%|████▋     | 967/2076 [00:28<00:45, 24.49it/s]Loading weights:  47%|████▋     | 976/2076 [00:28<00:34, 31.93it/s]Loading weights:  47%|████▋     | 981/2076 [00:29<00:55, 19.57it/s]Loading weights:  48%|████▊     | 989/2076 [00:29<00:42, 25.71it/s]Loading weights:  48%|████▊     | 996/2076 [00:29<00:35, 30.28it/s]Loading weights:  48%|████▊     | 1002/2076 [00:29<00:49, 21.50it/s]Loading weights:  49%|████▉     | 1013/2076 [00:30<00:40, 26.30it/s]Loading weights:  49%|████▉     | 1017/2076 [00:30<00:45, 23.18it/s]Loading weights:  50%|████▉     | 1030/2076 [00:30<00:36, 28.84it/s]Loading weights:  50%|████▉     | 1034/2076 [00:31<00:50, 20.77it/s]Loading weights:  50%|█████     | 1047/2076 [00:31<00:33, 30.73it/s]Loading weights:  51%|█████     | 1052/2076 [00:31<00:38, 26.71it/s]Loading weights:  51%|█████▏    | 1064/2076 [00:31<00:32, 31.51it/s]Loading weights:  51%|█████▏    | 1068/2076 [00:32<00:47, 21.22it/s]Loading weights:  52%|█████▏    | 1077/2076 [00:32<00:35, 28.03it/s]Loading weights:  52%|█████▏    | 1082/2076 [00:33<00:50, 19.74it/s]Loading weights:  53%|█████▎    | 1098/2076 [00:33<00:32, 30.40it/s]Loading weights:  53%|█████▎    | 1103/2076 [00:33<00:35, 27.24it/s]Loading weights:  54%|█████▎    | 1115/2076 [00:33<00:26, 36.07it/s]Loading weights:  54%|█████▍    | 1120/2076 [00:34<00:34, 27.96it/s]Loading weights:  55%|█████▍    | 1132/2076 [00:34<00:27, 34.70it/s]Loading weights:  55%|█████▍    | 1137/2076 [00:34<00:28, 32.40it/s]Loading weights:  55%|█████▌    | 1150/2076 [00:34<00:27, 33.75it/s]Loading weights:  56%|█████▌    | 1160/2076 [00:35<00:29, 31.30it/s]Loading weights:  56%|█████▌    | 1166/2076 [00:35<00:33, 26.85it/s]Loading weights:  56%|█████▋    | 1169/2076 [00:35<00:40, 22.27it/s]Loading weights:  57%|█████▋    | 1181/2076 [00:36<00:35, 25.42it/s]Loading weights:  57%|█████▋    | 1184/2076 [00:36<00:34, 25.61it/s]Loading weights:  58%|█████▊    | 1194/2076 [00:36<00:28, 31.46it/s]Loading weights:  58%|█████▊    | 1198/2076 [00:36<00:31, 27.48it/s]Loading weights:  58%|█████▊    | 1208/2076 [00:37<00:27, 31.60it/s]Loading weights:  58%|█████▊    | 1212/2076 [00:37<00:36, 23.91it/s]Loading weights:  59%|█████▊    | 1218/2076 [00:37<00:31, 27.44it/s]Loading weights:  59%|█████▉    | 1223/2076 [00:37<00:31, 27.47it/s]Loading weights:  59%|█████▉    | 1227/2076 [00:38<00:42, 20.03it/s]Loading weights:  60%|█████▉    | 1237/2076 [00:38<00:27, 30.33it/s]Loading weights:  60%|█████▉    | 1242/2076 [00:38<00:31, 26.52it/s]Loading weights:  60%|██████    | 1250/2076 [00:38<00:29, 27.93it/s]Loading weights:  60%|██████    | 1254/2076 [00:39<00:38, 21.40it/s]Loading weights:  61%|██████    | 1264/2076 [00:39<00:37, 21.65it/s]Loading weights:  61%|██████    | 1267/2076 [00:40<00:52, 15.46it/s]Loading weights:  62%|██████▏   | 1278/2076 [00:40<00:34, 23.05it/s]Loading weights:  62%|██████▏   | 1282/2076 [00:40<00:45, 17.64it/s]Loading weights:  62%|██████▏   | 1292/2076 [00:41<00:43, 18.14it/s]Loading weights:  62%|██████▏   | 1295/2076 [00:41<00:44, 17.53it/s]Loading weights:  63%|██████▎   | 1306/2076 [00:41<00:28, 27.39it/s]Loading weights:  63%|██████▎   | 1311/2076 [00:41<00:35, 21.63it/s]Loading weights:  64%|██████▎   | 1321/2076 [00:42<00:35, 21.51it/s]Loading weights:  64%|██████▍   | 1325/2076 [00:42<00:38, 19.59it/s]Loading weights:  64%|██████▍   | 1331/2076 [00:42<00:31, 23.53it/s]Loading weights:  64%|██████▍   | 1335/2076 [00:43<00:47, 15.67it/s]Loading weights:  64%|██████▍   | 1338/2076 [00:43<00:46, 16.03it/s]Loading weights:  65%|██████▍   | 1344/2076 [00:43<00:34, 21.00it/s]Loading weights:  65%|██████▍   | 1348/2076 [00:44<00:40, 17.87it/s]Loading weights:  65%|██████▌   | 1351/2076 [00:44<00:45, 15.94it/s]Loading weights:  66%|██████▌   | 1362/2076 [00:44<00:26, 26.49it/s]Loading weights:  66%|██████▌   | 1366/2076 [00:44<00:39, 17.90it/s]Loading weights:  66%|██████▋   | 1376/2076 [00:45<00:31, 22.26it/s]Loading weights:  66%|██████▋   | 1379/2076 [00:45<00:33, 20.72it/s]Loading weights:  67%|██████▋   | 1390/2076 [00:45<00:25, 26.54it/s]Loading weights:  67%|██████▋   | 1393/2076 [00:46<00:42, 16.05it/s]Loading weights:  68%|██████▊   | 1404/2076 [00:46<00:29, 22.89it/s]Loading weights:  68%|██████▊   | 1408/2076 [00:46<00:33, 19.89it/s]Loading weights:  68%|██████▊   | 1415/2076 [00:47<00:27, 23.84it/s]Loading weights:  68%|██████▊   | 1419/2076 [00:47<00:27, 23.55it/s]Loading weights:  69%|██████▉   | 1441/2076 [00:47<00:12, 51.50it/s]Loading weights:  72%|███████▏  | 1504/2076 [00:47<00:03, 148.36it/s]Loading weights:  74%|███████▎  | 1527/2076 [00:47<00:03, 150.23it/s]Loading weights:  75%|███████▍  | 1550/2076 [00:47<00:03, 156.74it/s]Loading weights:  76%|███████▌  | 1575/2076 [00:47<00:02, 169.09it/s]Loading weights:  77%|███████▋  | 1596/2076 [00:47<00:02, 173.27it/s]Loading weights:  79%|███████▊  | 1631/2076 [00:48<00:02, 197.06it/s]Loading weights:  80%|████████  | 1668/2076 [00:48<00:01, 228.98it/s]Loading weights:  82%|████████▏ | 1693/2076 [00:48<00:01, 232.19it/s]Loading weights:  83%|████████▎ | 1718/2076 [00:48<00:01, 191.74it/s]Loading weights:  84%|████████▍ | 1750/2076 [00:48<00:01, 218.70it/s]Loading weights:  85%|████████▌ | 1774/2076 [00:48<00:01, 201.04it/s]Loading weights:  87%|████████▋ | 1796/2076 [00:48<00:01, 189.79it/s]Loading weights:  88%|████████▊ | 1817/2076 [00:48<00:01, 186.47it/s]Loading weights:  89%|████████▊ | 1842/2076 [00:49<00:01, 197.75it/s]Loading weights:  90%|█████████ | 1872/2076 [00:49<00:00, 222.04it/s]Loading weights:  92%|█████████▏| 1914/2076 [00:49<00:00, 255.61it/s]Loading weights:  93%|█████████▎| 1940/2076 [00:49<00:00, 254.21it/s]Loading weights:  95%|█████████▍| 1966/2076 [00:49<00:00, 228.12it/s]Loading weights:  96%|█████████▌| 1990/2076 [00:49<00:00, 217.91it/s]Loading weights:  97%|█████████▋| 2013/2076 [00:49<00:00, 168.01it/s]Loading weights:  98%|█████████▊| 2035/2076 [00:50<00:00, 165.90it/s]Loading weights:  99%|█████████▉| 2053/2076 [00:50<00:00, 150.14it/s]Loading weights: 100%|██████████| 2076/2076 [00:50<00:00, 140.72it/s]Loading weights: 100%|██████████| 2076/2076 [00:50<00:00, 41.18it/s] 
+loaded /workspace/ckpt_hybrid/hybH_quick_s0/merger_final.pt: hybrid arm H
+[200] InfographicVQA 123s
+[400] InfographicVQA 252s
+[600] InfographicVQA 372s
+[800] InfographicVQA 493s
+[1000] InfographicVQA 610s
+[1200] InfographicVQA 712s
+[1400] InfographicVQA 819s
+[1600] InfographicVQA 927s
+[1800] InfographicVQA 1027s
+[2000] InfographicVQA 1128s
+[2200] InfographicVQA 1236s
+[2400] InfographicVQA 1348s
+[2600] InfographicVQA 1448s
+[2800] InfographicVQA 1557s
+[3000] DocVQA 1713s
+[3200] DocVQA 1853s
+[3400] DocVQA 1983s
+[3600] DocVQA 2116s
+[3800] DocVQA 2242s
+[4000] DocVQA 2354s
+[4200] DocVQA 2472s
+[4400] DocVQA 2598s
+[4600] DocVQA 2727s
+[4800] DocVQA 2862s
+[5000] DocVQA 2987s
+[5200] DocVQA 3105s
+[5400] DocVQA 3232s
+[5600] DocVQA 3376s
+[5800] DocVQA 3528s
+[6000] DocVQA 3679s
+[6200] DocVQA 3828s
+[6400] DocVQA 3968s
+[6600] DocVQA 4106s
+[6800] DocVQA 4239s
+[7000] DocVQA 4371s
+[7200] DocVQA 4503s
+[7400] DocVQA 4625s
+[7600] DocVQA 4742s
+[7800] DocVQA 4864s
+[8000] DocVQA 4980s
+hybH (/workspace/ckpt_hybrid/hybH_quick_s0/merger_final.pt) vs stored runs; full val, non-thinking, greedy, ANLS; git 199cebbfa99c16fcde466e55fd556cdc76570b8d
+
+## InfographicVQA (n=2801; hybrid residual applied on 2801)
+stock-140        ANLS=0.351  95% CI [0.334, 0.368]
+stock-280        ANLS=0.467  95% CI [0.450, 0.485]
+stock-560        ANLS=0.561  95% CI [0.544, 0.578]
+armA-6x6         ANLS=0.261  95% CI [0.245, 0.276]
+armB-6x6-rerun   ANLS=0.313  95% CI [0.297, 0.327]
+hybH             ANLS=0.367  95% CI [0.350, 0.384]
+hybH - stock-140: +0.016  paired 95% CI [+0.006, +0.027]
+hybH - stock-280: -0.100  paired 95% CI [-0.116, -0.084]
+hybH - stock-560: -0.194  paired 95% CI [-0.210, -0.176]
+hybH - armB-6x6-rerun: +0.055  paired 95% CI [+0.040, +0.069]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 708
+   stock-280        right on 0.566
+   armB-6x6-rerun   right on 0.237
+   hybH             right on 0.192
+vs stock-140: hybH wins 168, loses 118
+
+## DocVQA (n=5349; hybrid residual applied on 5349)
+stock-140        ANLS=0.653  95% CI [0.641, 0.665]
+stock-280        ANLS=0.783  95% CI [0.773, 0.793]
+stock-560        ANLS=0.851  95% CI [0.842, 0.860]
+armA-6x6         ANLS=0.326  95% CI [0.315, 0.339]
+armB-6x6-rerun   ANLS=0.473  95% CI [0.461, 0.486]
+hybH             ANLS=0.685  95% CI [0.673, 0.696]
+hybH - stock-140: +0.032  paired 95% CI [+0.024, +0.039]
+hybH - stock-280: -0.099  paired 95% CI [-0.109, -0.089]
+hybH - stock-560: -0.166  paired 95% CI [-0.177, -0.155]
+hybH - armB-6x6-rerun: +0.212  paired 95% CI [+0.199, +0.225]
+resolution-sensitive subset (stock-140 wrong, stock-560 right): 1063
+   stock-280        right on 0.697
+   armB-6x6-rerun   right on 0.265
+   hybH             right on 0.294
+vs stock-140: hybH wins 360, loses 190
+

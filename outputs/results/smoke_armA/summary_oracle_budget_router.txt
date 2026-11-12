@@ -1,0 +1,22 @@
+
+## InfographicVQA (n=2801)
+   fixed stock-140: ANLS 0.351 at 105 ms
+   fixed stock-280: ANLS 0.467 at 125 ms
+   fixed stock-560: ANLS 0.561 at 228 ms
+   oracle router : ANLS 0.602 at mean 122 ms; picks stock-140 73%, stock-280 16%, stock-560 11%
+   oracle cascade: ANLS 0.602 at mean 284 ms (pays for each budget tried)
+   random mixture of stock-140/560 at the oracle router's mean latency: ANLS 0.380
+   random mixture of stock-140/560 at the oracle cascade's mean latency: ANLS 0.659
+   non-monotonic: 197 questions (7.0%) are right at 140 or 280 but wrong at 560 (12.8% of the questions a lower budget gets right)
+   need 560 (wrong at 140 and 280, right at 560): 11.0%; right at no budget: 34.0%
+
+## DocVQA (n=5349)
+   fixed stock-140: ANLS 0.653 at 105 ms
+   fixed stock-280: ANLS 0.783 at 125 ms
+   fixed stock-560: ANLS 0.851 at 228 ms
+   oracle router : ANLS 0.850 at mean 116 ms; picks stock-140 79%, stock-280 15%, stock-560 6%
+   oracle cascade: ANLS 0.850 at mean 181 ms (pays for each budget tried)
+   random mixture of stock-140/560 at the oracle router's mean latency: ANLS 0.669
+   random mixture of stock-140/560 at the oracle cascade's mean latency: ANLS 0.776
+   non-monotonic: 152 questions (2.8%) are right at 140 or 280 but wrong at 560 (3.4% of the questions a lower budget gets right)
+   need 560 (wrong at 140 and 280, right at 560): 6.0%; right at no budget: 10.3%
