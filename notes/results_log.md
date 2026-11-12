@@ -268,3 +268,36 @@ Paired, pooled: before_gen_band3 − before_random_band3 +0.067 [+0.024, +0.112]
 - Infographics remain the weak case: 55% of the oracle's gain, and the margin over a random band is not significant there (+0.046 [−0.010, +0.103]).
 - The 50%-mass adaptive rule picks too few rows with the sharper prompt-end attention (2.3 on average) and loses accuracy; it needs a different threshold or a minimum of 3 rows.
 - Limits: located subset; one run; estimated latency only (the before placement re-reads the question, about 30 tokens, which the estimate ignores).
+
+## 2026-11-12/13: Attention-selected sharp rows on the FULL validation sets (no oracle, no training)
+
+Pod `rlk1vxmd416i7j` (RTX 5090, Community), commit `74bc531` (`scripts/22`, `23`, `run_attention_full.sh`), 2026-11-12 20:55 – 23:45 UTC, 1.24 s/question, exit code 0, 0 misaligned grids. All 8,150 validation questions, 3 answers each: the blurry page in the same run (`coarse-eager`) and two settings fixed beforehand from the G2/G2b calibration half (layer 29 of 42, 3-row band). Non-thinking, greedy, same prompt and ANLS; eager attention. Files: `outputs/results/attn_full/` (final commit `bc449da`), including the per-layer row attention of every question (`row_attention_full.npz`). Stock rows are the stored runs of 2026-11-05 (A5000, default attention kernel); their TTFT is measured (A40), ours is an estimate.
+
+| Setting | InfographicVQA val (n=2,801) | DocVQA val (n=5,349) | Image tokens (Info / Doc) | TTFT ms |
+|---|---|---|---|---|
+| Stock-140 | 0.351 [0.334, 0.368] | 0.653 [0.641, 0.665] | 126 / 129 | 105 (measured) |
+| Stock-280 | 0.467 [0.450, 0.485] | 0.783 [0.773, 0.793] | 261 / 261 | 125 (measured) |
+| Stock-560 | 0.561 [0.544, 0.578] | 0.851 [0.842, 0.860] | 531 / 529 | 228 (measured) |
+| coarse-eager (blurry page, this run) | 0.353 | 0.650 | 126 / 129 | – |
+| **attn-gen29-band3-before** (attention at the last prompt token, 3 sharp rows before the question; two passes) | **0.488** [0.470, 0.505] | **0.814** [0.804, 0.824] | 221 / 257 | 131 / 141 (estimate, see below) |
+| attn-rel29-band3-repeat (attention at the last question token, sharp rows then the question repeated; one pass) | 0.429 [0.410, 0.445] | 0.787 [0.777, 0.797] | 221 / 257 | 131 / 141 (estimate) |
+
+Paired differences (95% CI):
+
+| | InfographicVQA | DocVQA |
+|---|---|---|
+| before − blurry page (same run) | +0.135 [+0.119, +0.150] | +0.164 [+0.153, +0.174] |
+| **before − Stock-280** | **+0.021 [+0.005, +0.037]** | **+0.031 [+0.021, +0.040]** |
+| before − Stock-560 | −0.073 [−0.089, −0.057] | −0.037 [−0.045, −0.029] |
+| repeat − Stock-280 | −0.039 [−0.056, −0.023] | +0.004 [−0.006, +0.014] |
+| repeat − before | −0.059 | −0.027 |
+| blurry page (this run) − Stock-140 (stored) | +0.002 [−0.003, +0.007] | −0.003 [−0.007, +0.000] |
+
+**Reading:**
+- **First result that beats one of Gemma's own budgets on a full validation set.** With no training, the two-pass setting scores above Stock-280 on both sets with CIs excluding zero, using the same number of image tokens on DocVQA (257 vs 261) and fewer on InfographicVQA (221 vs 261). It keeps 96% (DocVQA) and 87% (InfoVQA) of Stock-560's accuracy with 49% and 42% of its image tokens (Stock-280: 92% and 83% with 49%).
+- **The one-pass variant only ties Stock-280 on DocVQA and loses on infographics.** The gap to the two-pass setting is larger here (−0.027 / −0.059) than G2b suggested; two things differ between them (read-out position and placement), and this run does not separate them.
+- **The check stated before the run passes:** on DocVQA the two-pass setting lies above the straight line between Stock-140 and Stock-560 at its estimated TTFT (the line gives 0.711 at 141 ms; also 0.790 at 190 ms).
+- **Latency is the open question, and the estimate is optimistic for the two-pass setting.** It counts the two vision passes and one LLM pass by token count; it leaves out the first LLM pass over the blurry page and the question that produces the attention. A fair guess for a plain implementation is 170–190 ms, which would put it about on the line between Stock-280 (125 ms, 0.783) and Stock-560 (228 ms, 0.851), not above it. Two things could bring it down, neither built or measured: the attention comes from layer 29, so the first pass needs only 30 of the 42 layers, and the blurry-page prefix can be kept in the KV cache for the second pass.
+- **So the solid claim today is on the token axis** (context length and memory): at about 260 image tokens, attention-guided sharp rows beat Gemma's uniform 280-token budget. The TTFT claim needs a real measurement.
+- The same-run blurry baseline matches the stored Stock-140 within 0.003, so the different GPU and attention kernel do not bias the comparison with the stored stock runs.
+- Limits: one run, one model, two document datasets; the layer and band size were chosen on 125 DocVQA validation questions that are part of the DocVQA rows above (2% of them); the mechanism (the model's own attention picks the region) is ViCrop's.

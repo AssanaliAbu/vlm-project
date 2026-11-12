@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 21:00 UTC (G2b passed; full-validation run of the attention selector running on pod rlk1vxmd416i7j since 20:55 UTC, about 3.7 h, results about 00:40 UTC on 2026-11-13)
+**Last updated:** 2026-11-12 23:55 UTC (full-validation run finished: the training-free attention selector beats Stock-280 at equal tokens on both sets; latency not measured yet; pod stops itself at 00:15 UTC on 2026-11-13)
 
 ## 1. Where the project stands, in five lines
 
@@ -16,8 +16,10 @@ Details live in the files linked from each section; this file must stay true on 
 3. So the original headline ("smarter merging beats downscaling") is currently false, on
    accuracy (F1, F2) and on latency (F5). The diagnosis is the more valuable result.
 4. Direction since 2026-11-12: **question-conditioned adaptive tokenization** (blurry page +
-   sharp tokens only for the regions a selector marks). Gate G1 passed with a perfect selector
-   (F9). The hybrid (F7) is closed as dataset adaptation. Next: train a real selector (G3).
+   sharp rows only where the question needs them). A perfect selector works (F9), and so does
+   a training-free one: Gemma's own attention picks the rows and the result beats Stock-280
+   at equal tokens on both full validation sets (F10). Next: measure real latency, test
+   non-document benchmarks, and repeat on Qwen2.5-VL-7B for a published comparison.
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
@@ -100,6 +102,16 @@ What these establish:
   (AUROC 0.54). InfoVQA (final, n = 236) shows the same pattern: coarse 0.437, fine_all 0.601,
   sparse band 0.608, zoomed crop 0.646–0.662, wrong place 0.397–0.423. Upper bound only: the
   oracle knows where the answer is.
+
+- **F10. Training-free attention-guided sharp rows beat Stock-280 at equal tokens on the full
+  validation sets** (2026-11-12, `notes/results_log.md`). Blurry page + 3 rows chosen by Gemma's
+  own attention (layer 29), placed before the question: DocVQA val 0.814 at 257 image tokens
+  (Stock-280: 0.783 at 261; +0.031 [+0.021, +0.040]; Stock-560: 0.851 at 529), InfographicVQA
+  val 0.488 at 221 tokens (Stock-280: 0.467 at 261; +0.021 [+0.005, +0.037]; Stock-560: 0.561).
+  The one-pass variant (question repeated) ties Stock-280 on DocVQA (0.787) and loses on
+  infographics (0.429). Latency is NOT measured: the two-pass setting needs an extra LLM pass
+  over the blurry page; estimated 170–190 ms in a plain implementation (Stock-280 125 ms,
+  Stock-560 228 ms), possibly much less with early exit at layer 29 and KV-cache reuse.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -372,12 +384,8 @@ test: about $1 (one pass with attention outputs on 486 questions plus the end-to
   sharp rows gives a one-pass layout that is as good pooled (oracle −0.016 [−0.049, +0.015]).
   A random band before the question also gains +0.055. The 50%-mass adaptive rule picks too few
   rows. No training, no OCR at inference, no extra model.
-- *Running:* the same selectors on the FULL validation sets (8,150 questions, no oracle):
-  `scripts/22`, `23`, `run_attention_full.sh`, commit `74bc531`, settings
-  `attn-gen29-band3-before` (primary) and `attn-rel29-band3-repeat` (one streaming pass), plus
-  the blurry page in the same run; compared with the stored Stock-140 / 280 / 560. An Opus
-  subagent copies and commits partial results every 20 minutes; the pod stops itself 30 minutes
-  after the run ends.
+- *Full validation sets (F10):* done 2026-11-12 23:45 UTC; the two-pass setting beats Stock-280 at
+  equal tokens on both sets; the one-pass setting ties it on DocVQA and loses on InfoVQA.
 - *Still open:* measured latency of the two designs; non-document benchmarks; a better adaptive
   rule; infographics; the comparison on Qwen2.5-VL-7B for a published table; credit to ViCrop
   for the mechanism (`notes/related_work.md` section 10).
@@ -401,7 +409,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | RUNNING since 2026-11-12 19:30 UTC: G2 (19:42–20:12), G2b (20:20–20:50), full-validation run since 20:55 UTC | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
+| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | G2 (19:42–20:12 UTC), G2b (20:20–20:50), full-validation run (20:55–23:45) on 2026-11-12; set to stop itself at 00:15 UTC on 2026-11-13 (confirm EXITED) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
 | `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | EXITED 2026-11-12 19:24 UTC after G1 (stopped itself; restart failed a minute later, host GPU taken). Results committed in `7385fbc`; nothing else of value on its disk | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
