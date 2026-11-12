@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 19:10 UTC (G1 passed on DocVQA; InfoVQA pass 2 finishing, pod stops itself about 19:35 UTC; next: train the selector)
+**Last updated:** 2026-11-12 19:25 UTC (G1 complete on both datasets, passed; pod stopping itself; user wants a simpler mechanism than a trained selector: self-attention selector proposed, not yet approved)
 
 ## 1. Where the project stands, in five lines
 
@@ -97,8 +97,9 @@ What these establish:
   228 ms. Same number of sharp tokens from a wrong place: 0.659 (no gain). Tight box: 0.794
   (appended), 0.771 (sparse). Only the row band, no coarse page: 0.817 at 156 tokens. Zoomed crop
   as a second image: 0.835–0.848. Raw (untrained) q·k finds the region no better than chance
-  (AUROC 0.54), so the selector must be trained. InfoVQA (partial, n = 143) shows the same
-  pattern. Upper bound only: the oracle knows where the answer is.
+  (AUROC 0.54). InfoVQA (final, n = 236) shows the same pattern: coarse 0.437, fine_all 0.601,
+  sparse band 0.608, zoomed crop 0.646–0.662, wrong place 0.397–0.423. Upper bound only: the
+  oracle knows where the answer is.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -336,6 +337,24 @@ bands suit text lines, compact objects may need cell- or box-level selection; OC
 exist there, so the "which region helps" utility labels (source D) become the main supervision;
 metrics must follow each benchmark's own scoring (lmms-eval) for any comparison with published
 numbers.
+
+**Simpler mechanism proposed 2026-11-12 (user: "there has to be a simpler, elegant and natural
+solution to use only relevant tokens"); NOT approved, NOT tested.** Use no trained selector:
+let Gemma's own attention choose. (1) Gemma reads the blurry page and the question, as it does
+anyway. (2) At the last question token, read how much attention each row of the blurry page
+gets inside the LLM (these are the model's own trained q·k scores between text and image; the
+raw input-embedding q·k was at chance, F9). (3) Encode only the most-attended rows sharply and
+append them after the question in the same sequence, then let it answer. Because attention is
+causal, this is one streaming pass with the KV cache kept: no second model, no training, no
+OCR, and it applies to any image type. Token count adapts by thresholding the attention.
+Unknowns: whether attention on the *blurry* page lands on the answer rows (test: AUROC and
+top-K row recall against the 486 OCR-located answers, per layer); whether sharp tokens placed
+after the question are read as well as before it; which layers to trust (choose on half of
+the data, test on the other half). Prior work to read first: ViCrop / "MLLMs know where to
+look" (training-free attention-guided crops; from memory), HiDe (arXiv 2510.00054). If
+attention localizes only moderately, a few hundred trained weights over the per-layer
+attention maps would still be far simpler than the q·k selector of the G3 plan. Cost of the
+test: about $1 (one pass with attention outputs on 486 questions plus the end-to-end runs).
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 

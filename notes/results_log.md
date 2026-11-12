@@ -171,7 +171,28 @@ Pod `sl1cuffq015q1g` (L40S), commit `d417b84` (scripts `17`, `18`, `19`, `run_mi
 
 Paired comparisons (95% CI): append_box − shifted control +0.137 [+0.093, +0.186]; append_row − shifted control +0.190 [+0.145, +0.242]; sparse_append_box − append_box −0.022 [−0.058, +0.013]; sparse_append_row − append_row +0.008 [−0.020, +0.038]; crop_box − append_box +0.054 [+0.020, +0.090]; only_row − append_row −0.032 [−0.073, +0.010]; only_box − append_box −0.115 [−0.170, −0.063]; append_row − fine_all +0.025 [−0.013, +0.062]. Raw q·k AUROC against the oracle box cells: mean 0.54 (0.5 = chance).
 
-**InfographicVQA, n = 143 (partial: pass 2 was still running when this was written; update when final).** coarse 0.473, fine_all 0.647; append_box 0.622 (86% of the gap), sparse_append_box 0.605, crop_box 0.660, append_row 0.638, sparse_append_row 0.619, crop_row 0.675, only_row 0.576, shifted controls 0.437 / 0.444; append_box − shifted +0.185 [+0.114, +0.258]; raw q·k: append_qk − shifted +0.058 [+0.013, +0.108] (box), AUROC 0.54.
+**InfographicVQA, n = 236 (final; pass 2 finished 19:13 UTC).** Same pattern, with a larger gain for the zoomed crop.
+
+| Setting | ANLS | vs coarse (paired 95% CI) | Gap recovered | Image tokens | Est. TTFT ms |
+|---|---|---|---|---|---|
+| coarse | 0.437 | – | – | 126 | 104 |
+| fine_all | 0.601 | +0.164 [+0.104, +0.229] | – | 503 | 217 |
+| append_box | 0.599 | +0.162 [+0.109, +0.220] | 99% | 184 | 220 |
+| sparse_append_box | 0.586 | +0.149 [+0.100, +0.203] | 91% | 184 | 121 |
+| crop_box | 0.662 | +0.225 [+0.164, +0.286] | 137% | 253 | 140 |
+| only_box | 0.518 | +0.081 [+0.017, +0.146] | 49% | 58 | 218 |
+| append_shift_box (control) | 0.423 | −0.014 [−0.051, +0.023] | −9% | 184 | 220 |
+| append_row | 0.608 | +0.172 [+0.115, +0.230] | 104% | 252 | 224 |
+| sparse_append_row | 0.608 | +0.171 [+0.116, +0.227] | 104% | 252 | 139 |
+| crop_row | 0.646 | +0.209 [+0.152, +0.267] | 127% | 253 | 140 |
+| only_row | 0.545 | +0.109 [+0.042, +0.171] | 66% | 126 | 219 |
+| append_shift_row (control) | 0.397 | −0.039 [−0.085, +0.005] | −24% | 252 | 224 |
+| append_qk_row (raw q·k) | 0.471 | +0.034 [−0.009, +0.078] | 21% | 252 | 224 |
+| Stock-140 / 280 / 560 (stored, same questions) | 0.422 / 0.530 / 0.610 | | | | 105 / 125 / 228 (measured) |
+
+Paired: append_box − shifted +0.176 [+0.121, +0.234]; append_row − shifted +0.211 [+0.155, +0.269]; sparse_append_box − append_box −0.013 [−0.052, +0.025]; sparse_append_row − append_row −0.001 [−0.035, +0.033]; crop_box − append_box +0.063 [+0.013, +0.117]; raw q·k: append_qk_row − shifted +0.073 [+0.026, +0.121], AUROC 0.54. Sparse encoding passes the 0.02 rule on InfoVQA for both regions.
+
+Run facts: pass 1 (304 questions) 18:21–18:54 UTC at about 6.5 s/question, pass 2 (182 questions) 18:54–19:13 UTC at about 5.7 s/question; pipeline exit code 0 at 19:13:37 UTC; 486 questions × 16 settings = 7,776 predictions; summary in `outputs/results/mixed_oracle/summary.md`.
 
 **Decision rule (fixed in `notes/decisions.md` before the run), applied to DocVQA:**
 - *Mixed tokens readable:* **GO.** append_box recovers 81% and append_row 116% of the gap; both beat their shifted control by far more than 0.03 with CIs excluding 0.
