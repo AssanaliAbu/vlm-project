@@ -7,6 +7,7 @@ Rates come from the RunPod catalog read at the time each resource was created.
 | Date | Pod id | GPU / cloud / DC | Rate | Purpose | Status |
 |---|---|---|---|---|---|
 | 2026-11-05 | 788aei08o78hc5 (`vlm-gemma4-dev`) | RTX A5000 24 GB / Secure / CA-MTL-1 | $0.27/hr GPU + 50 GB persistent volume disk | Dev box: env setup, milestone-1 internals, Arm A smoke test, Arm B/P pilots + B re-run (E4B doesn't fit the local 6 GB GPU) | **stopped 2026-11-06 ~18:29 UTC** (from inside via `runpodctl stop pod`; volume disk kept, bills at the stopped rate) |
+| 2026-11-12 | rlk1vxmd416i7j (`vlm-gemma4-g2`) | RTX 5090 32 GB / Community | $0.69/hr GPU + 40 GB persistent volume disk | G2 attention-selector test (fastest type in stock under the $1.30/hr cap; Secure 5090 was $1.39) | running since 19:30 UTC; stops itself 30 min after the run ends |
 | 2026-11-12 | sl1cuffq015q1g (`vlm-gemma4-g1`) | L40S 48 GB / Secure / EUR-IS-2 | $1.09/hr GPU + 40 GB persistent volume disk | G1 mixed-token oracle test (fastest type in stock under the $1.30/hr cap) | running since 17:07 UTC; pipeline stops it on exit |
 | 2026-11-10 | 9yaespnw20v7jv (`vlm-gemma4-pilot`) | A40 48 GB / Secure / EU-SE-1 | $0.59/hr GPU + 50 GB persistent volume disk | Hybrid pilot (step-0, latency, arms H and Bwide). Replaces the A5000 pod, which could not restart | running since 03:53 UTC; pipeline stops it on exit |
 
