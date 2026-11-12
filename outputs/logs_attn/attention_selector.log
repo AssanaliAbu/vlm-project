@@ -1,0 +1,63 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 495/2076 [00:00<00:00, 4928.05it/s]Loading weights:  48%|████▊     | 988/2076 [00:00<00:01, 874.31it/s] Loading weights:  59%|█████▉    | 1224/2076 [00:01<00:01, 821.63it/s]Loading weights:  67%|██████▋   | 1385/2076 [00:01<00:00, 832.66it/s]Loading weights:  90%|█████████ | 1873/2076 [00:01<00:00, 1394.19it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1269.26it/s]
+[calibration] 125 questions, 42 LLM layers, 31s. Row AUROC by candidate (raw = attention at the last question token, rel = divided by pre-question attention): {'raw:best1': 0.776, 'raw:best3': 0.739, 'raw:best5': 0.713, 'raw:all': 0.583, 'rel:best1': 0.809, 'rel:best3': 0.794, 'rel:best5': 0.803, 'rel:all': 0.701}; chosen: rel:best1 [29]
+[self-test 0] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 35 tokens after the image, at the end of ' a single word or phrase.'
+[self-test 1] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 18 tokens after the image, at the end of ' a single word or phrase.'
+[self-test 2] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 20 tokens after the image, at the end of ' a single word or phrase.'
+[20] DocVQA 79s (3.9 s/question)
+[40] DocVQA 146s (3.6 s/question)
+[60] DocVQA 212s (3.5 s/question)
+[80] DocVQA 306s (3.8 s/question)
+[100] DocVQA 381s (3.8 s/question)
+[120] DocVQA 448s (3.7 s/question)
+[140] DocVQA 521s (3.7 s/question)
+[160] DocVQA 599s (3.7 s/question)
+[180] DocVQA 681s (3.8 s/question)
+[200] DocVQA 764s (3.8 s/question)
+[220] DocVQA 842s (3.8 s/question)
+[240] DocVQA 917s (3.8 s/question)
+[260] InfographicVQA 992s (3.8 s/question)
+[280] InfographicVQA 1054s (3.8 s/question)
+[300] InfographicVQA 1109s (3.7 s/question)
+[320] InfographicVQA 1177s (3.7 s/question)
+[340] InfographicVQA 1231s (3.6 s/question)
+[360] InfographicVQA 1285s (3.6 s/question)
+[380] InfographicVQA 1347s (3.5 s/question)
+[400] InfographicVQA 1418s (3.5 s/question)
+[420] InfographicVQA 1500s (3.6 s/question)
+[440] InfographicVQA 1563s (3.6 s/question)
+[460] InfographicVQA 1634s (3.6 s/question)
+[480] InfographicVQA 1722s (3.6 s/question)
+
+questions: 486, skipped (grid not aligned): 0; git 6404bba6d336d0950930fe33b8451e8d76aeec74
+DocVQA          calib coarse               n= 125 ANLS=0.706 tokens= 128.5 rows=0.0
+DocVQA          calib before_row_oracle    n= 125 ANLS=0.869 tokens= 273.3 rows=3.5
+DocVQA          calib after_row_oracle     n= 125 ANLS=0.811 tokens= 273.3 rows=3.5
+DocVQA          calib after_row_shift      n= 125 ANLS=0.645 tokens= 273.3 rows=3.5
+DocVQA          calib after_attn_topK      n= 125 ANLS=0.814 tokens= 273.3 rows=3.5
+DocVQA          calib after_attn_top3      n= 125 ANLS=0.794 tokens= 253.1 rows=3.0
+DocVQA          calib after_attn_band3     n= 125 ANLS=0.765 tokens= 253.1 rows=3.0
+DocVQA          calib before_attn_band3    n= 125 ANLS=0.818 tokens= 253.1 rows=3.0
+DocVQA          calib after_random_band3   n= 125 ANLS=0.684 tokens= 253.1 rows=3.0
+DocVQA          calib after_attn_mass50    n= 125 ANLS=0.817 tokens= 240.2 rows=2.8
+DocVQA          test  coarse               n= 125 ANLS=0.621 tokens= 129.3 rows=0.0
+DocVQA          test  before_row_oracle    n= 125 ANLS=0.829 tokens= 295.5 rows=3.8
+DocVQA          test  after_row_oracle     n= 125 ANLS=0.745 tokens= 295.5 rows=3.8
+DocVQA          test  after_row_shift      n= 125 ANLS=0.652 tokens= 295.5 rows=3.8
+DocVQA          test  after_attn_topK      n= 125 ANLS=0.721 tokens= 295.5 rows=3.8
+DocVQA          test  after_attn_top3      n= 125 ANLS=0.705 tokens= 260.0 rows=3.0
+DocVQA          test  after_attn_band3     n= 125 ANLS=0.702 tokens= 260.0 rows=3.0
+DocVQA          test  before_attn_band3    n= 125 ANLS=0.758 tokens= 260.0 rows=3.0
+DocVQA          test  after_random_band3   n= 125 ANLS=0.617 tokens= 260.0 rows=3.0
+DocVQA          test  after_attn_mass50    n= 125 ANLS=0.678 tokens= 243.7 rows=2.7
+InfographicVQA  test  coarse               n= 236 ANLS=0.428 tokens= 125.8 rows=0.0
+InfographicVQA  test  before_row_oracle    n= 236 ANLS=0.612 tokens= 251.9 rows=3.9
+InfographicVQA  test  after_row_oracle     n= 236 ANLS=0.544 tokens= 251.9 rows=3.9
+InfographicVQA  test  after_row_shift      n= 236 ANLS=0.396 tokens= 251.9 rows=3.9
+InfographicVQA  test  after_attn_topK      n= 236 ANLS=0.462 tokens= 251.9 rows=3.9
+InfographicVQA  test  after_attn_top3      n= 236 ANLS=0.461 tokens= 227.2 rows=3.0
+InfographicVQA  test  after_attn_band3     n= 236 ANLS=0.455 tokens= 227.2 rows=3.0
+InfographicVQA  test  before_attn_band3    n= 236 ANLS=0.518 tokens= 227.2 rows=3.0
+InfographicVQA  test  after_random_band3   n= 236 ANLS=0.448 tokens= 227.2 rows=3.0
+InfographicVQA  test  after_attn_mass50    n= 236 ANLS=0.456 tokens= 236.5 rows=3.5
+DONE

@@ -1,0 +1,155 @@
+Attention-selector test: located subset only; the oracle rows are the answer's rows +/- 1.
+
+Calibration (first half of DocVQA, n=4): row AUROC by candidate (raw = attention at the last question token; rel = divided by the pre-question attention): {'raw:best1': 0.883, 'raw:best3': 0.89, 'raw:best5': 0.857, 'raw:all': 0.718, 'rel:best1': 1.0, 'rel:best3': 0.99, 'rel:best5': 1.0, 'rel:all': 0.981}; chosen: rel:best1 = layers [34] of 42.
+
+Best layers on calibration (layer: raw / relative / at last prompt token): 41: 0.883 / 0.968 / 0.951, 17: 0.882 / 0.945 / 0.843, 35: 0.857 / 0.990 / 0.943, 11: 0.829 / 0.511 / 0.832, 29: 0.801 / 0.954 / 0.939, 38: 0.796 / 0.956 / 0.887, 12: 0.793 / 0.571 / 0.649, 37: 0.766 / 0.952 / 0.907
+
+## DocVQA, split test (n=4)
+
+Localization: row AUROC of the chosen attention 0.776 (median 0.808; 0.5 = chance); top-K recall 0.46; share of the oracle rows inside the attention band 0.42 vs random band 0.33; rows per page 13, oracle rows 3.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows sharpened | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.750 | +0.000 [+0.000, +0.000] |  | 130 | 0.0 | 105 |
+| before_row_oracle | 0.750 | +0.000 [+0.000, +0.000] |  | 258 | 3.2 | 141 |
+| after_row_oracle | 0.750 | +0.000 [+0.000, +0.000] |  | 258 | 3.2 | 141 |
+| after_row_shift | 0.500 | -0.250 [-0.750, +0.000] |  | 258 | 3.2 | 141 |
+| after_attn_topK | 0.500 | -0.250 [-0.750, +0.000] |  | 258 | 3.2 | 141 |
+| after_attn_top3 | 0.750 | +0.000 [+0.000, +0.000] |  | 250 | 3.0 | 139 |
+| after_attn_band3 | 0.750 | +0.000 [+0.000, +0.000] |  | 250 | 3.0 | 139 |
+| before_attn_band3 | 0.750 | +0.000 [+0.000, +0.000] |  | 250 | 3.0 | 139 |
+| after_random_band3 | 0.750 | +0.000 [+0.000, +0.000] |  | 250 | 3.0 | 139 |
+| after_attn_mass50 | 0.500 | -0.250 [-0.750, +0.000] |  | 270 | 3.5 | 144 |
+
+Paired comparisons (95% CI):
+- after_row_oracle − before_row_oracle: +0.000 [+0.000, +0.000]
+- after_attn_band3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_top3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_topK − after_row_shift: +0.000 [+0.000, +0.000]
+- after_attn_band3 − before_attn_band3: +0.000 [+0.000, +0.000]
+- after_attn_band3 − after_row_oracle: +0.000 [+0.000, +0.000]
+- after_attn_mass50 − after_attn_band3: -0.250 [-0.750, +0.000]
+
+## InfographicVQA, split test (n=8)
+
+Localization: row AUROC of the chosen attention 0.631 (median 0.695; 0.5 = chance); top-K recall 0.28; share of the oracle rows inside the attention band 0.21 vs random band 0.12; rows per page 23, oracle rows 4.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows sharpened | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.605 | +0.000 [+0.000, +0.000] |  | 118 | 0.0 | 102 |
+| before_row_oracle | 0.750 | +0.145 [+0.000, +0.395] | 729% | 212 | 4.4 | 129 |
+| after_row_oracle | 0.625 | +0.020 [+0.000, +0.060] | 100% | 212 | 4.4 | 129 |
+| after_row_shift | 0.500 | -0.105 [-0.375, +0.060] | -529% | 212 | 4.4 | 129 |
+| after_attn_topK | 0.730 | +0.125 [+0.000, +0.375] | 629% | 212 | 4.4 | 129 |
+| after_attn_top3 | 0.730 | +0.125 [+0.000, +0.375] | 629% | 184 | 3.0 | 121 |
+| after_attn_band3 | 0.605 | +0.000 [+0.000, +0.000] | 0% | 184 | 3.0 | 121 |
+| before_attn_band3 | 0.625 | +0.020 [-0.355, +0.375] | 100% | 184 | 3.0 | 121 |
+| after_random_band3 | 0.605 | +0.000 [+0.000, +0.000] | 0% | 184 | 3.0 | 121 |
+| after_attn_mass50 | 0.730 | +0.125 [+0.000, +0.375] | 629% | 186 | 3.5 | 122 |
+
+Paired comparisons (95% CI):
+- after_row_oracle − before_row_oracle: -0.125 [-0.375, +0.000]
+- after_attn_band3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_top3 − after_random_band3: +0.125 [+0.000, +0.375]
+- after_attn_topK − after_row_shift: +0.230 [-0.040, +0.500]
+- after_attn_band3 − before_attn_band3: -0.020 [-0.375, +0.355]
+- after_attn_band3 − after_row_oracle: -0.020 [-0.060, +0.000]
+- after_attn_mass50 − after_attn_band3: +0.125 [+0.000, +0.375]
+
+## pooled, split test (n=12)
+
+Localization: row AUROC of the chosen attention 0.679 (median 0.717; 0.5 = chance); top-K recall 0.34; share of the oracle rows inside the attention band 0.28 vs random band 0.19; rows per page 17, oracle rows 4.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows sharpened | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.653 | +0.000 [+0.000, +0.000] |  | 122 | 0.0 | 103 |
+| before_row_oracle | 0.750 | +0.097 [+0.000, +0.263] | 729% | 227 | 4.0 | 133 |
+| after_row_oracle | 0.667 | +0.013 [+0.000, +0.040] | 100% | 227 | 4.0 | 133 |
+| after_row_shift | 0.500 | -0.153 [-0.403, +0.027] | -1157% | 227 | 4.0 | 133 |
+| after_attn_topK | 0.653 | +0.000 [-0.250, +0.250] | 0% | 227 | 4.0 | 133 |
+| after_attn_top3 | 0.737 | +0.083 [+0.000, +0.250] | 629% | 206 | 3.0 | 127 |
+| after_attn_band3 | 0.653 | +0.000 [+0.000, +0.000] | 0% | 206 | 3.0 | 127 |
+| before_attn_band3 | 0.667 | +0.013 [-0.237, +0.250] | 100% | 206 | 3.0 | 127 |
+| after_random_band3 | 0.653 | +0.000 [+0.000, +0.000] | 0% | 206 | 3.0 | 127 |
+| after_attn_mass50 | 0.653 | +0.000 [-0.250, +0.250] | 0% | 214 | 3.5 | 129 |
+
+Paired comparisons (95% CI):
+- after_row_oracle − before_row_oracle: -0.083 [-0.250, +0.000]
+- after_attn_band3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_top3 − after_random_band3: +0.083 [+0.000, +0.250]
+- after_attn_topK − after_row_shift: +0.153 [-0.027, +0.403]
+- after_attn_band3 − before_attn_band3: -0.013 [-0.250, +0.237]
+- after_attn_band3 − after_row_oracle: -0.013 [-0.040, +0.000]
+- after_attn_mass50 − after_attn_band3: +0.000 [-0.250, +0.250]
+
+## DocVQA, split calib (n=4)
+
+Localization: row AUROC of the chosen attention 1.000 (median 1.000; 0.5 = chance); top-K recall 1.00; share of the oracle rows inside the attention band 1.00 vs random band 0.42; rows per page 13, oracle rows 3.
+
+| Setting | ANLS | vs coarse (paired, 95% CI) | Share of the oracle gain | Image tokens | Rows sharpened | Est. TTFT ms |
+|---|---|---|---|---|---|---|
+| coarse | 0.938 | +0.000 [+0.000, +0.000] |  | 129 | 0.0 | 105 |
+| before_row_oracle | 0.938 | +0.000 [+0.000, +0.000] |  | 246 | 2.8 | 138 |
+| after_row_oracle | 0.938 | +0.000 [+0.000, +0.000] |  | 246 | 2.8 | 138 |
+| after_row_shift | 0.938 | +0.000 [+0.000, +0.000] |  | 246 | 2.8 | 138 |
+| after_attn_topK | 0.938 | +0.000 [+0.000, +0.000] |  | 246 | 2.8 | 138 |
+| after_attn_top3 | 0.938 | +0.000 [+0.000, +0.000] |  | 255 | 3.0 | 141 |
+| after_attn_band3 | 0.938 | +0.000 [+0.000, +0.000] |  | 255 | 3.0 | 141 |
+| before_attn_band3 | 0.938 | +0.000 [+0.000, +0.000] |  | 255 | 3.0 | 141 |
+| after_random_band3 | 0.938 | +0.000 [+0.000, +0.000] |  | 255 | 3.0 | 141 |
+| after_attn_mass50 | 0.938 | +0.000 [+0.000, +0.000] |  | 226 | 2.2 | 132 |
+
+Paired comparisons (95% CI):
+- after_row_oracle − before_row_oracle: +0.000 [+0.000, +0.000]
+- after_attn_band3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_top3 − after_random_band3: +0.000 [+0.000, +0.000]
+- after_attn_topK − after_row_shift: +0.000 [+0.000, +0.000]
+- after_attn_band3 − before_attn_band3: +0.000 [+0.000, +0.000]
+- after_attn_band3 − after_row_oracle: +0.000 [+0.000, +0.000]
+- after_attn_mass50 − after_attn_band3: +0.000 [+0.000, +0.000]
+
+Test split, row AUROC, raw, mean of all layers: 0.442
+Test split, row AUROC, relative, mean of all layers: 0.713
+Per-layer row AUROC on the test split (layer: raw at last question token / relative / last prompt token):
+-  0: 0.528 / 0.554 / 0.401
+-  1: 0.331 / 0.625 / 0.298
+-  2: 0.405 / 0.532 / 0.476
+-  3: 0.451 / 0.597 / 0.422
+-  4: 0.343 / 0.515 / 0.402
+-  5: 0.527 / 0.604 / 0.488
+-  6: 0.434 / 0.466 / 0.503
+-  7: 0.487 / 0.575 / 0.517
+-  8: 0.377 / 0.717 / 0.335
+-  9: 0.353 / 0.593 / 0.312
+- 10: 0.323 / 0.599 / 0.315
+- 11: 0.523 / 0.622 / 0.545
+- 12: 0.298 / 0.590 / 0.317
+- 13: 0.378 / 0.615 / 0.343
+- 14: 0.445 / 0.631 / 0.419
+- 15: 0.377 / 0.587 / 0.391
+- 16: 0.324 / 0.604 / 0.376
+- 17: 0.512 / 0.659 / 0.496
+- 18: 0.487 / 0.604 / 0.415
+- 19: 0.499 / 0.650 / 0.401
+- 20: 0.352 / 0.616 / 0.300
+- 21: 0.375 / 0.592 / 0.367
+- 22: 0.367 / 0.616 / 0.335
+- 23: 0.578 / 0.726 / 0.755
+- 24: 0.335 / 0.466 / 0.411
+- 25: 0.382 / 0.570 / 0.518
+- 26: 0.445 / 0.563 / 0.579
+- 27: 0.392 / 0.448 / 0.587
+- 28: 0.417 / 0.501 / 0.546
+- 29: 0.692 / 0.747 / 0.746
+- 30: 0.457 / 0.645 / 0.581
+- 31: 0.423 / 0.653 / 0.583
+- 32: 0.451 / 0.699 / 0.594
+- 33: 0.394 / 0.641 / 0.523
+- 34: 0.420 / 0.679 / 0.593
+- 35: 0.652 / 0.753 / 0.707
+- 36: 0.441 / 0.669 / 0.550
+- 37: 0.440 / 0.637 / 0.598
+- 38: 0.522 / 0.700 / 0.609
+- 39: 0.508 / 0.679 / 0.632
+- 40: 0.434 / 0.630 / 0.560
+- 41: 0.663 / 0.755 / 0.683

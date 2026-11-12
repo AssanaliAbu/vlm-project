@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  27%|██▋       | 566/2076 [00:00<00:00, 5627.76it/s]Loading weights:  54%|█████▍    | 1129/2076 [00:01<00:01, 880.58it/s]Loading weights:  67%|██████▋   | 1394/2076 [00:01<00:00, 876.00it/s]Loading weights:  81%|████████  | 1674/2076 [00:01<00:00, 1102.77it/s]Loading weights:  97%|█████████▋| 2022/2076 [00:01<00:00, 1445.20it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1262.72it/s]
+[calibration] 4 questions, 42 LLM layers, 6s. Row AUROC by candidate (raw = attention at the last question token, rel = divided by pre-question attention): {'raw:best1': 0.883, 'raw:best3': 0.89, 'raw:best5': 0.857, 'raw:all': 0.718, 'rel:best1': 1.0, 'rel:best3': 0.99, 'rel:best5': 1.0, 'rel:all': 0.981}; chosen: rel:best1 [34]
+[self-test 0] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 35 tokens after the image, at the end of ' a single word or phrase.'
+[self-test 1] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 18 tokens after the image, at the end of ' a single word or phrase.'
+[self-test 2] injected coarse == stock-140: True | shared prefix with the band-after-question prompt: True, attention read 20 tokens after the image, at the end of ' a single word or phrase.'
+
+questions: 16, skipped (grid not aligned): 0; git 6404bba6d336d0950930fe33b8451e8d76aeec74
+DocVQA          calib coarse               n=   4 ANLS=0.938 tokens= 129.0 rows=0.0
+DocVQA          calib before_row_oracle    n=   4 ANLS=0.938 tokens= 246.0 rows=2.8
+DocVQA          calib after_row_oracle     n=   4 ANLS=0.938 tokens= 246.0 rows=2.8
+DocVQA          calib after_row_shift      n=   4 ANLS=0.938 tokens= 246.0 rows=2.8
+DocVQA          calib after_attn_topK      n=   4 ANLS=0.938 tokens= 246.0 rows=2.8
+DocVQA          calib after_attn_top3      n=   4 ANLS=0.938 tokens= 255.0 rows=3.0
+DocVQA          calib after_attn_band3     n=   4 ANLS=0.938 tokens= 255.0 rows=3.0
+DocVQA          calib before_attn_band3    n=   4 ANLS=0.938 tokens= 255.0 rows=3.0
+DocVQA          calib after_random_band3   n=   4 ANLS=0.938 tokens= 255.0 rows=3.0
+DocVQA          calib after_attn_mass50    n=   4 ANLS=0.938 tokens= 226.0 rows=2.2
+DocVQA          test  coarse               n=   4 ANLS=0.750 tokens= 129.5 rows=0.0
+DocVQA          test  before_row_oracle    n=   4 ANLS=0.750 tokens= 258.5 rows=3.2
+DocVQA          test  after_row_oracle     n=   4 ANLS=0.750 tokens= 258.5 rows=3.2
+DocVQA          test  after_row_shift      n=   4 ANLS=0.500 tokens= 258.5 rows=3.2
+DocVQA          test  after_attn_topK      n=   4 ANLS=0.500 tokens= 258.5 rows=3.2
+DocVQA          test  after_attn_top3      n=   4 ANLS=0.750 tokens= 249.5 rows=3.0
+DocVQA          test  after_attn_band3     n=   4 ANLS=0.750 tokens= 249.5 rows=3.0
+DocVQA          test  before_attn_band3    n=   4 ANLS=0.750 tokens= 249.5 rows=3.0
+DocVQA          test  after_random_band3   n=   4 ANLS=0.750 tokens= 249.5 rows=3.0
+DocVQA          test  after_attn_mass50    n=   4 ANLS=0.500 tokens= 269.5 rows=3.5
+InfographicVQA  test  coarse               n=   8 ANLS=0.605 tokens= 117.5 rows=0.0
+InfographicVQA  test  before_row_oracle    n=   8 ANLS=0.750 tokens= 211.5 rows=4.4
+InfographicVQA  test  after_row_oracle     n=   8 ANLS=0.625 tokens= 211.5 rows=4.4
+InfographicVQA  test  after_row_shift      n=   8 ANLS=0.500 tokens= 211.5 rows=4.4
+InfographicVQA  test  after_attn_topK      n=   8 ANLS=0.730 tokens= 211.5 rows=4.4
+InfographicVQA  test  after_attn_top3      n=   8 ANLS=0.730 tokens= 183.5 rows=3.0
+InfographicVQA  test  after_attn_band3     n=   8 ANLS=0.605 tokens= 183.5 rows=3.0
+InfographicVQA  test  before_attn_band3    n=   8 ANLS=0.625 tokens= 183.5 rows=3.0
+InfographicVQA  test  after_random_band3   n=   8 ANLS=0.605 tokens= 183.5 rows=3.0
+InfographicVQA  test  after_attn_mass50    n=   8 ANLS=0.730 tokens= 185.5 rows=3.5
+DONE
