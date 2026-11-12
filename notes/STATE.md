@@ -323,6 +323,20 @@ confirms the pod stops.
 - *Cost estimate:* about $2–3 (feature caching, OCR on pod CPUs in parallel processes, selector
   training in minutes, one full-validation evaluation).
 
+**Non-document benchmarks (user question 2026-11-12; nothing measured yet).** All evidence so
+far is document OCR. Proposed first step, before building a docs-only selector: a budget sweep
+(Stock-140 / 280 / 560) on the non-document benchmarks of the AwaRes / VisionThink table:
+ChartQA test, OCRBench, POPE, RealWorldQA and V* Bench (plus TextVQA val as scene text), about
+$2 on an L40S. It shows per benchmark whether there is any gap between blurry and sharp to
+recover (as F8 did for documents). Expectations to test, not facts: little gap on general
+perception sets (the Gemma report shows MMMU-Pro 52.6 → 51.4 from 1,120 to 280 tokens), so the
+right behaviour there is "sharpen nothing" and the gain is speed, not accuracy; a real gap on
+small-detail sets (V*, scene text, chart values). Open design points for non-documents: row
+bands suit text lines, compact objects may need cell- or box-level selection; OCR labels do not
+exist there, so the "which region helps" utility labels (source D) become the main supervision;
+metrics must follow each benchmark's own scoring (lmms-eval) for any comparison with published
+numbers.
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
