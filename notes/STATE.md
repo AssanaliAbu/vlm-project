@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 20:25 UTC (G2 finished: attention locates the rows, but the one-pass 'after the question' design fails its rule; G2b (before placement with controls) running on the same pod since 20:20 UTC, results about 20:55 UTC)
+**Last updated:** 2026-11-12 21:00 UTC (G2b passed; full-validation run of the attention selector running on pod rlk1vxmd416i7j since 20:55 UTC, about 3.7 h, results about 00:40 UTC on 2026-11-13)
 
 ## 1. Where the project stands, in five lines
 
@@ -360,19 +360,27 @@ attention localizes only moderately, a few hundred trained weights over the per-
 attention maps would still be far simpler than the q·k selector of the G3 plan. Cost of the
 test: about $1 (one pass with attention outputs on 486 questions plus the end-to-end runs).
 
-**G2 result (2026-11-12, held-out n = 361; `notes/results_log.md`).** Gemma's attention (layer
-29 of 42, relative to the pre-question token) locates the answer rows with row AUROC 0.826 on
-DocVQA and 0.658 on InfoVQA (pooled 0.716). By the pre-registered rule the one-pass design
-fails: sharp rows appended AFTER the question are read worse than rows placed before it (oracle
-−0.074 [−0.116, −0.033]) and the attention band placed after gains only 39% of the oracle gain
-(+0.046 over the blurry page; not significantly above a random band pooled). Post hoc, the same
-band placed BEFORE the question gains +0.107 [+0.068, +0.148] (0.601 vs 0.495; DocVQA 0.758 vs
-0.621; InfoVQA 0.518 vs 0.428), about 55% of the oracle gain. **G2b** (`scripts/24`, `25`,
-`run_placement.sh`, commit `ab634e5`; rule in `notes/decisions.md`) is running on pod
-`rlk1vxmd416i7j` since 20:20 UTC: before placement with a random control, attention read at the
-last prompt token (better localization: 0.785 at layer 29), adaptive and wider bands, and a
-one-pass layout that repeats the question after the sharp rows. The full-validation follow-up
-(`scripts/22`, `23`) is written for the after placement and must be adapted before use.
+**Selector results so far (2026-11-12; details in `notes/results_log.md`).**
+- *G2:* Gemma's attention (layer 29 of 42) locates the answer rows: row AUROC 0.83 DocVQA, 0.66
+  InfoVQA at the last question token; 0.86 / 0.74 at the last prompt token. Sharp rows appended
+  after the question are read 0.07 worse than rows before it, so the plain one-pass design
+  failed its rule.
+- *G2b (rule passed: GO):* 3 attention-chosen rows placed BEFORE the question: pooled held-out
+  0.617 vs 0.495 for the blurry page (+0.122 [+0.083, +0.164], 63% of the oracle's gain; +0.067
+  [+0.024, +0.112] over a random band). DocVQA 0.621 → 0.780 (oracle 0.829); InfoVQA 0.428 →
+  0.530 (oracle 0.612; margin over random not significant). Repeating the question after the
+  sharp rows gives a one-pass layout that is as good pooled (oracle −0.016 [−0.049, +0.015]).
+  A random band before the question also gains +0.055. The 50%-mass adaptive rule picks too few
+  rows. No training, no OCR at inference, no extra model.
+- *Running:* the same selectors on the FULL validation sets (8,150 questions, no oracle):
+  `scripts/22`, `23`, `run_attention_full.sh`, commit `74bc531`, settings
+  `attn-gen29-band3-before` (primary) and `attn-rel29-band3-repeat` (one streaming pass), plus
+  the blurry page in the same run; compared with the stored Stock-140 / 280 / 560. An Opus
+  subagent copies and commits partial results every 20 minutes; the pod stops itself 30 minutes
+  after the run ends.
+- *Still open:* measured latency of the two designs; non-document benchmarks; a better adaptive
+  rule; infographics; the comparison on Qwen2.5-VL-7B for a published table; credit to ViCrop
+  for the mechanism (`notes/related_work.md` section 10).
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
@@ -393,7 +401,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | RUNNING since 2026-11-12 19:30 UTC for the G2 attention-selector test | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
+| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | RUNNING since 2026-11-12 19:30 UTC: G2 (19:42–20:12), G2b (20:20–20:50), full-validation run since 20:55 UTC | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
 | `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | EXITED 2026-11-12 19:24 UTC after G1 (stopped itself; restart failed a minute later, host GPU taken). Results committed in `7385fbc`; nothing else of value on its disk | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 

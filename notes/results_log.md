@@ -239,3 +239,32 @@ Paired, pooled: after_row_oracle − before_row_oracle −0.074 [−0.116, −0.
 - The single-pass idea (append the sharp rows after the question) costs accuracy: the model uses sharp tokens better when they come before the question. This was not expected and holds in every comparison.
 - Post hoc, not covered by the rule: the same attention band placed **before** the question reaches 0.601 pooled, +0.107 over the blurry page and 55% of the before-placed oracle gain (DocVQA 66%, InfoVQA 49%). G2 had no random control for this placement; G2b (`scripts/24`) adds it, a better read-out position and a question-repeat layout.
 - Limits: located subset; one run; calibration and test come from the same dataset family; latency not measured.
+
+## 2026-11-12: G2b, attention-selected rows placed before the question (no training)
+
+Same pod and questions as G2, commit `ab634e5` (`scripts/24`, `25`, `run_placement.sh`), 20:20–20:50 UTC, 3.6 s/question, exit code 0; files in `outputs/results/attn_placement/` (commit `8753007`). Calibration half chose layer 29 for both read-outs: relative attention at the last question token (row AUROC 0.809 on calibration) and raw attention at the last prompt token (0.868). Held-out localization: last question token 0.826 DocVQA / 0.658 InfoVQA; last prompt token 0.864 / 0.743 (pooled 0.716 vs 0.785).
+
+| Setting (held out) | DocVQA n=125 | InfoVQA n=236 | Pooled n=361 | vs coarse, pooled (paired 95% CI) | Share of oracle gain | Image tokens |
+|---|---|---|---|---|---|---|
+| coarse (blurry page) | 0.621 | 0.428 | 0.495 | – | – | 127 |
+| before_row_oracle | 0.829 | 0.612 | 0.687 | +0.193 [+0.147, +0.239] | 100% | 267 |
+| before_random_band3 (control) | 0.673 | 0.484 | 0.550 | +0.055 [+0.018, +0.090] | 29% | 239 |
+| before_qend_band3 (attention at last question token) | 0.758 | 0.518 | 0.601 | +0.107 [+0.068, +0.148] | 56% | 239 |
+| **before_gen_band3 (primary: attention at last prompt token)** | **0.780** | **0.530** | **0.617** | **+0.122 [+0.083, +0.164]** | **63%** | 239 |
+| before_gen_top3 | 0.790 | 0.512 | 0.608 | +0.114 [+0.077, +0.157] | 59% | 239 |
+| before_gen_mass50 (adaptive; 2.3 rows) | 0.702 | 0.500 | 0.569 | +0.075 [+0.041, +0.110] | 39% | 204 |
+| before_gen_band5 | 0.813 | 0.528 | 0.627 | +0.132 [+0.091, +0.173] | 69% | 313 |
+| repeatq_row_oracle (page, question, band, question again) | 0.778 | 0.614 | 0.671 | +0.176 [+0.134, +0.219] | 92% | 267 |
+| repeatq_qend_band3 (one streaming pass) | 0.750 | 0.509 | 0.593 | +0.098 [+0.059, +0.138] | 51% | 239 |
+
+Paired, pooled: before_gen_band3 − before_random_band3 +0.067 [+0.024, +0.112] (DocVQA +0.107 [+0.036, +0.178]; InfoVQA +0.046 [−0.010, +0.103]); before_gen_band3 − before_qend_band3 +0.015 [−0.013, +0.045]; before_gen_band3 − before_row_oracle −0.071 [−0.103, −0.039]; repeatq_row_oracle − before_row_oracle −0.016 [−0.049, +0.015] (DocVQA −0.051 [−0.102, −0.004], InfoVQA +0.002); repeatq_qend_band3 − before_qend_band3 −0.009 [−0.036, +0.017]; before_gen_mass50 − before_gen_band3 −0.047 [−0.083, −0.013].
+
+**Decision rule (fixed before the run): GO.** The primary selector gains 63% of the oracle's gain (bar 50%) and beats the random band by +0.067 with a CI excluding 0 (bar ≥ 0.03). The one-pass question-repeat layout is within the 0.02 bar pooled.
+
+**Reading:**
+- A training-free selector works when the sharp rows come before the question (or the question is repeated after them): on held-out DocVQA the blurry page's 0.621 becomes 0.780 with 3 attention-chosen rows (oracle 0.829), about 260 image tokens instead of about 520 for the fully sharp page.
+- Repeating the question after the sharp rows recovers almost all of the placement loss seen in G2, so one streaming pass is possible: read the page and the question, read the attention, append the sharp rows and the question again.
+- A random band placed before the question also helps a little (+0.055), so about half of the attention band's gain over the blurry page comes from choosing the right rows and the rest from having any extra sharp rows.
+- Infographics remain the weak case: 55% of the oracle's gain, and the margin over a random band is not significant there (+0.046 [−0.010, +0.103]).
+- The 50%-mass adaptive rule picks too few rows with the sharper prompt-end attention (2.3 on average) and loses accuracy; it needs a different threshold or a minimum of 3 rows.
+- Limits: located subset; one run; estimated latency only (the before placement re-reads the question, about 30 tokens, which the estimate ignores).
