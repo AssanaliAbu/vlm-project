@@ -144,3 +144,29 @@ Read 2026-11-12 from the PDF the user supplied (8 pages; supplementary not avail
 Affordability: Dyna-ViT (one T4), VTC-Bench (one GPU, evaluation only), PixelPrune's main result (training-free)
 and a small-scale CARES-style router (frozen features, small head; labels = three budget passes
 per training question) fit the $50 budget. VisionThink and AwaRes do not.
+
+## 8. Is "take a cheap low-resolution look first, then decide" novel? No (checked 2026-11-12)
+
+- **Classic vision, 2020–2021:** Glance and Focus Networks (NeurIPS 2020,
+  https://papers.nips.cc/paper/2020/hash/1963bd5135521d623f6c29e6b1174975-Abstract.html): a
+  low-resolution "glance" at the whole image, then high-resolution "focus" steps, with early
+  exit when confident. Dynamic Resolution Network (NeurIPS 2021,
+  https://arxiv.org/abs/2106.02898v3): a small predictor in front of the classifier picks the
+  input resolution per image (about 34% less compute at similar ImageNet accuracy). Known from
+  search summaries only, not read in full.
+- **VLMs:** VisionThink and AwaRes (sections 4 and 5) both start from a low-resolution view
+  with the *same* model and decide whether to fetch more; AwaRes reuses the first pass through
+  the KV cache. CARES (section 2) decides up front with a separate proxy model.
+- **Stated as an open problem:** Matryoshka Multimodal Models (arXiv 2405.17430, ICLR 2025)
+  report a large gap between an oracle over token scales and any fixed scale, and name a
+  "visual token predictor" as a promising next direction (from a search summary; verify the
+  wording in the paper before quoting).
+- **What is left that is specific to us** (a combination, not a new idea): (1) the model stays
+  frozen and only a tiny head trains, where VisionThink/AwaRes fine-tune the LLM; (2) the
+  decision is made from the vision features and the question *before* any LLM pass, where
+  VisionThink/AwaRes need a full LLM pass to decide; (3) no helper model, where CARES needs a
+  350M proxy; (4) a model trained at native budgets, so the cheap look is in-distribution;
+  (5) an image-only vs question-aware comparison and end-to-end latency on an edge-size model.
+- **Consequence:** the project's novelty has to be claimed for the research questions and
+  findings on this model class (which is what the course criteria ask for), not for the
+  mechanism.
