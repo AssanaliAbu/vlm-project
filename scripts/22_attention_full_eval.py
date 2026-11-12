@@ -11,8 +11,9 @@ greedy, same prompt and ANLS as every earlier run. The model runs with eager att
 Saved per question: both predictions, the selected rows, token and patch counts, and the
 per-layer row attention (raw and relative) for later analysis.
 
-Usage: python scripts/22_attention_full_eval.py --kind relgen --layers 29 --select band3 --place before \
-           --name attn-relgen29-band3-before --out /workspace/results/attn_full [--n 0] [--datasets DocVQA]
+Usage: python scripts/22_attention_full_eval.py --out /workspace/results/attn_full [--n 0] \
+           --spec name=attn-gen29-band3-before,kind=gen,layers=29,select=band3,place=before \
+           --spec name=attn-rel29-band3-repeat,kind=rel,layers=29,select=band3,place=repeat
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -26,20 +27,23 @@ from merger.mixed import (Injector, anls, batch, encode, encode_sparse, fine_lis
 from merger.patch_gemma import set_pooling_kernel, token_grid  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--kind", required=True, choices=["raw", "rel", "gen", "relgen"],
-                help="raw/rel: attention at the last question token; gen/relgen: at the last prompt token")
-ap.add_argument("--place", default="before", choices=["before", "after", "repeat"],
-                help="where the sharp rows go: before the question (two passes in deployment), after it "
-                     "(one pass; reads worse, G2), or after it with the question repeated (one pass)")
-ap.add_argument("--layers", type=int, nargs="+", required=True)
-ap.add_argument("--select", default="band3", help="band3 | top3 | mass50 | bandN | topN")
-ap.add_argument("--name", required=True, help="setting name written to the predictions")
+ap.add_argument("--spec", action="append", required=True,
+                help="one setting, repeatable: name=...,kind=raw|rel|gen|relgen,layers=29+35,select=band3,place=before|after|repeat. "
+                     "raw/rel read attention at the last question token, gen/relgen at the last prompt token. "
+                     "place: sharp rows before the question (two passes in deployment), after it (one pass; reads "
+                     "worse, G2), or after it with the question repeated (one pass, G2b)")
 ap.add_argument("--datasets", nargs="+", default=["InfographicVQA", "DocVQA"])
 ap.add_argument("--out", default="/workspace/results/attn_full")
 ap.add_argument("--n", type=int, default=0, help="questions per dataset (0 = full validation set)")
 ap.add_argument("--no_coarse", action="store_true", help="skip the same-run blurry-only answer")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
+SPECS = []
+for sp in args.spec:
+    d = dict(kv.split("=", 1) for kv in sp.split(","))
+    assert d["kind"] in ("raw", "rel", "gen", "relgen") and d["place"] in ("before", "after", "repeat"), sp
+    SPECS.append({"name": d["name"], "kind": d["kind"], "layers": [int(x) for x in d["layers"].split("+")],
+                  "select": d["select"], "place": d["place"]})
 
 MID = "google/gemma-4-E4B-it"
 proc = AutoProcessor.from_pretrained(MID)
@@ -66,19 +70,18 @@ def answer(text_inputs, real, token_sets):
     return proc.decode(o[0, kw["input_ids"].shape[1]:], skip_special_tokens=True).strip()
 
 
-pred_path = os.path.join(args.out, f"preds_{args.name}.jsonl")
+pred_path = os.path.join(args.out, "preds_full.jsonl")
 done = set()
 if os.path.exists(pred_path):
     done = {(r["ds"], r["qid"], r["setting"]) for r in map(json.loads, open(pred_path))}
 fout = open(pred_path, "a")
 att_store, t0, n_q, n_misaligned = {}, time.time(), 0, 0
-print(f"setting {args.name}: kind={args.kind} layers={args.layers} select={args.select} place={args.place}; "
-      f"git {os.environ.get('GIT_COMMIT', 'unknown')}", flush=True)
+print(f"settings: {json.dumps(SPECS)}; git {os.environ.get('GIT_COMMIT', 'unknown')}", flush=True)
 for ds in args.datasets:
     for j, ex in enumerate(load_dataset("lmms-lab/DocVQA", ds, split="validation", streaming=True)):
         if args.n and j >= args.n: break
         qid, q, golds = str(ex["questionId"]), ex["question"], list(ex["answers"])
-        want = [s for s in ([] if args.no_coarse else [COARSE]) + [args.name] if (ds, qid, s) not in done]
+        want = [s for s in ([] if args.no_coarse else [COARSE]) + [sp["name"] for sp in SPECS] if (ds, qid, s) not in done]
         if not want: continue
         img = ex["image"].convert("RGB")
         b1 = batch(proc, q, [img], ("image", "text"))
@@ -94,29 +97,36 @@ for ds in args.datasets:
             pred = answer(ti1, b1, [C])
             fout.write(json.dumps({**base, "setting": COARSE, "pred": pred, "anls": anls(pred, golds), "rows": [],
                                    "n_image_tokens": w * h, "hi_patches": 0}) + "\n")
-        if args.name in want:
+        att, layouts, sharp = None, {}, {}
+        for sp in SPECS:
+            if sp["name"] not in want: continue
             rows = []
             if aligned:
-                b_after = batch(proc, q, [img, img], ("image", "text", "image"))
-                att, _, _ = row_attention(model, inj, b1, b_after, C, w, h, img_tok)
-                rows = select_rows(att[args.kind][args.layers].mean(0), args.select)
-                att_store[f"{ds}__{qid}"] = torch.stack([att[k] for k in ("raw", "rel", "gen", "relgen")]).numpy().astype(np.float16)
-                S = encode_sparse(vt, hi["pixel_values"], hi["image_position_ids"], fine_list_rows(rows, w), 6 * w)
-                b_place = b_after if args.place == "after" else batch(proc, q, [img, img], LAYOUT[args.place])
-                ti, sets = with_spans(b_place, [w * h, S.shape[0]], img_tok), [C, S]
+                if att is None:
+                    layouts["after"] = batch(proc, q, [img, img], ("image", "text", "image"))
+                    att, _, _ = row_attention(model, inj, b1, layouts["after"], C, w, h, img_tok)
+                    att_store[f"{ds}__{qid}"] = torch.stack([att[k] for k in ("raw", "rel", "gen", "relgen")]).numpy().astype(np.float16)
+                rows = select_rows(att[sp["kind"]][sp["layers"]].mean(0), sp["select"])
+                if tuple(rows) not in sharp:
+                    sharp[tuple(rows)] = encode_sparse(vt, hi["pixel_values"], hi["image_position_ids"], fine_list_rows(rows, w), 6 * w)
+                if sp["place"] not in layouts:
+                    layouts[sp["place"]] = batch(proc, q, [img, img], LAYOUT[sp["place"]])
+                S = sharp[tuple(rows)]
+                ti, sets = with_spans(layouts[sp["place"]], [w * h, S.shape[0]], img_tok), [C, S]
             else:  # grids do not line up (not seen so far): fall back to the blurry page
                 ti, sets = ti1, [C]
             pred = answer(ti, b1, sets)
-            fout.write(json.dumps({**base, "setting": args.name, "pred": pred, "anls": anls(pred, golds),
+            fout.write(json.dumps({**base, "setting": sp["name"], "pred": pred, "anls": anls(pred, golds),
                                    "rows": rows, "grid": [w, h], "applied": bool(aligned),
                                    "n_image_tokens": int((ti["input_ids"] == img_tok).sum()),
+                                   "n_prompt_tokens": int(ti["input_ids"].shape[1]),
                                    "hi_patches": 36 * w * len(rows)}) + "\n")
         fout.flush(); n_q += 1
         if n_q % 200 == 0:
             print(f"[{n_q}] {ds} {time.time() - t0:.0f}s ({(time.time() - t0) / n_q:.2f} s/question)", flush=True)
-            np.savez_compressed(os.path.join(args.out, f"row_attention_{args.name}.npz"), **att_store)
+            np.savez_compressed(os.path.join(args.out, "row_attention_full.npz"), **att_store)
 fout.close()
-np.savez_compressed(os.path.join(args.out, f"row_attention_{args.name}.npz"), **att_store)
+np.savez_compressed(os.path.join(args.out, "row_attention_full.npz"), **att_store)
 print(f"questions: {n_q}, grids not aligned: {n_misaligned}, {time.time() - t0:.0f}s", flush=True)
 print("DONE", flush=True)
 os._exit(0)
