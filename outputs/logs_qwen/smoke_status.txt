@@ -1,0 +1,5 @@
+step full results_files 1 199s peak_mib 17136 token_log_lines 
+step low results_files 1 33s peak_mib 16556 token_log_lines 12
+step attn_band results_files 1 41s peak_mib 17854 token_log_lines 12
+step random_box results_files 1 43s peak_mib 16732 token_log_lines 12
+SMOKE FINISHED

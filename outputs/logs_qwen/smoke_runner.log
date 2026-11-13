@@ -1,0 +1,1 @@
+/workspace/smoke_qwen_all.sh: line 10:  2856 Aborted                 (core dumped) "$@" > $L/smoke_$n.log 2>&1

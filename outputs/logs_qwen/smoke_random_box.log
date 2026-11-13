@@ -1,0 +1,48 @@
+/usr/local/lib/python3.12/dist-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.5.0) or chardet (6.0.0.post1)/charset_normalizer (3.4.3) doesn't match a supported version!
+  warnings.warn(
+[32m2026-11-13 06:43:39[0m | [1mINFO    [0m | [36mlmms_eval.__main__[0m:[36mcli_evaluate[0m:[36m521[0m - [1mVerbosity set to INFO[0m
+[32m2026-11-13 06:43:43[0m | [1mINFO    [0m | [36mlmms_eval.__main__[0m:[36mcli_evaluate_single[0m:[36m673[0m - [1mEvaluation tracker args: {'output_path': '/workspace/results/qwen_smoke/random_box'}[0m
+[32m2026-11-13 06:43:43[0m | [33m[1mWARNING [0m | [36mlmms_eval.__main__[0m:[36mcli_evaluate_single[0m:[36m703[0m - [33m[1m --limit SHOULD ONLY BE USED FOR TESTING.REAL METRICS SHOULD NOT BE COMPUTED USING LIMIT.[0m
+[32m2026-11-13 06:43:43[0m | [1mINFO    [0m | [36mlmms_eval.__main__[0m:[36mcli_evaluate_single[0m:[36m759[0m - [1mSelected Tasks: ['chartqa', 'docvqa_val', 'vstar_bench'][0m
+[32m2026-11-13 06:43:43[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36msimple_evaluate[0m:[36m503[0m - [1mSetting random seed to 0 | Setting numpy seed to 1234 | Setting torch manual seed to 1234[0m
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 903.91it/s]
+Loading weights:   0%|          | 0/729 [00:00<?, ?it/s]Loading weights:   0%|          | 2/729 [00:00<00:55, 13.15it/s]Loading weights:   4%|▍         | 29/729 [00:00<00:05, 134.96it/s]Loading weights:   7%|▋         | 52/729 [00:00<00:04, 168.01it/s]Loading weights:  10%|▉         | 71/729 [00:00<00:03, 174.05it/s]Loading weights:  14%|█▍        | 101/729 [00:00<00:03, 208.55it/s]Loading weights:  17%|█▋        | 125/729 [00:00<00:02, 215.67it/s]Loading weights:  20%|██        | 148/729 [00:00<00:02, 198.69it/s]Loading weights:  24%|██▎       | 172/729 [00:00<00:02, 199.40it/s]Loading weights:  26%|██▋       | 193/729 [00:01<00:02, 194.41it/s]Loading weights:  30%|███       | 219/729 [00:01<00:02, 201.90it/s]Loading weights:  33%|███▎      | 240/729 [00:01<00:02, 193.55it/s]Loading weights:  37%|███▋      | 268/729 [00:01<00:02, 207.50it/s]Loading weights:  40%|████      | 292/729 [00:01<00:02, 210.30it/s]Loading weights:  43%|████▎     | 316/729 [00:01<00:01, 214.68it/s]Loading weights:  46%|████▋     | 338/729 [00:01<00:01, 215.42it/s]Loading weights:  81%|████████▏ | 593/729 [00:01<00:00, 874.90it/s]Loading weights: 100%|██████████| 729/729 [00:01<00:00, 386.46it/s]
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36mevaluate[0m:[36m1139[0m - [1mRunning on rank 0 (local rank 0)[0m
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.evaluator_utils[0m:[36mfrom_taskdict[0m:[36m103[0m - [1mNo metadata found in task config for vstar_bench, using default n_shot=0[0m
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.evaluator_utils[0m:[36mfrom_taskdict[0m:[36m103[0m - [1mNo metadata found in task config for chartqa, using default n_shot=0[0m
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.api.task[0m:[36mbuild_all_requests[0m:[36m484[0m - [1mBuilding contexts for vstar_bench on rank 0...[0m
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 5211.93it/s]
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.api.task[0m:[36mbuild_all_requests[0m:[36m484[0m - [1mBuilding contexts for docvqa_val on rank 0...[0m
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 4053.45it/s]
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.api.task[0m:[36mbuild_all_requests[0m:[36m484[0m - [1mBuilding contexts for chartqa on rank 0...[0m
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 9238.56it/s]
+[32m2026-11-13 06:44:06[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36mevaluate[0m:[36m1303[0m - [1mRunning generate_until requests[0m
+Model Responding:   0%|          | 0/12 [00:00<?, ?it/s]Model Responding:   8%|▊         | 1/12 [00:01<00:12,  1.18s/it]Model Responding:  17%|█▋        | 2/12 [00:01<00:07,  1.32it/s]Model Responding:  25%|██▌       | 3/12 [00:02<00:05,  1.67it/s]Model Responding:  33%|███▎      | 4/12 [00:02<00:04,  1.86it/s]Model Responding:  42%|████▏     | 5/12 [00:03<00:03,  1.87it/s]Model Responding:  50%|█████     | 6/12 [00:03<00:02,  2.22it/s]Model Responding:  58%|█████▊    | 7/12 [00:03<00:02,  2.14it/s]Model Responding:  67%|██████▋   | 8/12 [00:04<00:01,  2.49it/s]Model Responding:  75%|███████▌  | 9/12 [00:04<00:01,  2.96it/s]Model Responding:  83%|████████▎ | 10/12 [00:04<00:00,  3.32it/s]Model Responding:  92%|█████████▏| 11/12 [00:04<00:00,  3.84it/s]Model Responding: 100%|██████████| 12/12 [00:04<00:00,  4.31it/s]Model Responding: 100%|██████████| 12/12 [00:04<00:00,  2.49it/s]
+Postprocessing:   0%|          | 0/4 [00:00<?, ?it/s]Postprocessing: 100%|██████████| 4/4 [00:00<00:00, 1551.87it/s]
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36mevaluate[0m:[36m1532[0m - [1mPostprocessed 4 docs for vstar_bench/none with 4 worker(s) in 0.00s[0m
+Postprocessing:   0%|          | 0/4 [00:00<?, ?it/s]Postprocessing: 100%|██████████| 4/4 [00:00<00:00, 1265.54it/s]
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36mevaluate[0m:[36m1532[0m - [1mPostprocessed 4 docs for docvqa_val/none with 4 worker(s) in 0.00s[0m
+Postprocessing:   0%|          | 0/4 [00:00<?, ?it/s]Postprocessing: 100%|██████████| 4/4 [00:00<00:00, 2348.76it/s]
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.evaluator[0m:[36mevaluate[0m:[36m1532[0m - [1mPostprocessed 4 docs for chartqa/none with 4 worker(s) in 0.00s[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mutils[0m:[36mvstar_aggregate_results[0m:[36m137[0m - [1mdirect_attributes: 50.00% (n=4)[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mutils[0m:[36mvstar_aggregate_results[0m:[36m142[0m - [1mOverall: 50.00% (n=4)[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.loggers.evaluation_tracker[0m:[36msave_results_aggregated[0m:[36m187[0m - [1mSaving results aggregated[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.loggers.evaluation_tracker[0m:[36msave_results_samples[0m:[36m300[0m - [1mSaving samples to /workspace/results/qwen_smoke/random_box/Qwen__Qwen2.5-VL-7B-Instruct/20261113_144343_samples_chartqa.jsonl[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.loggers.evaluation_tracker[0m:[36msave_results_samples[0m:[36m300[0m - [1mSaving samples to /workspace/results/qwen_smoke/random_box/Qwen__Qwen2.5-VL-7B-Instruct/20261113_144343_samples_docvqa_val.jsonl[0m
+[32m2026-11-13 06:44:12[0m | [1mINFO    [0m | [36mlmms_eval.loggers.evaluation_tracker[0m:[36msave_results_samples[0m:[36m300[0m - [1mSaving samples to /workspace/results/qwen_smoke/random_box/Qwen__Qwen2.5-VL-7B-Instruct/20261113_144343_samples_vstar_bench.jsonl[0m
+qwen2_5_vl_attncrop (pretrained=Qwen/Qwen2.5-VL-7B-Instruct,log_path=/workspace/results/qwen_smoke/tokens_random_box.jsonl,mode=random,shape=box,frac=0.25), gen_kwargs: (), limit: 4.0, offset: 0, num_fewshot: None, batch_size: 1
+
+LMMs-Eval: Probing Intelligence in the Real World
+> Good evaluation shapes what we build next.
+
+branch: detached
+commit: 0d35f9132a2d992e12d21d52b583664e4f40103c
+
+|   Tasks   |Filter|n-shot|      Metric       |   | Value |   |Stderr|Stderr_CLT|
+|-----------|------|-----:|-------------------|---|------:|---|------|---------:|
+|chartqa    |none  |     0|relaxed_human_split|↑  | 0.5000|±  |0.2887|    0.2887|
+|chartqa    |none  |     0|relaxed_overall    |↑  | 0.5000|±  |0.2887|    0.2887|
+|docvqa_val |none  |     0|anls               |↑  | 0.9375|±  |0.0625|    0.0625|
+|vstar_bench|none  |     0|vstar_overall_acc  |↑  |50.0000|±  |N/A   |    0.2887|
+
