@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 (plan proposed to the user, below; nothing running; waiting for the user's go and the presentation date)
+**Last updated:** 2026-11-13 (user approved the Qwen2.5-VL-7B comparison; gate code written and committed, pod being created for a smoke test; no Qwen results yet)
 
 ## 1. Where the project stands, in five lines
 
@@ -390,8 +390,8 @@ test: about $1 (one pass with attention outputs on 486 questions plus the end-to
   rule; infographics; the comparison on Qwen2.5-VL-7B for a published table; credit to ViCrop
   for the mechanism (`notes/related_work.md` section 10).
 
-**Qwen2.5-VL-7B comparison: estimate given to the user on 2026-11-13 (not started, not
-approved).** Goal: our own row in the AwaRes / VisionThink table (Qwen2.5-VL-7B, lmms-eval,
+**Qwen2.5-VL-7B comparison: approved by the user on 2026-11-13; the gate (stage 1) is being run:
+`scripts/run_qwen_gate.sh`, rule in `notes/decisions.md`. Estimate as given to the user:** Goal: our own row in the AwaRes / VisionThink table (Qwen2.5-VL-7B, lmms-eval,
 six benchmarks: DocVQA val 5,349, ChartQA test 2,500, OCRBench 1,000, POPE about 9,000,
 RealWorldQA 765, V* 191; about 18,800 questions). Simplest port: low-resolution first pass
 (half resolution per side, as in AwaRes) with attention read-out, then a pixel crop of the
