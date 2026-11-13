@@ -14,6 +14,7 @@ args = ap.parse_args()
 MAIN = {"docvqa_val": "anls", "chartqa": "relaxed_overall", "vstar_bench": "vstar_overall_acc",
         "ocrbench": "ocrbench_accuracy", "pope": "pope_accuracy", "realworldqa": "exact_match"}
 
+PERCENT = {"vstar_bench"}  # tasks whose lmms-eval metric is reported in percent
 runs = {}
 for d in sorted(glob.glob(os.path.join(args.dir, "*"))):
     name = os.path.basename(d)
@@ -25,7 +26,7 @@ for d in sorted(glob.glob(os.path.join(args.dir, "*"))):
         key = MAIN.get(task)
         for k, v in metrics.items():
             if key and k.split(",")[0] == key and isinstance(v, (int, float)):
-                scores[task] = float(v)
+                scores[task] = float(v) / 100 if task in PERCENT else float(v)  # all scores on 0-1
     ratio = {}
     tok = os.path.join(args.dir, f"tokens_{name}.jsonl")
     if os.path.exists(tok):
