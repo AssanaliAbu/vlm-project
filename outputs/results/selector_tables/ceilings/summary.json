@@ -1,0 +1,190 @@
+{
+ "DocVQA": {
+  "n": 3000,
+  "policies": {
+   "c": 0.6493752431696342,
+   "s140": 0.6505785895972653,
+   "s280": 0.7829158647976656,
+   "s560": 0.8500795652440729,
+   "rnd": 0.7062884411294725,
+   "top": 0.7259089416081443,
+   "a": 0.8127090838609444,
+   "lpbest": 0.8824299025676556,
+   "coh": 0.8533044321433987,
+   "best": 0.9056211743097586,
+   "best_or_page": 0.9068527769684962,
+   "coh_or_page": 0.8589663322406754,
+   "attn_or_page": 0.8338927045058182
+  },
+  "auroc": {
+   "low first-token probability": [
+    0.7108375142946282,
+    0.7902388676969189
+   ],
+   "low margin": [
+    0.7016421262621162,
+    0.7734212725749375
+   ],
+   "high entropy": [
+    0.7193976482057456,
+    0.807903827111952
+   ],
+   "answers disagree (needs the second pass)": [
+    0.9125969876768599,
+    0.786495076898374
+   ]
+  },
+  "frontier": {
+   "batch 1 (fast path) | random": {
+    "margin": -0.0012033464276310912,
+    "share": 0.0,
+    "anls": 0.6493752431696342,
+    "ms": 97.4,
+    "always": -0.025946203117895972
+   },
+   "batch 1 (fast path) | confidence (low first-token probability first)": {
+    "margin": -0.0012033464276310912,
+    "share": 0.0,
+    "anls": 0.6493752431696342,
+    "ms": 97.4,
+    "always": -0.025946203117895972
+   },
+   "batch 1 (fast path) | entropy (high first)": {
+    "margin": -0.0012033464276310912,
+    "share": 0.0,
+    "anls": 0.6493752431696342,
+    "ms": 97.4,
+    "always": -0.025946203117895972
+   },
+   "batch 1 (fast path) | oracle gate, attention band": {
+    "margin": 0.06156694840958987,
+    "share": 0.15,
+    "anls": 0.7987161722004504,
+    "ms": 109.17500000000001,
+    "always": 0.04805735311330228
+   },
+   "batch 8 (fast path, cache reuse) | random": {
+    "margin": 0.050822155944438285,
+    "share": 1.0,
+    "anls": 0.8127090838609444,
+    "ms": 66.7,
+    "always": 0.050822155944438285
+   },
+   "batch 8 (fast path, cache reuse) | confidence (low first-token probability first)": {
+    "margin": 0.07416630216670062,
+    "share": 0.65,
+    "anls": 0.7970953116714724,
+    "ms": 55.955,
+    "always": 0.050822155944438285
+   },
+   "batch 8 (fast path, cache reuse) | entropy (high first)": {
+    "margin": 0.07592427673744684,
+    "share": 0.55,
+    "anls": 0.7877224524102946,
+    "ms": 52.885000000000005,
+    "always": 0.050822155944438285
+   },
+   "batch 8 (fast path, cache reuse) | oracle gate, attention band": {
+    "margin": 0.15414565896167964,
+    "share": 0.25,
+    "anls": 0.8325513331387552,
+    "ms": 43.675,
+    "always": 0.1532979663417976
+   }
+  }
+ },
+ "InfographicVQA": {
+  "n": 2801,
+  "policies": {
+   "c": 0.35291955332521113,
+   "s140": 0.3510908427428625,
+   "s280": 0.46745898575821027,
+   "s560": 0.5610549862234141,
+   "rnd": 0.38653655224971295,
+   "top": 0.3684307234506792,
+   "a": 0.4876268991606256,
+   "lpbest": 0.6094832023563619,
+   "coh": 0.517736906401694,
+   "best": 0.6645995104501939,
+   "best_or_page": 0.6676899676641784,
+   "coh_or_page": 0.5300713911527223,
+   "attn_or_page": 0.529291932714164
+  },
+  "auroc": {
+   "low first-token probability": [
+    0.5817566332536392,
+    0.779777770382767
+   ],
+   "low margin": [
+    0.5819306442060933,
+    0.7643681183907837
+   ],
+   "high entropy": [
+    0.58617490294137,
+    0.7858321373096068
+   ],
+   "answers disagree (needs the second pass)": [
+    0.7724550898203593,
+    0.7216802693119813
+   ]
+  },
+  "frontier": {
+   "batch 1 (fast path) | random": {
+    "margin": 0.001828710582348625,
+    "share": 0.0,
+    "anls": 0.35291955332521113,
+    "ms": 89.6,
+    "always": -0.045973260259661974
+   },
+   "batch 1 (fast path) | confidence (low first-token probability first)": {
+    "margin": 0.001828710582348625,
+    "share": 0.0,
+    "anls": 0.35291955332521113,
+    "ms": 89.6,
+    "always": -0.045973260259661974
+   },
+   "batch 1 (fast path) | entropy (high first)": {
+    "margin": 0.001828710582348625,
+    "share": 0.0,
+    "anls": 0.35291955332521113,
+    "ms": 89.6,
+    "always": -0.045973260259661974
+   },
+   "batch 1 (fast path) | oracle gate, attention band": {
+    "margin": 0.09394103269988235,
+    "share": 0.19992859692966797,
+    "anls": 0.5246013930259261,
+    "ms": 104.57465191003213,
+    "always": 0.08868538269022258
+   },
+   "batch 8 (fast path, cache reuse) | random": {
+    "margin": 0.07617397153814426,
+    "share": 1.0,
+    "anls": 0.4876268991606256,
+    "ms": 54.4,
+    "always": 0.07617397153814426
+   },
+   "batch 8 (fast path, cache reuse) | confidence (low first-token probability first)": {
+    "margin": 0.08106045017700658,
+    "share": 0.900035701535166,
+    "anls": 0.4864793243306221,
+    "ms": 52.460692609782214,
+    "always": 0.07617397153814426
+   },
+   "batch 8 (fast path, cache reuse) | entropy (high first)": {
+    "margin": 0.08177448088032685,
+    "share": 0.900035701535166,
+    "anls": 0.48719335503394234,
+    "ms": 52.460692609782214,
+    "always": 0.07617397153814426
+   },
+   "batch 8 (fast path, cache reuse) | oracle gate, attention band": {
+    "margin": 0.1646244696663533,
+    "share": 0.22491967154587647,
+    "anls": 0.529291932714164,
+    "ms": 39.36344162799,
+    "always": 0.1646244696663533
+   }
+  }
+ }
+}

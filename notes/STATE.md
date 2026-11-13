@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 15:15 UTC (latency gate done: GO in batches, slower one request at a time, F12; success criterion agreed; literature check found close prior art, `notes/related_work.md` section 13; action tables for the trained head being smoke-tested on pod `e64gin8t21l77k`)
+**Last updated:** 2026-11-13 19:35 UTC (action tables for both validation sets done and analysed: F13; training table still running on pod `e64gin8t21l77k`, copied back by a watcher; literature and idea pass in `notes/related_work.md` sections 14–17 and `notes/ideas_2026-11-13.md`; six skeptic agents and the pod-watching agent were cut off by the usage limit at about 19:00 UTC, so the candidates in the ideas file are NOT yet stress-tested)
 
 ## 1. Where the project stands, in five lines
 
@@ -157,6 +157,45 @@ What these establish:
   2–6% of items (bf16 rounding), so accuracy with it must be re-measured end to end.
   Consequence: one request at a time, the method only wins if a gate skips the second pass on
   most questions; that is the trained head's first job.
+
+- **F13. Action tables: ceilings and controls on the validation sets (2026-11-13,
+  `outputs/results/selector_tables/`, `scripts/30` + `31`; DocVQA val first 3,000 questions,
+  InfographicVQA val all 2,801; about 10 candidate bands per question; DocVQA / InfoVQA ANLS).**
+  The tables reproduce F10 (attention band 0.813 / 0.488).
+  - *Controls that were missing:* blurry page 0.649 / 0.353; a random band 0.706 / 0.387
+    (+0.057 / +0.034); always the top band 0.726 / 0.368; attention band 0.813 / 0.488
+    (+0.163 / +0.135). So placement by attention is worth about +0.10 over a random band on both
+    sets; a position prior explains little.
+  - *"Where" ceiling:* the best of the candidate bands scores 0.906 / 0.665, above Stock-560
+    (0.850 / 0.561) by +0.056 [+0.046, +0.066] / +0.104 [+0.088, +0.117]. That is a maximum over
+    about ten tries and is inflated by lucky answers: counting a band only if a neighbouring
+    candidate does at least as well gives 0.853 / 0.518 (level with Stock-560 on DocVQA, only
+    +0.03 above the attention band on InfoVQA; this criterion is too strict on tall pages, where
+    candidates are 2–3 rows apart). The band with the highest gold log-probability scores
+    0.882 / 0.609. The true headroom for a better selector lies between +0.04 and +0.09 on
+    DocVQA and between +0.03 and +0.18 on InfoVQA; a placebo test (sharp rows from the wrong
+    place or page) is needed to pin it down.
+  - *"Whether":* the attention band helps on 27.0% / 22.5% of questions, hurts on 3.6% / 5.5%,
+    changes nothing on about 70%. A perfect gate with the attention band reaches 0.834 / 0.529
+    while sharpening only 25% / 22% of questions.
+  - *Training-free gate signals are too weak:* first-token probability, margin and entropy
+    predict "the page is wrong" with AUROC 0.77–0.81 but "sharpening helps" with only
+    0.70–0.72 / 0.58–0.59. Agreement of the two answers predicts it (0.91 / 0.77) but needs the
+    second pass.
+  - *In time terms (F12's times, same caveats: no preprocessing, identical-copy batches):*
+    one request at a time, random, confidence and entropy gates never beat the stock line
+    (best margin 0); a perfect gate would give +0.062 / +0.094 at 15–20% sharpened; a perfect
+    gate with the best band +0.114 / +0.191. In batches of 8, always sharpening is +0.051 /
+    +0.076 above the stock line, a confidence gate +0.074 / +0.081, a perfect gate +0.154 /
+    +0.165.
+  - *Reliability signal is modest:* when the page answer and the band answer agree (60% / 42%
+    of questions) the answer scores 0.876 / 0.616; when they differ 0.717 / 0.394.
+  - *Consequences:* (1) a trained "where" selector has real room, especially on infographics,
+    but how much is real is not yet known; (2) a single-request win through gating needs a
+    near-perfect gate, which confidence does not give, so it is a long shot; a single-request
+    win is more plausible on the encoder side (banded encoding, blank-region pruning) or with a
+    much better "where"; (3) in batches the method already sits above the stock line and a
+    cheap confidence gate adds a little.
 
 - **Independent audit of all findings (2026-11-13, a sub-agent reading the notes and result files
   cold; about 40 headline numbers matched their files).** Its verdict, which stands until the
