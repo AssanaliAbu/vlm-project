@@ -612,7 +612,7 @@ verdicts), `notes/related_work.md` sections 11–17, F12, F13 and the audit para
   - **E0, running tonight (about $1.1):** encoder-side gate (`scripts/32`): banded encoding,
     blank-window pruning, and the clean timing of the trimmed stock vision path. Decides which
     vision path every later timing gives the stock model.
-  - **E1, prior methods on Gemma (about $2.5):** a ViCrop-style baseline (relative attention with
+  - **E1 DROPPED by the user on 2026-11-13 ("beating methods on the models they didn't use, not worth it"); the free table-based variants (HiDe-style read-out, GapSight-style head, random band, position prior) stay inside E2 as ablations. Original text:** prior methods on Gemma (about $2.5): a ViCrop-style baseline (relative attention with
     its second prompt, a crop of the original image as a second image) on 1,000 questions per
     set, with accuracy, tokens and measured time. Free from the tables: HiDe-style read-out
     (question-token attention, already stored), a GapSight-style router (hidden-state head with
