@@ -10,7 +10,8 @@ Per question (Stock-140 page w x h tokens, band = --rows consecutive page rows r
 Stock-560 detail through the sparse ViT pass, layout [page, sharp rows, question] as in F10):
   first look   one fast pass over [page, question]: attention of the last prompt token at layers
                23/29/35/41 per head ([4, 8, h, w]), its hidden state after layers 29 and 41, and
-               the first-token distribution (top-1 probability, margin, entropy);
+               the first-token distribution (top-1 probability, margin, entropy); and the
+               attention of each question token at layers 17 and 23 ([2, tokens, h, w], as HiDe);
   coarse       greedy answer from the page alone, its ANLS, mean log-probability of the gold answer;
   bands        for every start row r = 0 .. h - rows: greedy answer, ANLS, mean log-probability
                of the gold answer (teacher-forced);
@@ -34,7 +35,7 @@ from transformers import AutoProcessor, Gemma4ForConditionalGeneration
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from merger.mixed import Injector, anls, batch, fine_list_rows, image_runs, select_rows, with_spans  # noqa: E402
+from merger.mixed import Injector, anls, batch, fine_list_rows, image_runs, prompt_for, select_rows, with_spans  # noqa: E402
 from merger.patch_gemma import token_grid  # noqa: E402
 from merger.prefill import FastPrefill  # noqa: E402
 from merger.selector import LookFeatures  # noqa: E402
@@ -51,11 +52,11 @@ args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
 MID, dev = "google/gemma-4-E4B-it", "cuda"
-ATT, HID, PICK = (23, 29, 35, 41), (29, 41), 29
+ATT, HID, QL, PICK, MAX_Q = (23, 29, 35, 41), (29, 41), (17, 23), 29, 64
 proc = AutoProcessor.from_pretrained(MID)
 model = Gemma4ForConditionalGeneration.from_pretrained(MID, dtype=torch.bfloat16, device_map=dev).eval()
 core, lm, vt = model.model, model.model.language_model, model.model.vision_tower
-inj, fast, look = Injector(model), FastPrefill(lm), LookFeatures(lm, ATT, HID)
+inj, fast, look = Injector(model), FastPrefill(lm), LookFeatures(lm, ATT, HID, QL)
 img_tok, tok = proc.tokenizer.convert_tokens_to_ids(proc.image_token), proc.tokenizer
 print(json.dumps({"git": os.environ.get("GIT_COMMIT", "unknown"), "gpu": torch.cuda.get_device_name(0), "args": vars(args)}), flush=True)
 
@@ -72,6 +73,22 @@ def source_items():
         print(f"[rule 4] mix {name}: sha256 {sha[:16]}..., deduplicated against {report['eval_hashes']} eval image hashes", flush=True)
         for r in map(json.loads, open(os.path.join(name, "manifest.jsonl"))):
             yield r["source"], str(r["idx"]), Image.open(os.path.join(name, r["image"])).convert("RGB"), r["question"], [r["answer"]]
+
+
+EMPTY = tok(prompt_for(proc, "", ("image", "text")), add_special_tokens=False).input_ids
+
+
+def question_positions(q, T):
+    """Positions of the question's own tokens in a prompt of length T (counted from the end, so
+    the image expansion does not matter): the tokens that differ from the same prompt with an
+    empty question."""
+    a = tok(prompt_for(proc, q, ("image", "text")), add_special_tokens=False).input_ids
+    tail = 0
+    while tail < min(len(a), len(EMPTY)) and a[-1 - tail] == EMPTY[-1 - tail]: tail += 1
+    head = 0
+    while head < min(len(a), len(EMPTY)) - tail and a[head] == EMPTY[head]: head += 1
+    n = min(len(a) - tail - head, MAX_Q)
+    return torch.arange(T - tail - n, T - tail, device=dev)
 
 
 def rep(t, B):
@@ -133,7 +150,7 @@ table_path = os.path.join(args.out, "table.jsonl")
 done = {(r["src"], r["qid"]) for r in map(json.loads, open(table_path))} if os.path.exists(table_path) else set()
 shard_id = len([f for f in os.listdir(args.out) if f.startswith("feat_")])
 rows_buf, feat_buf, n_new, t0 = [], {}, 0, time.time()
-run = {"coarse": 0.0, "attn": 0.0, "best": 0.0, "n": 0, "bands": 0}
+run = {"coarse": 0.0, "attn": 0.0, "best": 0.0, "n": 0, "bands": 0, "qcheck": 0.0}
 
 
 def flush():
@@ -148,7 +165,7 @@ def flush():
     print(f"[{n_new} new] shard {shard_id} sha256 {sha[:16]} | {dt:.0f}s, {dt / max(n_new, 1):.2f} s/question, "
           f"{run['bands'] / max(run['n'], 1):.1f} bands/question | running ANLS: page {run['coarse'] / max(run['n'], 1):.3f}, "
           f"attention band {run['attn'] / max(run['n'], 1):.3f}, best band {run['best'] / max(run['n'], 1):.3f} | "
-          f"peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GB", flush=True)
+          f"read-out cross-check max diff {run['qcheck']:.4f} | peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GB", flush=True)
     shard_id += 1; rows_buf, feat_buf = [], {}
 
 
@@ -161,6 +178,10 @@ for j, (src, qid, img, q, golds) in enumerate(source_items()):
     aligned = token_grid(hi["image_position_ids"][0], 3) == (2 * w, 2 * h)
     ti1 = with_spans(b1, [w * h], img_tok)
     s_img, e_img = image_runs(ti1["input_ids"][0], img_tok)[0]
+    T1 = ti1["input_ids"].shape[1]
+    qp = question_positions(q, T1)
+    assert qp.numel() == 0 or int(qp[0]) >= e_img, "question tokens must come after the page"
+    look.qpos = torch.cat([qp, torch.tensor([T1 - 1], device=dev)])   # + the last position, as a cross-check
     with torch.no_grad():
         C = proj(vt(pixel_values=b1["pixel_values"], pixel_position_ids=b1["image_position_ids"]).last_hidden_state.reshape(1, w * h, -1))
         look.on = True
@@ -173,9 +194,15 @@ for j, (src, qid, img, q, golds) in enumerate(source_items()):
     top = p.topk(2)
     att = torch.stack([look.att[l][0][:, s_img:e_img] for l in ATT]).reshape(len(ATT), -1, h, w)   # [layers, heads, h, w]
     hid = torch.stack([look.hid[l][0] for l in HID])
+    nq = int(qp.numel())
+    qatt = torch.stack([look.qatt[l][0][:nq, s_img:e_img] for l in QL]).reshape(len(QL), nq, h, w)
+    # the two read-out code paths must agree: layer 23, last position, own keys vs the shared keys
+    run["qcheck"] = max(run["qcheck"], float((look.qatt[23][0][-1] - look.att[23][0].mean(0)).abs().max()))
+    assert run["qcheck"] < 0.02, f"question-token read-out disagrees with the last-position read-out: {run['qcheck']}"
     row = {"src": src, "qid": qid, "question": q, "answers": golds, "grid": [w, h], "rows": args.rows,
            "conf": {"p1": float(top.values[0]), "margin": float(top.values[0] - top.values[1]),
                     "entropy": float(-(p * p.clamp_min(1e-12).log()).sum()), "first_token": tok.decode([int(top.indices[0])])},
+           "q_tokens": [tok.decode([int(t)]) for t in ti1["input_ids"][0][qp]],
            "T1": int(ti1["input_ids"].shape[1]), "shard": shard_id, "bands": [], "attn_start": None}
     pred0 = generate(ti1, C, 1, b1)[0]
     row["coarse"] = {"pred": pred0, "anls": anls(pred0, golds), "lp": gold_logprob(ti1, C, 1, b1, golds[0])[0]}
@@ -197,6 +224,7 @@ for j, (src, qid, img, q, golds) in enumerate(source_items()):
     rows_buf.append(row)
     feat_buf[f"{src}__{qid}__att"] = att.cpu().numpy().astype(np.float16)
     feat_buf[f"{src}__{qid}__hid"] = hid.cpu().numpy().astype(np.float16)
+    feat_buf[f"{src}__{qid}__qatt"] = qatt.cpu().numpy().astype(np.float16)
     n_new += 1
     a = [b["anls"] for b in row["bands"]]
     run["n"] += 1; run["bands"] += len(a); run["coarse"] += row["coarse"]["anls"]
