@@ -39,6 +39,10 @@ run() {  # run <name> <model_args...>
         --model_args "pretrained=$MODEL,log_path=$OUT/tokens_$name.jsonl,$*" \
         --tasks "$TASKS" --limit "$LIMIT" --batch_size 1 --output_path "$OUT/$name" --log_samples \
         > "$LOGS/lmms_$name.log" 2>&1
+    # lmms-eval exits 0 even when the evaluation raised; require a results file
+    if ! find "$OUT/$name" -name "*results*.json" 2>/dev/null | grep -q .; then
+        ts "$name FAILED: no results file (see $LOGS/lmms_$name.log)"; exit 1
+    fi
     ts "$name done"
 }
 run full mode=full
