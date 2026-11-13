@@ -1,0 +1,5 @@
+[2026-11-13T14:33:45Z] code at /workspace/code/34ecd649f12ac1dafbe30bcee810d1495588ca1b, commit 34ecd649f12ac1dafbe30bcee810d1495588ca1b; out /workspace/results/latency_smoke; extra args: --n 4 --selftest 2 --warmup 1 --reps 1
+name, memory.used [MiB], utilization.gpu [%]
+NVIDIA A40, 0 MiB, 0 %
+[2026-11-13T14:36:29Z] timing done
+[2026-11-13T14:36:29Z] PIPELINE DONE

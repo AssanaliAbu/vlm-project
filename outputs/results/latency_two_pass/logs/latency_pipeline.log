@@ -1,0 +1,6 @@
+[2026-11-13T14:37:07Z] code at /workspace/code/34ecd649f12ac1dafbe30bcee810d1495588ca1b, commit 34ecd649f12ac1dafbe30bcee810d1495588ca1b; out /workspace/results/latency_two_pass; extra args: none
+name, memory.used [MiB], utilization.gpu [%]
+NVIDIA A40, 0 MiB, 0 %
+[2026-11-13T15:04:08Z] timing done
+[2026-11-13T15:04:09Z] PIPELINE DONE
+[2026-11-13T15:04:09Z] pipeline exit code 0; stopping pod in 1800s

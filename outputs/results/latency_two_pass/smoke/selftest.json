@@ -1,0 +1,269 @@
+{
+ "meta": {
+  "git": "34ecd649f12ac1dafbe30bcee810d1495588ca1b",
+  "gpu": "NVIDIA A40",
+  "torch": "2.8.0+cu128",
+  "layers": 42,
+  "first_shared_layer": 24,
+  "read_layer": 29,
+  "args": {
+   "n": 4,
+   "datasets": [
+    "InfographicVQA",
+    "DocVQA"
+   ],
+   "warmup": 1,
+   "reps": 1,
+   "batch": [
+    1,
+    8
+   ],
+   "selftest": 2,
+   "layer": 29,
+   "rows": 3,
+   "logged": "/workspace/code/34ecd649f12ac1dafbe30bcee810d1495588ca1b/scripts/../outputs/results/attn_full/preds_full.jsonl",
+   "logged_setting": "attn-gen29-band3-before",
+   "out": "/workspace/results/latency_smoke"
+  }
+ },
+ "summary": {
+  "n": 4,
+  "A_injected_eq_real": 1.0,
+  "B_stock_fast_eq_full": 1.0,
+  "B_stock_max_abs_logit_diff": 0.75,
+  "B_ours_fast_eq_full": 1.0,
+  "B_ours_max_abs_logit_diff": 0.625,
+  "C_kv_eq_full": 1.0,
+  "C_max_abs_logit_diff": 1.3046875,
+  "D_rows_fast_eq_full": 1.0,
+  "D_rows_eq_eager": 1.0,
+  "D_rows_eq_logged": 1.0,
+  "E_first_token_starts_logged_pred": 1.0,
+  "eager_errors": [],
+  "valid": {
+   "stock/generate": true,
+   "stock/fast": true,
+   "ours/naive": true,
+   "ours/fast": true,
+   "ours/fast-kv": true
+  }
+ },
+ "items": [
+  {
+   "ds": "InfographicVQA",
+   "qid": "98313",
+   "stock": {
+    "140": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5625,
+     "generate_eq_full": true
+    },
+    "280": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5,
+     "generate_eq_full": true
+    },
+    "560": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.375,
+     "generate_eq_full": true
+    }
+   },
+   "ours": {
+    "B_fast_eq_full": true,
+    "B_max_abs_logit_diff": 0.5,
+    "C_kv_eq_full": true,
+    "C_max_abs_logit_diff": 1.3046875,
+    "naive_eq_full": true,
+    "D_rows_fast_eq_full": true,
+    "D_rows_kv_eq_full": true,
+    "D_rows_eq_eager": true,
+    "eager_error": null,
+    "D_rows_eq_logged": true,
+    "E_first_token_starts_logged_pred": true,
+    "rows": [
+     0,
+     1,
+     2
+    ],
+    "rows_eager": [
+     0,
+     1,
+     2
+    ],
+    "rows_logged": [
+     0,
+     1,
+     2
+    ],
+    "first_token": "Pinterest",
+    "logged_pred": "Pinterest"
+   }
+  },
+  {
+   "ds": "InfographicVQA",
+   "qid": "98314",
+   "stock": {
+    "140": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.75,
+     "generate_eq_full": true
+    },
+    "280": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5,
+     "generate_eq_full": true
+    },
+    "560": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5,
+     "generate_eq_full": true
+    }
+   },
+   "ours": {
+    "B_fast_eq_full": true,
+    "B_max_abs_logit_diff": 0.375,
+    "C_kv_eq_full": true,
+    "C_max_abs_logit_diff": 0.625,
+    "naive_eq_full": true,
+    "D_rows_fast_eq_full": true,
+    "D_rows_kv_eq_full": true,
+    "D_rows_eq_eager": true,
+    "eager_error": null,
+    "D_rows_eq_logged": true,
+    "E_first_token_starts_logged_pred": true,
+    "rows": [
+     4,
+     5,
+     6
+    ],
+    "rows_eager": [
+     4,
+     5,
+     6
+    ],
+    "rows_logged": [
+     4,
+     5,
+     6
+    ],
+    "first_token": "Restaurants",
+    "logged_pred": "Restaurants, Interior design, Wedding venues"
+   }
+  },
+  {
+   "ds": "DocVQA",
+   "qid": "49153",
+   "stock": {
+    "140": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.4375,
+     "generate_eq_full": true
+    },
+    "280": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5625,
+     "generate_eq_full": true
+    },
+    "560": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.4375,
+     "generate_eq_full": true
+    }
+   },
+   "ours": {
+    "B_fast_eq_full": true,
+    "B_max_abs_logit_diff": 0.375,
+    "C_kv_eq_full": true,
+    "C_max_abs_logit_diff": 0.5,
+    "naive_eq_full": true,
+    "D_rows_fast_eq_full": true,
+    "D_rows_kv_eq_full": true,
+    "D_rows_eq_eager": true,
+    "eager_error": null,
+    "D_rows_eq_logged": true,
+    "E_first_token_starts_logged_pred": true,
+    "rows": [
+     3,
+     4,
+     5
+    ],
+    "rows_eager": [
+     3,
+     4,
+     5
+    ],
+    "rows_logged": [
+     3,
+     4,
+     5
+    ],
+    "first_token": "0",
+    "logged_pred": "0.26"
+   }
+  },
+  {
+   "ds": "DocVQA",
+   "qid": "24580",
+   "stock": {
+    "140": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5,
+     "generate_eq_full": true
+    },
+    "280": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.625,
+     "generate_eq_full": true
+    },
+    "560": {
+     "A_injected_eq_real": true,
+     "B_fast_eq_full": true,
+     "B_max_abs_logit_diff": 0.5,
+     "generate_eq_full": true
+    }
+   },
+   "ours": {
+    "B_fast_eq_full": true,
+    "B_max_abs_logit_diff": 0.625,
+    "C_kv_eq_full": true,
+    "C_max_abs_logit_diff": 0.9375,
+    "naive_eq_full": true,
+    "D_rows_fast_eq_full": true,
+    "D_rows_kv_eq_full": true,
+    "D_rows_eq_eager": true,
+    "eager_error": null,
+    "D_rows_eq_logged": true,
+    "E_first_token_starts_logged_pred": true,
+    "rows": [
+     0,
+     1,
+     2
+    ],
+    "rows_eager": [
+     0,
+     1,
+     2
+    ],
+    "rows_logged": [
+     0,
+     1,
+     2
+    ],
+    "first_token": "University",
+    "logged_pred": "University of California, San Diego"
+   }
+  }
+ ]
+}
