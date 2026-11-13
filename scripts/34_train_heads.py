@@ -39,11 +39,13 @@ ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
 ap.add_argument("--epochs", type=int, default=40)
 ap.add_argument("--lr", type=float, default=1e-3)
 ap.add_argument("--bs", type=int, default=64)
-ap.add_argument("--tau", type=float, default=0.1, help="temperature of the soft band target")
+ap.add_argument("--eps", type=float, default=0.05, help="bands within eps of the best band's utility count as correct choices")
+ap.add_argument("--device", default="cpu", help="the heads are tiny; the CPU is enough and leaves the GPU alone")
 ap.add_argument("--fractions", type=float, nargs="+", default=[0.25, 0.5, 1.0], help="learning curve (first arch and feature set)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
-dev = "cuda" if torch.cuda.is_available() else "cpu"
+dev = args.device
+torch.set_num_threads(min(6, os.cpu_count() or 1))
 try:
     from mamba_ssm import Mamba
 except Exception as e:  # optional
@@ -178,11 +180,16 @@ def run(arch, feats, seed, residual, shuffle=False, frac=1.0):
             rs, gate = head(x, m, base_, g)
             rs = rs.masked_fill(~m.any(2), 0.0)
             sc = band_scores(rs, qs)
-            tgt = torch.zeros_like(sc)
+            # "where" loss: put the probability mass on the bands that are (nearly) as good as the best one.
+            # Questions on which every band is equally good say nothing about where to look and are skipped,
+            # otherwise they would push the scores towards uniform and erase the attention prior.
+            pos = torch.zeros_like(sc, dtype=torch.bool)
             for i, q in enumerate(qs):
                 u = q["u"] if perm is None else q["u"][perm[id(q)]]
-                tgt[i, :len(u)] = torch.softmax(torch.from_numpy(u).to(dev) / args.tau, 0)
-            where = -(tgt * torch.log_softmax(sc, 1).masked_fill(tgt == 0, 0.0)).sum(1).mean()
+                pos[i, :len(u)] = torch.from_numpy(u >= u.max() - args.eps)
+            informative = pos.any(1) & (pos.sum(1) < torch.isfinite(sc).sum(1))
+            lsm = torch.log_softmax(sc, 1)
+            where = -(torch.logsumexp(lsm.masked_fill(~pos, float("-inf")), 1)[informative]).mean() if informative.any() else sc.sum() * 0
             y = torch.tensor([float(q["anls"][q["starts"].index(q["attn_start"])] > q["coarse"]) for q in qs], device=dev)
             loss = where + F.binary_cross_entropy_with_logits(gate, y)
             opt.zero_grad(); loss.backward(); opt.step(); sched.step()
