@@ -1,0 +1,5 @@
+[2026-11-13T20:28:29Z] trying to install mamba-ssm (optional)
+mamba install exit 1
+ModuleNotFoundError: No module named 'mamba_ssm'
+[2026-11-13T21:21:53Z] heads exit 0
+HEADS DONE

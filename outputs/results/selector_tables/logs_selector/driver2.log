@@ -1,0 +1,6 @@
+old safety timer removed
+[2026-11-13T21:29:44Z] cancelled the encoder driver's pod stop
+[2026-11-13T21:53:35Z] probe DocVQA exit 0
+[2026-11-13T22:13:29Z] probe InfographicVQA exit 0
+[2026-11-13T22:13:29Z] DRIVER2 DONE
+[2026-11-13T22:13:29Z] driver2 ending; stopping pod in 1800s
