@@ -1,2 +1,4 @@
 [2026-11-13T06:45:40Z] code at /workspace/code/2970fd0ebc31b30a58f08ba7785ddc0c98e55e9f, commit 2970fd0ebc31b30a58f08ba7785ddc0c98e55e9f; tasks docvqa_val,chartqa,vstar_bench, limit 500, crop fraction 0.25
 [2026-11-13T07:04:27Z] calibration done: attention kind gen, layer 23
+[2026-11-13T07:16:05Z] full done
+[2026-11-13T07:23:07Z] low done
