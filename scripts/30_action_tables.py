@@ -13,8 +13,10 @@ Stock-560 detail through the sparse ViT pass, layout [page, sharp rows, question
                the first-token distribution (top-1 probability, margin, entropy); and the
                attention of each question token at layers 17 and 23 ([2, tokens, h, w], as HiDe);
   coarse       greedy answer from the page alone, its ANLS, mean log-probability of the gold answer;
-  bands        for every start row r = 0 .. h - rows: greedy answer, ANLS, mean log-probability
-               of the gold answer (teacher-forced);
+  bands        for the candidate start rows: greedy answer, ANLS, mean log-probability of the
+               gold answer (teacher-forced). Candidates are every start row r = 0 .. h - rows on
+               pages with at most --max-bands of them; on taller pages every 2nd or 3rd start
+               (bands still cover every row), always with the last start and the attention band;
   attn_start   the band the training-free selector picks (layer-29 attention, as F10).
 Table rows go to OUT/table.jsonl (tracked in git); features to OUT/feat_XXXX.npz shards
 (large; kept out of git, sha256 in the log). Resumable. Gemma stays frozen; nothing trains here.
@@ -46,6 +48,7 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--n", type=int, default=0, help="first n questions (0 = all)")
 ap.add_argument("--rows", type=int, default=3)
 ap.add_argument("--bs", type=int, default=16, help="bands per batch")
+ap.add_argument("--max-bands", type=int, default=12, help="pages with more start rows than this get a stride of 2 or 3")
 ap.add_argument("--max-new", type=int, default=32)
 ap.add_argument("--shard", type=int, default=500)
 args = ap.parse_args()
@@ -212,7 +215,10 @@ for j, (src, qid, img, q, golds) in enumerate(source_items()):
         s = 4 * w * args.rows
         ti2 = with_spans(batch(proc, q, [img, img], ("image", "image", "text")), [w * h, s], img_tok)
         row["T2"] = int(ti2["input_ids"].shape[1])
-        starts = list(range(h - args.rows + 1))
+        R = h - args.rows + 1
+        stride = min(args.rows, -(-R // args.max_bands))
+        starts = sorted(set(range(0, R, stride)) | {R - 1, row["attn_start"]})
+        row["stride"] = stride
         for c in range(0, len(starts), args.bs):
             ch = starts[c:c + args.bs]
             feats = torch.cat([C.expand(len(ch), -1, -1), proj(sharp_bands(hi, w, ch))], 1)
@@ -226,10 +232,10 @@ for j, (src, qid, img, q, golds) in enumerate(source_items()):
     feat_buf[f"{src}__{qid}__hid"] = hid.cpu().numpy().astype(np.float16)
     feat_buf[f"{src}__{qid}__qatt"] = qatt.cpu().numpy().astype(np.float16)
     n_new += 1
-    a = [b["anls"] for b in row["bands"]]
+    a = {b["start"]: b["anls"] for b in row["bands"]}
     run["n"] += 1; run["bands"] += len(a); run["coarse"] += row["coarse"]["anls"]
     run["attn"] += a[row["attn_start"]] if a else row["coarse"]["anls"]
-    run["best"] += max(a + [row["coarse"]["anls"]])
+    run["best"] += max(list(a.values()) + [row["coarse"]["anls"]])
     if len(rows_buf) >= args.shard: flush()
 flush()
 print(f"questions written: {n_new}, {time.time() - t0:.0f}s", flush=True)
