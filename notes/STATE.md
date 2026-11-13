@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 09:25 UTC (Qwen gate finished and written up; no pod is running; waiting for the user's decision: return to Gemma (recommended) or one more attempt on Qwen)
+**Last updated:** 2026-11-13 (user decided: latency is the criterion, test it on Gemma; latency gate written, commit pending launch; see "Latency gate" in section 4)
 
 ## 1. Where the project stands, in five lines
 
@@ -18,8 +18,9 @@ Details live in the files linked from each section; this file must stay true on 
 4. Direction since 2026-11-12: **question-conditioned adaptive tokenization** (blurry page +
    sharp rows only where the question needs them). A perfect selector works (F9), and so does
    a training-free one: Gemma's own attention picks the rows and the result beats Stock-280
-   at equal tokens on both full validation sets (F10). Next: measure real latency, test
-   non-document benchmarks, and repeat on Qwen2.5-VL-7B for a published comparison.
+   at equal tokens on both full validation sets (F10). On Qwen2.5-VL-7B the same idea does not
+   beat AwaRes / VisionThink (F11). **The user's criterion since 2026-11-13: a token win counts
+   only if it is also a time win.** Current step: the latency gate on Gemma (section 4).
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
@@ -422,7 +423,41 @@ fewer tokens is plausible; beating VisionThink (79.23 at 0.61) is uncertain; bea
 (80.30 at 0.36, fine-tuned) is unlikely. Unknown: whether Qwen's attention localizes as
 Gemma's does.
 
-**Proposed plan as of 2026-11-13 (NOT yet approved; about $32 of budget left).**
+**Latency gate (user go on 2026-11-13: "if latency win is potentially real, yes we have to test that").**
+- *Why it might be real (read in the Gemma source, `notes/gemma4_internals.md` item 1):* layers
+  24–41 of the LLM reuse the keys/values of layers 22/23. So the attention read at layer 29 needs
+  the page and question through 24 layers and only the last token through 6 more, the first
+  answer token needs layers 24–41 on the last position only, and the page prefix computed in
+  the first pass can be reused in the second. On paper our LLM work is about 9% more than
+  Stock-280's (the question is read twice) and our ViT work is less (about 1,100 + 1,050 patches
+  in two passes against 2,394 in one), for +0.031 / +0.021 ANLS. The ceiling of the idea is
+  Stock-560 accuracy at Stock-280 time; today we capture about half of that gap on DocVQA and a
+  fifth on InfoVQA.
+- *Why it might not be:* at batch 1 through Hugging Face on a big GPU, time is per-layer overhead,
+  not tokens (LLM part 73 ms at 123 tokens, 77 ms at 266), so a second LLM call costs about 50 ms
+  whatever its size. Estimate for the plain two-pass: about 190 ms against 125 ms for Stock-280.
+- *Test:* `scripts/28_latency_two_pass.py` + `29_summarize_latency.py` + `run_latency.sh`, helpers in
+  `src/merger/prefill.py`; rule in `notes/decisions.md` ("Latency gate rule"). Plain and fast
+  paths, batch 1 and 8, the stock budgets get the same shortcuts, self-tests gate every setting.
+  Results go to `outputs/results/latency_two_pass/`. Status: see section 6.
+- *If NO-GO:* shorten the first look (a small trained head on the layer-23 keys, or an earlier
+  layer) or raise the gain per sharpened row; not more benchmarks.
+
+**What it would take to beat AwaRes / VisionThink (assessment of 2026-11-13, not a plan).**
+Their table: low 73.39 at 25% tokens, VisionThink 79.23 at 61% (83% of the low → full gap),
+AwaRes 80.30 at 36% (98%), full 80.46. Ours on three benchmarks: 61% of the gap at 51%. Missing:
+(1) a "when" decision: they answer most questions from the low view, we always add a crop;
+(2) a better "where" on charts and photos (ChartQA 64% of the gap, V* 47%, random crop as good);
+(3) a fallback to full resolution for questions needing detail in several places; (4) their
+six-benchmark table ($12–20). AwaRes is 0.16 points under full resolution, so beating it means
+full accuracy under 36% of tokens, i.e. a near-perfect gate; theirs comes from LoRA + RL + labels
+from two large models. Not realistic training-free or within the remaining budget. VisionThink:
+a confidence gate on the low-resolution answer plus our crop might reach it (my guess 30–40%;
+$3–5 to check), but AwaRes already dominates it, so it would not carry a paper. Both report
+latency. The defensible claim is on another axis: no training of the model, no judge or grounder
+models, a small edge model, and a first look made cheap by the shared keys/values.
+
+**Proposed plan as of 2026-11-13 (step 1 approved by the user on 2026-11-13; about $29 of budget left).**
 Story the plan builds: (1) diagnosis on a budget-trained edge VLM: reducing tokens after the
 encoder (pooling, trained mergers, hybrid) loses to native downscaling, and the encoder is half
 the cost (F1, F2, F5, F7); (2) oracle: sharp tokens only where the question needs them recover
@@ -514,8 +549,9 @@ any later GPU session.
    (L40S), `rlk1vxmd416i7j` (RTX 5090), `a0yxwgdp9xwmh8` (RTX 4090, Qwen). All results are in the repo; only the hybrid pilot's
    control DocVQA eval and `latency_v2` on `9yaespnw20v7jv` were never copied (no longer needed).
    The A5000 pod `788aei08o78hc5` is already gone from the account.
-5. Next experiments, in the proposed order: real latency (including early exit at layer 29 and
-   KV-cache reuse), non-document benchmarks, Qwen2.5-VL-7B for the published-table comparison.
+5. Next experiments: the latency gate is approved and in progress (section 4). After its result:
+   GO → trained read-out head and non-document benchmarks; NO-GO → shorten the first look.
+   Qwen full table: not recommended (F11 and the assessment in section 4).
 4. `test.R` (unrelated coursework, contains a student ID) is deliberately untracked.
 
 ## 8. Working agreements (also in the assistant's memory)
@@ -527,3 +563,5 @@ any later GPU session.
 - Routine operations (commits, pod handling, log polling) go to Opus 5.5 subagents; planning,
   research and interpretation stay with the main model.
 - Feedback style: blunt, verdict first, critical points before wins.
+- A token reduction counts as a win only if measured time also improves at equal accuracy
+  (user, 2026-11-13).
