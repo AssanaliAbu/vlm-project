@@ -1,0 +1,7 @@
+[2026-11-13T19:55:38Z] table pipeline ended: [2026-11-13T19:55:28Z] pipeline exit code 0; stopping pod in 1800s
+cancelled the table pipeline's pod stop
+Terminated
+[2026-11-13T20:20:57Z] clean timing exit 0
+[2026-11-13T21:29:21Z] accuracy exit 0
+[2026-11-13T21:29:21Z] DRIVER DONE
+[2026-11-13T21:29:21Z] driver ending; stopping pod in 1800s
