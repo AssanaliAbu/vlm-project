@@ -174,7 +174,7 @@ for ds in args.datasets:
         if j % args.every: continue
         k += 1
         qid, q, golds = str(ex["questionId"]), ex["question"], list(ex["answers"])
-        keep_for_timing = not args.skip_timing and k % max(1, args.n // args.time_items) == 1 and sum(t[0] == ds for t in timing_items) < args.time_items
+        keep_for_timing = not args.skip_timing and (k - 1) % max(1, args.n // args.time_items) == 0 and sum(t[0] == ds for t in timing_items) < args.time_items
         want = [s for s in args.settings if (ds, qid, s) not in done]
         if not want and not keep_for_timing: continue
         p = prepare(ex["image"].convert("RGB"), q, budgets if keep_for_timing else acc_budgets)
@@ -186,6 +186,7 @@ for ds in args.datasets:
                 ref, _ = vis_stock(st, 1)
                 cos = torch.nn.functional.cosine_similarity(tokens.float(), ref.float(), dim=-1)
                 info["min_cos_vs_stock"] = float(cos.min()); info["mean_cos_vs_stock"] = float(cos.mean())
+                info["rel_err_vs_stock"] = float((tokens.float() - ref.float()).norm() / ref.float().norm())
             pred = llm(st, tokens, 1, "generate")
             a = anls(pred, golds)
             fout.write(json.dumps({"ds": ds, "qid": qid, "setting": s, "pred": pred, "anls": a, "answers": golds,
