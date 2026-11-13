@@ -74,8 +74,8 @@ def load(name):
         base = att.astype(np.float32)[1].mean(0).sum(-1)                       # layer-29 row mass (the training-free selector)
         b = sorted(r["bands"], key=lambda x: x["start"])
         out.append({"src": r["src"], "qid": r["qid"], "h": h, "w": w,
-                    "att": zlog(att.reshape(32, h, w)), "qatt": zlog(qa),
-                    "base": np.log(base / base.sum() + 1e-6), "hid": hid.reshape(-1),
+                    "x": torch.from_numpy(np.concatenate([zlog(att.reshape(32, h, w)), zlog(qa)], 0)),   # 32 + 4 channels
+                    "base": torch.from_numpy((base / base.sum()).astype(np.float32)), "hid": hid.reshape(-1),
                     "conf": np.array([r["conf"]["p1"], r["conf"]["margin"], r["conf"]["entropy"]], np.float32),
                     "starts": [x["start"] for x in b], "anls": np.array([x["anls"] for x in b], np.float32),
                     "lp": np.array([x["lp"] if x["lp"] is not None else -5.0 for x in b], np.float32),
@@ -86,21 +86,21 @@ def load(name):
 t0 = time.time()
 TRAIN, VAL = load("train_mix"), {"DocVQA": load("val_docvqa"), "InfographicVQA": load("val_infovqa")}
 hid_mean = np.mean([q["hid"] for q in TRAIN], 0); hid_std = np.std([q["hid"] for q in TRAIN], 0) + 1e-6
+for q in TRAIN + [q for V in VAL.values() for q in V]:
+    q["g"] = torch.from_numpy(np.concatenate([(q["hid"] - hid_mean) / hid_std, q["conf"]]).astype(np.float32))
+    q["u"] = q["anls"] + 0.05 * np.clip(q["lp"], -5, 0) / 5          # band utility: ANLS, ties broken by the gold log-probability
 print(f"loaded {len(TRAIN)} training and {', '.join(f'{len(v)} {k}' for k, v in VAL.items())} validation questions with bands, {time.time() - t0:.0f}s", flush=True)
-CH = {"att": list(range(32)), "att29": list(range(8, 16)), "qatt": [], "att+qatt": list(range(32))}
+CH = {"att": list(range(32)), "att29": list(range(8, 16)), "qatt": list(range(32, 36)), "att+qatt": list(range(36))}
 
 
 def collate(qs, feats):
     H, W = max(q["h"] for q in qs), max(q["w"] for q in qs)
-    use_q = "qatt" in feats
-    C = len(CH[feats]) + (4 if use_q else 0)
-    x = torch.zeros(len(qs), C, H, W); m = torch.zeros(len(qs), H, W, dtype=torch.bool); base = torch.full((len(qs), H), -20.0)
+    ch = CH[feats]
+    x = torch.zeros(len(qs), len(ch), H, W); m = torch.zeros(len(qs), H, W, dtype=torch.bool); base = torch.zeros(len(qs), H)
     for i, q in enumerate(qs):
-        parts = ([q["att"][CH[feats]]] if CH[feats] else []) + ([q["qatt"]] if use_q else [])
-        x[i, :, :q["h"], :q["w"]] = torch.from_numpy(np.concatenate(parts, 0)); m[i, :q["h"], :q["w"]] = True
-        base[i, :q["h"]] = torch.from_numpy(q["base"])
-    g = torch.from_numpy(np.stack([np.concatenate([(q["hid"] - hid_mean) / hid_std, q["conf"]]) for q in qs]))
-    return x.to(dev), m.to(dev), base.to(dev), g.to(dev)
+        x[i, :, :q["h"], :q["w"]] = q["x"][ch]; m[i, :q["h"], :q["w"]] = True
+        base[i, :q["h"]] = q["base"]
+    return x.to(dev), m.to(dev), base.to(dev), torch.stack([q["g"] for q in qs]).to(dev)
 
 
 class Head(nn.Module):
@@ -121,7 +121,9 @@ class Head(nn.Module):
         self.row = nn.Conv1d(d, 1, 3, padding=1) if arch != "mlp" else nn.Conv1d(d, 1, 1)
         self.g = nn.Linear(g_dim, 32)
         self.gate = nn.Sequential(nn.Linear(d + 32, 32), nn.GELU(), nn.Linear(32, 1))
-        self.alpha = nn.Parameter(torch.ones(()))
+        self.alpha = nn.Parameter(torch.full((), 10.0))
+        if residual:                                   # start exactly at the training-free selector: the head's own row score is zero
+            nn.init.zeros_(self.row.weight); nn.init.zeros_(self.row.bias)
 
     def forward(self, x, m, base, g):
         B, C, H, W = x.shape
@@ -160,7 +162,7 @@ def band_scores(rs, qs):
 
 def run(arch, feats, seed, residual, shuffle=False, frac=1.0):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
-    c_in = len(CH[feats]) + (4 if "qatt" in feats else 0)
+    c_in = len(CH[feats])
     head = Head(arch, c_in, TRAIN[0]["hid"].size + 3, residual).to(dev)
     n_par = sum(p.numel() for p in head.parameters())
     assert n_par < 500_000, n_par
@@ -178,8 +180,7 @@ def run(arch, feats, seed, residual, shuffle=False, frac=1.0):
             sc = band_scores(rs, qs)
             tgt = torch.zeros_like(sc)
             for i, q in enumerate(qs):
-                u = q["anls"] + 0.05 * np.clip(q["lp"], -5, 0) / 5
-                if perm is not None: u = u[perm[id(q)]]
+                u = q["u"] if perm is None else q["u"][perm[id(q)]]
                 tgt[i, :len(u)] = torch.softmax(torch.from_numpy(u).to(dev) / args.tau, 0)
             where = -(tgt * torch.log_softmax(sc, 1).masked_fill(tgt == 0, 0.0)).sum(1).mean()
             y = torch.tensor([float(q["anls"][q["starts"].index(q["attn_start"])] > q["coarse"]) for q in qs], device=dev)
