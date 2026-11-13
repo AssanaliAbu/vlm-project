@@ -301,3 +301,24 @@ Paired differences (95% CI):
 - **So the solid claim today is on the token axis** (context length and memory): at about 260 image tokens, attention-guided sharp rows beat Gemma's uniform 280-token budget. The TTFT claim needs a real measurement.
 - The same-run blurry baseline matches the stored Stock-140 within 0.003, so the different GPU and attention kernel do not bias the comparison with the stored stock runs.
 - Limits: one run, one model, two document datasets; the layer and band size were chosen on 125 DocVQA validation questions that are part of the DocVQA rows above (2% of them); the mechanism (the model's own attention picks the region) is ViCrop's.
+
+## 2026-11-13: Qwen2.5-VL-7B gate, first run: baselines valid, attention runs INVALID (eager loading)
+
+Pod `a0yxwgdp9xwmh8` (RTX 4090), commit `2970fd0`, 06:45–08:03 UTC, lmms-eval commit `c26b6b2`, first 500 questions of docvqa_val and chartqa, all 191 of vstar_bench; crop = 25% of the image. Files: `outputs/results/qwen_gate/` (commit `13aad46`); the invalid parts are being moved to `outputs/results/qwen_gate_invalid_eager/`.
+
+Valid runs (default attention, as in lmms-eval's baseline):
+
+| Run | docvqa_val (ANLS) | chartqa (relaxed) | vstar_bench (acc) | Mean | Token ratio |
+|---|---|---|---|---|---|
+| full (unmodified baseline) | 0.9396 | 0.7540 | 0.6963 | 0.797 | 1.00 |
+| low (half resolution per side) | 0.8930 | 0.6200 | 0.6178 | 0.710 | 0.25 |
+| random_band (low + random full-width crop) | 0.9050 | 0.6440 | 0.6911 | 0.747 | 0.48 |
+| random_box (low + random box crop) | 0.9044 | 0.6460 | 0.6702 | 0.740 | 0.50 |
+
+**What went wrong with the attention runs.** `attn_band` / `attn_box` (mean 0.706 / 0.713, below the random crops) and the whole calibration script ran on a model loaded with `attn_implementation="eager"`, which I used to get attention weights. That loading lowers Qwen2.5-VL-7B's scores: on 240 DocVQA questions with identical inputs (joined on the question text; `/workspace/diag_eager2.py`), the default-loaded model scores ANLS 0.873 at low resolution and 0.923 at full, the eager-loaded one 0.830 and 0.859, with only 78–80% identical answers and visibly truncated answers ("WILLS L" for "WILLS LIFESTYLE"). The plugin and the calibration script agree with each other under the same loading (99% identical answers), so the plugin's logic is not the problem. The first run therefore compared our crop on a handicapped model with random crops on the normal one. Not determined: whether the damage comes from eager attention in the LLM or from how I switched the vision tower afterwards. Gemma did not show this (same-run blurry baseline within 0.003 of the stored one).
+
+**Fix (commit `52343a3`):** the model is always loaded with its default attention; only the attention read-out pass switches the LLM to eager (`core.eager_llm`). Smoke test: same attention maps (row AUROC 0.947 on the same 3 calibration questions), answers back to the default-loading level. Calibration and the two attention runs were relaunched at 08:10 UTC.
+
+**From the invalid run, still informative:** Qwen's attention locates the answer very well (held-out half of the DocVQA located questions: row AUROC 0.948 at layer 23 of 28, 91% of the answer's cells inside the attention band, vs 23% for a random band). And under one consistent loading (all eager, 240 questions) the attention band did not lose to the others: low 0.830, full 0.859, band_attn 0.864, band_random 0.829.
+
+**Two facts from the valid baselines that shape the comparison:** (1) a random crop already recovers 35–42% of the low → full gap on these three sets (on V* a random band is almost as good as full resolution: 0.691 vs 0.696), so "any extra full-resolution crop" is a strong control on Qwen; (2) the low → full gap is 0.047 on DocVQA, 0.134 on ChartQA and 0.079 on V*.
