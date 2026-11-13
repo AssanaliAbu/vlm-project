@@ -24,10 +24,15 @@ Details live in the files linked from each section; this file must stay true on 
    Stock-280 and more accurate; one request at a time it is slower than the stock budgets.
    **Agreed success criterion (2026-11-13):** higher accuracy than stock E4B at the same measured
    time, at 2+ operating points, on 2+ datasets, with a trained component (a small head on the
-   frozen model that decides whether and where to sharpen). Literature check the same day:
-   the trained "whether and where" head is already published (GapSight, Q-Zoom, LookZoom;
-   unverified summaries); what nobody shows is a win over the model's own budgets at equal
-   measured time. Current step: action tables for the head (`scripts/30`, `run_tables.sh`).
+   frozen model that decides whether and where to sharpen). Literature, read in full from the
+   PDFs the same day (`notes/related_work.md` sections 11–16): the two-pass design with a
+   learned "whether" gate and "where" selector is published (Q-Zoom, GapSight, LookZoom; HiDe
+   and ViCrop for the training-free selector), and Q-Zoom also claims a better accuracy–speed
+   curve than its stock model. Still open: a strictly frozen model with a small head or no
+   training, the low-budget range on a model with native budgets, timing with intervals in both
+   regimes, several regions. LookZoom's data warn that a learned gate may add little.
+   Current step: action tables for the head (`scripts/30`, `run_tables.sh`), running on the pod;
+   their ceilings decide whether a trained head is worth it.
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
