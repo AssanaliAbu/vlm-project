@@ -10,7 +10,8 @@ qwen2_5_vl wrapper:
      oracle, by the attention, or at random, for a full-width band and for a box, each covering
      `frac` of the image.
 Writes calib.json (read by the lmms-eval runs), preds.jsonl, meta.jsonl and prints a summary.
-Greedy decoding, max 32 new tokens, eager attention. No training.
+Greedy decoding, max 32 new tokens. Default attention for every answer; eager attention only for
+the read-out pass (loading the whole model eager lowers Qwen's scores, see src/qwen_attn/core.py). No training.
 
 Usage: python scripts/26_qwen_calibrate.py --locs outputs/answer_locs/val_locs.jsonl \
            --out /workspace/results/qwen_calib [--n 0] [--frac 0.25]
@@ -38,10 +39,11 @@ os.makedirs(args.out, exist_ok=True)
 SYSTEM = "You are a helpful assistant."
 POST = "\nAnswer the question using a single word or phrase."
 proc = AutoProcessor.from_pretrained(args.model, min_pixels=4 * 28 * 28, max_pixels=16384 * 28 * 28)
-model = Qwen2_5_VLForConditionalGeneration.from_pretrained(args.model, dtype=torch.bfloat16, device_map="cuda",
-                                                           attn_implementation="eager").eval()
+# default attention, as in lmms-eval's baseline; eager only inside the attention read-out (core.eager_llm)
+model = Qwen2_5_VLForConditionalGeneration.from_pretrained(args.model, dtype=torch.bfloat16, device_map="cuda").eval()
 model.requires_grad_(False)
-print(f"vision tower switched to sdpa attention: {core.vision_tower_sdpa(model)} modules", flush=True)
+EAGER = core.eager_llm(model)
+print(f"attention read-out switches {len(EAGER.cfgs)} LLM config(s) to eager; default: {EAGER.cfgs[0]._attn_implementation}", flush=True)
 tok, IMG = proc.tokenizer, proc.image_token_id
 
 locs = {r["qid"]: r for r in map(json.loads, open(args.locs)) if r["ds"] == "DocVQA"}
@@ -64,8 +66,9 @@ def answer(images, text):
 def maps_for(low_img, text, gh, gw):
     inputs = core.build_inputs(proc, SYSTEM, [low_img], text, "cuda")
     core.check_sizes(inputs, [low_img])
-    out = model(**inputs, output_attentions=True, use_cache=False)
-    assert out.attentions is not None, "no attention weights returned"
+    with EAGER:
+        out = model(**inputs, output_attentions=True, use_cache=False)
+    assert out.attentions is not None and out.attentions[0] is not None, "no attention weights returned"
     return core.attention_maps(out.attentions, inputs["input_ids"][0], IMG, gh, gw)
 
 

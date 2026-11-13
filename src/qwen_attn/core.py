@@ -158,3 +158,37 @@ def vision_tower_sdpa(model):
             m.config._attn_implementation = "sdpa"
             n += 1
     return n
+
+
+class eager_llm:
+    """Context manager: eager attention in the LLM only while we read its attention weights.
+
+    The model must be loaded with its default attention. Loading the whole model with
+    attn_implementation="eager" changed Qwen2.5-VL-7B's answers: on 240 DocVQA questions with
+    identical inputs, ANLS fell from 0.873 to 0.830 (low resolution) and from 0.923 to 0.859
+    (full), with truncated answers (gate run of 2026-11-13). So generation always runs with the
+    default kernel, exactly like the baseline, and only the read-out pass switches to eager.
+    The LLM attention layers and the mask builder read `config._attn_implementation` at call time."""
+
+    def __init__(self, model):
+        self.cfgs = []
+        seen = set()
+        for m in model.modules():
+            name = m.__class__.__name__
+            c = getattr(m, "config", None)
+            if c is None or "Vision" in name or id(c) in seen or not hasattr(c, "_attn_implementation"):
+                continue
+            if name.endswith("VLAttention") or name.endswith("TextModel"):
+                seen.add(id(c)); self.cfgs.append(c)
+        assert self.cfgs, "no LLM attention config found"
+
+    def __enter__(self):
+        self.prev = [c._attn_implementation for c in self.cfgs]
+        for c in self.cfgs:
+            c._attn_implementation = "eager"
+        return self
+
+    def __exit__(self, *exc):
+        for c, p in zip(self.cfgs, self.prev):
+            c._attn_implementation = p
+        return False

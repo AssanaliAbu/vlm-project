@@ -34,9 +34,7 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
                  log_path=None, **kwargs):
         self.mode = str(mode)
         assert self.mode in ("full", "low", "attn", "random"), self.mode
-        if self.mode == "attn":
-            kwargs.setdefault("attn_implementation", "eager")  # needed to get attention weights
-        super().__init__(**kwargs)
+        super().__init__(**kwargs)  # default attention, exactly as the baseline
         assert self.batch_size_per_gpu == 1, "use --batch_size 1"
         self.layers = [int(x) for x in str(layer).split("+")] if layer is not None else None
         assert self.mode != "attn" or self.layers, "mode=attn needs layer=..."
@@ -47,8 +45,8 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
         self.proc_free = AutoProcessor.from_pretrained(kwargs["pretrained"], min_pixels=4 * 28 * 28,
                                                        max_pixels=16384 * 28 * 28)
         self.image_token_id = self.proc_free.image_token_id
-        if self.mode == "attn":  # eager attention is needed for the LLM only
-            core.vision_tower_sdpa(self.model)
+        # attention weights need eager attention; only the read-out pass uses it (core.eager_llm)
+        self._eager = core.eager_llm(self.model) if self.mode == "attn" else None
 
     def _log(self, rec):
         if self.log_path:
@@ -62,8 +60,9 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
             return core.random_window(gh, gw, bh, bw, seed)
         inputs = core.build_inputs(self.proc_free, self.system_prompt, [low_img], text, self.model.device)
         core.check_sizes(inputs, [low_img])
-        out = self.model(**inputs, output_attentions=True, use_cache=False)
-        assert out.attentions is not None, "no attention weights: load with attn_implementation=eager"
+        with self._eager:
+            out = self.model(**inputs, output_attentions=True, use_cache=False)
+        assert out.attentions is not None and out.attentions[0] is not None, "no attention weights returned"
         maps = core.attention_maps(out.attentions, inputs["input_ids"][0], self.image_token_id, gh, gw)
         return core.best_window(maps[self.kind][self.layers].mean(0), bh, bw)
 

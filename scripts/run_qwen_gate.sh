@@ -45,11 +45,13 @@ run() {  # run <name> <model_args...>
     fi
     ts "$name done"
 }
-run full mode=full
-run low mode=low
-run attn_band "mode=attn,kind=$KIND,layer=$LAYER,shape=band,frac=$FRAC"
-run attn_box "mode=attn,kind=$KIND,layer=$LAYER,shape=box,frac=$FRAC"
-run random_band "mode=random,shape=band,frac=$FRAC"
-run random_box "mode=random,shape=box,frac=$FRAC"
+RUNS="${RUNS:-full low attn_band attn_box random_band random_box}"   # subset, e.g. RUNS="attn_band attn_box"
+want() { case " $RUNS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+if want full; then run full mode=full; fi
+if want low; then run low mode=low; fi
+if want attn_band; then run attn_band "mode=attn,kind=$KIND,layer=$LAYER,shape=band,frac=$FRAC"; fi
+if want attn_box; then run attn_box "mode=attn,kind=$KIND,layer=$LAYER,shape=box,frac=$FRAC"; fi
+if want random_band; then run random_band "mode=random,shape=band,frac=$FRAC"; fi
+if want random_box; then run random_box "mode=random,shape=box,frac=$FRAC"; fi
 python scripts/27_qwen_gate_summary.py --dir "$OUT" > "$LOGS/summary.log" 2>&1
 ts "PIPELINE DONE"
