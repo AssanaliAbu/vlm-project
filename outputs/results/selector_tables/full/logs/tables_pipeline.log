@@ -1,0 +1,8 @@
+[2026-11-13T15:17:50Z] code at /workspace/code/fea2fbc040d8565becbffa32c735c9da9ac09ee9, commit fea2fbc040d8565becbffa32c735c9da9ac09ee9; out /workspace/results/tables; mix /workspace/data/mix_sel_3000; n all; doc --n 3000; info all
+[2026-11-13T15:34:44Z] mix build exit code 0
+[2026-11-13T17:51:45Z] first validation table finished (exit code 0)
+val_docvqa: questions written: 3000, 11214s
+val_infovqa: questions written: 2801, 9076s
+train_mix: questions written: 3000, 7386s
+[2026-11-13T19:55:28Z] PIPELINE DONE
+[2026-11-13T19:55:28Z] pipeline exit code 0; stopping pod in 1800s
