@@ -144,3 +144,17 @@ def check_sizes(inputs, images):
     """The processor must have kept our sizes (it rescales if they fall outside its pixel range)."""
     for thw, im in zip(inputs["image_grid_thw"].tolist(), images):
         assert thw[1] * 14 == im.height and thw[2] * 14 == im.width, f"processor resized {im.size} to grid {thw}"
+
+
+def vision_tower_sdpa(model):
+    """Keep eager attention for the LLM only (we need its attention weights) and switch the
+    vision tower back to the default kernel. With eager attention the ViT materialises
+    [heads, patches, patches] float32 matrices: 4.3 GB for a 2,040-token image, which ran a
+    24 GB card out of memory in the first smoke test (2026-11-13). Returns the number of
+    vision attention modules switched."""
+    n = 0
+    for m in model.modules():
+        if m.__class__.__name__.endswith("VisionAttention") and hasattr(m, "config"):
+            m.config._attn_implementation = "sdpa"
+            n += 1
+    return n

@@ -47,6 +47,8 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
         self.proc_free = AutoProcessor.from_pretrained(kwargs["pretrained"], min_pixels=4 * 28 * 28,
                                                        max_pixels=16384 * 28 * 28)
         self.image_token_id = self.proc_free.image_token_id
+        if self.mode == "attn":  # eager attention is needed for the LLM only
+            core.vision_tower_sdpa(self.model)
 
     def _log(self, rec):
         if self.log_path:

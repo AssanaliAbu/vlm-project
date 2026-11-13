@@ -41,6 +41,7 @@ proc = AutoProcessor.from_pretrained(args.model, min_pixels=4 * 28 * 28, max_pix
 model = Qwen2_5_VLForConditionalGeneration.from_pretrained(args.model, dtype=torch.bfloat16, device_map="cuda",
                                                            attn_implementation="eager").eval()
 model.requires_grad_(False)
+print(f"vision tower switched to sdpa attention: {core.vision_tower_sdpa(model)} modules", flush=True)
 tok, IMG = proc.tokenizer, proc.image_token_id
 
 locs = {r["qid"]: r for r in map(json.loads, open(args.locs)) if r["ds"] == "DocVQA"}
