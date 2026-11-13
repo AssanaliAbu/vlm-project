@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-12 23:55 UTC (full-validation run finished: the training-free attention selector beats Stock-280 at equal tokens on both sets; latency not measured yet; pod stops itself at 00:15 UTC on 2026-11-13)
+**Last updated:** 2026-11-13 00:20 UTC (all runs finished and committed; no pod is running; waiting for the user's decision on the latency measurement and on squashing the partial-result commits)
 
 ## 1. Where the project stands, in five lines
 
@@ -409,7 +409,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | G2 (19:42–20:12 UTC), G2b (20:20–20:50), full-validation run (20:55–23:45) on 2026-11-12; set to stop itself at 00:15 UTC on 2026-11-13 (confirm EXITED) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
+| `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | G2 (19:42–20:12 UTC), G2b (20:20–20:50), full-validation run (20:55–23:45) on 2026-11-12; EXITED on 2026-11-13 at about 00:15 UTC (stopped itself; confirmed by a pod read) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
 | `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | EXITED 2026-11-12 19:24 UTC after G1 (stopped itself; restart failed a minute later, host GPU taken). Results committed in `7385fbc`; nothing else of value on its disk | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
 
@@ -445,8 +445,15 @@ any later GPU session.
 
 1. Approve or reject the proposed direction change to self-routed budget selection
    (section 4). The hybrid is not adopted, so CLAUDE.md's base-path rule stays as is.
-2. Add a private git remote: the repository exists only on the laptop.
-3. Delete the stranded A5000 pod `788aei08o78hc5` to stop its disk billing.
+2. Add a private git remote: the repository exists only on the laptop. Related: squash the
+   seven partial-result commits of 2026-11-12 (they stored seven versions of a 37 MB attention
+   file; `.git` is 236 MB) before any push; needs the user's OK because it rewrites history.
+3. Delete the stopped pods to end their disk billing: `9yaespnw20v7jv` (A40), `sl1cuffq015q1g`
+   (L40S), `rlk1vxmd416i7j` (RTX 5090). All results are in the repo; only the hybrid pilot's
+   control DocVQA eval and `latency_v2` on `9yaespnw20v7jv` were never copied (no longer needed).
+   The A5000 pod `788aei08o78hc5` is already gone from the account.
+5. Next experiments, in the proposed order: real latency (including early exit at layer 29 and
+   KV-cache reuse), non-document benchmarks, Qwen2.5-VL-7B for the published-table comparison.
 4. `test.R` (unrelated coursework, contains a student ID) is deliberately untracked.
 
 ## 8. Working agreements (also in the assistant's memory)
