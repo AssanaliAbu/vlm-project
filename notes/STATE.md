@@ -158,6 +158,46 @@ What these establish:
   Consequence: one request at a time, the method only wins if a gate skips the second pass on
   most questions; that is the trained head's first job.
 
+- **Independent audit of all findings (2026-11-13, a sub-agent reading the notes and result files
+  cold; about 40 headline numbers matched their files).** Its verdict, which stands until the
+  listed checks are done:
+  - *Solid:* the stock ladder; F1; F10 on DocVQA (+0.031 at equal tokens, full set); the batch-1
+    loss in F12.
+  - *F10 on InfoVQA is at risk:* the interval resamples questions, but there are only 1,785
+    images for 8,150 questions; a page-level bootstrap may push its lower bound (0.005) to zero.
+    No random-band or fixed-band control exists on the full sets (on the located subset a random
+    band already gave +0.055; 28% of DocVQA questions select the top band).
+  - *The batch-8 time win in F12 is NOT established:* (1) the timer excludes CPU preprocessing,
+    and ours needs two processor calls where the stock model needs one (the hybrid arm, which
+    made the same two calls, measured 68.5 ms against 18.0 ms for Stock-280); added in, the win
+    over Stock-280 disappears and the win over the mixture shrinks or ties; (2) the 60 items come
+    from about 10 distinct pages, so the intervals are far too tight; (3) the InfoVQA sample is
+    cheaper than the full set (181 image tokens against 221); (4) the DocVQA win over Stock-280
+    exists only with cache reuse; (5) batches were 8 copies of one item; (6) accuracy was measured
+    on a different code path. Required before any time claim: end-to-end timing including
+    preprocessing, on a few hundred randomly drawn pages in mixed batches, with accuracy
+    re-scored on the timed path.
+  - *Training:* nothing trained has beaten a stock budget that matters (B and P lose to
+    Stock-140; H ties its control). The control Bwide (+0.024 on InfoVQA at Stock-140's latency)
+    was dismissed as dataset adaptation without an out-of-domain check.
+  - *Against the grader's list today:* "baseline beaten on 2+ datasets" holds on tokens only and
+    only against Stock-280; "some training" and "CNN vs Transformer" are not met.
+  - *Analyses the stored data can answer with no GPU* (to be run on a rented CPU): page-level
+    bootstrap of F10; win/loss tables and how often sharpening hurts; the oracle-gate and
+    random-gate frontier (at batch 8 a coin-flip mix of Stock-140 and ours may already sit above
+    the stock line, so the head must beat that chord); a training-free gate from the peakedness
+    of row attention; why the one-pass variant fails (read-out position or placement); the
+    position prior ("always the top band"); whether region sharpening adds to budget routing
+    (oracle over {140, ours, 280, 560} against the oracle over stock budgets); gain by page
+    geometry and answer type; full-set time predicted from the per-stage timing fit; robustness
+    of layer 29 against layers 23 / 35 / 41.
+  - *Stale statements found and to be cleaned up in the write-up:* `outputs/results/attn_full/summary.md`
+    still lists the estimated 131 / 141 ms (measured 165–201 ms at batch 1); the check in
+    `notes/results_log.md` (2026-11-12) "passes" only with that estimate; `notes/related_work.md`
+    sections 8, 10, 11 and 13 contain novelty statements superseded by sections 14–16;
+    `decisions.md` announced a band-5 setting that was not run; sections 1–3, 5 and 7 of this
+    file and `README.md` still describe the merger project.
+
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
 
@@ -493,8 +533,11 @@ criterion; `notes/decisions.md`).**
   attention as HiDe). Operating points come from the head's "sharpen or not" threshold.
 - *Step 3:* time of the chosen operating points with the head in the loop (batch 1 and 8), and
   an end-to-end accuracy check with the fast path.
-- *Credit:* the head design is GapSight's / Q-Zoom's / LookZoom's idea; ours is the equal-time
-  comparison against native budgets, the shared-keys first look, and the signal comparison.
+- *Credit:* the head design is GapSight's / Q-Zoom's / LookZoom's idea, and Q-Zoom already
+  compares against its model's own token caps. What is left to us is narrow: the low-budget
+  range on a model with native budgets, encoding only the chosen rows into the same token
+  stream, the shared-keys first look, a matched-time comparison with intervals in both regimes
+  (including the single-request loss), and the comparison of first-look signals.
   GapSight, Q-Zoom and LookZoom must be read in full before any claim (user asked for PDFs).
 
 **What it would take to beat AwaRes / VisionThink (assessment of 2026-11-13, not a plan).**
@@ -547,7 +590,7 @@ level (data, ML/DL process, problem, methods/algorithms); (3) completeness (intr
 motivation and related work, methodology, results and analysis, discussion and conclusion),
 like the reference papers, with more than 10 citations.
 Recommended: at least two similar but different evaluation datasets (met: InfoVQA + DocVQA);
-CNNs and Transformers/Mambas for image data (met by the Conv and Attn mergers).
+CNNs and Transformers/Mambas for image data: **NOT met yet** (the Conv and Attn mergers were never trained; checkpoints exist only for B, P, H and Bwide). To be met by the head comparison (CNN vs Transformer vs Mamba).
 
 Research questions as currently framed: RQ1 why feature averaging loses to downscaling;
 RQ2 whether the loss is information or capacity; RQ3 whether spatial order inside the window
