@@ -322,3 +322,32 @@ Valid runs (default attention, as in lmms-eval's baseline):
 **From the invalid run, still informative:** Qwen's attention locates the answer very well (held-out half of the DocVQA located questions: row AUROC 0.948 at layer 23 of 28, 91% of the answer's cells inside the attention band, vs 23% for a random band). And under one consistent loading (all eager, 240 questions) the attention band did not lose to the others: low 0.830, full 0.859, band_attn 0.864, band_random 0.829.
 
 **Two facts from the valid baselines that shape the comparison:** (1) a random crop already recovers 35–42% of the low → full gap on these three sets (on V* a random band is almost as good as full resolution: 0.691 vs 0.696), so "any extra full-resolution crop" is a strong control on Qwen; (2) the low → full gap is 0.047 on DocVQA, 0.134 on ChartQA and 0.079 on V*.
+
+## 2026-11-13: Qwen2.5-VL-7B gate, valid results (rerun with default-attention loading)
+
+Calibration and the two attention runs rerun 08:10–08:48 UTC from commit `52343a3` (model loaded with its default attention; eager only in the read-out pass); full / low / random runs from the first pass (commit `2970fd0`). lmms-eval commit `c26b6b2`, first 500 questions of docvqa_val and chartqa, all 191 of vstar_bench; crop = 25% of the image; attention read at the last prompt token, layer 23 of 28 (chosen on 125 located DocVQA questions). Files: `outputs/results/qwen_gate/` (final commit `24bb64c`). Training-free; Qwen frozen.
+
+| Run | docvqa_val (ANLS) | chartqa (relaxed) | vstar_bench (acc) | Mean | Token ratio | Share of the low → full gap |
+|---|---|---|---|---|---|---|
+| full (unmodified baseline) | 0.9396 | 0.7540 | 0.6963 | 0.797 | 1.00 | – |
+| low (half resolution per side) | 0.8930 | 0.6200 | 0.6178 | 0.710 | 0.25 | – |
+| **attn_band** (low + attention-chosen full-width crop) | 0.9320 | 0.6980 | 0.6178 | 0.749 | 0.48 | 84% / 58% / 0%; overall 45% |
+| **attn_box** (low + attention-chosen box crop) | 0.9292 | 0.7060 | 0.6545 | 0.763 | 0.51 | 78% / 64% / 47%; overall 61% |
+| random_band | 0.9050 | 0.6440 | 0.6911 | 0.747 | 0.48 | 26% / 18% / 93%; overall 42% |
+| random_box | 0.9044 | 0.6460 | 0.6702 | 0.740 | 0.50 | 24% / 19% / 67%; overall 35% |
+
+lmms-eval standard errors: about ±0.010–0.013 (DocVQA), ±0.020 (ChartQA), ±0.034 (V*, n = 191).
+
+Calibration script, DocVQA located questions, held-out half (n = 125), default loading: row AUROC 0.948; low 0.872, full 0.915, band_oracle 0.897, **band_attn 0.908** (82% of the gap; 91% of the answer cells inside the crop), band_random 0.890, box_attn 0.895, box_random 0.881. Paired: band_attn − low +0.035 [+0.002, +0.071]; band_attn − band_random +0.018 [−0.011, +0.050]; band_attn − full −0.008 [−0.037, +0.021].
+
+**Gate rule (fixed before any Qwen result):**
+1. *Localization:* **strong** (row AUROC 0.948).
+2. *DocVQA located, held-out half:* band_attn recovers 82% of the gap (bar 50%: met) but its margin over band_random has a CI that includes 0 (+0.018 [−0.011, +0.050]): **not met**.
+3. *lmms-eval, band for DocVQA and ChartQA, box for V\*:* gains 0.039 + 0.078 + 0.037 = 0.154 of a 0.260 gap = 59% (bar 50%: met); token ratio 0.46–0.49 for the band, 0.51 for the box on V* (bar ≤ 0.5: a hair over on V*); above the random crop of the same shape on DocVQA (0.932 vs 0.905) and ChartQA (0.698 vs 0.644), but **below it on V\*** (0.654 vs 0.670; band: 0.618 vs 0.691): **not met**.
+**Outcome: not a GO for the full six-benchmark table as designed.**
+
+**Reading:**
+- On documents and charts the port works: the attention crop recovers most of the gap at half the tokens and beats a random crop by 0.027 (DocVQA) and 0.054–0.060 (ChartQA). DocVQA keeps 99% of full-resolution accuracy at 49% of the tokens.
+- On V* (large photos, tiny targets) it does not: the attention crop is no better than low resolution (band) or below a random crop (box). At half resolution the target is probably too small for the attention to find; ViCrop needed a separate high-resolution procedure for this benchmark. V* is also noisy (191 questions, ±0.034).
+- Against the published table the current method would not win: it keeps 95.8% of full-resolution accuracy at 51% of the tokens on these three sets (box), where AwaRes reports 99.8% at 36% and VisionThink 98.5% at 61% over six sets (both fine-tune the model). It is ahead of the low-resolution baseline (89% at 25%) and, in token efficiency, of the training-free pruning rows they list (VisionZip 95% at 70%), with the caveat that the benchmark sets differ.
+- Eager loading: the `[calibration]` line (attention maps, AUROCs, chosen layer) is identical between the eager-loaded and the default-loaded runs, while the answers differ, so the read-out is unaffected by the loading and the damage is in generation.

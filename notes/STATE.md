@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 08:15 UTC (Qwen gate: baselines done and valid; the attention runs of the first pass were invalid (eager loading lowers Qwen's scores) and are being rerun since 08:10 UTC with the fix; results about 08:55 UTC)
+**Last updated:** 2026-11-13 09:00 UTC (Qwen gate finished: works on documents and charts, fails on V*, not a GO for the full table as designed; waiting for the user's decision on how to continue; pod stops itself at 09:18 UTC)
 
 ## 1. Where the project stands, in five lines
 
@@ -112,6 +112,18 @@ What these establish:
   infographics (0.429). Latency is NOT measured: the two-pass setting needs an extra LLM pass
   over the blurry page; estimated 170–190 ms in a plain implementation (Stock-280 125 ms,
   Stock-560 228 ms), possibly much less with early exit at layer 29 and KV-cache reuse.
+
+- **F11. Qwen2.5-VL-7B gate (2026-11-13, lmms-eval, training-free port): works on documents and
+  charts, not on V*.** First 500 of docvqa_val / chartqa, all 191 of vstar_bench; low-resolution
+  look + attention-chosen full-resolution crop covering 25% of the image (token ratio about 0.5).
+  Full 0.940 / 0.754 / 0.696; low 0.893 / 0.620 / 0.618; attention band 0.932 / 0.698 / 0.618;
+  attention box 0.929 / 0.706 / 0.654; random band 0.905 / 0.644 / 0.691; random box 0.904 /
+  0.646 / 0.670. Qwen's attention localizes strongly (row AUROC 0.948, layer 23 of 28). The
+  pre-registered rule is not met (below a random crop on V*; margin over random not significant
+  on the located DocVQA half). The method keeps 95.8% of full accuracy at 51% of the tokens;
+  AwaRes reports 99.8% at 36% and VisionThink 98.5% at 61% (fine-tuned, six sets). Loading Qwen
+  with eager attention lowers its scores by 0.04–0.06 ANLS; generation must use the default
+  kernel (`core.eager_llm`). Details: `notes/results_log.md`.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -390,8 +402,8 @@ test: about $1 (one pass with attention outputs on 486 questions plus the end-to
   rule; infographics; the comparison on Qwen2.5-VL-7B for a published table; credit to ViCrop
   for the mechanism (`notes/related_work.md` section 10).
 
-**Qwen2.5-VL-7B comparison: approved by the user on 2026-11-13; the gate (stage 1) is being run:
-`scripts/run_qwen_gate.sh`, rule in `notes/decisions.md`. Estimate as given to the user:** Goal: our own row in the AwaRes / VisionThink table (Qwen2.5-VL-7B, lmms-eval,
+**Qwen2.5-VL-7B comparison: gate (stage 1) done on 2026-11-13, outcome in F11: not a GO for the
+full table as designed; the user decides how to continue. The original estimate, for reference:** Goal: our own row in the AwaRes / VisionThink table (Qwen2.5-VL-7B, lmms-eval,
 six benchmarks: DocVQA val 5,349, ChartQA test 2,500, OCRBench 1,000, POPE about 9,000,
 RealWorldQA 765, V* 191; about 18,800 questions). Simplest port: low-resolution first pass
 (half resolution per side, as in AwaRes) with attention read-out, then a pixel crop of the
@@ -458,7 +470,7 @@ latency against Gemma's own budgets.
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
-| `a0yxwgdp9xwmh8` `vlm-qwen-gate` | RTX 4090 24 GB, Secure, $0.89/hr | RUNNING since 2026-11-13 05:26 UTC for the Qwen gate | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 15569 root@69.145.85.93`. Setup needed three attempts (two PyPI network failures, one script bug: `grep` exit 1 under pipefail) and the first smoke tests found two code problems (eager attention in the ViT ran out of memory; the lmms-eval plugin needs a `tasks` subpackage), all fixed (commits `5927254`, `fed209c`, `0d35f91`, `2970fd0`). First gate pass 06:45–08:03 UTC: full/low/random runs valid; calibration and attention runs invalid (model loaded with eager attention, which lowers Qwen's scores by 0.04–0.06 ANLS; fixed in commit `52343a3`, details in `notes/results_log.md`); those parts relaunched 08:10 UTC with RUNS="attn_band attn_box". Gate pipeline `scripts/run_qwen_gate.sh` first launched 06:45 UTC; log `/workspace/qwen_gate_pipeline.log`, results `/workspace/results/qwen_gate/`; stops itself 1800 s after the run ends. Smoke test on 6 located DocVQA questions (not evidence): attention at layer 25 of 28, row AUROC 0.95–0.97; Qwen at low resolution already 0.97 ANLS vs 0.98 at full. Peak GPU memory 19.2 GB in calibration, 17.9 GB in lmms-eval. |
+| `a0yxwgdp9xwmh8` `vlm-qwen-gate` | RTX 4090 24 GB, Secure, $0.89/hr | Qwen gate 2026-11-13 05:26–08:48 UTC; set to stop itself at 09:18 UTC (confirm EXITED) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 15569 root@69.145.85.93`. Setup needed three attempts (two PyPI network failures, one script bug: `grep` exit 1 under pipefail) and the first smoke tests found two code problems (eager attention in the ViT ran out of memory; the lmms-eval plugin needs a `tasks` subpackage), all fixed (commits `5927254`, `fed209c`, `0d35f91`, `2970fd0`). First gate pass 06:45–08:03 UTC: full/low/random runs valid; calibration and attention runs invalid (model loaded with eager attention, which lowers Qwen's scores by 0.04–0.06 ANLS; fixed in commit `52343a3`, details in `notes/results_log.md`); those parts relaunched 08:10 UTC with RUNS="attn_band attn_box". Gate pipeline `scripts/run_qwen_gate.sh` first launched 06:45 UTC; log `/workspace/qwen_gate_pipeline.log`, results `/workspace/results/qwen_gate/`; stops itself 1800 s after the run ends. Smoke test on 6 located DocVQA questions (not evidence): attention at layer 25 of 28, row AUROC 0.95–0.97; Qwen at low resolution already 0.97 ANLS vs 0.98 at full. Peak GPU memory 19.2 GB in calibration, 17.9 GB in lmms-eval. |
 | `rlk1vxmd416i7j` `vlm-gemma4-g2` | RTX 5090 32 GB, Community, $0.69/hr | G2 (19:42–20:12 UTC), G2b (20:20–20:50), full-validation run (20:55–23:45) on 2026-11-12; EXITED on 2026-11-13 at about 00:15 UTC (stopped itself; confirmed by a pod read) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 40216 root@87.197.126.165`. Pipeline `scripts/run_attention.sh` launched 19:42 UTC from commit `6404bba`; log `/workspace/attn_pipeline.log`, results `/workspace/results/attn_selector/`; stops itself 1800 s after the run ends. Smoke test (8 questions per set) passed: 3.8 s/question, 16.7 GB peak; on 4 calibration questions relative attention had row AUROC 0.98–1.00 vs raw 0.72–0.89 (far too few to conclude). |
 | `sl1cuffq015q1g` `vlm-gemma4-g1` | L40S 48 GB, Secure, EUR-IS-2, $1.09/hr | EXITED 2026-11-12 19:24 UTC after G1 (stopped itself; restart failed a minute later, host GPU taken). Results committed in `7385fbc`; nothing else of value on its disk | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 29095 root@81.27.69.178`. Setup done 17:13 UTC (torch 2.8.0, transformers 5.15.0). Pipeline `scripts/run_mixed_oracle.sh` stops the pod on exit; logs in `/workspace/logs_mixed/` (`ocr2.log`, `mixed_oracle_pass1.log`, `mixed_oracle_pass2.log`), results in `/workspace/results/mixed_oracle/`. First launch (17:19 UTC, commit `f3b7457`) was killed at 18:21 UTC: OCR ran about 60 s/page with the GPU idle (thread oversubscription; see `notes/budget.md`). Relaunched from commit `d417b84`. |
 | `9yaespnw20v7jv` `vlm-gemma4-pilot` | A40, EU-SE-1, $0.59/hr | EXITED: the pilot pipeline finished on 2026-11-10 and stopped the pod itself. Briefly restarted on 2026-11-12 only to copy the last results off | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150` (address changes after a restart). Pipeline log `/workspace/hybrid_pipeline.log`, logs in `/workspace/logs_hybrid/`. The pipeline stops the pod itself on exit. |
