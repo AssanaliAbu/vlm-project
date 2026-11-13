@@ -197,6 +197,29 @@ What these establish:
     much better "where"; (3) in batches the method already sits above the stock line and a
     cheap confidence gate adds a little.
 
+- **F14 (interim, 2026-11-13 20:20 UTC). Encoder-side gate, clean timing (A40 alone,
+  `scripts/32`, 24 items per set at batch 1; batch 8 on 15 DocVQA items only because the run was
+  cut short; ms per item, fast prefill for everyone; accuracy still running).**
+  - *The stock Hugging Face vision path is wasteful.* The same computation on the valid patches
+    only, with a reshape-mean pool (`banded-N-1`), against the stock call (which also encodes the
+    processor's padding and pools with a one-hot matrix product): vision time at batch 1
+    113.2 → 83.3 ms at the 560 budget (−26%) and 310.6 → 178.5 ms at 1120 (−43%); at batch 8
+    117.3 → 74.4 (−37%) and 342.2 → 175.0 (−49%). Time to first token at batch 1: 199.6 → 169.9
+    (560) and 446.4 → 314.9 (1120). Trimmed ladder at batch 1: 94.9 / 106.3 / 169.9 / 314.9 ms for
+    140 / 280 / 560 / 1120; at batch 8: 34.5 / 62.7 / 126.2 / 276.4.
+    **Consequence:** F12's stock times used the wasteful path while our sharp rows used the
+    efficient one. With the trimmed stock ladder, F12's batch-8 margin over the equal-accuracy
+    mixture shrinks from 43% / 42% to roughly 30% before preprocessing, and to about a tie once
+    our extra preprocessing is counted (the audit skeptic's estimate). Every later timing must
+    give the stock model the trimmed path.
+  - *Banded encoding saves no time:* vision at the 560 budget 83.3 (1 band), 78.5 (2), 83.8 (4),
+    89.1 (8) ms at batch 1; the encoder's cost is about linear in patches. Dead as a speed-up
+    (and the first 50 DocVQA questions of the accuracy run show it losing accuracy).
+  - *Blank-window pruning:* 78% of patches kept at threshold 0.02 on these items; vision 69.9 ms
+    against 83.3 (−16%) at batch 1 and 44.8 against 74.4 (−40%) at batch 8 on DocVQA; time to
+    first token 156.9 against 169.9 (−8%) at batch 1, 96.8 against 126.2 (−23%) at batch 8.
+    Accuracy pending.
+
 - **Independent audit of all findings (2026-11-13, a sub-agent reading the notes and result files
   cold; about 40 headline numbers matched their files).** Its verdict, which stands until the
   listed checks are done:
