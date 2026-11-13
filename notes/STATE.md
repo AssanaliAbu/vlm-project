@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 00:20 UTC (all runs finished and committed; no pod is running; waiting for the user's decision on the latency measurement and on squashing the partial-result commits)
+**Last updated:** 2026-11-13 (plan proposed to the user, below; nothing running; waiting for the user's go and the presentation date)
 
 ## 1. Where the project stands, in five lines
 
@@ -409,6 +409,35 @@ continue only if the crop recovers at least half of the low → full gap at a to
 fewer tokens is plausible; beating VisionThink (79.23 at 0.61) is uncertain; beating AwaRes
 (80.30 at 0.36, fine-tuned) is unlikely. Unknown: whether Qwen's attention localizes as
 Gemma's does.
+
+**Proposed plan as of 2026-11-13 (NOT yet approved; about $32 of budget left).**
+Story the plan builds: (1) diagnosis on a budget-trained edge VLM: reducing tokens after the
+encoder (pooling, trained mergers, hybrid) loses to native downscaling, and the encoder is half
+the cost (F1, F2, F5, F7); (2) oracle: sharp tokens only where the question needs them recover
+full accuracy at half the tokens (F9); (3) method: the model's own attention finds where,
+without training, and beats Stock-280 at equal tokens (F10); (4) how far it generalizes.
+Steps in order, with gates:
+1. *Real latency on Gemma* (about $1, half a day): Stock-140/280/560 and both of our versions on
+   one GPU, with early exit at layer 29 and KV-cache reuse. Decides whether the headline is
+   "tokens and time" or "tokens only".
+2. *Qwen2.5-VL-7B gate* (about $2, 1–2 days): does Qwen's attention localize, and does a
+   low-resolution pass plus an attention crop recover half of the low → full gap? Decides
+   whether a published-table comparison is possible.
+3. *Learned read-out and adaptive budget on Gemma* (about $3, 3–4 days): a small trained head
+   over the per-layer attention maps that (a) picks the rows better than one fixed layer,
+   especially on infographics, and (b) decides how many rows to sharpen, including none.
+   CNN head vs Transformer head (course requirement). Labels from training-split questions
+   (OCR answer rows and/or which-band-helps); 3 seeds; evaluated on the full validation sets.
+4. *Non-document benchmarks on Gemma* (about $3–4, 2 days): ChartQA, TextVQA, POPE, V*,
+   RealWorldQA at the three budgets and with the method.
+5. *Qwen full table* (about $12–20, about a week), only if step 2 passes.
+6. *Write-up*: rewrite README.md and CLAUDE.md for the new direction (they still describe the
+   merger project), paper structure per the course criteria, figures, more than 10 citations
+   (ViCrop credited for the mechanism).
+Budget: steps 1–4 about $9–10; step 5 would take most of the rest. If money or time runs short,
+drop step 5's variants first, then step 4's largest sets. Needed from the user: go for steps 1
+and 2, the presentation date, OK to squash the partial-result commits, OK to delete the three
+stopped pods.
 
 ## 5. Course requirements this must satisfy (PhD semester project)
 
