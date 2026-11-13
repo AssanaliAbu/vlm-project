@@ -8,3 +8,5 @@
 [2026-11-13T08:03:10Z] random_box done
 [2026-11-13T08:03:10Z] PIPELINE DONE
 [2026-11-13T08:03:10Z] pipeline exit code 0; stopping pod in 1800s
+[2026-11-13T08:09:59Z] code at /workspace/code/52343a3d2e9317947e1c6ab3bb2bedd79824369e, commit 52343a3d2e9317947e1c6ab3bb2bedd79824369e; tasks docvqa_val,chartqa,vstar_bench, limit 500, crop fraction 0.25
+[2026-11-13T08:26:15Z] calibration done: attention kind gen, layer 23

@@ -1,64 +1,64 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1297.34it/s]
-Loading weights:   0%|          | 0/729 [00:00<?, ?it/s]Loading weights:   0%|          | 2/729 [00:00<01:27,  8.26it/s]Loading weights:   3%|▎         | 23/729 [00:00<00:08, 82.62it/s]Loading weights:   6%|▌         | 41/729 [00:00<00:06, 114.09it/s]Loading weights:   8%|▊         | 60/729 [00:00<00:04, 137.51it/s]Loading weights:  12%|█▏        | 89/729 [00:00<00:03, 170.52it/s]Loading weights:  16%|█▌        | 114/729 [00:00<00:03, 187.34it/s]Loading weights:  19%|█▊        | 136/729 [00:00<00:03, 190.11it/s]Loading weights:  21%|██▏       | 156/729 [00:01<00:03, 179.28it/s]Loading weights:  24%|██▍       | 175/729 [00:01<00:03, 178.20it/s]Loading weights:  27%|██▋       | 197/729 [00:01<00:02, 185.06it/s]Loading weights:  30%|███       | 221/729 [00:01<00:02, 198.31it/s]Loading weights:  34%|███▎      | 245/729 [00:01<00:02, 204.84it/s]Loading weights:  37%|███▋      | 268/729 [00:01<00:02, 196.73it/s]Loading weights:  40%|████      | 294/729 [00:01<00:02, 209.12it/s]Loading weights:  43%|████▎     | 317/729 [00:01<00:02, 205.35it/s]Loading weights:  54%|█████▍    | 392/729 [00:01<00:00, 353.46it/s]Loading weights:  83%|████████▎ | 607/729 [00:02<00:00, 852.46it/s]Loading weights: 100%|██████████| 729/729 [00:02<00:00, 351.66it/s]
-vision tower switched to sdpa attention: 32 modules
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 836.12it/s]
+Loading weights:   0%|          | 0/729 [00:00<?, ?it/s]Loading weights:   0%|          | 2/729 [00:00<00:59, 12.22it/s]Loading weights:   3%|▎         | 24/729 [00:00<00:06, 108.42it/s]Loading weights:   6%|▋         | 46/729 [00:00<00:04, 150.85it/s]Loading weights:   9%|▉         | 65/729 [00:00<00:04, 156.11it/s]Loading weights:  12%|█▏        | 89/729 [00:00<00:03, 177.28it/s]Loading weights:  17%|█▋        | 124/729 [00:00<00:02, 220.52it/s]Loading weights:  20%|██        | 147/729 [00:00<00:02, 212.08it/s]Loading weights:  24%|██▎       | 172/729 [00:00<00:02, 214.07it/s]Loading weights:  27%|██▋       | 194/729 [00:01<00:02, 206.20it/s]Loading weights:  30%|███       | 220/729 [00:01<00:02, 210.78it/s]Loading weights:  33%|███▎      | 242/729 [00:01<00:02, 197.81it/s]Loading weights:  36%|███▌      | 262/729 [00:01<00:02, 181.12it/s]Loading weights:  39%|███▊      | 281/729 [00:01<00:02, 159.74it/s]Loading weights:  43%|████▎     | 311/729 [00:01<00:02, 193.46it/s]Loading weights:  46%|████▌     | 332/729 [00:01<00:02, 181.69it/s]Loading weights:  78%|███████▊  | 565/729 [00:01<00:00, 723.28it/s]Loading weights: 100%|██████████| 729/729 [00:02<00:00, 362.75it/s]
+attention read-out switches 1 LLM config(s) to eager; default: sdpa
 [transformers] `sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
-[maps 50] 18s
-[maps 100] 34s
-[maps 150] 50s
+[maps 50] 19s
+[maps 100] 35s
+[maps 150] 51s
 [maps 200] 64s
 [maps 250] 79s
 [calibration] 125 questions, 28 layers, 80s; chosen gen layer 23: row AUROC 0.950, cell AUROC 0.924; top layers (gen, rows): [(23, 0.95), (19, 0.949), (22, 0.947), (20, 0.946), (24, 0.942)]; best gen 0.950, best relgen 0.933
-[25] 112s (4.5 s/question)
-[50] 212s (4.2 s/question)
-[75] 306s (4.1 s/question)
-[100] 413s (4.1 s/question)
-[125] 510s (4.1 s/question)
-[150] 610s (4.1 s/question)
-[175] 709s (4.1 s/question)
-[200] 818s (4.1 s/question)
-[225] 922s (4.1 s/question)
-[250] 1027s (4.1 s/question)
-Qwen2.5-VL-7B, DocVQA located questions; attention: gen, layer 23 of 28; crop covers 25% of the image; git 2970fd0ebc31b30a58f08ba7785ddc0c98e55e9f
+[25] 95s (3.8 s/question)
+[50] 177s (3.5 s/question)
+[75] 260s (3.5 s/question)
+[100] 348s (3.5 s/question)
+[125] 434s (3.5 s/question)
+[150] 523s (3.5 s/question)
+[175] 611s (3.5 s/question)
+[200] 708s (3.5 s/question)
+[225] 792s (3.5 s/question)
+[250] 879s (3.5 s/question)
+Qwen2.5-VL-7B, DocVQA located questions; attention: gen, layer 23 of 28; crop covers 25% of the image; git 52343a3d2e9317947e1c6ab3bb2bedd79824369e
 
 ## split test (n=125); row AUROC 0.948, cell AUROC 0.910 (0.5 = chance)
 
 | Setting | ANLS | vs low (paired, 95% CI) | Share of the low -> full gap | Token ratio | Answer cells inside the crop |
 |---|---|---|---|---|---|
-| low | 0.844 | +0.000 [+0.000, +0.000] |  | 0.26 |  |
-| full | 0.849 | +0.005 [-0.048, +0.057] |  | 1.00 |  |
-| band_oracle | 0.854 | +0.010 [-0.041, +0.059] | 199% | 0.50 | 0.90 |
-| band_attn | 0.865 | +0.021 [-0.034, +0.076] | 411% | 0.50 | 0.91 |
-| band_random | 0.836 | -0.008 [-0.051, +0.038] | -147% | 0.50 | 0.23 |
-| box_oracle | 0.839 | -0.004 [-0.054, +0.046] | -84% | 0.51 | 0.91 |
-| box_attn | 0.856 | +0.012 [-0.033, +0.058] | 235% | 0.51 | 0.85 |
-| box_random | 0.855 | +0.011 [-0.031, +0.056] | 220% | 0.50 | 0.32 |
+| low | 0.872 | +0.000 [+0.000, +0.000] |  | 0.26 |  |
+| full | 0.915 | +0.043 [+0.008, +0.083] |  | 1.00 |  |
+| band_oracle | 0.897 | +0.025 [-0.005, +0.056] | 58% | 0.50 | 0.90 |
+| band_attn | 0.908 | +0.035 [+0.002, +0.071] | 82% | 0.50 | 0.91 |
+| band_random | 0.890 | +0.018 [-0.011, +0.046] | 41% | 0.50 | 0.23 |
+| box_oracle | 0.891 | +0.019 [-0.016, +0.049] | 43% | 0.51 | 0.91 |
+| box_attn | 0.895 | +0.023 [-0.006, +0.051] | 53% | 0.51 | 0.85 |
+| box_random | 0.881 | +0.008 [-0.015, +0.033] | 20% | 0.50 | 0.32 |
 
 Paired (95% CI):
-- band_attn − band_random: +0.029 [-0.015, +0.071]
-- box_attn − box_random: +0.001 [-0.031, +0.035]
-- band_attn − band_oracle: +0.011 [-0.015, +0.040]
-- band_attn − full: +0.016 [-0.023, +0.060]
-- box_attn − full: +0.007 [-0.038, +0.053]
+- band_attn − band_random: +0.018 [-0.011, +0.050]
+- box_attn − box_random: +0.014 [-0.013, +0.041]
+- band_attn − band_oracle: +0.010 [+0.000, +0.029]
+- band_attn − full: -0.008 [-0.037, +0.021]
+- box_attn − full: -0.020 [-0.053, +0.009]
 
 ## split calib (n=125); row AUROC 0.950, cell AUROC 0.924 (0.5 = chance)
 
 | Setting | ANLS | vs low (paired, 95% CI) | Share of the low -> full gap | Token ratio | Answer cells inside the crop |
 |---|---|---|---|---|---|
-| low | 0.819 | +0.000 [+0.000, +0.000] |  | 0.25 |  |
-| full | 0.878 | +0.059 [-0.003, +0.123] |  | 1.00 |  |
-| band_oracle | 0.857 | +0.039 [-0.022, +0.099] | 66% | 0.49 | 0.94 |
-| band_attn | 0.841 | +0.022 [-0.038, +0.081] | 38% | 0.49 | 0.89 |
-| band_random | 0.809 | -0.010 [-0.061, +0.042] | -16% | 0.49 | 0.24 |
-| box_oracle | 0.852 | +0.034 [-0.025, +0.088] | 57% | 0.51 | 0.91 |
-| box_attn | 0.835 | +0.016 [-0.039, +0.073] | 27% | 0.51 | 0.88 |
-| box_random | 0.815 | -0.004 [-0.056, +0.046] | -7% | 0.51 | 0.31 |
+| low | 0.904 | +0.000 [+0.000, +0.000] |  | 0.25 |  |
+| full | 0.958 | +0.053 [+0.004, +0.104] |  | 1.00 |  |
+| band_oracle | 0.948 | +0.043 [-0.003, +0.090] | 81% | 0.49 | 0.94 |
+| band_attn | 0.929 | +0.024 [-0.014, +0.064] | 45% | 0.49 | 0.89 |
+| band_random | 0.923 | +0.018 [-0.012, +0.053] | 34% | 0.49 | 0.24 |
+| box_oracle | 0.937 | +0.033 [-0.015, +0.082] | 61% | 0.51 | 0.91 |
+| box_attn | 0.946 | +0.042 [-0.002, +0.088] | 79% | 0.51 | 0.88 |
+| box_random | 0.919 | +0.015 [-0.024, +0.054] | 28% | 0.51 | 0.31 |
 
 Paired (95% CI):
-- band_attn − band_random: +0.032 [-0.024, +0.088]
-- box_attn − box_random: +0.020 [-0.029, +0.072]
-- band_attn − band_oracle: -0.016 [-0.051, +0.017]
-- band_attn − full: -0.036 [-0.096, +0.025]
-- box_attn − full: -0.043 [-0.100, +0.017]
+- band_attn − band_random: +0.006 [-0.031, +0.045]
+- box_attn − box_random: +0.027 [-0.016, +0.073]
+- band_attn − band_oracle: -0.019 [-0.058, +0.019]
+- band_attn − full: -0.029 [-0.073, +0.016]
+- box_attn − full: -0.011 [-0.054, +0.029]
 
 DONE
