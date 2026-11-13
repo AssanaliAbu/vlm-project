@@ -4,6 +4,8 @@
 #   nohup bash /workspace/pod_setup_qwen.sh > /workspace/setup.log 2>&1 < /dev/null &
 set -euo pipefail
 export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1
+# a PyPI download timed out during the first setup of pod a0yxwgdp9xwmh8 (2026-11-13)
+export PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10
 cd /workspace
 mkdir -p results logs_qwen
 tar xzf code.tar.gz --no-same-owner -C /workspace
