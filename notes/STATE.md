@@ -6,6 +6,74 @@ Details live in the files linked from each section; this file must stay true on 
 
 **Last updated:** 2026-11-13 19:35 UTC (action tables for both validation sets done and analysed: F13; training table still running on pod `e64gin8t21l77k`, copied back by a watcher; literature and idea pass in `notes/related_work.md` sections 14–17 and `notes/ideas_2026-11-13.md`; six skeptic agents and the pod-watching agent were cut off by the usage limit at about 19:00 UTC, so the candidates in the ideas file are NOT yet stress-tested)
 
+## 0. HAND-OVER written 2026-11-13 20:55 UTC (read this block first)
+
+**Why:** the user wants no Fable 5.2 requests after 22:00 UTC on 2026-11-13, this chat included;
+work continues on Opus (same chat after switching the model, or a new chat: this file, the
+memory files and `notes/` are enough to continue). Any sub-agent must be started with
+`model: "opus"`; do not resume the earlier sub-agents (they ran on Fable).
+
+**What is running, all by scripts (no model involved):**
+- Pod `e64gin8t21l77k` (A40, $0.59/h; SSH `ssh -i ~/.ssh/runpod_ed25519 -o StrictHostKeyChecking=no -p 22024 root@69.30.85.48`).
+  Queue on the pod: (1) encoder-side accuracy run (`scripts/32`, log `/workspace/encoder_levers.log`,
+  results `/workspace/results/encoder_levers/preds.jsonl`), expected end about 22:10 UTC; clean
+  timing is already done (`/workspace/results/encoder_timing/timing.jsonl`); (2) selector heads on
+  the CPU (`scripts/34`, log `/workspace/heads.log`, results `/workspace/results/heads/heads.{md,json}`);
+  (3) placebo / recall probe (`scripts/33`, `/workspace/driver2.sh`, logs `/workspace/probe_docvqa.log`
+  and `/workspace/probe_infovqa.log`, results `/workspace/results/probe/*/probe.jsonl`), starts
+  when (1) ends, about 70 minutes. `/workspace/driver2.sh` then stops the pod 30 minutes after
+  "DRIVER2 DONE" (about 23:50 UTC). Safety stop: a `sleep 18000` started 20:30 UTC (fires about
+  01:30 UTC on 2026-11-14).
+- Two detached watcher scripts on the laptop (`detached_encoder.sh`, `detached_selector.sh` in the
+  session scratchpad; logs in `outputs/results/handover_logs/`) wait for the pod's jobs, copy the
+  results into `outputs/results/encoder_levers/` and `outputs/results/selector_tables/{heads,probe,logs_selector}/`,
+  verify checksums and COMMIT them with a plain message. They do not wake any chat. **They die
+  if the laptop sleeps or shuts down.** If their logs do not end with "WATCHER ... FINISHED",
+  copy the results by hand before the pod stops (about 23:50 UTC); a stopped pod here usually
+  cannot be restarted.
+
+**What the next session must do, in order (none of it is done yet):**
+1. Check `outputs/results/handover_logs/*.log` and `git log` for the two watcher commits; check
+   with the RunPod tools that the pod is EXITED; add the final pod time and cost to
+   `notes/budget.md` (pod started 14:27:46 UTC).
+2. Encoder-side gate (`notes/decisions.md`, "Encoder-side gate"): summarise `preds.jsonl` (paired
+   differences against `banded-560-1` / `banded-1120-1` on the same questions, per dataset) and
+   `timing.jsonl`, apply the rule, write the outcome into F14 and `notes/results_log.md`. A
+   summary script does not exist yet; analysis runs on a rented machine, not on the laptop
+   (user rule), unless it is trivial arithmetic on a results file.
+3. Selector heads (`notes/decisions.md`, "Selector heads"): read `heads.md`, apply the rule.
+4. Placebo / recall probe (`notes/decisions.md`, "Selector ceiling"): from `probe.jsonl`,
+   real headroom = (best real band − attention band) − (best placebo band − mean placebo band)
+   on the questions that have a placebo; report the recall probes (two bands, 5-row, 6-row band)
+   against the attention band and Stock-280 / 560; apply the rule.
+5. Decide with the user: is there a "special" case for LLM training (only if the real headroom
+   is ≥ +0.05 on both sets and the heads capture less than half of it)? Is the GapSight challenge
+   (Qwen2-VL-2B first) worth starting (only if the trained selector clearly beats the attention
+   band on Gemma)? Then the reduced strict timing run and the distilled refiner (E5) as in the
+   plan of record in section 4.
+6. Keep this file current and commit after every step.
+
+**Interim numbers at 20:51 UTC (NOT final; do not cite):**
+- Heads, 40 epochs, 3 seeds, variants that start from the attention selector: CNN 0.780 ± 0.006 /
+  0.446 ± 0.007, Transformer 0.779 / 0.426, per-cell MLP 0.800 / 0.434 (DocVQA / InfoVQA), all
+  BELOW the attention band (0.813 / 0.488); the from-scratch, shuffled-label and learning-curve
+  rows were still to come. A 6-epoch test had from-scratch heads level with the attention band
+  and shuffled labels at the random-band level.
+- Free selectors from stored features (`outputs/results/selector_tables/free_selectors/`, final):
+  nothing beats the attention band; the read-out published for Gemma 4 E4B (question tokens,
+  layers 17 and 23) is worse by 0.025 / 0.042.
+- Encoder-side accuracy after 350 DocVQA questions: one-band reference 0.844; four bands 0.843;
+  pruned at 0.02 0.812; pruned at 0.05 0.788; 1120 reference 0.860; pruned-1120 0.833. So blank-
+  window pruning as implemented loses about 0.03 on DocVQA (the rule allows 0.010) and banding
+  keeps accuracy but saves no time (F14).
+
+**Decisions of the evening that are not elsewhere in this file:** E1 (prior methods re-run on
+Gemma) dropped by the user; LLM training allowed only for a direction that passed a cheap gate
+(`notes/decisions.md`); the strict timing test stays in a reduced form, once, at the end; Qwen
+timing optional; GapSight challenge conditional on the Gemma selector result; a Mamba head needs
+another install route (`pip install mamba-ssm` failed on the pod, log
+`/workspace/mamba_install.log`).
+
 ## 1. Where the project stands, in five lines
 
 1. Goal (README): retrofit a tiny trainable merger onto a frozen Gemma 4 E4B, so 6×6 pooling
