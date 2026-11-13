@@ -20,9 +20,11 @@ python -c "import torch, transformers, lmms_eval, qwen_vl_utils; print('torch', 
 # (token: True) and fail without one. Same data, prompts and metrics; only the login requirement goes.
 TASKS=$(python -c "import lmms_eval, os; print(os.path.join(os.path.dirname(lmms_eval.__file__), 'tasks'))")
 for t in docvqa chartqa vstar_bench ocrbench pope realworldqa; do
-    grep -rl "token: True" "$TASKS/$t" | xargs -r sed -i 's/token: True/token: False/'
+    # "|| true": grep exits 1 for a folder without the flag (vstar_bench), which under
+    # "set -euo pipefail" silently ended the first version of this script
+    grep -rl "token: True" "$TASKS/$t" | xargs -r sed -i 's/token: True/token: False/' || true
 done
-echo "token flags left: $(grep -rl 'token: True' $TASKS/docvqa $TASKS/chartqa $TASKS/vstar_bench $TASKS/ocrbench $TASKS/pope $TASKS/realworldqa | wc -l)"
+echo "token flags left: $(grep -rl 'token: True' $TASKS/docvqa $TASKS/chartqa $TASKS/vstar_bench $TASKS/ocrbench $TASKS/pope $TASKS/realworldqa | wc -l || true)"
 hf download Qwen/Qwen2.5-VL-7B-Instruct > /workspace/model_dl.log 2>&1
 echo "[$(date -u +%T)] model downloaded"
 echo "SETUP DONE"
