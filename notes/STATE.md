@@ -390,6 +390,26 @@ test: about $1 (one pass with attention outputs on 486 questions plus the end-to
   rule; infographics; the comparison on Qwen2.5-VL-7B for a published table; credit to ViCrop
   for the mechanism (`notes/related_work.md` section 10).
 
+**Qwen2.5-VL-7B comparison: estimate given to the user on 2026-11-13 (not started, not
+approved).** Goal: our own row in the AwaRes / VisionThink table (Qwen2.5-VL-7B, lmms-eval,
+six benchmarks: DocVQA val 5,349, ChartQA test 2,500, OCRBench 1,000, POPE about 9,000,
+RealWorldQA 765, V* 191; about 18,800 questions). Simplest port: low-resolution first pass
+(half resolution per side, as in AwaRes) with attention read-out, then a pixel crop of the
+attended region at full resolution as a second image (no token surgery; the zoomed crop was
+as good as injected tokens on Gemma, F9). New work: an lmms-eval model wrapper with the
+two-pass inference, attention read-out and layer calibration on Qwen, 2-D box selection for
+natural images (row bands suit documents only), token-ratio accounting as in AwaRes. Sweeps:
+full-resolution baseline and low-resolution baseline in our harness (sanity check against
+their 80.46 and 73.39), then ours, plus calibration, debugging and one or two variants:
+about 16–20 pod-hours ≈ $12–20 at $0.69–1.09/hr (remaining budget about $32). Engineering:
+about 2–4 working days, about a week of calendar time. Staged: stage 1 gate (about $2, 1–2
+days): DocVQA 500 + V* 191 + ChartQA 500 with low-res, full-res and low-res + attention crop;
+continue only if the crop recovers at least half of the low → full gap at a token ratio
+≤ 0.5. Honest expectation: above the training-free pruning rows (VisionZip 76.47 at 0.70) at
+fewer tokens is plausible; beating VisionThink (79.23 at 0.61) is uncertain; beating AwaRes
+(80.30 at 0.36, fine-tuned) is unlikely. Unknown: whether Qwen's attention localizes as
+Gemma's does.
+
 ## 5. Course requirements this must satisfy (PhD semester project)
 
 Evaluation criteria: (1) novelty of the problem statement / research questions; (2) technical
