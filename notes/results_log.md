@@ -351,3 +351,36 @@ Calibration script, DocVQA located questions, held-out half (n = 125), default l
 - On V* (large photos, tiny targets) it does not: the attention crop is no better than low resolution (band) or below a random crop (box). At half resolution the target is probably too small for the attention to find; ViCrop needed a separate high-resolution procedure for this benchmark. V* is also noisy (191 questions, ±0.034).
 - Against the published table the current method would not win: it keeps 95.8% of full-resolution accuracy at 51% of the tokens on these three sets (box), where AwaRes reports 99.8% at 36% and VisionThink 98.5% at 61% over six sets (both fine-tune the model). It is ahead of the low-resolution baseline (89% at 25%) and, in token efficiency, of the training-free pruning rows they list (VisionZip 95% at 70%), with the caveat that the benchmark sets differ.
 - Eager loading: the `[calibration]` line (attention maps, AUROCs, chosen layer) is identical between the eager-loaded and the default-loaded runs, while the answers differ, so the read-out is unaffected by the loading and the damage is in generation.
+
+## 2026-11-13: Latency gate for the two-pass attention selector (F12)
+
+`scripts/28_latency_two_pass.py` + `29_summarize_latency.py`, commit `34ecd64`, pod `e64gin8t21l77k` (NVIDIA A40, Secure, CA-MTL-1, $0.59/hr), run 14:37–15:04 UTC. 30 DocVQA + 30 InfographicVQA validation items, 5 warm-up items, 3 repetitions per item (median), time from pixel tensors to the first token, per item (batch time / batch size), CPU preprocessing excluded, bf16, non-thinking. Batch 8 = 8 copies of the same item. Accuracy columns are F10's full-validation ANLS, not re-measured. Files: `outputs/results/latency_two_pass/` (`summary.md`, `raw.jsonl`, `selftest.json`, logs, smoke run). Peak memory 18.1 GB (batch 1), 18.8 GB (batch 8). Rule: `notes/decisions.md`, "Latency gate rule".
+
+**Self-tests (16 items):** injected stock tokens give the untouched model's first token 48/48; fast path (layers 24–41 on the last position only) gives the full forward's first token on 47/48 stock cases and 15/16 of ours (max logit difference 0.81 / 0.75, bf16 rounding); cached second pass 16/16 (max logit difference 1.30); rows chosen by the hook read-out equal those from eager attention 16/16 and those logged in the full-validation run 16/16; first token starts the logged prediction 14/16. All five settings valid.
+
+**Mean ms per item (DocVQA / InfographicVQA):**
+
+| Setting | ANLS | Batch 1, plain generate | Batch 1, fast path | Batch 8, plain generate | Batch 8, fast path |
+|---|---|---|---|---|---|
+| Stock-140 | 0.653 / 0.351 | 106.9 / 99.6 | 97.4 / 89.6 | 45.8 / 44.3 | 36.0 / 35.0 |
+| Stock-280 | 0.783 / 0.467 | 127.7 / 123.8 | 115.4 / 111.5 | 90.0 / 90.1 | 72.5 / 72.4 |
+| Stock-560 | 0.851 / 0.561 | 225.7 / 223.4 | 188.3 / 186.5 | 201.9 / 201.1 | 168.2 / 167.5 |
+| Ours, two full passes (naive) | 0.814 / 0.488 | 201.4 / 185.6 | – | 102.2 / 85.4 | – |
+| Ours, fast | 0.814 / 0.488 | – | 175.9 / 164.5 | – | 76.0 / 63.3 |
+| Ours, fast + cache reuse | 0.814 / 0.488 | – | 186.8 / 174.3 | – | 66.7 / 54.4 |
+| Equal-accuracy stock mixture | 0.814 / 0.488 | 172.4 / 146.1 | 148.6 / 128.3 | 141.0 / 114.9 | 116.1 / 93.6 |
+
+**Ours against the equal-accuracy mixture (paired mean difference, 95% CI):**
+- Batch 1: naive +29.1 [+22.0, +37.5] / +39.6 [+32.1, +48.7] ms (17% / 27% slower); fast +27.3 [+21.1, +33.5] / +36.2 [+29.8, +43.2] (18% / 28% slower); fast + cache +38.2 / +46.1 (26% / 36% slower).
+- Batch 8: naive −38.8 [−40.7, −36.8] / −29.4 [−31.0, −27.9] ms (28% / 26% faster); fast −40.0 [−41.5, −38.6] / −30.3 [−31.6, −29.1] (34% / 32% faster); fast + cache −49.4 [−50.9, −47.8] / −39.2 [−40.6, −37.9] (43% / 42% faster; 8% / 25% faster than Stock-280 itself).
+
+**Stages of ours (fast + cache, median ms per item):** batch 1: blurry-page ViT 30.2 / 28.2, first pass + read-out 50.3 / 45.6, sharp rows ViT 27.6 / 25.8, second pass 69.5 / 64.4. Batch 8: 19.7 / 19.7, 15.7 / 14.5, 16.0 / 9.9, 15.8 / 12.1.
+
+**Outcome by the pre-registered rule: GO** (faster than the fast-path mixture on both datasets at batch 8, CI below 0); not a strong GO (slower at batch 1 in every variant).
+
+**Reading:**
+- In batches the cost is compute, and the vision encoder dominates: per item 117 ms for Stock-560's 4,788 patches, 45 ms for Stock-280's 2,394, 36 ms for our two passes of about 1,170 and 1,080. Two small ViT passes are far cheaper than one large one, because ViT cost grows faster than linearly with the patch count. That, not the LLM shortcuts, is most of the win; the shortcuts and the cache reuse take the LLM part from 66 to 31 ms.
+- One request at a time, every LLM call costs about 1.5 ms per layer whatever its length (Stock-140 and Stock-280 differ by 1 ms in the LLM), so our second call costs 50–70 ms and cannot be paid back by fewer patches. Cache reuse even hurts there (+10 ms of cache handling).
+- The fast path is worth having for the stock model too: Stock-560 falls from 226 to 188 ms at batch 1 and from 202 to 168 ms per item at batch 8, with the same first token on 47 of 48 checks.
+- Limits: one GPU and PyTorch; copies of one item are the best case for batching; accuracy with the fast path is not yet measured end to end (the first token differs on a few percent of items); edge devices are not measured, so nothing is claimed about them.
+- Consequence for the plan: at batch 1 the method needs a gate that answers from the blurry page when that suffices; at batch 8 it already beats the stock budgets and a gate adds to that.

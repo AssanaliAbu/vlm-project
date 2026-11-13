@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 (user decided: latency is the criterion, test it on Gemma; latency gate written, commit pending launch; see "Latency gate" in section 4)
+**Last updated:** 2026-11-13 15:15 UTC (latency gate done: GO in batches, slower one request at a time, F12; success criterion agreed; literature check found close prior art, `notes/related_work.md` section 13; action tables for the trained head being smoke-tested on pod `e64gin8t21l77k`)
 
 ## 1. Where the project stands, in five lines
 
@@ -20,7 +20,14 @@ Details live in the files linked from each section; this file must stay true on 
    a training-free one: Gemma's own attention picks the rows and the result beats Stock-280
    at equal tokens on both full validation sets (F10). On Qwen2.5-VL-7B the same idea does not
    beat AwaRes / VisionThink (F11). **The user's criterion since 2026-11-13: a token win counts
-   only if it is also a time win.** Current step: the latency gate on Gemma (section 4).
+   only if it is also a time win.** Measured (F12): in batches of 8 the method is faster than
+   Stock-280 and more accurate; one request at a time it is slower than the stock budgets.
+   **Agreed success criterion (2026-11-13):** higher accuracy than stock E4B at the same measured
+   time, at 2+ operating points, on 2+ datasets, with a trained component (a small head on the
+   frozen model that decides whether and where to sharpen). Literature check the same day:
+   the trained "whether and where" head is already published (GapSight, Q-Zoom, LookZoom;
+   unverified summaries); what nobody shows is a win over the model's own budgets at equal
+   measured time. Current step: action tables for the head (`scripts/30`, `run_tables.sh`).
 5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
@@ -125,6 +132,26 @@ What these establish:
   AwaRes reports 99.8% at 36% and VisionThink 98.5% at 61% (fine-tuned, six sets). Loading Qwen
   with eager attention lowers its scores by 0.04–0.06 ANLS; generation must use the default
   kernel (`core.eager_llm`). Details: `notes/results_log.md`.
+
+- **F12. Latency gate (2026-11-13, A40, `outputs/results/latency_two_pass/`): the two-pass method
+  is FASTER than the stock budgets at equal accuracy when run in batches, and SLOWER one request
+  at a time.** 30 DocVQA + 30 InfoVQA validation items, 3 repetitions, time from pixel tensors
+  to first token per item; accuracy is F10's, not re-measured; all self-tests passed.
+  *Batch 8* (8 copies of an item, DocVQA / InfoVQA ms per item, fast path for everyone):
+  Stock-140 36 / 35, Stock-280 72 / 72, Stock-560 168 / 167, **ours with cache reuse 67 / 54**:
+  43% / 42% faster than the stock mixture that reaches our accuracy, and 8% / 25% faster than
+  Stock-280 while 0.031 / 0.021 ANLS more accurate. With plain `generate`: ours 102 / 85 against
+  the mixture's 141 / 115 (28% / 26% faster). *Batch 1:* Stock-140 97 / 90, Stock-280 115 / 112,
+  Stock-560 188 / 187 (fast path); ours 176 / 165: 18% / 28% SLOWER than the mixture (plain
+  path: 201 / 186 against 172 / 146). Pre-registered rule: **GO** (batch 8), not a strong GO.
+  Why: in batches the cost is the vision encoder, which grows faster than linearly with patches
+  (117 ms per item at 4,788 patches, 45 ms at 2,394, ours 36 ms for two passes of about 1,100);
+  one request at a time, each LLM call costs about 1.5 ms per layer whatever its size, so the
+  second call costs 50–70 ms. Caveats: one GPU; PyTorch, not a deployed runtime; copies of one
+  item are the best case for batching (no padding); the fast path changes the first token on
+  2–6% of items (bf16 rounding), so accuracy with it must be re-measured end to end.
+  Consequence: one request at a time, the method only wins if a gate skips the second pass on
+  most questions; that is the trained head's first job.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -442,6 +469,28 @@ Gemma's does.
   Results go to `outputs/results/latency_two_pass/`. Status: see section 6.
 - *If NO-GO:* shorten the first look (a small trained head on the layer-23 keys, or an earlier
   layer) or raise the gain per sharpened row; not more benchmarks.
+- *Outcome (2026-11-13 15:04 UTC):* GO by the rule, in the batched regime only (F12).
+
+**Trained head: plan as of 2026-11-13 (user agreed that training is needed and to the success
+criterion; `notes/decisions.md`).**
+- *Step 1, action tables (`scripts/30_action_tables.py`, `run_tables.sh`):* for every question of
+  DocVQA val, InfoVQA val and a training mix (train splits only, de-duplicated by hash), store
+  Gemma's answer from the blurry page and with EACH band of 3 sharp rows (greedy answer, ANLS,
+  log-probability of the gold answer), plus first-look features: last-token attention per head
+  at layers 23/29/35/41, last-token hidden state at layers 29 and 41, first-token confidence,
+  and the attention of each question token at layers 17 and 23 (HiDe's read-out). Any head,
+  seed or threshold is then trained and scored exactly by lookup, and the tables give the
+  ceilings ("best band", "sharpen only when it helps") before anything is trained.
+  Feature shards are large and git-ignored; tables are tracked.
+- *Step 2:* ceilings and the training-free baselines from the tables (attention band; confidence
+  gate), then heads: CNN vs Transformer (vs Mamba), 3 seeds, and the comparison of first-look
+  signals (hidden state as GapSight, last-token attention as ViCrop/LookZoom, question-token
+  attention as HiDe). Operating points come from the head's "sharpen or not" threshold.
+- *Step 3:* time of the chosen operating points with the head in the loop (batch 1 and 8), and
+  an end-to-end accuracy check with the fast path.
+- *Credit:* the head design is GapSight's / Q-Zoom's / LookZoom's idea; ours is the equal-time
+  comparison against native budgets, the shared-keys first look, and the signal comparison.
+  GapSight, Q-Zoom and LookZoom must be read in full before any claim (user asked for PDFs).
 
 **What it would take to beat AwaRes / VisionThink (assessment of 2026-11-13, not a plan).**
 Their table: low 73.39 at 25% tokens, VisionThink 79.23 at 61% (83% of the low → full gap),
