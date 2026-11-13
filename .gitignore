@@ -14,3 +14,4 @@ __pycache__/
 
 # third-party paper PDFs kept locally for reading, not redistributed
 notes/*.pdf
+notes/related_works/*.pdf
