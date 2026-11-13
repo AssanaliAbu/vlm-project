@@ -593,7 +593,67 @@ $3–5 to check), but AwaRes already dominates it, so it would not carry a paper
 latency. The defensible claim is on another axis: no training of the model, no judge or grounder
 models, a small edge model, and a first look made cheap by the shared keys/values.
 
-**Proposed plan as of 2026-11-13 (step 1 approved by the user on 2026-11-13; about $29 of budget left).**
+**PLAN OF RECORD, 2026-11-13 evening (after the multi-agent pass; user: "we can do both, and if
+we find a solid plan that can do very good, I will consider increasing the budget"). Supersedes
+the older plan below.** Sources: `notes/ideas_2026-11-13.md` (candidates, falsification, skeptic
+verdicts), `notes/related_work.md` sections 11–17, F12, F13 and the audit paragraph.
+- *Two bars, both reported.* **Bar A (the field's standard, the headline):** beat published
+  zoom / selection methods re-implemented on the same frozen model, in accuracy at equal or lower
+  cost, and beat the training-free selector with a tiny trained one. **Bar B (the strict one,
+  the analysis):** accuracy against the model's own budget ladder at equal measured time, in
+  three serving regimes (single request, mixed batches, several questions per page), with
+  preprocessing counted and the stock model given every shortcut.
+- *Paper in one sentence:* on a frozen edge VLM with native token budgets, question-conditioned
+  sharpening from the model's own attention, with a small trained selector, beats prior zoom
+  methods on the same model at lower cost; against the model's own ladder at equal time it wins
+  on tokens, ties in batches and loses for single requests, and the one lever that does win at
+  equal time is a small distilled refiner (if E5 passes).
+- *Experiments (A40 at $0.59/h; each rule fixed before the run; about $24 left after E0):*
+  - **E0, running tonight (about $1.1):** encoder-side gate (`scripts/32`): banded encoding,
+    blank-window pruning, and the clean timing of the trimmed stock vision path. Decides which
+    vision path every later timing gives the stock model.
+  - **E1, prior methods on Gemma (about $2.5):** a ViCrop-style baseline (relative attention with
+    its second prompt, a crop of the original image as a second image) on 1,000 questions per
+    set, with accuracy, tokens and measured time. Free from the tables: HiDe-style read-out
+    (question-token attention, already stored), a GapSight-style router (hidden-state head with
+    loss-gap labels), random band, position prior. *Rule:* our attention band reaches at least
+    the ViCrop-style accuracy at no more than its measured time on both sets.
+  - **E2, trained selector (about $1.5 with the placebo run):** heads under 0.5M parameters, CNN /
+    Transformer / Mamba, 3 seeds, trained on the 3,000-question training table, scored by lookup
+    on the 5,801 validation questions; input ablation (hidden state, last-token attention,
+    question-token attention, confidence); shuffled-label control; placebo bands to fix the real
+    ceiling. *Rule:* at least +0.015 ANLS over the attention band on both sets, larger than the
+    seed spread.
+  - **E3, honest timing (about $2.5):** 300 random pages with all their questions; timer from the
+    image to the first token with preprocessing in and out; batches of 8 different pages; 1, 2
+    and 4 questions per page with a cached prefix; stock ladder with the trimmed vision path and
+    the fast prefill; two-pass with and without the head; the ViCrop-style baseline; accuracy
+    re-scored on the timed path; page-level bootstrap. No pass rule: this is Bar B's table.
+  - **E4, confirmation (about $2.5):** the final policy on both full validation sets on the
+    timed path (extending the DocVQA table to all 5,349 questions is +$1.5).
+  - **E5, distilled refiner, the equal-time candidate (about $3.4 minimal):** the Bwide idea
+    (a small module on the cheap tokens, taught by the same frozen model at a higher budget) at
+    the 140 rung as MLP, CNN and Transformer variants, one seed each, plus one leave-one-dataset-
+    out run; evaluated on 2,000 questions per set. *Rule:* at least +0.015 at equal time on both
+    sets; held-out dataset at least +0.01.
+  - Base total E1–E5: about $12.5, leaving about $11.
+  - **If the budget is raised (about +$20):** seeds and the 280 rung for E5 (+$3.5); a
+    10,000-question training table if E2's learning curve is still rising (+$5); Gemma 4 E2B
+    replication with timing (+$2); Qwen2.5-VL-3B timed properly, to test whether zooming pays
+    more on a model without a native ladder (+$5); one non-document set (ChartQA or TextVQA) with
+    tables and baselines (+$4); a compiled-runtime check of the single-request result (+$1).
+- *Honest odds (my estimates):* E1 passes about 70%; E2 passes on both sets about 50% (InfoVQA
+  more likely than DocVQA); E5 passes in-domain about 70–80%, on the held-out dataset about 30%;
+  E3 will show a tie in batches and a loss for single requests.
+- *Grader's list under this plan:* baseline beaten on two datasets (at equal tokens today; at
+  equal time if E5 passes); training with a CNN / Transformer / Mamba comparison (E2, E5); no
+  larger model; novelty in the equal-time analysis, the ceilings, and the comparison of
+  first-look signals. One model unless the budget is raised.
+- *Dropped after the skeptics:* multi-page documents (NO-GO), reliability as a paper, banded
+  encoding as a speed-up (pending E0's clean timing), the Qwen published-table comparison.
+- *Still needed from the user:* the presentation date.
+
+**Older plan, superseded (kept for the record): proposed plan as of 2026-11-13 morning.**
 Story the plan builds: (1) diagnosis on a budget-trained edge VLM: reducing tokens after the
 encoder (pooling, trained mergers, hybrid) loses to native downscaling, and the encoder is half
 the cost (F1, F2, F5, F7); (2) oracle: sharp tokens only where the question needs them recover
