@@ -50,6 +50,8 @@ GPU: NVIDIA RTX PRO 4500 Blackwell; self-tests: {"A_stock-140": 1.0, "A_stock-28
 
 ## Refiners at the 140 rung (teacher: stock-560); ANLS, paired against the stock tokens in the same batch
 
+Module time (median ms): attn:0 0.88, attn:1 0.78, attn:2 0.76, conv:0 0.48, conv:1 0.41, conv:2 0.40, mlp:0:-docvqa 0.25, mlp:0:-infographic_vqa 0.23, mlp:0 0.23, mlp:1 0.23, mlp:2 0.23
+
 ### InfographicVQA (n=2000); stock-140 0.341
 
 | Arm | ANLS | minus stock (paired 95% CI) | wins / losses |
@@ -73,26 +75,26 @@ GPU: NVIDIA RTX PRO 4500 Blackwell; self-tests: {"A_stock-140": 1.0, "A_stock-28
 - attn minus mlp (seed-averaged, paired): -0.016 [-0.024, -0.008]
 - attn minus conv (seed-averaged, paired): -0.017 [-0.026, -0.008]
 
-### DocVQA (n=1301); stock-140 0.638
+### DocVQA (n=2000); stock-140 0.638
 
 | Arm | ANLS | minus stock (paired 95% CI) | wins / losses |
 |---|---|---|---|
-| attn:0 | 0.646 | +0.008 [-0.010, +0.026] | 96 / 81 |
-| attn:1 | 0.648 | +0.009 [-0.008, +0.028] | 97 / 81 |
-| attn:2 | 0.667 | +0.028 [+0.009, +0.047] | 113 / 71 |
-| conv:0 | 0.685 | +0.047 [+0.031, +0.063] | 101 / 40 |
-| conv:1 | 0.689 | +0.050 [+0.033, +0.067] | 110 / 45 |
-| conv:2 | 0.684 | +0.045 [+0.028, +0.062] | 103 / 44 |
-| mlp:0:-docvqa | 0.664 | +0.026 [+0.009, +0.043] | 98 / 57 |
-| mlp:0:-infographic_vqa | 0.663 | +0.025 [+0.007, +0.041] | 92 / 58 |
-| mlp:0 | 0.676 | +0.037 [+0.020, +0.055] | 107 / 60 |
-| mlp:1 | 0.668 | +0.030 [+0.013, +0.047] | 97 / 55 |
-| mlp:2 | 0.673 | +0.035 [+0.018, +0.053] | 111 / 59 |
+| attn:0 | 0.647 | +0.009 [-0.006, +0.024] | 149 / 124 |
+| attn:1 | 0.653 | +0.015 [+0.001, +0.029] | 149 / 115 |
+| attn:2 | 0.659 | +0.021 [+0.006, +0.036] | 164 / 117 |
+| conv:0 | 0.678 | +0.040 [+0.027, +0.054] | 146 / 69 |
+| conv:1 | 0.681 | +0.043 [+0.030, +0.057] | 157 / 72 |
+| conv:2 | 0.678 | +0.040 [+0.027, +0.054] | 155 / 76 |
+| mlp:0:-docvqa | 0.660 | +0.022 [+0.008, +0.036] | 147 / 94 |
+| mlp:0:-infographic_vqa | 0.661 | +0.023 [+0.010, +0.036] | 133 / 87 |
+| mlp:0 | 0.672 | +0.034 [+0.020, +0.049] | 161 / 95 |
+| mlp:1 | 0.669 | +0.031 [+0.017, +0.045] | 151 / 87 |
+| mlp:2 | 0.674 | +0.036 [+0.022, +0.051] | 171 / 94 |
 
-- mlp: seed means 0.676, 0.668, 0.673; mean over seeds 0.672 (spread 0.007); seed-averaged score minus stock +0.034 [+0.019, +0.050]
-- conv: seed means 0.685, 0.689, 0.684; mean over seeds 0.686 (spread 0.005); seed-averaged score minus stock +0.047 [+0.032, +0.063]
-- attn: seed means 0.646, 0.648, 0.667; mean over seeds 0.654 (spread 0.021); seed-averaged score minus stock +0.015 [-0.000, +0.031]
-- conv minus mlp (seed-averaged, paired): +0.013 [+0.005, +0.023]
-- attn minus mlp (seed-averaged, paired): -0.019 [-0.028, -0.009]
-- attn minus conv (seed-averaged, paired): -0.032 [-0.043, -0.022]
+- mlp: seed means 0.672, 0.669, 0.674; mean over seeds 0.672 (spread 0.005); seed-averaged score minus stock +0.034 [+0.021, +0.047]
+- conv: seed means 0.678, 0.681, 0.678; mean over seeds 0.679 (spread 0.003); seed-averaged score minus stock +0.041 [+0.029, +0.054]
+- attn: seed means 0.647, 0.653, 0.659; mean over seeds 0.653 (spread 0.012); seed-averaged score minus stock +0.015 [+0.003, +0.029]
+- conv minus mlp (seed-averaged, paired): +0.007 [-0.000, +0.015]
+- attn minus mlp (seed-averaged, paired): -0.019 [-0.027, -0.011]
+- attn minus conv (seed-averaged, paired): -0.026 [-0.035, -0.018]
 
