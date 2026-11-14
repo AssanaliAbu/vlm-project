@@ -408,3 +408,18 @@ Timing (batch 1, 24 items per set; ms vision / time to first token): stock-560 1
 **Placebo / recall probe** (`scripts/33_placebo_recall.py`, commit `ee41db9`, 21:30–22:13 UTC; `outputs/results/selector_tables/probe/`): real headroom DocVQA −0.030 [−0.058, −0.002], InfoVQA +0.091 [+0.057, +0.124]; 6-row band on DocVQA 0.873 (+0.029 [+0.007, +0.051] over the attention band), level with Stock-560 on the same questions (0.872). Outcome: large-prize condition fails (F16).
 
 **Free selectors** (`scripts/35_free_selectors.py`, commit `fe03e53`, pod CPU): every variant within about 0.005 of the attention band; the published Gemma 4 E4B read-out is worse by 0.025 / 0.042 (F17).
+
+## 2026-11-14: strict timing and distilled refiner (pod `o77tnqm65zpn7e`, RTX PRO 4500 Blackwell, commit `7811794`)
+
+Pipeline `scripts/run_refiner.sh` (`RUNG280=1`), 17:39–21:36 UTC, every step exit code 0. Files: `outputs/results/refiner_run/` (`summary.md` from `scripts/39_summarize_refiner_timing.py`).
+
+**Strict timing** (`scripts/38`; 120 pages per set, batch 1, image → first token, ms, DocVQA / InfoVQA): Stock-140 112.9 / 113.8; Stock-280 114.8 / 114.9; Stock-560 128.6 / 138.7; Stock-1120 191.2 / 208.9; zoom 3 rows 228.8 / 240.8; zoom 6 rows 228.7 / 237.0. Self-tests pass. Zoom is not a time win for single requests (F18).
+
+**Refiner** (`scripts/36` train, `scripts/37` eval; 3,998 training rows, mix sha `878b43aa…99b3`, seeds 0–2, trainable per arm 1,402,512 (MLP) / 1,414,528 (CNN) / 1,424,064 (Transformer), Gemma frozen; throughput 1.51 samples/s at rung 140 and 0.83 at rung 280; eval n = 2,000 per set). Seed-averaged ANLS minus stock at the same budget [paired 95% CI], InfoVQA / DocVQA:
+
+| Rung | Stock | CNN | MLP | Transformer |
+|---|---|---|---|---|
+| 140 | 0.341 / 0.638 | +0.016 [+0.005, +0.028] / +0.041 [+0.029, +0.054] | +0.015 [+0.003, +0.027] / +0.034 [+0.021, +0.047] | −0.001 [−0.013, +0.011] / +0.015 [+0.003, +0.029] |
+| 280 | 0.458 / 0.777 | +0.020 [+0.009, +0.031] / +0.020 [+0.011, +0.029] | +0.011 [−0.000, +0.023] / +0.007 [−0.002, +0.018] | −0.013 [−0.025, −0.001] / +0.002 [−0.009, +0.012] |
+
+Module time 0.24 ms (MLP), 0.38–0.46 ms (CNN), 0.77–0.91 ms (Transformer). Rule: CNN passes at both rungs. Leave-one-dataset-out MLP: +0.022 (DocVQA, 140) passes the +0.01 bar; the other three cells do not (F19).

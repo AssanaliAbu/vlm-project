@@ -98,3 +98,53 @@ Module time (median ms): attn:0 0.88, attn:1 0.78, attn:2 0.76, conv:0 0.48, con
 - attn minus mlp (seed-averaged, paired): -0.019 [-0.027, -0.011]
 - attn minus conv (seed-averaged, paired): -0.026 [-0.035, -0.018]
 
+## Refiners at the 280 rung (teacher: stock-1120); ANLS, paired against the stock tokens in the same batch
+
+Module time (median ms): attn:0 0.91, attn:1 0.79, attn:2 0.77, conv:0 0.46, conv:1 0.39, conv:2 0.38, mlp:0:-docvqa 0.26, mlp:0:-infographic_vqa 0.24, mlp:0 0.24, mlp:1 0.24, mlp:2 0.24
+
+### InfographicVQA (n=2000); stock-280 0.458
+
+| Arm | ANLS | minus stock (paired 95% CI) | wins / losses |
+|---|---|---|---|
+| attn:0 | 0.441 | -0.016 [-0.031, -0.001] | 127 / 155 |
+| attn:1 | 0.448 | -0.010 [-0.025, +0.004] | 126 / 141 |
+| attn:2 | 0.446 | -0.012 [-0.026, +0.002] | 113 / 134 |
+| conv:0 | 0.477 | +0.019 [+0.008, +0.031] | 108 / 68 |
+| conv:1 | 0.479 | +0.021 [+0.010, +0.032] | 106 / 60 |
+| conv:2 | 0.478 | +0.020 [+0.008, +0.031] | 108 / 67 |
+| mlp:0:-docvqa | 0.466 | +0.008 [-0.006, +0.022] | 135 / 117 |
+| mlp:0:-infographic_vqa | 0.453 | -0.004 [-0.017, +0.009] | 106 / 112 |
+| mlp:0 | 0.459 | +0.001 [-0.012, +0.015] | 119 / 113 |
+| mlp:1 | 0.478 | +0.020 [+0.007, +0.033] | 132 / 90 |
+| mlp:2 | 0.471 | +0.013 [-0.000, +0.026] | 130 / 100 |
+
+- mlp: seed means 0.459, 0.478, 0.471; mean over seeds 0.469 (spread 0.019); seed-averaged score minus stock +0.011 [-0.000, +0.023]
+- conv: seed means 0.477, 0.479, 0.478; mean over seeds 0.478 (spread 0.001); seed-averaged score minus stock +0.020 [+0.009, +0.031]
+- attn: seed means 0.441, 0.448, 0.446; mean over seeds 0.445 (spread 0.007); seed-averaged score minus stock -0.013 [-0.025, -0.001]
+- conv minus mlp (seed-averaged, paired): +0.008 [+0.000, +0.016]
+- attn minus mlp (seed-averaged, paired): -0.024 [-0.032, -0.016]
+- attn minus conv (seed-averaged, paired): -0.033 [-0.042, -0.023]
+
+### DocVQA (n=2000); stock-280 0.777
+
+| Arm | ANLS | minus stock (paired 95% CI) | wins / losses |
+|---|---|---|---|
+| attn:0 | 0.772 | -0.006 [-0.019, +0.008] | 97 / 100 |
+| attn:1 | 0.781 | +0.004 [-0.009, +0.017] | 105 / 91 |
+| attn:2 | 0.784 | +0.007 [-0.005, +0.019] | 93 / 73 |
+| conv:0 | 0.803 | +0.025 [+0.015, +0.036] | 89 / 40 |
+| conv:1 | 0.796 | +0.018 [+0.008, +0.028] | 74 / 40 |
+| conv:2 | 0.793 | +0.016 [+0.006, +0.026] | 69 / 39 |
+| mlp:0:-docvqa | 0.785 | +0.008 [-0.004, +0.019] | 94 / 72 |
+| mlp:0:-infographic_vqa | 0.796 | +0.019 [+0.007, +0.030] | 95 / 54 |
+| mlp:0 | 0.776 | -0.001 [-0.015, +0.011] | 88 / 87 |
+| mlp:1 | 0.791 | +0.014 [+0.002, +0.025] | 92 / 65 |
+| mlp:2 | 0.787 | +0.010 [-0.002, +0.022] | 99 / 75 |
+
+- mlp: seed means 0.776, 0.791, 0.787; mean over seeds 0.785 (spread 0.015); seed-averaged score minus stock +0.007 [-0.002, +0.018]
+- conv: seed means 0.803, 0.796, 0.793; mean over seeds 0.797 (spread 0.009); seed-averaged score minus stock +0.020 [+0.011, +0.029]
+- attn: seed means 0.772, 0.781, 0.784; mean over seeds 0.779 (spread 0.013); seed-averaged score minus stock +0.002 [-0.009, +0.012]
+- conv minus mlp (seed-averaged, paired): +0.012 [+0.005, +0.020]
+- attn minus mlp (seed-averaged, paired): -0.006 [-0.012, +0.001]
+- attn minus conv (seed-averaged, paired): -0.018 [-0.026, -0.010]
+

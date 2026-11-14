@@ -4,7 +4,40 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-14 16:30 UTC (results of the 2026-11-13 evening runs analysed and documented: F14 final, F15 trained selectors, F16 placebo / recall, F17 free selectors; pod `e64gin8t21l77k` EXITED; discussion of the evening in section 0; work continues on Opus)
+**Last updated:** 2026-11-14 21:45 UTC (strict timing F18 and distilled refiner F19 complete and documented; pod `o77tnqm65zpn7e` EXITED; block 0a below is the current status)
+
+## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
+
+The user chose the road on 2026-11-14 ("okay go ahead"; Gemma only for now): (1) strict timing,
+(2) distilled refiner, (3) sequential look-again policy on InfoVQA, (4) a second model only if
+Gemma is good, (5) write-up. Steps 1 and 2 ran on pod `o77tnqm65zpn7e` (commit `7811794`,
+17:39–21:36 UTC) and are complete; details in F18 and F19.
+
+- **Refiner: the pre-registered rule PASSES at both rungs for the CNN** (F19). A 1.41M-parameter
+  CNN on the stock tokens, Gemma fully frozen, costs 0.4 ms and gains, averaged over 3 seeds,
+  +0.016 / +0.041 (InfoVQA / DocVQA) over Stock-140 and +0.020 / +0.020 over Stock-280, all paired
+  95% CIs excluding 0, n = 2,000 per set. This is the first result that meets the agreed criterion
+  as worded: a trained component, higher accuracy than stock at the same measured time, two
+  operating points, two datasets.
+- **CNN vs Transformer is answered:** the Transformer refiner is worse than the CNN on every
+  cell (by 0.017–0.033, CIs excluding 0) and gains nothing over stock on 3 of 4 cells. The MLP is
+  level with the CNN at 140 but unstable across seeds at 280 (fails the rule there).
+- **Weaknesses to state openly:** (i) on this GPU the stock ladder is almost free up to 560
+  (F18: Stock-140 113 ms, Stock-280 115 ms, Stock-560 129–139 ms), so refined-140 (0.357 / 0.679)
+  is dominated by plain Stock-280 (0.458 / 0.777) at +2 ms; the refiner is a strict improvement
+  of each budget, not a reason to pick a lower budget, unless time grows with tokens (batches,
+  slower GPUs, several images). (ii) Held-out transfer is not shown: the leave-one-dataset-out
+  arms reach the +0.01 bar on 1 of 4 cells. (iii) The gains are small (+0.02) next to the gap
+  between budgets (+0.10).
+- **Zoom (two-pass attention band) is not a time win for single requests** (F18): +100 ms over
+  Stock-560 and +28–38 ms over Stock-1120. Its case rests on batches / token count only.
+- **Next (needs the user's go, about $5–8):** step 3, the sequential look-again policy on
+  InfoVQA. Cheaper additions that would strengthen F19 first: a refiner at the 560 rung (teacher
+  1120 or 2240-equivalent) and a batch-8 timing of refined-R against Stock-2R.
+- **Budget:** pod `o77tnqm65zpn7e` 16:30 → 21:38 UTC = 5.13 h × $0.72 ≈ $3.7; project ≈ **$29.6 of $50**.
+  No pod is running. Stopped pods `o77tnqm65zpn7e` and `e64gin8t21l77k` (40 GB disks) still bill
+  disk until deleted (user's decision). Final refiner checkpoints are copied to
+  `outputs/ckpt_refiner/` (git-ignored, 119 MB) and remain on the pod's disk.
 
 ## 0. Where we are after the 2026-11-13 evening runs (read this block first)
 
@@ -401,6 +434,69 @@ What these establish:
     sections 8, 10, 11 and 13 contain novelty statements superseded by sections 14–16;
     `decisions.md` announced a band-5 setting that was not run; sections 1–3, 5 and 7 of this
     file and `README.md` still describe the merger project.
+
+- **F18. Strict timing, single requests (2026-11-14, `scripts/38`, commit `7811794`, RTX PRO 4500
+  Blackwell 32 GB, `outputs/results/refiner_run/strict_timing/`).** PIL image → first token,
+  batch 1, 120 distinct pages per set, median of 3 repetitions, trimmed vision path and fast
+  prefill for every arm; self-tests pass (stock 0.95–1.0, two-pass vs slow reference 0.95–1.0,
+  n = 20). Mean ms, DocVQA / InfoVQA:
+
+  | Arm | image tokens (DocVQA) | DocVQA | InfoVQA |
+  |---|---|---|---|
+  | Stock-140 | 129 | 112.9 | 113.8 |
+  | Stock-280 | 261 | 114.8 | 114.9 |
+  | Stock-560 | 529 | 128.6 | 138.7 |
+  | Stock-1120 | 1084 | 191.2 | 208.9 |
+  | zoom, 3 sharp rows | 258 | 228.8 | 240.8 |
+  | zoom, 6 sharp rows | 387 | 228.7 | 237.0 |
+  | untouched HF path 140 / 280 / 560 / 1120 | – | 123.9 / 125.7 / 154.2 / 309.7 | – |
+
+  - LLM time is flat on this GPU (66–71 ms from 129 to 1084 image tokens); only preprocessing
+    and vision grow. So the stock ladder is nearly free up to 560 for single requests.
+  - Zoom costs +100 ms over Stock-560 and +28–38 ms over Stock-1120 (CIs far from 0): by the
+    reading fixed beforehand it is NOT a time win for single requests.
+  - The trimmed stock path is 9–38% faster than the untouched Hugging Face path (confirms F14).
+- **F19. Budget-ladder self-distilled refiner (2026-11-14, `scripts/36` / `scripts/37`, commit
+  `7811794`, `outputs/results/refiner_run/refiner/`, summary in
+  `outputs/results/refiner_run/summary.md`).** Student = stock tokens at budget R + zero-init
+  residual module that sees only those tokens; teacher = the same frozen model at budget 4R;
+  KL on teacher-forced answer tokens; 3,998 rows of the 4,000-row mix (sha `878b43aa…99b3`),
+  lr 1e-3, accumulation 8; Gemma fully frozen (asserted), step 0 equals stock (arms vs stock
+  max |Δlogit| 0). 11 arms trained in one process (1.51 samples/s at 140, 0.83 at 280). Arms of
+  about 1.40–1.42M parameters: MLP, CNN (one 3×3 conv), Transformer (one layer), 3 seeds each,
+  plus two leave-one-dataset-out MLPs. Evaluation: 2,000 questions per set, greedy, the stock
+  row in the same batch as paired reference; paired bootstrap, 2,000 resamples.
+
+  Seed-averaged ANLS gain over stock at the same budget [paired 95% CI] (seed spread):
+
+  | Rung (stock InfoVQA / DocVQA) | Arm | InfoVQA | DocVQA | Module ms |
+  |---|---|---|---|---|
+  | 140 (0.341 / 0.638) | CNN | +0.016 [+0.005, +0.028] (0.007) | +0.041 [+0.029, +0.054] (0.003) | 0.4 |
+  | | MLP | +0.015 [+0.003, +0.027] (0.002) | +0.034 [+0.021, +0.047] (0.005) | 0.2 |
+  | | Transformer | −0.001 [−0.013, +0.011] (0.025) | +0.015 [+0.003, +0.029] (0.012) | 0.8 |
+  | 280 (0.458 / 0.777) | CNN | +0.020 [+0.009, +0.031] (0.001) | +0.020 [+0.011, +0.029] (0.009) | 0.4 |
+  | | MLP | +0.011 [−0.000, +0.023] (0.019) | +0.007 [−0.002, +0.018] (0.015) | 0.2 |
+  | | Transformer | −0.013 [−0.025, −0.001] (0.007) | +0.002 [−0.009, +0.012] (0.013) | 0.8 |
+
+  - *Rule (fixed beforehand in `decisions.md`):* best architecture ≥ +0.015 on both sets with CIs
+    excluding 0. **CNN: PASS at 140 and at 280 → two operating points, two datasets.** MLP: pass
+    at 140, fail at 280. Transformer: fail at both.
+  - *Architecture:* CNN − Transformer +0.017 / +0.026 at 140 and +0.033 / +0.018 at 280 (all CIs
+    exclude 0; larger than the seed spread on 3 of 4 cells) → CNN > Transformer holds. CNN − MLP
+    +0.001 [−0.007, +0.009] / +0.007 [−0.000, +0.015] at 140 and +0.008 [+0.000, +0.016] /
+    +0.012 [+0.005, +0.020] at 280: smaller than the MLP's seed spread, so "CNN > MLP" is NOT
+    claimed; what holds is that the CNN is the only arm stable across seeds at 280 (MLP seed 0
+    gains nothing there: +0.001 / −0.001).
+  - *Held-out (leave-one-dataset-out MLP, seed 0; bar +0.01):* at 140, no-DocVQA arm on DocVQA
+    +0.022 [+0.008, +0.036] (pass), no-InfoVQA arm on InfoVQA +0.008 [−0.004, +0.021] (fail); at
+    280, +0.008 [−0.004, +0.019] and −0.004 [−0.017, +0.009] (both fail, but the in-domain
+    seed-0 MLP is no better there). Transfer is not established; it should be re-tested with the
+    CNN.
+  - *Caveat on "same time":* against Stock-R the refiner adds 0.4 ms. But Stock-2R costs only
+    +2 ms (140 → 280) and +14–24 ms (280 → 560) on this GPU (F18) and is far more accurate, so
+    the refiner improves each budget rather than replacing a higher one. Refined-280 (0.478 /
+    0.797 at about 115 ms) is a new point between Stock-280 and Stock-560 (0.561 / 0.851 on the
+    full sets at 129–139 ms).
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
@@ -865,6 +961,7 @@ latency against Gemma's own budgets.
 
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
+| `o77tnqm65zpn7e` `vlm-gemma4-refiner` | RTX PRO 4500 Blackwell 32 GB, Secure, EU-RO-1, $0.72/hr | Ran 2026-11-14 16:30 → 21:38 UTC; EXITED (stopped by the assistant once idle, confirmed by the stop call's read) | Strict timing (F18), refiner rungs 140 and 280 (F19). About $3.7. venv and data on the container disk (lost on stop); model cache, results and `/workspace/ckpt_refiner` on the 40 GB volume disk. Final checkpoints also in `outputs/ckpt_refiner/` (git-ignored).
 | `e64gin8t21l77k` `vlm-gemma4-latency` | A40 48 GB, Secure, CA-MTL-1, $0.59/hr | Ran 2026-11-13 14:28 → about 22:43 UTC; EXITED (pod read 2026-11-14) | Latency gate (F12), action tables (F13), encoder-side gate (F14), selector heads (F15), placebo / recall (F16), free selectors (F17). About $4.9. All results in the repo; feature shards (`feat_*.npz`, git-ignored) are on the laptop under `outputs/results/selector_tables/full/` with checksums. 40 GB disk bills while stopped. |
 | `e64gin8t21l77k` `vlm-gemma4-latency` | A40 48 GB, Secure, CA-MTL-1, $0.59/hr | Created 2026-11-13 14:27:46 UTC; RUNNING at 15:05 UTC, stops itself at about 15:34 UTC (pipeline grace 1800 s; 2 h safety timer at 16:29 UTC as a backstop) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22024 root@69.30.85.48`. Latency gate `scripts/run_latency.sh` (script 28 + summary 29) from commit `34ecd64`: smoke test (`--n 4 --selftest 2 --warmup 1 --reps 1`, all five settings valid) 14:33–14:36 UTC, full run 14:37–15:04 UTC. Results in `outputs/results/latency_two_pass/` (`raw.jsonl`, `selftest.json`, `summary.md`), smoke test in `…/smoke/`, logs in `…/logs/`. Peak GPU memory 18.1 GB (batch 1), 18.8 GB (batch 8). |
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
