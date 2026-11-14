@@ -6,7 +6,7 @@
 # Smoke test: SMOKE=1 NO_STOP=1 bash scripts/run_refiner.sh
 set -uo pipefail
 : "${GIT_COMMIT:?}"
-export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT
+export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 stop_pod() {
     code=$?
@@ -37,7 +37,7 @@ RUNGS="140"; [ "${RUNG280:-0}" = "1" ] && RUNGS="140 280"
 for R in $RUNGS; do
     # shellcheck disable=SC2086
     python scripts/36_train_refiners.py --mix /workspace/data/mix_quick --rung "$R" --arms $ARMS --max_samples "$MS" \
-        --out "$CK" > "$L/train_$R.log" 2>&1
+        --chunk "$([ "$R" = 140 ] && echo 6 || echo 3)" --out "$CK" > "$L/train_$R.log" 2>&1
     ts "train rung $R exit code $?"
     mkdir -p "$RES/refiner/rung$R"; cp "$CK/rung$R/summary.json" "$CK/rung$R/train_log.jsonl" "$RES/refiner/rung$R/" 2>/dev/null
     python scripts/37_eval_refiners.py --ckpt_dir "$CK/rung$R" --rung "$R" --out "$RES/refiner/rung$R" --n "$EN" > "$L/eval_$R.log" 2>&1

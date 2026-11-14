@@ -40,6 +40,7 @@ ap.add_argument("--max_samples", type=int, default=4000)
 ap.add_argument("--lr", type=float, default=1e-3)
 ap.add_argument("--warmup", type=int, default=20)
 ap.add_argument("--accum", type=int, default=8)
+ap.add_argument("--chunk", type=int, default=6, help="student rows per forward/backward pass")
 ap.add_argument("--out", default="/workspace/ckpt_refiner")
 ap.add_argument("--ckpt_every_min", type=float, default=15)
 args = ap.parse_args()
@@ -142,12 +143,15 @@ for row in rows:
             assert d_arm < 1e-3 and d_inj < 2.0, "step-0 equivalence failed"
             checked = True
     active = [a for a in arms if a["excl"] != src]
-    s_logits = students(sb, T, w, h, L, [a["m"] for a in active])
-    kl = F.kl_div(F.log_softmax(s_logits, -1), t_logp.expand_as(s_logits), log_target=True, reduction="none").sum(-1).mean(-1)
-    (kl.sum() / args.accum).backward()
+    for c in range(0, len(active), args.chunk):   # students in chunks of rows: bounds the memory of the backward pass
+        part = active[c:c + args.chunk]
+        s_logits = students(sb, T, w, h, L, [a["m"] for a in part])
+        kl = F.kl_div(F.log_softmax(s_logits, -1), t_logp.expand_as(s_logits), log_target=True, reduction="none").sum(-1).mean(-1)
+        (kl.sum() / args.accum).backward()
+        for a, v in zip(part, kl.tolist()):
+            a["n"] += 1; a["win"] += 1; a["kl"] += v; a["kl_n"] += 1
+        del s_logits, kl
     n_used += 1; src_count[src] = src_count.get(src, 0) + 1
-    for a, v in zip(active, kl.tolist()):
-        a["n"] += 1; a["win"] += 1; a["kl"] += v; a["kl_n"] += 1
 
     if n_used % args.accum == 0:
         for a in arms:
