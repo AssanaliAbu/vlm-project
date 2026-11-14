@@ -1,0 +1,51 @@
+2026-11-13T21:30:18Z
+watcher: remote job finished, copying
+[2026-11-13T19:55:38Z] table pipeline ended: [2026-11-13T19:55:28Z] pipeline exit code 0; stopping pod in 1800s
+cancelled the table pipeline's pod stop
+Terminated
+[2026-11-13T20:20:57Z] clean timing exit 0
+[2026-11-13T21:29:21Z] accuracy exit 0
+[2026-11-13T21:29:21Z] DRIVER DONE
+[2026-11-13T21:29:21Z] driver ending; stopping pod in 1800s
+results scp exit 0
+logs scp exit 0
+DocVQA
+  banded-560-1     n=48 ANLS 0.876 min cos 0.8830
+InfographicVQA
+  banded-560-1     n=48 ANLS 0.551 min cos 0.8494
+B 1
+  banded-140-1     vision   28.7  llm   66.3  total   94.9  patches 1156
+  banded-280-1     vision   39.0  llm   67.1  total  106.3  patches 2334
+  stock-560        vision  113.2  llm   87.5  total  199.6  patches 5040
+  banded-560-1     vision   83.3  llm   87.0  total  169.9  patches 4768
+  banded-560-2     vision   78.5  llm   87.2  total  168.7  patches 4768
+  banded-560-4     vision   83.8  llm   87.5  total  168.0  patches 4768
+  banded-560-8     vision   89.1  llm   86.5  total  172.7  patches 4768
+  pruned-560-t02   vision   69.9  llm   86.1  total  156.9  patches 3697
+  pruned-560-t05   vision   68.0  llm   86.4  total  153.4  patches 3478
+  stock-1120       vision  310.6  llm  135.8  total  446.4  patches 10080
+  banded-1120-1    vision  178.5  llm  136.8  total  314.9  patches 9717
+  banded-1120-4    vision  184.8  llm  136.3  total  319.1  patches 9717
+  banded-1120-8    vision  162.6  llm  136.7  total  298.4  patches 9717
+B 8
+  banded-140-1     vision   17.3  llm   17.2  total   34.5  patches 1168
+  banded-280-1     vision   35.3  llm   27.5  total   62.7  patches 2345
+  stock-560        vision  117.3  llm   52.1  total  169.3  patches 5040
+  banded-560-1     vision   74.4  llm   51.8  total  126.2  patches 4753
+  banded-560-2     vision   70.9  llm   51.8  total  123.3  patches 4753
+  banded-560-4     vision   75.4  llm   51.9  total  126.2  patches 4753
+  banded-560-8     vision   81.7  llm   51.8  total  132.4  patches 4753
+  pruned-560-t02   vision   44.8  llm   51.9  total   96.8  patches 2762
+  pruned-560-t05   vision   40.9  llm   52.0  total   92.5  patches 2533
+  stock-1120       vision  342.2  llm  101.3  total  443.3  patches 10080
+  banded-1120-1    vision  175.0  llm  101.4  total  276.4  patches 9724
+  banded-1120-4    vision  198.4  llm  101.5  total  300.5  patches 9724
+  banded-1120-8    vision  157.5  llm  101.1  total  259.4  patches 9724
+e3cf68e3a583ee842e70666d53f979fab0807b5db7f2ec03e73d043979161b2e  encoder_levers/preds.jsonl
+45e4f6fda1dc78f149596791130217357cf89ee83557c7f9fdb63878ecb6b83c  encoder_timing/preds.jsonl
+87d43500d0e193933834508e1ba90334ece406eac1c07d8bec69c0bbadc4394b  encoder_timing/timing.jsonl
+e3cf68e3a583ee842e70666d53f979fab0807b5db7f2ec03e73d043979161b2e  encoder_levers/preds.jsonl
+45e4f6fda1dc78f149596791130217357cf89ee83557c7f9fdb63878ecb6b83c  encoder_timing/preds.jsonl
+87d43500d0e193933834508e1ba90334ece406eac1c07d8bec69c0bbadc4394b  encoder_timing/timing.jsonl
+e85c08a Encoder-side gate: results copied from pod e64gin8t21l77k by the watcher script (not yet interpreted)
+WATCHER ENCODER FINISHED 2026-11-13T21:30:45Z

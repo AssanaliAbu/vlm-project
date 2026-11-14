@@ -384,3 +384,27 @@ Calibration script, DocVQA located questions, held-out half (n = 125), default l
 - The fast path is worth having for the stock model too: Stock-560 falls from 226 to 188 ms at batch 1 and from 202 to 168 ms per item at batch 8, with the same first token on 47 of 48 checks.
 - Limits: one GPU and PyTorch; copies of one item are the best case for batching; accuracy with the fast path is not yet measured end to end (the first token differs on a few percent of items); edge devices are not measured, so nothing is claimed about them.
 - Consequence for the plan: at batch 1 the method needs a gate that answers from the blurry page when that suffices; at batch 8 it already beats the stock budgets and a gate adds to that.
+
+## 2026-11-13 evening: encoder-side gate, trained selectors, placebo / recall probe, free selectors
+
+All on pod `e64gin8t21l77k` (NVIDIA A40, Secure, CA-MTL-1, $0.59/hr), run by scripts on the pod after the usage limit cut off the agents; results copied and committed by detached watcher scripts (`e85c08a`, `aca8572`). Summaries computed by hand from the result files on 2026-11-14 (simple means and paired bootstraps over questions, 2,000 resamples, seed 0; questions on the same page are not independent, so the intervals are too tight). Full write-up: `notes/STATE.md` F14–F17.
+
+**Encoder-side gate** (`scripts/32_encoder_levers.py`, commits `01d79d5` / `a42a348`; clean timing 19:55–20:21 UTC, accuracy 20:21–21:29 UTC; `outputs/results/encoder_levers/`). 500 questions per set (every 4th validation question), paired against the one-band reference (= the stock computation on valid patches):
+
+| Setting | DocVQA ANLS (diff [95% CI]) | InfoVQA ANLS (diff [95% CI]) | Windows kept |
+|---|---|---|---|
+| one-band reference, 560 | 0.848 | 0.588 | – |
+| stored Stock-560, same questions | 0.847 | 0.578 | – |
+| 4 bands, 560 | 0.847 (−0.000 [−0.020, +0.020]) | 0.563 (−0.025 [−0.054, +0.004]) | – |
+| pruned 0.02, 560 | 0.806 (−0.042 [−0.068, −0.018]) | 0.569 (−0.018 [−0.041, +0.003]) | 61% / 93% |
+| pruned 0.05, 560 | 0.779 (−0.069 [−0.097, −0.041]) | 0.542 (−0.046 [−0.073, −0.021]) | 57% / 88% |
+| one-band reference, 1120 | 0.865 | 0.647 | – |
+| pruned 0.02, 1120 | 0.838 (−0.027 [−0.047, −0.007]) | 0.630 (−0.017 [−0.037, +0.003]) | 53% / 89% |
+
+Timing (batch 1, 24 items per set; ms vision / time to first token): stock-560 113.2 / 199.6; one band 83.3 / 169.9; 2 / 4 / 8 bands 78.5 / 83.8 / 89.1 vision; pruned 0.02 69.9 / 156.9; stock-1120 310.6 / 446.4; one band 1120 178.5 / 314.9. Batch 8 (15 DocVQA items): stock-560 117.3 / 169.3; one band 74.4 / 126.2; pruned 0.02 44.8 / 96.8; stock-1120 342.2 / 443.3; one band 1120 175.0 / 276.4. Outcome: banding dead, pruning killed, stock HF vision path wasteful (F14).
+
+**Trained selectors** (`scripts/34_train_heads.py`, commit `8649395`, 20:28–21:22 UTC on the pod's CPU; `outputs/results/selector_tables/heads/`): table in F15. Best: per-cell MLP 0.800 on DocVQA, Transformer from scratch 0.452 on InfoVQA; attention band 0.813 / 0.488. Outcome: FAIL.
+
+**Placebo / recall probe** (`scripts/33_placebo_recall.py`, commit `ee41db9`, 21:30–22:13 UTC; `outputs/results/selector_tables/probe/`): real headroom DocVQA −0.030 [−0.058, −0.002], InfoVQA +0.091 [+0.057, +0.124]; 6-row band on DocVQA 0.873 (+0.029 [+0.007, +0.051] over the attention band), level with Stock-560 on the same questions (0.872). Outcome: large-prize condition fails (F16).
+
+**Free selectors** (`scripts/35_free_selectors.py`, commit `fe03e53`, pod CPU): every variant within about 0.005 of the attention band; the published Gemma 4 E4B read-out is worse by 0.025 / 0.042 (F17).

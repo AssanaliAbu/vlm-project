@@ -1,0 +1,28 @@
+2026-11-13T22:13:51Z
+watcher: remote job finished, copying
+old safety timer removed
+[2026-11-13T21:29:44Z] cancelled the encoder driver's pod stop
+[2026-11-13T21:53:35Z] probe DocVQA exit 0
+[2026-11-13T22:13:29Z] probe InfographicVQA exit 0
+[2026-11-13T22:13:29Z] DRIVER2 DONE
+[2026-11-13T22:13:29Z] driver2 ending; stopping pod in 1800s
+[2026-11-13T20:28:29Z] trying to install mamba-ssm (optional)
+mamba install exit 1
+ModuleNotFoundError: No module named 'mamba_ssm'
+[2026-11-13T21:21:53Z] heads exit 0
+HEADS DONE
+/workspace/probe_docvqa.log:FINAL page 0.687 (n=500); attention band 0.844 (n=500); best band 0.922 (n=500); two_bands 0.859 (n=499); band5 0.862 (n=500); band6 0.873 (n=500); placebo mean 0.627 (n=499); placebo best 0.736 (n=499); page | placebo subset 0.687 (n=499); best band | placebo subset 0.922 (n=499)
+/workspace/probe_infovqa.log:FINAL page 0.361 (n=500); attention band 0.480 (n=500); best band 0.657 (n=500); two_bands 0.502 (n=500); band5 0.498 (n=500); band6 0.496 (n=500); placebo mean 0.331 (n=497); placebo best 0.418 (n=497); page | placebo subset 0.359 (n=497); best band | placebo subset 0.657 (n=497)
+heads scp exit 0
+probe scp exit 0
+logs scp exit 0
+90516cbc290bf139ed633a406a2169d94a20ced190ff4a5ac8046c9dbf584b47  heads/heads.json
+4dbb9385c4e2894733fad1016fd953f207d463dfdca05be4131171e883d5efb0  heads/heads.md
+80810511cee7761c698f64322fee1beea52baf6fa306c6e82d714a9afba48819  probe/val_docvqa/probe.jsonl
+ab17d289b0a591038143a25dcd622edba70115444ca06cb2439aea8a1aa229db  probe/val_infovqa/probe.jsonl
+90516cbc290bf139ed633a406a2169d94a20ced190ff4a5ac8046c9dbf584b47  heads/heads.json
+4dbb9385c4e2894733fad1016fd953f207d463dfdca05be4131171e883d5efb0  heads/heads.md
+80810511cee7761c698f64322fee1beea52baf6fa306c6e82d714a9afba48819  probe/val_docvqa/probe.jsonl
+ab17d289b0a591038143a25dcd622edba70115444ca06cb2439aea8a1aa229db  probe/val_infovqa/probe.jsonl
+aca8572 Selector heads and placebo/recall probe: results copied from pod e64gin8t21l77k by the watcher script (not yet interpreted)
+WATCHER SELECTOR FINISHED 2026-11-13T22:14:19Z

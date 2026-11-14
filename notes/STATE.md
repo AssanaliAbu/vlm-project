@@ -4,75 +4,85 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-13 19:35 UTC (action tables for both validation sets done and analysed: F13; training table still running on pod `e64gin8t21l77k`, copied back by a watcher; literature and idea pass in `notes/related_work.md` sections 14–17 and `notes/ideas_2026-11-13.md`; six skeptic agents and the pod-watching agent were cut off by the usage limit at about 19:00 UTC, so the candidates in the ideas file are NOT yet stress-tested)
+**Last updated:** 2026-11-14 16:30 UTC (results of the 2026-11-13 evening runs analysed and documented: F14 final, F15 trained selectors, F16 placebo / recall, F17 free selectors; pod `e64gin8t21l77k` EXITED; discussion of the evening in section 0; work continues on Opus)
 
-## 0. HAND-OVER written 2026-11-13 20:55 UTC (read this block first)
+## 0. Where we are after the 2026-11-13 evening runs (read this block first)
 
-**Why:** the user wants no Fable 5.2 requests after 22:00 UTC on 2026-11-13, this chat included;
-work continues on Opus (same chat after switching the model, or a new chat: this file, the
-memory files and `notes/` are enough to continue). Any sub-agent must be started with
-`model: "opus"`; do not resume the earlier sub-agents (they ran on Fable).
+**Hand-over completed.** The user asked for no Fable 5.2 requests after 22:00 UTC on 2026-11-13;
+the chat was switched to Opus 5.5 and continues. The jobs that were queued on pod
+`e64gin8t21l77k` ran by script, detached watchers copied and committed every result (commits
+`e85c08a`, `aca8572`), and the pod stopped itself (status EXITED, read 2026-11-14). Nothing was lost.
 
-**What is running, all by scripts (no model involved):**
-- Pod `e64gin8t21l77k` (A40, $0.59/h; SSH `ssh -i ~/.ssh/runpod_ed25519 -o StrictHostKeyChecking=no -p 22024 root@69.30.85.48`).
-  Queue on the pod: (1) encoder-side accuracy run (`scripts/32`, log `/workspace/encoder_levers.log`,
-  results `/workspace/results/encoder_levers/preds.jsonl`), expected end about 22:10 UTC; clean
-  timing is already done (`/workspace/results/encoder_timing/timing.jsonl`); (2) selector heads on
-  the CPU (`scripts/34`, log `/workspace/heads.log`, results `/workspace/results/heads/heads.{md,json}`);
-  (3) placebo / recall probe (`scripts/33`, `/workspace/driver2.sh`, logs `/workspace/probe_docvqa.log`
-  and `/workspace/probe_infovqa.log`, results `/workspace/results/probe/*/probe.jsonl`), starts
-  when (1) ends, about 70 minutes. `/workspace/driver2.sh` then stops the pod 30 minutes after
-  "DRIVER2 DONE" (about 23:50 UTC). Safety stop: a `sleep 18000` started 20:30 UTC (fires about
-  01:30 UTC on 2026-11-14).
-- Two detached watcher scripts on the laptop (`detached_encoder.sh`, `detached_selector.sh` in the
-  session scratchpad; logs in `outputs/results/handover_logs/`) wait for the pod's jobs, copy the
-  results into `outputs/results/encoder_levers/` and `outputs/results/selector_tables/{heads,probe,logs_selector}/`,
-  verify checksums and COMMIT them with a plain message. They do not wake any chat. **They die
-  if the laptop sleeps or shuts down.** If their logs do not end with "WATCHER ... FINISHED",
-  copy the results by hand before the pod stops (about 23:50 UTC); a stopped pod here usually
-  cannot be restarted.
+**What the evening's runs decided (details in F14–F17 below):**
+- *Trained selectors fail* (F15). CNN, Transformer and a per-cell control (heads of 0.17–0.22M
+  parameters, 3 seeds) all score BELOW the training-free attention band on both sets (best
+  0.800 / 0.452 against 0.813 / 0.488); the learning curve is flat (25% → 100% of the training
+  questions changes nothing); shuffled labels fall to the random-band level. Rule: FAIL. The CNN
+  vs Transformer comparison exists but shows no difference that matters.
+- *Nothing derived from the first look beats the attention band* (F17): late-layer pooling,
+  smoothing, head selection, a position prior, and the read-out published for Gemma 4 E4B
+  (arXiv 2610.15855), which is worse than ours by 0.025 / 0.042.
+- *Placebo test* (F16): the "best band" ceiling on DocVQA is luck (real headroom −0.030
+  [−0.058, −0.002]); on InfographicVQA it is real (+0.091 [+0.057, +0.124]). So on documents the
+  attention band is as good as single-band selection gets; on infographics there is a real gap of
+  about 0.09 that no reader of the blurry first look captures, which points to information that
+  is not in the blurry look.
+- *Wider sharp region:* a 6-row band from the same attention lifts DocVQA by +0.029 [+0.007,
+  +0.051] and matches Stock-560 on those questions (0.873 vs 0.872) at about 384 instead of about
+  530 image tokens; on InfographicVQA two bands or wider bands add about +0.02, not significant.
+- *Encoder-side levers* (F14): banded encoding saves no time (dead); blank-window pruning loses
+  0.042 on DocVQA at the gentlest threshold (KILL by the rule); the stock Hugging Face vision path
+  wastes 26–49% of vision time (encodes padding, pools by a one-hot product), which also means
+  F12's stock times were inflated.
+- *Rules applied:* LLM training for the pointer is NOT justified (needed real headroom ≥ +0.05 on
+  both sets); the GapSight challenge's condition (a trained selector clearly beating the
+  attention band on Gemma) is NOT met.
 
-**What the next session must do, in order (none of it is done yet):**
-1. Check `outputs/results/handover_logs/*.log` and `git log` for the two watcher commits; check
-   with the RunPod tools that the pod is EXITED; add the final pod time and cost to
-   `notes/budget.md` (pod started 14:27:46 UTC).
-2. Encoder-side gate (`notes/decisions.md`, "Encoder-side gate"): summarise `preds.jsonl` (paired
-   differences against `banded-560-1` / `banded-1120-1` on the same questions, per dataset) and
-   `timing.jsonl`, apply the rule, write the outcome into F14 and `notes/results_log.md`. A
-   summary script does not exist yet; analysis runs on a rented machine, not on the laptop
-   (user rule), unless it is trivial arithmetic on a results file.
-3. Selector heads (`notes/decisions.md`, "Selector heads"): read `heads.md`, apply the rule.
-4. Placebo / recall probe (`notes/decisions.md`, "Selector ceiling"): from `probe.jsonl`,
-   real headroom = (best real band − attention band) − (best placebo band − mean placebo band)
-   on the questions that have a placebo; report the recall probes (two bands, 5-row, 6-row band)
-   against the attention band and Stock-280 / 560; apply the rule.
-5. Decide with the user: is there a "special" case for LLM training (only if the real headroom
-   is ≥ +0.05 on both sets and the heads capture less than half of it)? Is the GapSight challenge
-   (Qwen2-VL-2B first) worth starting (only if the trained selector clearly beats the attention
-   band on Gemma)? Then the reduced strict timing run and the distilled refiner (E5) as in the
-   plan of record in section 4.
-6. Keep this file current and commit after every step.
+**Discussion with the user on 2026-11-13 evening (for the record):**
+- *Why layer 29.* Gemma 4 E4B's LLM has 42 layers in a 5 local : 1 global pattern; the global
+  (full-attention) layers are 5, 11, 17, 23, 29, 35, 41 and only they see the whole page from the
+  end of the prompt. Early global layers (5, 11, 17) are near chance at finding the answer's rows;
+  the late ones (23, 29, 35, 41) all work. Layer 29 had the best row AUROC on the calibration half
+  (0.785) and was frozen before the full run. On the full tables the late layers are within one
+  point (23: 0.806 / 0.477; 29: 0.812 / 0.488; 35: 0.812 / 0.484; 41: 0.807 / 0.475; pooled
+  0.814 / 0.485). It is also the cheapest: 29, 35 and 41 reuse layer 23's keys, so reading 29
+  needs 6 extra layers for one token (35: 12, 41: 18).
+- *Is it novel? No.* Using the model's own attention to pick the region is ViCrop's (ICLR 2025),
+  refined by HiDe and others; a training-free attention crop on Gemma 4 E4B itself is published
+  (arXiv 2610.15855, Oct 2026, question tokens at layers 17 and 23, full-resolution first pass,
+  photo benchmarks, no timing); sparse encoding of selected patches is PS3 / SmartRes (trained).
+  Ours, narrowly: a better read-out for Gemma (+0.025 / +0.042 over the published one), the
+  selection during a cheap low-resolution first look on an unmodified frozen model so that cost
+  goes down, and the measurements (full sets, controls, ceilings, placebo, timing against the
+  native ladder).
+- *"Reading one attention layer does not feel PhD-level"* (user). Agreed for the mechanism. My
+  answer: the published complexity buys little (Q-Zoom's LLM fine-tune +0.6 to +1.4, LookZoom's
+  RL reader +1.1 to +1.5, LearnPruner's learned scorer +0); depth has to come from the question
+  and the evidence. Proposal made then, now supported by F16: if the remaining gap is real, the
+  problem is sequential (look, read some sharp content, decide where to look next, stop when
+  sure), and a learned look-again policy (RL is legitimate here; LookZoom reports about 3 h on one
+  consumer GPU for a 4B model) has something to learn that a single read-out cannot. F16 says the
+  gap is real on infographics only.
+- *Transformer / CNN selectors:* run and reported (F15); neither beats attention; a per-cell
+  control with no spatial context is as good or better.
 
-**Interim numbers at 20:51 UTC (NOT final; do not cite):**
-- Heads, 40 epochs, 3 seeds, variants that start from the attention selector: CNN 0.780 ± 0.006 /
-  0.446 ± 0.007, Transformer 0.779 / 0.426, per-cell MLP 0.800 / 0.434 (DocVQA / InfoVQA), all
-  BELOW the attention band (0.813 / 0.488); the from-scratch, shuffled-label and learning-curve
-  rows were still to come. A 6-epoch test had from-scratch heads level with the attention band
-  and shuffled labels at the random-band level.
-- Free selectors from stored features (`outputs/results/selector_tables/free_selectors/`, final):
-  nothing beats the attention band; the read-out published for Gemma 4 E4B (question tokens,
-  layers 17 and 23) is worse by 0.025 / 0.042.
-- Encoder-side accuracy after 350 DocVQA questions: one-band reference 0.844; four bands 0.843;
-  pruned at 0.02 0.812; pruned at 0.05 0.788; 1120 reference 0.860; pruned-1120 0.833. So blank-
-  window pruning as implemented loses about 0.03 on DocVQA (the rule allows 0.010) and banding
-  keeps accuracy but saves no time (F14).
+**Open decisions for the user now (my recommendation first):**
+1. Where to take the trained component, since the one-shot selector failed:
+   (a) *a sequential look-again policy for infographics*, the only place with real headroom
+   (+0.09); costs a design and roughly $5–8; risky but the one direction with a real case for
+   "something special" and for training (possibly the LLM);
+   (b) *the distilled refiner (E5)*: a small module on the cheap tokens taught by the model at a
+   higher budget; the only trained thing so far that beat a stock budget at its own time (+0.024
+   on InfoVQA, one seed); about $3.4; safest route to the grader's "trained component beats stock
+   at equal time";
+   (c) both, (b) first.
+2. The wider band (6 rows) matches Stock-560 on DocVQA at about 72% of its image tokens; whether
+   that is a time win needs the reduced strict timing run (with the trimmed stock vision path
+   for everyone), about $1–1.5.
+3. GapSight challenge: not recommended now (its condition failed).
 
-**Decisions of the evening that are not elsewhere in this file:** E1 (prior methods re-run on
-Gemma) dropped by the user; LLM training allowed only for a direction that passed a cheap gate
-(`notes/decisions.md`); the strict timing test stays in a reduced form, once, at the end; Qwen
-timing optional; GapSight challenge conditional on the Gemma selector result; a Mamba head needs
-another install route (`pip install mamba-ssm` failed on the pod, log
-`/workspace/mamba_install.log`).
+**Budget:** about $25.9 of $50 spent (pod `e64gin8t21l77k` 14:28 → about 22:43 UTC on 2026-11-13,
+about $4.9). Four older stopped pods still bill disk (user to decide on deletion).
 
 ## 1. Where the project stands, in five lines
 
@@ -99,9 +109,10 @@ another install route (`pip install mamba-ssm` failed on the pod, log
    curve than its stock model. Still open: a strictly frozen model with a small head or no
    training, the low-budget range on a model with native budgets, timing with intervals in both
    regimes, several regions. LookZoom's data warn that a learned gate may add little.
-   Current step: action tables for the head (`scripts/30`, `run_tables.sh`), running on the pod;
-   their ceilings decide whether a trained head is worth it.
-5. Spend so far: about $6 on the old pod plus the pilot (about $2.70 estimated) of the $50 cap.
+   2026-11-13 evening (F14–F17): a trained one-shot selector does not beat the model's own
+   attention; the remaining gap is real on infographics only; encoder-side levers fail; the
+   stock vision path in Hugging Face is itself wasteful. See section 0 for the open decisions.
+5. Spend so far: about $25.9 of the $50 cap (2026-11-14).
 
 ## 2. Findings (all on full validation sets, non-thinking, greedy, ANLS)
 
@@ -265,28 +276,91 @@ What these establish:
     much better "where"; (3) in batches the method already sits above the stock line and a
     cheap confidence gate adds a little.
 
-- **F14 (interim, 2026-11-13 20:20 UTC). Encoder-side gate, clean timing (A40 alone,
-  `scripts/32`, 24 items per set at batch 1; batch 8 on 15 DocVQA items only because the run was
-  cut short; ms per item, fast prefill for everyone; accuracy still running).**
-  - *The stock Hugging Face vision path is wasteful.* The same computation on the valid patches
-    only, with a reshape-mean pool (`banded-N-1`), against the stock call (which also encodes the
-    processor's padding and pools with a one-hot matrix product): vision time at batch 1
-    113.2 → 83.3 ms at the 560 budget (−26%) and 310.6 → 178.5 ms at 1120 (−43%); at batch 8
-    117.3 → 74.4 (−37%) and 342.2 → 175.0 (−49%). Time to first token at batch 1: 199.6 → 169.9
-    (560) and 446.4 → 314.9 (1120). Trimmed ladder at batch 1: 94.9 / 106.3 / 169.9 / 314.9 ms for
-    140 / 280 / 560 / 1120; at batch 8: 34.5 / 62.7 / 126.2 / 276.4.
-    **Consequence:** F12's stock times used the wasteful path while our sharp rows used the
-    efficient one. With the trimmed stock ladder, F12's batch-8 margin over the equal-accuracy
-    mixture shrinks from 43% / 42% to roughly 30% before preprocessing, and to about a tie once
-    our extra preprocessing is counted (the audit skeptic's estimate). Every later timing must
-    give the stock model the trimmed path.
-  - *Banded encoding saves no time:* vision at the 560 budget 83.3 (1 band), 78.5 (2), 83.8 (4),
-    89.1 (8) ms at batch 1; the encoder's cost is about linear in patches. Dead as a speed-up
-    (and the first 50 DocVQA questions of the accuracy run show it losing accuracy).
-  - *Blank-window pruning:* 78% of patches kept at threshold 0.02 on these items; vision 69.9 ms
-    against 83.3 (−16%) at batch 1 and 44.8 against 74.4 (−40%) at batch 8 on DocVQA; time to
-    first token 156.9 against 169.9 (−8%) at batch 1, 96.8 against 126.2 (−23%) at batch 8.
-    Accuracy pending.
+- **F14. Encoder-side gate (2026-11-13, `scripts/32`, `outputs/results/encoder_levers/`; rule in
+  `notes/decisions.md`, "Encoder-side gate"). Outcome: banded encoding DEAD (no time saving),
+  blank-window pruning KILLED (accuracy), the stock Hugging Face vision path is wasteful.**
+  - *Timing* (A40 alone, 24 items per set at batch 1; batch 8 on 15 DocVQA items only, the run
+    was cut short; ms per item, fast prefill for everyone). The same vision computation on the
+    valid patches only with a reshape-mean pool (`banded-N-1`) against the stock call (which also
+    encodes the processor's padding and pools with a one-hot matrix product): vision at batch 1
+    113.2 → 83.3 ms at 560 (−26%) and 310.6 → 178.5 at 1120 (−43%); at batch 8 117.3 → 74.4
+    (−37%) and 342.2 → 175.0 (−49%). Time to first token at batch 1: 199.6 → 169.9 (560),
+    446.4 → 314.9 (1120). Trimmed ladder at batch 1: 94.9 / 106.3 / 169.9 / 314.9 ms for 140 /
+    280 / 560 / 1120; batch 8: 34.5 / 62.7 / 126.2 / 276.4. The trimmed path gives the same
+    answers: against the stored Stock-560 run on the same 500 questions +0.001 [−0.001, +0.004]
+    (DocVQA) and +0.010 [+0.001, +0.019] (InfoVQA); token cosine median 0.994 / 0.984 (minimum
+    0.74 / 0.67 on a few tokens, bf16). **Consequence:** F12's stock times were inflated; every
+    timing must give the stock model the trimmed path.
+  - *Banded encoding:* vision at 560 is 83.3 / 78.5 / 83.8 / 89.1 ms for 1 / 2 / 4 / 8 bands
+    (encoder cost about linear in patches); accuracy with 4 bands −0.000 [−0.020, +0.020]
+    (DocVQA), −0.025 [−0.054, +0.004] (InfoVQA). No saving: dead.
+  - *Blank-window pruning* (accuracy on 500 questions per set, every 4th validation question,
+    paired against the one-band reference): threshold 0.02 keeps 61% / 93% of windows and loses
+    −0.042 [−0.068, −0.018] / −0.018 [−0.041, +0.003]; threshold 0.05 keeps 57% / 88% and loses
+    −0.069 / −0.046; at the 1120 budget, threshold 0.02 keeps 53% / 89% and loses −0.027
+    [−0.047, −0.007] / −0.017 [−0.037, +0.003]. Timing at 560 (threshold 0.02, DocVQA): time to
+    first token −8% at batch 1, −23% at batch 8. By the rule (kill if the drop exceeds 0.030 on
+    either set): KILLED at 560; at 1120 it fails the pass bar. The skeptic's pitfalls (filler
+    token taken from the first blank window, standard deviation over colour channels, an
+    averaging test that skips faint marks) were not fixed and may explain part of the loss.
+  - *Side result:* trimmed Stock-1120 scores 0.865 / 0.647 against Stock-560's 0.847 / 0.578 on
+    the same questions, at 315 against 170 ms (batch 1).
+
+- **F15. Trained one-shot row selectors fail (2026-11-13, `scripts/34`, run on the pod's CPU,
+  `outputs/results/selector_tables/heads/heads.md`; rule in `notes/decisions.md`, "Selector
+  heads").** Heads of 0.17–0.22M parameters trained on the 3,000-question training table (train
+  splits only, de-duplicated against the evaluation images), 40 epochs, 3 seeds, scored by lookup
+  on the 3,000 + 2,801 validation questions (DocVQA / InfoVQA ANLS; attention band 0.813 / 0.488;
+  random band 0.706 / 0.387):
+  - starting from the attention selector: CNN 0.780 ± 0.006 / 0.446 ± 0.007; Transformer
+    0.779 ± 0.005 / 0.426 ± 0.001; per-cell MLP (no spatial context) 0.800 ± 0.002 / 0.434 ± 0.002;
+  - from scratch: CNN 0.790 ± 0.004 / 0.448 ± 0.003; Transformer 0.785 ± 0.005 / 0.452 ± 0.001;
+  - inputs (CNN, from attention): last-token attention 0.780 / 0.442; layer 29 only 0.788 /
+    0.443; question-token attention 0.784 / 0.439; both 0.780 / 0.446;
+  - shuffled labels: 0.702 / 0.385 and 0.701 / 0.380 (the random-band level), so the heads do
+    learn something real;
+  - learning curve (CNN, both inputs): 25% of the data 0.779 / 0.440; 50% 0.783 / 0.451; 100%
+    0.780 / 0.446: flat;
+  - the heads' "sharpening helps" output has AUROC 0.65 / 0.60, below first-token entropy's
+    0.72 / 0.59 from F13;
+  - a 6-epoch test had from-scratch heads level with attention (0.811 / 0.488), so longer
+    training drifts away from the attention prior (overfitting).
+  Outcome: FAIL (needed ≥ +0.015 over the attention band on both sets); no head beats attention,
+  architecture does not matter, more data would not help. Consistent with LearnPruner's null
+  result (arXiv 2604.23950) and LookZoom's fixed-window finding. `mamba-ssm` did not install on
+  the pod, so there is no Mamba head.
+
+- **F16. Placebo and recall probe (2026-11-13, `scripts/33`, 500 questions per set, every 5th
+  row of the validation tables, `outputs/results/selector_tables/probe/`; rule in
+  `notes/decisions.md`, "Selector ceiling").** Placebo: 8 bands of sharp rows taken from another
+  page, placed exactly as real sharp rows. Real headroom = (best real band − attention band) −
+  (best placebo band − mean placebo band):
+  - DocVQA: +0.078 − 0.108 = **−0.030 [−0.058, −0.002]**: the "best band" ceiling is luck; the
+    attention band is as good as single-band selection gets on documents.
+  - InfographicVQA: +0.178 − 0.087 = **+0.091 [+0.057, +0.124]**: real headroom.
+  - Placebo bands (sharp but irrelevant text) hurt against the blurry page: −0.059 / −0.028.
+  - Caveats: 8 placebo against about 10 real candidates; the null uses the placebo mean, the
+    real gap uses the attention band (as pre-registered); placebo text from another page may
+    distract more than real off-target rows.
+  - Recall (same questions; stored stock on the same questions: DocVQA 0.687 / 0.810 / 0.872,
+    InfoVQA 0.363 / 0.468 / 0.562 for 140 / 280 / 560): attention band 0.844 / 0.480; two
+    attention bands 0.859 (+0.015 [−0.006, +0.037], about 383 image tokens) / 0.502 (+0.022
+    [−0.004, +0.051], 318); 5-row band 0.862 (+0.018 [+0.000, +0.036], 341) / 0.498 (+0.018);
+    **6-row band 0.873 (+0.029 [+0.007, +0.051], about 384 tokens), level with Stock-560 (0.872,
+    about 530 tokens) on DocVQA** / 0.496 (+0.016, not significant).
+  - Rule outcome: the large-prize condition (≥ +0.05 on both sets) FAILS, so LLM training for
+    the pointer is not justified; on InfoVQA the real headroom (+0.09) is above the small-head
+    threshold, but F15's heads did not capture any of it.
+
+- **F17. Free selectors from the stored first-look features (2026-11-13, `scripts/35`,
+  `outputs/results/selector_tables/free_selectors/`; tricks from the verified literature list,
+  `notes/related_work.md` section 19).** All within about 0.005 of the attention band (0.812 /
+  0.488): late-layer pooling 0.814 / 0.485; row smoothing 0.813 / 0.490; position-prior
+  correction 0.812 / 0.487; the top 1 / 3 / 5 / 10 heads ranked on the training table 0.809 /
+  0.487 … 0.814 / 0.485 (the 32 heads score 0.60–0.64 each on the training table: nearly
+  interchangeable); single layers 23 / 35 / 41: 0.806 / 0.477, 0.812 / 0.484, 0.807 / 0.475. The
+  read-out published for Gemma 4 E4B (question tokens, layers 17 and 23, arXiv 2610.15855):
+  0.787 / 0.446, worse than ours by 0.025 / 0.042.
 
 - **Independent audit of all findings (2026-11-13, a sub-agent reading the notes and result files
   cold; about 40 headline numbers matched their files).** Its verdict, which stands until the
@@ -791,6 +865,7 @@ latency against Gemma's own budgets.
 
 | Pod | GPU / price | State (2026-11-10) | Notes |
 |---|---|---|---|
+| `e64gin8t21l77k` `vlm-gemma4-latency` | A40 48 GB, Secure, CA-MTL-1, $0.59/hr | Ran 2026-11-13 14:28 → about 22:43 UTC; EXITED (pod read 2026-11-14) | Latency gate (F12), action tables (F13), encoder-side gate (F14), selector heads (F15), placebo / recall (F16), free selectors (F17). About $4.9. All results in the repo; feature shards (`feat_*.npz`, git-ignored) are on the laptop under `outputs/results/selector_tables/full/` with checksums. 40 GB disk bills while stopped. |
 | `e64gin8t21l77k` `vlm-gemma4-latency` | A40 48 GB, Secure, CA-MTL-1, $0.59/hr | Created 2026-11-13 14:27:46 UTC; RUNNING at 15:05 UTC, stops itself at about 15:34 UTC (pipeline grace 1800 s; 2 h safety timer at 16:29 UTC as a backstop) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 22024 root@69.30.85.48`. Latency gate `scripts/run_latency.sh` (script 28 + summary 29) from commit `34ecd64`: smoke test (`--n 4 --selftest 2 --warmup 1 --reps 1`, all five settings valid) 14:33–14:36 UTC, full run 14:37–15:04 UTC. Results in `outputs/results/latency_two_pass/` (`raw.jsonl`, `selftest.json`, `summary.md`), smoke test in `…/smoke/`, logs in `…/logs/`. Peak GPU memory 18.1 GB (batch 1), 18.8 GB (batch 8). |
 | `788aei08o78hc5` `vlm-gemma4-dev` | A5000, CA-MTL-1, $0.27/hr | No longer in the account's pod list on 2026-11-12 (not deleted by the assistant). Was EXITED since 2026-11-06 | 50 GB disk still bills at the stopped rate. Everything that matters is backed up in `outputs/`. User may delete it. |
 | `a0yxwgdp9xwmh8` `vlm-qwen-gate` | RTX 4090 24 GB, Secure, $0.89/hr | Qwen gate 2026-11-13 05:26–08:48 UTC; EXITED at about 09:18 UTC (stopped itself; confirmed by a pod read) | SSH `ssh -i ~/.ssh/runpod_ed25519 -p 15569 root@69.145.85.93`. Setup needed three attempts (two PyPI network failures, one script bug: `grep` exit 1 under pipefail) and the first smoke tests found two code problems (eager attention in the ViT ran out of memory; the lmms-eval plugin needs a `tasks` subpackage), all fixed (commits `5927254`, `fed209c`, `0d35f91`, `2970fd0`). First gate pass 06:45–08:03 UTC: full/low/random runs valid; calibration and attention runs invalid (model loaded with eager attention, which lowers Qwen's scores by 0.04–0.06 ANLS; fixed in commit `52343a3`, details in `notes/results_log.md`); those parts relaunched 08:10 UTC with RUNS="attn_band attn_box". Gate pipeline `scripts/run_qwen_gate.sh` first launched 06:45 UTC; log `/workspace/qwen_gate_pipeline.log`, results `/workspace/results/qwen_gate/`; stops itself 1800 s after the run ends. Smoke test on 6 located DocVQA questions (not evidence): attention at layer 25 of 28, row AUROC 0.95–0.97; Qwen at low resolution already 0.97 ANLS vs 0.98 at full. Peak GPU memory 19.2 GB in calibration, 17.9 GB in lmms-eval. |
