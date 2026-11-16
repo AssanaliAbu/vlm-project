@@ -423,3 +423,19 @@ Pipeline `scripts/run_refiner.sh` (`RUNG280=1`), 17:39–21:36 UTC, every step e
 | 280 | 0.458 / 0.777 | +0.020 [+0.009, +0.031] / +0.020 [+0.011, +0.029] | +0.011 [−0.000, +0.023] / +0.007 [−0.002, +0.018] | −0.013 [−0.025, −0.001] / +0.002 [−0.009, +0.012] |
 
 Module time 0.24 ms (MLP), 0.38–0.46 ms (CNN), 0.77–0.91 ms (Transformer). Rule: CNN passes at both rungs. Leave-one-dataset-out MLP: +0.022 (DocVQA, 140) passes the +0.01 bar; the other three cells do not (F19).
+
+## 2026-11-16: check of the "sliding-window" hint on stored predictions (CPU only, no new runs)
+
+Question: 35 of Gemma 4 E4B's 42 LLM layers attend over a 512-token window and the image precedes the question, so at budgets ≥ 560 the top of the page is outside the window of the question tokens in those layers. Does the gain from a higher budget depend on where the answer sits on the page?
+Data: `outputs/results/encoder_levers/encoder_levers/preds.jsonl` (one-band references at 560 and 1120, 500 questions per set), `outputs/results/smoke_armA/preds.jsonl` (stock 280 / 560, full sets); answer position = row of peak layer-29 attention in `outputs/results/attn_full/row_attention_full.npz` (variant 0), split into page thirds. Paired bootstrap, 2,000 resamples.
+
+| Set | Third | 1120 − 560 (n) | 560 − 280 (n) |
+|---|---|---|---|
+| DocVQA | top | +0.027 [+0.002, +0.056] (229) | +0.060 [+0.049, +0.071] (2510) |
+| DocVQA | middle | −0.001 [−0.029, +0.026] (146) | +0.068 [+0.054, +0.083] (1511) |
+| DocVQA | bottom | +0.022 [−0.026, +0.070] (125) | +0.082 [+0.066, +0.099] (1328) |
+| InfoVQA | top | +0.050 [+0.013, +0.090] (242) | +0.108 [+0.087, +0.130] (1263) |
+| InfoVQA | middle | +0.131 [+0.066, +0.203] (99) | +0.070 [+0.039, +0.100] (649) |
+| InfoVQA | bottom | +0.029 [−0.024, +0.084] (159) | +0.091 [+0.064, +0.115] (889) |
+
+Reading: no sign that answers at the top of the page gain less from the 1120 budget (the top third gains as much as or more than the bottom third; attention variant 1 gives the same picture). The sliding window is not a visible bottleneck with this proxy. Underpowered at 1120 (n ≈ 100–250 per cell) and the position proxy is the model's own attention.
