@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 5194.40it/s]Loading weights:  61%|██████▏   | 1274/2076 [00:01<00:01, 609.52it/s]Loading weights:  73%|███████▎  | 1507/2076 [00:02<00:00, 611.23it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 945.18it/s]
+[rule 1] Gemma fully frozen (7,941,100,832 frozen parameters); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, pconv:0 1,420,928, pconv:1 1,420,928, pconv:2 1,420,928, pconvL:0 4,985,104, pconvL:1 4,985,104, pconvL:2 4,985,104, convL:0 4,990,064, convL:1 4,990,064, convL:2 4,990,064, pconv:0:-docvqa 1,420,928, pconv:0:-infographic_vqa 1,420,928, conv:0:-docvqa 1,414,528, conv:0:-infographic_vqa 1,414,528
+[run] student budget 280, TEACHER BUDGET 1120 (4x the student), suffix pass True, patch input True
+[rule 3/4] mix /workspace/data/mix_quick: 4000 rows, sha256 878b43aaa02817ee, de-duplicated against 1785 eval hashes
+[patch check] mean3x3(P)*sqrt(768) vs pooled T: max per-token rel L2 5.11e-03, min cosine 0.999996
+[suffix check] {"teacher_kl": 2.341677372896811e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0003533563867677003, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.5}
+[rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.4375, same argmax True
