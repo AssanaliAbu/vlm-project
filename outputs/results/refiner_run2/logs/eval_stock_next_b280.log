@@ -1,0 +1,41 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 4093.89it/s]Loading weights:  56%|█████▌    | 1164/2076 [00:00<00:00, 1138.94it/s]Loading weights:  66%|██████▌   | 1368/2076 [00:01<00:00, 1137.98it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1800.22it/s]
+{"git": "0434e91", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "rows": ["stock"], "rows_info": {}, "args": {"rung": 280, "out": "/workspace/results_run2/stock_next/b280", "sets": ["InfographicVQA", "DocVQA"], "ckpt": [], "n": 2000, "fast": 1, "fast_check": 10}, "families": {"OCRBench": "unseen", "AI2D": "unseen", "MMStar": "unseen", "POPE": "unseen", "ChartQA": "in-family", "TextVQA": "in-family"}}
+[100] InfographicVQA 21s (0.21 s/question) | stock 0.468
+[200] InfographicVQA 38s (0.19 s/question) | stock 0.459
+[300] InfographicVQA 60s (0.20 s/question) | stock 0.426
+[400] InfographicVQA 78s (0.20 s/question) | stock 0.433
+[500] InfographicVQA 96s (0.19 s/question) | stock 0.421
+[600] InfographicVQA 113s (0.19 s/question) | stock 0.443
+[700] InfographicVQA 131s (0.19 s/question) | stock 0.463
+[800] InfographicVQA 149s (0.19 s/question) | stock 0.457
+[900] InfographicVQA 167s (0.19 s/question) | stock 0.465
+[1000] InfographicVQA 185s (0.18 s/question) | stock 0.471
+[1100] InfographicVQA 201s (0.18 s/question) | stock 0.463
+[1200] InfographicVQA 220s (0.18 s/question) | stock 0.470
+[1300] InfographicVQA 238s (0.18 s/question) | stock 0.474
+[1400] InfographicVQA 254s (0.18 s/question) | stock 0.479
+[1500] InfographicVQA 273s (0.18 s/question) | stock 0.473
+[1600] InfographicVQA 290s (0.18 s/question) | stock 0.472
+[1700] InfographicVQA 304s (0.18 s/question) | stock 0.459
+[1800] InfographicVQA 322s (0.18 s/question) | stock 0.457
+[1900] InfographicVQA 340s (0.18 s/question) | stock 0.462
+[2000] InfographicVQA 355s (0.18 s/question) | stock 0.457
+SET InfographicVQA: 2000 questions in the strided subset; stock 0.457
+[2100] DocVQA 381s (0.18 s/question) | stock 0.818
+[2200] DocVQA 405s (0.18 s/question) | stock 0.758
+[2300] DocVQA 429s (0.19 s/question) | stock 0.772
+[2400] DocVQA 454s (0.19 s/question) | stock 0.781
+[2500] DocVQA 477s (0.19 s/question) | stock 0.776
+[2600] DocVQA 498s (0.19 s/question) | stock 0.776
+[2700] DocVQA 520s (0.19 s/question) | stock 0.781
+[2800] DocVQA 545s (0.19 s/question) | stock 0.782
+[2900] DocVQA 569s (0.20 s/question) | stock 0.786
+[3000] DocVQA 592s (0.20 s/question) | stock 0.787
+[3100] DocVQA 615s (0.20 s/question) | stock 0.783
+[3200] DocVQA 638s (0.20 s/question) | stock 0.782
+[3300] DocVQA 663s (0.20 s/question) | stock 0.777
+[3400] DocVQA 685s (0.20 s/question) | stock 0.777
+[3500] DocVQA 711s (0.20 s/question) | stock 0.780
+[3600] DocVQA 738s (0.21 s/question) | stock 0.779
+[3700] DocVQA 763s (0.21 s/question) | stock 0.783

@@ -35,3 +35,63 @@ SET TextVQA: 1667 questions in the strided subset; stock 0.691; attn:0 0.687; at
 [3000] OCRBench 1050s (0.35 s/question) | stock 0.952; attn:0 0.952; attn:1 0.964; attn:2 0.952; conv:0 0.952; conv:1 0.952
 [3100] OCRBench 1172s (0.38 s/question) | stock 0.918; attn:0 0.913; attn:1 0.907; attn:2 0.896; conv:0 0.918; conv:1 0.923
 [3200] OCRBench 1252s (0.39 s/question) | stock 0.873; attn:0 0.862; attn:1 0.830; attn:2 0.834; conv:0 0.848; conv:1 0.869
+[3300] OCRBench 1381s (0.42 s/question) | stock 0.862; attn:0 0.849; attn:1 0.820; attn:2 0.830; conv:0 0.843; conv:1 0.864
+[3400] OCRBench 1489s (0.44 s/question) | stock 0.865; attn:0 0.857; attn:1 0.834; attn:2 0.841; conv:0 0.857; conv:1 0.876
+[3500] OCRBench 1645s (0.47 s/question) | stock 0.858; attn:0 0.840; attn:1 0.820; attn:2 0.811; conv:0 0.846; conv:1 0.863
+[3600] OCRBench 1899s (0.53 s/question) | stock 0.820; attn:0 0.801; attn:1 0.783; attn:2 0.773; conv:0 0.816; conv:1 0.830
+[3700] OCRBench 2008s (0.54 s/question) | stock 0.808; attn:0 0.791; attn:1 0.774; attn:2 0.765; conv:0 0.803; conv:1 0.815
+[3800] OCRBench 2067s (0.54 s/question) | stock 0.818; attn:0 0.797; attn:1 0.786; attn:2 0.778; conv:0 0.813; conv:1 0.823
+[3900] OCRBench 2345s (0.60 s/question) | stock 0.769; attn:0 0.744; attn:1 0.737; attn:2 0.730; conv:0 0.765; conv:1 0.772
+SET OCRBench: 1000 questions in the strided subset; stock 0.758; attn:0 0.733; attn:1 0.726; attn:2 0.720; conv:0 0.754; conv:1 0.761; conv:2 0.756; mlp:0 0.749
+[4000] AI2D 2427s (0.61 s/question) | stock 0.759; attn:0 0.747; attn:1 0.747; attn:2 0.771; conv:0 0.783; conv:1 0.819
+[4100] AI2D 2455s (0.60 s/question) | stock 0.803; attn:0 0.765; attn:1 0.792; attn:2 0.776; conv:0 0.814; conv:1 0.820
+[4200] AI2D 2484s (0.59 s/question) | stock 0.753; attn:0 0.735; attn:1 0.753; attn:2 0.717; conv:0 0.763; conv:1 0.763
+[4300] AI2D 2513s (0.58 s/question) | stock 0.752; attn:0 0.752; attn:1 0.749; attn:2 0.723; conv:0 0.757; conv:1 0.760
+[4400] AI2D 2540s (0.58 s/question) | stock 0.764; attn:0 0.754; attn:1 0.749; attn:2 0.737; conv:0 0.764; conv:1 0.770
+[4500] AI2D 2566s (0.57 s/question) | stock 0.753; attn:0 0.744; attn:1 0.741; attn:2 0.732; conv:0 0.750; conv:1 0.760
+[4600] AI2D 2595s (0.56 s/question) | stock 0.747; attn:0 0.736; attn:1 0.729; attn:2 0.723; conv:0 0.736; conv:1 0.745
+[4700] AI2D 2624s (0.56 s/question) | stock 0.743; attn:0 0.733; attn:1 0.727; attn:2 0.718; conv:0 0.734; conv:1 0.742
+[4800] AI2D 2652s (0.55 s/question) | stock 0.738; attn:0 0.734; attn:1 0.724; attn:2 0.719; conv:0 0.732; conv:1 0.740
+[4900] AI2D 2679s (0.55 s/question) | stock 0.741; attn:0 0.736; attn:1 0.719; attn:2 0.719; conv:0 0.734; conv:1 0.741
+[5000] AI2D 2707s (0.54 s/question) | stock 0.741; attn:0 0.739; attn:1 0.726; attn:2 0.724; conv:0 0.739; conv:1 0.745
+[5100] AI2D 2735s (0.54 s/question) | stock 0.738; attn:0 0.735; attn:1 0.722; attn:2 0.715; conv:0 0.735; conv:1 0.743
+[5200] AI2D 2763s (0.53 s/question) | stock 0.738; attn:0 0.733; attn:1 0.721; attn:2 0.712; conv:0 0.734; conv:1 0.741
+[5300] AI2D 2791s (0.53 s/question) | stock 0.735; attn:0 0.732; attn:1 0.720; attn:2 0.709; conv:0 0.731; conv:1 0.738
+[5400] AI2D 2820s (0.52 s/question) | stock 0.734; attn:0 0.731; attn:1 0.719; attn:2 0.712; conv:0 0.732; conv:1 0.738
+SET AI2D: 1544 questions in the strided subset; stock 0.730; attn:0 0.724; attn:1 0.711; attn:2 0.705; conv:0 0.727; conv:1 0.733; conv:2 0.730; mlp:0 0.722
+[5500] MMStar 2854s (0.52 s/question) | stock 0.385; attn:0 0.308; attn:1 0.385; attn:2 0.385; conv:0 0.410; conv:1 0.359
+[5600] MMStar 2882s (0.51 s/question) | stock 0.468; attn:0 0.453; attn:1 0.482; attn:2 0.482; conv:0 0.504; conv:1 0.482
+[5700] MMStar 2908s (0.51 s/question) | stock 0.623; attn:0 0.603; attn:1 0.632; attn:2 0.611; conv:0 0.653; conv:1 0.636
+[5800] MMStar 2941s (0.51 s/question) | stock 0.549; attn:0 0.528; attn:1 0.534; attn:2 0.534; conv:0 0.563; conv:1 0.555
+[5900] MMStar 2969s (0.50 s/question) | stock 0.554; attn:0 0.515; attn:1 0.535; attn:2 0.524; conv:0 0.563; conv:1 0.565
+[6000] MMStar 3006s (0.50 s/question) | stock 0.525; attn:0 0.486; attn:1 0.503; attn:2 0.490; conv:0 0.523; conv:1 0.521
+[6100] MMStar 3044s (0.50 s/question) | stock 0.527; attn:0 0.488; attn:1 0.505; attn:2 0.488; conv:0 0.527; conv:1 0.527
+[6200] MMStar 3082s (0.50 s/question) | stock 0.549; attn:0 0.513; attn:1 0.520; attn:2 0.503; conv:0 0.547; conv:1 0.551
+[6300] MMStar 3155s (0.50 s/question) | stock 0.513; attn:0 0.480; attn:1 0.486; attn:2 0.470; conv:0 0.509; conv:1 0.515
+[6400] MMStar 3227s (0.50 s/question) | stock 0.493; attn:0 0.464; attn:1 0.466; attn:2 0.454; conv:0 0.492; conv:1 0.498
+[6500] MMStar 3324s (0.51 s/question) | stock 0.462; attn:0 0.435; attn:1 0.438; attn:2 0.423; conv:0 0.460; conv:1 0.466
+[6600] MMStar 3439s (0.52 s/question) | stock 0.427; attn:0 0.402; attn:1 0.405; attn:2 0.391; conv:0 0.425; conv:1 0.430
+[6700] MMStar 3564s (0.53 s/question) | stock 0.395; attn:0 0.372; attn:1 0.374; attn:2 0.361; conv:0 0.393; conv:1 0.399
+[6800] MMStar 3640s (0.54 s/question) | stock 0.373; attn:0 0.350; attn:1 0.357; attn:2 0.342; conv:0 0.373; conv:1 0.380
+[6900] MMStar 3715s (0.54 s/question) | stock 0.361; attn:0 0.335; attn:1 0.344; attn:2 0.327; conv:0 0.358; conv:1 0.367
+SET MMStar: 1500 questions in the strided subset; stock 0.358; attn:0 0.331; attn:1 0.339; attn:2 0.321; conv:0 0.353; conv:1 0.363; conv:2 0.359; mlp:0 0.342
+[7000] POPE 3766s (0.54 s/question) | stock 0.821; attn:0 0.744; attn:1 0.769; attn:2 0.769; conv:0 0.795; conv:1 0.795
+[7100] POPE 3791s (0.53 s/question) | stock 0.849; attn:0 0.835; attn:1 0.842; attn:2 0.813; conv:0 0.849; conv:1 0.835
+[7200] POPE 3816s (0.53 s/question) | stock 0.824; attn:0 0.808; attn:1 0.812; attn:2 0.803; conv:0 0.837; conv:1 0.820
+[7300] POPE 3841s (0.53 s/question) | stock 0.820; attn:0 0.805; attn:1 0.814; attn:2 0.802; conv:0 0.829; conv:1 0.817
+[7400] POPE 3866s (0.52 s/question) | stock 0.825; attn:0 0.806; attn:1 0.818; attn:2 0.804; conv:0 0.836; conv:1 0.815
+[7500] POPE 3891s (0.52 s/question) | stock 0.827; attn:0 0.811; attn:1 0.829; attn:2 0.809; conv:0 0.840; conv:1 0.824
+[7600] POPE 3917s (0.52 s/question) | stock 0.826; attn:0 0.811; attn:1 0.828; attn:2 0.814; conv:0 0.839; conv:1 0.825
+[7700] POPE 3941s (0.51 s/question) | stock 0.834; attn:0 0.816; attn:1 0.834; attn:2 0.821; conv:0 0.843; conv:1 0.831
+[7800] POPE 3966s (0.51 s/question) | stock 0.836; attn:0 0.815; attn:1 0.833; attn:2 0.822; conv:0 0.840; conv:1 0.831
+[7900] POPE 3992s (0.51 s/question) | stock 0.838; attn:0 0.821; attn:1 0.838; attn:2 0.830; conv:0 0.845; conv:1 0.837
+[8000] POPE 4017s (0.50 s/question) | stock 0.836; attn:0 0.822; attn:1 0.839; attn:2 0.832; conv:0 0.844; conv:1 0.836
+[8100] POPE 4042s (0.50 s/question) | stock 0.840; attn:0 0.827; attn:1 0.845; attn:2 0.838; conv:0 0.850; conv:1 0.844
+[8200] POPE 4068s (0.50 s/question) | stock 0.843; attn:0 0.830; attn:1 0.847; attn:2 0.843; conv:0 0.852; conv:1 0.847
+[8300] POPE 4093s (0.49 s/question) | stock 0.849; attn:0 0.834; attn:1 0.851; attn:2 0.845; conv:0 0.857; conv:1 0.851
+[8400] POPE 4118s (0.49 s/question) | stock 0.851; attn:0 0.835; attn:1 0.851; attn:2 0.846; conv:0 0.857; conv:1 0.852
+[8500] POPE 4143s (0.49 s/question) | stock 0.852; attn:0 0.836; attn:1 0.853; attn:2 0.848; conv:0 0.858; conv:1 0.854
+[8600] POPE 4168s (0.48 s/question) | stock 0.852; attn:0 0.838; attn:1 0.853; attn:2 0.848; conv:0 0.860; conv:1 0.854
+[8700] POPE 4193s (0.48 s/question) | stock 0.854; attn:0 0.840; attn:1 0.856; attn:2 0.850; conv:0 0.862; conv:1 0.858
+SET POPE: 1800 questions in the strided subset; stock 0.856; attn:0 0.842; attn:1 0.859; attn:2 0.853; conv:0 0.864; conv:1 0.861; conv:2 0.870; mlp:0 0.854
+DONE 8761 new questions in 4208s
