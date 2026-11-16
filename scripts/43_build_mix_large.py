@@ -7,9 +7,12 @@ reproduce). 06 cannot extend a mix, so this script does it:
   2. each Cauldron source (train split) is streamed again in the same shuffled order as in 06
      (seed 0, buffer 1000); images whose dHash is in ANY eval set (old and new) are dropped, and
      an image hash already used by another image is dropped (train duplicates);
-  3. per image, up to --cap QA pairs not already in the mix are taken (random, seed 1), so the four
-     sources keep the base proportions (35/35/15/15). One QA per image as in 06 is impossible at
-     32,000 rows: Cauldron's infographic_vqa train subset has only 2,118 images;
+  3. a source is streamed in passes; each pass takes at most ONE new QA pair per image (random,
+     seed 1), so every image is used before any image gets another question. One QA per image as
+     in 06 is impossible at this size: Cauldron's infographic_vqa train subset has only 2,118 images
+     and about 8,700 usable QA pairs, below 35% of 32,000. The first source (infographic_vqa) is
+     built first; if it falls short, every source's target is scaled down by the same factor, so
+     the proportions 35/35/15/15 hold and the total is below --n (reported as "scale");
   4. the new rows are shuffled (seed 1) and appended.
 Same QA cleaning as 06. New images are stored as the source's own encoded bytes (no re-encoding,
 so lossless with respect to the source and about 3x smaller than PNG; the training script decodes
@@ -35,7 +38,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--base", required=True)
 ap.add_argument("--hashes", nargs="+", required=True, help="eval-hash files of scripts/06_eval_hashes.py (one per set or merged)")
 ap.add_argument("--n", type=int, default=32000)
-ap.add_argument("--cap", type=int, default=6, help="max QA pairs per image in the extension")
+ap.add_argument("--cap", type=int, default=12, help="max passes over a source = max new QA pairs per image")
 ap.add_argument("--seed", type=int, default=0, help="stream shuffle seed (as in 06)")
 ap.add_argument("--out", required=True)
 args = ap.parse_args()
@@ -75,58 +78,66 @@ used_qa = {(r["dhash"], r["question"], r["answer"]) for r in base_rows}
 rng = random.Random(1)
 EXT = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp", "GIF": "gif", "BMP": "bmp", "TIFF": "tif"}
 new_rows, report["per_source"] = [], {}
+scale = 1.0   # < 1 if a source cannot reach its share: then every source's target shrinks, so the proportions hold
 for sub, frac in MIX.items():
     have = sum(r["source"] == sub for r in keep)
-    quota = round(args.n * frac) - have
-    st = {"target_total": round(args.n * frac), "base_rows": have, "quota_new": quota, "scanned": 0, "dup_eval": 0,
+    target = round(args.n * frac * scale)
+    quota = target - have
+    st = {"target_total": target, "base_rows": have, "quota_new": quota, "passes": 0, "scanned": 0, "dup_eval": 0,
           "dup_train": 0, "no_new_qa": 0, "bad_qa": 0, "images_used": 0, "base_images_reused": 0, "kept": 0}
-    ds = load_dataset("HuggingFaceM4/the_cauldron", sub, split="train", streaming=True)
-    ds = ds.cast_column("images", datasets.Sequence(datasets.Image(decode=False)))   # raw bytes; same rows and order
-    ds = ds.shuffle(seed=args.seed, buffer_size=1000)
-    for i, ex in enumerate(ds):
+    for p in range(args.cap):   # pass p takes at most ONE new QA pair per image: all images are used before any gets a second
         if st["kept"] >= quota: break
-        st["scanned"] += 1
-        raw = ex["images"][0]["bytes"]
-        pil = Image.open(io.BytesIO(raw))
-        fmt = pil.format
-        img = pil.convert("RGB")
-        h = dhash(img)
-        if h in eval_hashes: st["dup_eval"] += 1; continue
-        owner = used_hash.get(h)
-        fn = f"images/{sub}_x{i:06d}.{EXT.get(fmt, 'png')}"
-        if owner is not None:
-            if owner[0] != sub or not owner[1].startswith(f"images/{sub}_"):
-                st["dup_train"] += 1; continue
-            fn, reused = owner[1], True       # an image of the base mix (or of this pass): add its other questions
-        else:
-            reused = False
-        cands = []
-        for qa in ex["texts"]:
-            q = qa["user"].strip()
-            q = q.rsplit("\n", 1)[0] if "\n" in q else q
-            a = qa["assistant"].strip().rstrip(".").strip()
-            if not q or not a or len(a) > 80: st["bad_qa"] += 1; continue
-            if (h, q, a) in used_qa: continue
-            cands.append((q, a))
-        cands = list(dict.fromkeys(cands))
-        if not cands: st["no_new_qa"] += 1; continue
-        take = rng.sample(cands, min(args.cap, len(cands), quota - st["kept"]))
-        if owner is None:
-            used_hash[h] = (sub, fn)
-            if fmt in EXT:
-                open(os.path.join(args.out, fn), "wb").write(raw)
+        st["passes"] += 1; kept_before = st["kept"]
+        ds = load_dataset("HuggingFaceM4/the_cauldron", sub, split="train", streaming=True)
+        ds = ds.cast_column("images", datasets.Sequence(datasets.Image(decode=False)))   # raw bytes; same rows and order
+        ds = ds.shuffle(seed=args.seed, buffer_size=1000)
+        for i, ex in enumerate(ds):
+            if st["kept"] >= quota: break
+            st["scanned"] += 1
+            raw = ex["images"][0]["bytes"]
+            pil = Image.open(io.BytesIO(raw))
+            fmt = pil.format
+            img = pil.convert("RGB")
+            h = dhash(img)
+            if h in eval_hashes: st["dup_eval"] += 1; continue
+            owner = used_hash.get(h)
+            fn = f"images/{sub}_x{i:06d}.{EXT.get(fmt, 'png')}"
+            if owner is not None:
+                if owner[0] != sub or not owner[1].startswith(f"images/{sub}_"):
+                    st["dup_train"] += 1; continue
+                fn = owner[1]       # an image of the base mix or of an earlier pass: add another of its questions
+            cands = []
+            for qa in ex["texts"]:
+                q = qa["user"].strip()
+                q = q.rsplit("\n", 1)[0] if "\n" in q else q
+                a = qa["assistant"].strip().rstrip(".").strip()
+                if not q or not a or len(a) > 80: st["bad_qa"] += 1; continue
+                if (h, q, a) in used_qa: continue
+                cands.append((q, a))
+            cands = list(dict.fromkeys(cands))
+            if not cands: st["no_new_qa"] += 1; continue
+            q, a = rng.choice(cands)
+            if owner is None:
+                used_hash[h] = (sub, fn)
+                if fmt in EXT:
+                    open(os.path.join(args.out, fn), "wb").write(raw)
+                else:
+                    img.save(os.path.join(args.out, fn))
+                st["images_used"] += 1
             else:
-                img.save(os.path.join(args.out, fn))
-            st["images_used"] += 1
-        else:
-            st["base_images_reused"] += 1
-        for q, a in take:
+                st["base_images_reused"] += 1
             used_qa.add((h, q, a))
             new_rows.append({"source": sub, "question": q, "answer": a, "image": fn, "dhash": h, "phase": 2})
             st["kept"] += 1
-        if st["scanned"] % 1000 == 0: print(sub, st, flush=True)
+            if st["scanned"] % 2000 == 0: print(sub, st, flush=True)
+        if st["kept"] == kept_before: break   # nothing new in a whole pass: the source is exhausted
     report["per_source"][sub] = st
     print(sub, st, flush=True)
+    if st["kept"] < quota:
+        scale = min(scale, (have + st["kept"]) / (args.n * frac))
+        print(f"{sub} reaches only {have + st['kept']} of {target} rows: all targets scaled by {scale:.4f}", flush=True)
+        assert sub == next(iter(MIX)), "only the first source may set the scale (the others are built after it)"
+report["scale"] = scale
 
 rng.shuffle(new_rows)
 with open(os.path.join(args.out, "manifest.jsonl"), "w") as f:
