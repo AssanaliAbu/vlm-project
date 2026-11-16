@@ -1,0 +1,99 @@
+/root/code/0434e91/scripts/../src/merger/lmms_scoring/__init__.py:1: SyntaxWarning: invalid escape sequence '\s'
+  """Prompts and answer parsing of lmms-eval (commit c26b6b2713c3ec155962ff990f956bf78e0efe45, the
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 4273.33it/s]Loading weights:  57%|█████▋    | 1182/2076 [00:00<00:00, 1161.39it/s]Loading weights:  67%|██████▋   | 1394/2076 [00:01<00:00, 1189.60it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1877.81it/s]
+{"git": "0434e91", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "rows": ["stock", "attn:0", "attn:1", "attn:2", "conv:0", "conv:1", "conv:2", "mlp:0", "mlp:1", "mlp:2"], "rows_info": {"attn:0": {"path": "/workspace/ckpt_refiner/rung140/attn_0_final.pt", "arch": "attn", "seed": 0, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1424064, "git": null}, "attn:1": {"path": "/workspace/ckpt_refiner/rung140/attn_1_final.pt", "arch": "attn", "seed": 1, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1424064, "git": null}, "attn:2": {"path": "/workspace/ckpt_refiner/rung140/attn_2_final.pt", "arch": "attn", "seed": 2, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1424064, "git": null}, "conv:0": {"path": "/workspace/ckpt_refiner/rung140/conv_0_final.pt", "arch": "conv", "seed": 0, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1414528, "git": null}, "conv:1": {"path": "/workspace/ckpt_refiner/rung140/conv_1_final.pt", "arch": "conv", "seed": 1, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1414528, "git": null}, "conv:2": {"path": "/workspace/ckpt_refiner/rung140/conv_2_final.pt", "arch": "conv", "seed": 2, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1414528, "git": null}, "mlp:0": {"path": "/workspace/ckpt_refiner/rung140/mlp_0_final.pt", "arch": "mlp", "seed": 0, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1402512, "git": null}, "mlp:1": {"path": "/workspace/ckpt_refiner/rung140/mlp_1_final.pt", "arch": "mlp", "seed": 1, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1402512, "git": null}, "mlp:2": {"path": "/workspace/ckpt_refiner/rung140/mlp_2_final.pt", "arch": "mlp", "seed": 2, "excl": null, "teacher": 560, "samples": 3998, "n_params": 1402512, "git": null}}, "args": {"rung": 140, "out": "/workspace/results_run2/transfer_old/rung140", "sets": ["ChartQA", "TextVQA", "OCRBench", "AI2D", "MMStar", "POPE"], "ckpt": ["=/workspace/ckpt_refiner/rung140/*_[012]_final.pt"], "n": 2000, "fast": 1, "fast_check": 10}, "families": {"OCRBench": "unseen", "AI2D": "unseen", "MMStar": "unseen", "POPE": "unseen", "ChartQA": "in-family", "TextVQA": "in-family"}}
+[100] ChartQA 22s (0.22 s/question) | stock 0.490; attn:0 0.490; attn:1 0.530; attn:2 0.540; conv:0 0.500; conv:1 0.490
+[200] ChartQA 41s (0.20 s/question) | stock 0.450; attn:0 0.460; attn:1 0.460; attn:2 0.450; conv:0 0.455; conv:1 0.440
+[300] ChartQA 59s (0.20 s/question) | stock 0.437; attn:0 0.457; attn:1 0.450; attn:2 0.443; conv:0 0.447; conv:1 0.437
+[400] ChartQA 80s (0.20 s/question) | stock 0.435; attn:0 0.453; attn:1 0.455; attn:2 0.445; conv:0 0.448; conv:1 0.440
+[500] ChartQA 103s (0.21 s/question) | stock 0.410; attn:0 0.422; attn:1 0.434; attn:2 0.416; conv:0 0.422; conv:1 0.416
+[600] ChartQA 123s (0.21 s/question) | stock 0.402; attn:0 0.412; attn:1 0.423; attn:2 0.407; conv:0 0.412; conv:1 0.408
+[700] ChartQA 148s (0.21 s/question) | stock 0.406; attn:0 0.431; attn:1 0.430; attn:2 0.416; conv:0 0.419; conv:1 0.420
+[800] ChartQA 176s (0.22 s/question) | stock 0.419; attn:0 0.448; attn:1 0.445; attn:2 0.440; conv:0 0.440; conv:1 0.446
+[900] ChartQA 204s (0.23 s/question) | stock 0.429; attn:0 0.464; attn:1 0.453; attn:2 0.453; conv:0 0.451; conv:1 0.460
+[1000] ChartQA 232s (0.23 s/question) | stock 0.445; attn:0 0.488; attn:1 0.472; attn:2 0.471; conv:0 0.470; conv:1 0.479
+[1100] ChartQA 260s (0.24 s/question) | stock 0.455; attn:0 0.505; attn:1 0.489; attn:2 0.485; conv:0 0.485; conv:1 0.493
+[1200] ChartQA 287s (0.24 s/question) | stock 0.466; attn:0 0.522; attn:1 0.502; attn:2 0.504; conv:0 0.499; conv:1 0.509
+SET ChartQA: 1250 questions in the strided subset; stock 0.467; attn:0 0.526; attn:1 0.506; attn:2 0.510; conv:0 0.506; conv:1 0.515; conv:2 0.510; mlp:0 0.516
+[1300] TextVQA 318s (0.24 s/question) | stock 0.626; attn:0 0.608; attn:1 0.532; attn:2 0.556; conv:0 0.628; conv:1 0.634
+[1400] TextVQA 340s (0.24 s/question) | stock 0.631; attn:0 0.593; attn:1 0.600; attn:2 0.599; conv:0 0.651; conv:1 0.653
+[1500] TextVQA 362s (0.24 s/question) | stock 0.665; attn:0 0.629; attn:1 0.650; attn:2 0.634; conv:0 0.674; conv:1 0.678
+[1600] TextVQA 385s (0.24 s/question) | stock 0.677; attn:0 0.655; attn:1 0.678; attn:2 0.656; conv:0 0.693; conv:1 0.692
+[1700] TextVQA 406s (0.24 s/question) | stock 0.673; attn:0 0.660; attn:1 0.682; attn:2 0.660; conv:0 0.697; conv:1 0.691
+[1800] TextVQA 428s (0.24 s/question) | stock 0.667; attn:0 0.661; attn:1 0.685; attn:2 0.659; conv:0 0.693; conv:1 0.687
+[1900] TextVQA 454s (0.24 s/question) | stock 0.674; attn:0 0.667; attn:1 0.685; attn:2 0.663; conv:0 0.693; conv:1 0.689
+[2000] TextVQA 478s (0.24 s/question) | stock 0.672; attn:0 0.663; attn:1 0.682; attn:2 0.658; conv:0 0.685; conv:1 0.685
+[2100] TextVQA 504s (0.24 s/question) | stock 0.658; attn:0 0.648; attn:1 0.666; attn:2 0.642; conv:0 0.673; conv:1 0.672
+[2200] TextVQA 524s (0.24 s/question) | stock 0.658; attn:0 0.651; attn:1 0.664; attn:2 0.645; conv:0 0.674; conv:1 0.672
+[2300] TextVQA 547s (0.24 s/question) | stock 0.654; attn:0 0.646; attn:1 0.657; attn:2 0.642; conv:0 0.670; conv:1 0.670
+[2400] TextVQA 572s (0.24 s/question) | stock 0.651; attn:0 0.642; attn:1 0.653; attn:2 0.644; conv:0 0.666; conv:1 0.665
+[2500] TextVQA 593s (0.24 s/question) | stock 0.643; attn:0 0.634; attn:1 0.644; attn:2 0.635; conv:0 0.657; conv:1 0.655
+[2600] TextVQA 616s (0.24 s/question) | stock 0.640; attn:0 0.628; attn:1 0.641; attn:2 0.631; conv:0 0.655; conv:1 0.651
+[2700] TextVQA 639s (0.24 s/question) | stock 0.637; attn:0 0.626; attn:1 0.636; attn:2 0.630; conv:0 0.651; conv:1 0.647
+[2800] TextVQA 663s (0.24 s/question) | stock 0.635; attn:0 0.623; attn:1 0.630; attn:2 0.630; conv:0 0.650; conv:1 0.647
+[2900] TextVQA 686s (0.24 s/question) | stock 0.637; attn:0 0.626; attn:1 0.631; attn:2 0.630; conv:0 0.653; conv:1 0.649
+SET TextVQA: 1667 questions in the strided subset; stock 0.636; attn:0 0.625; attn:1 0.629; attn:2 0.629; conv:0 0.652; conv:1 0.648; conv:2 0.651; mlp:0 0.638
+[3000] OCRBench 748s (0.25 s/question) | stock 0.964; attn:0 0.964; attn:1 0.976; attn:2 0.964; conv:0 0.964; conv:1 0.976
+[3100] OCRBench 832s (0.27 s/question) | stock 0.940; attn:0 0.913; attn:1 0.913; attn:2 0.929; conv:0 0.940; conv:1 0.956
+[3200] OCRBench 889s (0.28 s/question) | stock 0.880; attn:0 0.852; attn:1 0.862; attn:2 0.866; conv:0 0.876; conv:1 0.887
+[3300] OCRBench 997s (0.30 s/question) | stock 0.856; attn:0 0.825; attn:1 0.830; attn:2 0.838; conv:0 0.849; conv:1 0.854
+[3400] OCRBench 1076s (0.32 s/question) | stock 0.849; attn:0 0.836; attn:1 0.841; attn:2 0.851; conv:0 0.859; conv:1 0.865
+[3500] OCRBench 1205s (0.34 s/question) | stock 0.818; attn:0 0.808; attn:1 0.815; attn:2 0.818; conv:0 0.830; conv:1 0.837
+[3600] OCRBench 1421s (0.39 s/question) | stock 0.773; attn:0 0.767; attn:1 0.769; attn:2 0.775; conv:0 0.795; conv:1 0.804
+[3700] OCRBench 1510s (0.41 s/question) | stock 0.748; attn:0 0.741; attn:1 0.741; attn:2 0.747; conv:0 0.768; conv:1 0.778
+[3800] OCRBench 1565s (0.41 s/question) | stock 0.749; attn:0 0.744; attn:1 0.740; attn:2 0.744; conv:0 0.769; conv:1 0.779
+[3900] OCRBench 1771s (0.45 s/question) | stock 0.706; attn:0 0.700; attn:1 0.694; attn:2 0.698; conv:0 0.723; conv:1 0.732
+SET OCRBench: 1000 questions in the strided subset; stock 0.697; attn:0 0.691; attn:1 0.685; attn:2 0.689; conv:0 0.714; conv:1 0.723; conv:2 0.713; mlp:0 0.708
+[4000] AI2D 1826s (0.46 s/question) | stock 0.747; attn:0 0.795; attn:1 0.759; attn:2 0.711; conv:0 0.783; conv:1 0.795
+[4100] AI2D 1843s (0.45 s/question) | stock 0.792; attn:0 0.787; attn:1 0.781; attn:2 0.765; conv:0 0.803; conv:1 0.803
+[4200] AI2D 1863s (0.44 s/question) | stock 0.728; attn:0 0.721; attn:1 0.739; attn:2 0.724; conv:0 0.739; conv:1 0.739
+[4300] AI2D 1881s (0.44 s/question) | stock 0.736; attn:0 0.721; attn:1 0.744; attn:2 0.736; conv:0 0.739; conv:1 0.742
+[4400] AI2D 1898s (0.43 s/question) | stock 0.739; attn:0 0.725; attn:1 0.752; attn:2 0.733; conv:0 0.743; conv:1 0.745
+[4500] AI2D 1914s (0.43 s/question) | stock 0.734; attn:0 0.717; attn:1 0.744; attn:2 0.727; conv:0 0.732; conv:1 0.734
+[4600] AI2D 1932s (0.42 s/question) | stock 0.729; attn:0 0.703; attn:1 0.731; attn:2 0.717; conv:0 0.722; conv:1 0.723
+[4700] AI2D 1951s (0.42 s/question) | stock 0.728; attn:0 0.701; attn:1 0.729; attn:2 0.709; conv:0 0.722; conv:1 0.719
+[4800] AI2D 1969s (0.41 s/question) | stock 0.727; attn:0 0.704; attn:1 0.727; attn:2 0.703; conv:0 0.720; conv:1 0.718
+[4900] AI2D 1988s (0.41 s/question) | stock 0.725; attn:0 0.703; attn:1 0.729; attn:2 0.704; conv:0 0.721; conv:1 0.720
+[5000] AI2D 2006s (0.40 s/question) | stock 0.729; attn:0 0.709; attn:1 0.735; attn:2 0.704; conv:0 0.725; conv:1 0.725
+[5100] AI2D 2024s (0.40 s/question) | stock 0.723; attn:0 0.703; attn:1 0.731; attn:2 0.696; conv:0 0.719; conv:1 0.719
+[5200] AI2D 2042s (0.39 s/question) | stock 0.726; attn:0 0.707; attn:1 0.733; attn:2 0.699; conv:0 0.723; conv:1 0.723
+[5300] AI2D 2061s (0.39 s/question) | stock 0.724; attn:0 0.705; attn:1 0.732; attn:2 0.698; conv:0 0.723; conv:1 0.722
+[5400] AI2D 2079s (0.38 s/question) | stock 0.723; attn:0 0.704; attn:1 0.729; attn:2 0.697; conv:0 0.722; conv:1 0.720
+SET AI2D: 1544 questions in the strided subset; stock 0.716; attn:0 0.698; attn:1 0.722; attn:2 0.692; conv:0 0.714; conv:1 0.714; conv:2 0.712; mlp:0 0.707
+[5500] MMStar 2101s (0.38 s/question) | stock 0.333; attn:0 0.308; attn:1 0.282; attn:2 0.282; conv:0 0.333; conv:1 0.333
+[5600] MMStar 2117s (0.38 s/question) | stock 0.424; attn:0 0.446; attn:1 0.446; attn:2 0.417; conv:0 0.446; conv:1 0.432
+[5700] MMStar 2133s (0.37 s/question) | stock 0.586; attn:0 0.619; attn:1 0.598; attn:2 0.598; conv:0 0.598; conv:1 0.603
+[5800] MMStar 2154s (0.37 s/question) | stock 0.507; attn:0 0.537; attn:1 0.522; attn:2 0.510; conv:0 0.522; conv:1 0.519
+[5900] MMStar 2170s (0.37 s/question) | stock 0.490; attn:0 0.506; attn:1 0.508; attn:2 0.499; conv:0 0.528; conv:1 0.510
+[6000] MMStar 2194s (0.37 s/question) | stock 0.475; attn:0 0.481; attn:1 0.471; attn:2 0.477; conv:0 0.501; conv:1 0.488
+[6100] MMStar 2219s (0.36 s/question) | stock 0.482; attn:0 0.487; attn:1 0.476; attn:2 0.471; conv:0 0.507; conv:1 0.496
+[6200] MMStar 2242s (0.36 s/question) | stock 0.495; attn:0 0.499; attn:1 0.497; attn:2 0.483; conv:0 0.525; conv:1 0.516
+[6300] MMStar 2294s (0.36 s/question) | stock 0.464; attn:0 0.467; attn:1 0.464; attn:2 0.453; conv:0 0.492; conv:1 0.484
+[6400] MMStar 2349s (0.37 s/question) | stock 0.445; attn:0 0.449; attn:1 0.448; attn:2 0.437; conv:0 0.471; conv:1 0.463
+[6500] MMStar 2424s (0.37 s/question) | stock 0.418; attn:0 0.423; attn:1 0.419; attn:2 0.410; conv:0 0.440; conv:1 0.432
+[6600] MMStar 2512s (0.38 s/question) | stock 0.388; attn:0 0.391; attn:1 0.387; attn:2 0.380; conv:0 0.407; conv:1 0.400
+[6700] MMStar 2603s (0.39 s/question) | stock 0.359; attn:0 0.361; attn:1 0.358; attn:2 0.351; conv:0 0.378; conv:1 0.370
+[6800] MMStar 2657s (0.39 s/question) | stock 0.342; attn:0 0.341; attn:1 0.341; attn:2 0.335; conv:0 0.359; conv:1 0.349
+[6900] MMStar 2714s (0.39 s/question) | stock 0.331; attn:0 0.329; attn:1 0.328; attn:2 0.322; conv:0 0.346; conv:1 0.336
+SET MMStar: 1500 questions in the strided subset; stock 0.329; attn:0 0.326; attn:1 0.325; attn:2 0.317; conv:0 0.343; conv:1 0.334; conv:2 0.333; mlp:0 0.327
+[7000] POPE 2753s (0.39 s/question) | stock 0.718; attn:0 0.667; attn:1 0.744; attn:2 0.795; conv:0 0.718; conv:1 0.769
+[7100] POPE 2768s (0.39 s/question) | stock 0.777; attn:0 0.770; attn:1 0.791; attn:2 0.806; conv:0 0.734; conv:1 0.777
+[7200] POPE 2784s (0.39 s/question) | stock 0.787; attn:0 0.778; attn:1 0.808; attn:2 0.799; conv:0 0.766; conv:1 0.787
+[7300] POPE 2799s (0.38 s/question) | stock 0.796; attn:0 0.779; attn:1 0.788; attn:2 0.779; conv:0 0.764; conv:1 0.776
+[7400] POPE 2814s (0.38 s/question) | stock 0.804; attn:0 0.790; attn:1 0.797; attn:2 0.784; conv:0 0.781; conv:1 0.786
+[7500] POPE 2829s (0.38 s/question) | stock 0.809; attn:0 0.801; attn:1 0.805; attn:2 0.787; conv:0 0.788; conv:1 0.790
+[7600] POPE 2846s (0.37 s/question) | stock 0.814; attn:0 0.804; attn:1 0.804; attn:2 0.793; conv:0 0.793; conv:1 0.795
+[7700] POPE 2861s (0.37 s/question) | stock 0.817; attn:0 0.816; attn:1 0.809; attn:2 0.804; conv:0 0.797; conv:1 0.800
+[7800] POPE 2877s (0.37 s/question) | stock 0.824; attn:0 0.820; attn:1 0.814; attn:2 0.807; conv:0 0.808; conv:1 0.806
+[7900] POPE 2892s (0.37 s/question) | stock 0.826; attn:0 0.819; attn:1 0.817; attn:2 0.808; conv:0 0.814; conv:1 0.808
+[8000] POPE 2907s (0.36 s/question) | stock 0.828; attn:0 0.821; attn:1 0.818; attn:2 0.810; conv:0 0.817; conv:1 0.811
+[8100] POPE 2922s (0.36 s/question) | stock 0.832; attn:0 0.827; attn:1 0.825; attn:2 0.817; conv:0 0.822; conv:1 0.817
+[8200] POPE 2938s (0.36 s/question) | stock 0.833; attn:0 0.827; attn:1 0.826; attn:2 0.821; conv:0 0.823; conv:1 0.820
+[8300] POPE 2953s (0.36 s/question) | stock 0.836; attn:0 0.833; attn:1 0.833; attn:2 0.827; conv:0 0.827; conv:1 0.824
+[8400] POPE 2968s (0.35 s/question) | stock 0.839; attn:0 0.833; attn:1 0.835; attn:2 0.828; conv:0 0.830; conv:1 0.826
+[8500] POPE 2984s (0.35 s/question) | stock 0.840; attn:0 0.833; attn:1 0.836; attn:2 0.829; conv:0 0.832; conv:1 0.827
+[8600] POPE 3000s (0.35 s/question) | stock 0.843; attn:0 0.836; attn:1 0.838; attn:2 0.832; conv:0 0.835; conv:1 0.830
+[8700] POPE 3015s (0.35 s/question) | stock 0.845; attn:0 0.838; attn:1 0.841; attn:2 0.832; conv:0 0.837; conv:1 0.833
+SET POPE: 1800 questions in the strided subset; stock 0.848; attn:0 0.841; attn:1 0.844; attn:2 0.835; conv:0 0.841; conv:1 0.837; conv:2 0.839; mlp:0 0.835
+DONE 8761 new questions in 3024s
