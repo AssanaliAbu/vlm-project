@@ -450,3 +450,12 @@ Idea under test: question-guided foveation at an early encoder layer (section 23
 - **Honeybee (2312.06742).** Table 9: C-Abstractor 70.6, D-Abstractor 69.7, linear 70.0, 2-layer MLP 70.2, resampler 64.2 (matched token count, not matched parameters; LLM trained).
 
 **Consequence:** what is left for the idea is "a trained selector on shallow HIGH-resolution features of a frozen stock encoder, merge instead of drop, measured time". QG-VTC's A1 and Foveated Compression's probe both predict that such a selector is weak. The oracle gate and above all the learnability gate decide; prior odds are poor.
+
+## 26. Recency sweep of 2026-11-16: June–November 2026 only (Sonnet agent; arXiv abstract pages only, no full texts)
+
+**Verdict: no decisive match found on arXiv for "question-conditioned selector at an early ViT layer, frozen encoder, merge to coarse, measured vision time". Coverage: arXiv reasonably sampled (13 date-filtered queries); ICLR 2027 submissions on OpenReview, Hugging Face listings, venue lists and Google Scholar NOT covered.**
+
+- **In-encoder pruning is now a busy 2026 line, almost all training-free and drop-only:** MSDG-Prune (2609.36916; "query-weighted" saliency inside the encoder, 7.8× prefill speedup, ViT time not given); SVD-Prune (2611.02284; encoder-side option, 4.18× end to end, apparently question-blind); BtsPruner (2611.04537; up to 5.95× latency on LLaVA-NeXT); SPIDER (2609.34977); **STD "Shallow to Deep" (2609.25635): abstract says pruning in shallow vision-encoder layers "consistently hurts performance"** (question-blind); DeSAP (2604.11240, April; prunes within the visual encoder by text-token similarity; to be read in full).
+- **Measurement-side neighbours:** "When Do Fewer Visual Tokens Accelerate Inference?" (2608.03649; pilot on 30 examples, RTX 3090 and A100: fewer tokens do not guarantee lower latency); "Rescuing Your Pruning" (2610.33688; 36 configurations, LLM stage 3.49× but TTFT only 1.54×); PACE (2608.27206).
+- **Mixed resolution / foveation:** SpiralFovea (2607.00780; input tokenizer, entropy-driven, question-blind); "Hierarchical and Query-Aware Visual Token Pruning for High-Resolution LVLMs" (2610.24102; training-free, 2.0× throughput); LoopLook (2610.30824; revisits a mid-to-late encoder window, adds time); QART (2610.22957); MAViE's listing says its numbers are placeholders.
+- **To read in full (PDFs wanted):** DeSAP 2604.11240, MSDG-Prune 2609.36916, STD 2609.25635, 2608.03649, 2610.33688, 2610.24102, Q-Zoom 2604.06912, SD-RPN.
