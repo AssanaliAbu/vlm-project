@@ -39,3 +39,8 @@ SET InfographicVQA: 2000 questions in the strided subset; stock 0.457
 [3500] DocVQA 711s (0.20 s/question) | stock 0.780
 [3600] DocVQA 738s (0.21 s/question) | stock 0.779
 [3700] DocVQA 763s (0.21 s/question) | stock 0.783
+[3800] DocVQA 789s (0.21 s/question) | stock 0.783
+[3900] DocVQA 813s (0.21 s/question) | stock 0.779
+[4000] DocVQA 837s (0.21 s/question) | stock 0.777
+SET DocVQA: 2000 questions in the strided subset; stock 0.777
+DONE 4000 new questions in 837s

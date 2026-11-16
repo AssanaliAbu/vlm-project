@@ -1,3 +1,6 @@
 [2026-11-16T16:59:02Z] code at /root/code/0434e91, commit 0434e91; stages: 3a next A B C; results /workspace/results_run2
 [2026-11-16T17:49:36Z] eval /workspace/results_run2/transfer_old/rung140 exit 0
 [2026-11-16T18:59:56Z] eval /workspace/results_run2/transfer_old/rung280 exit 0
+[2026-11-16T19:14:03Z] eval /workspace/results_run2/stock_next/b280 exit 0
+[2026-11-16T19:32:17Z] eval /workspace/results_run2/stock_next/b560 exit 0
+[2026-11-16T20:09:22Z] train runA rung 140 exit 0

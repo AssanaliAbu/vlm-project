@@ -1704,3 +1704,297 @@
 {"ds": "DocVQA", "qid": "46459", "tokens": 266, "answers": ["RAYMUNDO", "Raymundo"], "rows": {"stock": {"pred": "Raymundo", "score": 1.0}}}
 {"ds": "DocVQA", "qid": "46461", "tokens": 266, "answers": ["DESIGN134418"], "rows": {"stock": {"pred": "DESIGN134418", "score": 1.0}}}
 {"ds": "DocVQA", "qid": "62844", "tokens": 252, "answers": ["HILLSBORO BRANCH", "Hillsboro branch", "HILLSBORO"], "rows": {"stock": {"pred": "HILLSBOROUGH", "score": 0.75}}}
+{"ds": "DocVQA", "qid": "62840", "tokens": 252, "answers": ["1"], "rows": {"stock": {"pred": "Diagram I", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5505", "tokens": 252, "answers": ["political economy research center"], "rows": {"stock": {"pred": "Political Economy Research Center", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5511", "tokens": 252, "answers": ["Tuesday"], "rows": {"stock": {"pred": "Tuesday", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62860", "tokens": 252, "answers": ["$322.88"], "rows": {"stock": {"pred": "$322.88", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5518", "tokens": 260, "answers": ["Center For Environmental Education Research", "Center for Environmental Education Research ."], "rows": {"stock": {"pred": "Center for Environmental Education Research", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "16501", "tokens": 252, "answers": ["Late 1980", "1980"], "rows": {"stock": {"pred": "Late 1980", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5529", "tokens": 266, "answers": ["0-02-874010-6"], "rows": {"stock": {"pred": "0-02-874010-6", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46495", "tokens": 266, "answers": ["trimegestone - publication and abstract tracking report", "Trimegestone - Publication and Abstract Tracking Report"], "rows": {"stock": {"pred": "Tracking Report", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46497", "tokens": 266, "answers": ["US Upcoming Meetings and Deadlines", "III. US Upcoming Meetings and Deadlines"], "rows": {"stock": {"pred": "Meeting", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46499", "tokens": 266, "answers": ["September 7-12, 2004"], "rows": {"stock": {"pred": "September 7-12, 2004", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46501", "tokens": 266, "answers": ["May 1, 2003"], "rows": {"stock": {"pred": "May 1, 2003", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46503", "tokens": 266, "answers": ["Endocrine Society - ENDO 2004"], "rows": {"stock": {"pred": "Endocrine Society", "score": 0.5862068965517242}}}
+{"ds": "DocVQA", "qid": "46507", "tokens": 266, "answers": ["ACOG - 52nd Annual Clinical Meeting"], "rows": {"stock": {"pred": "ACOG", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46511", "tokens": 266, "answers": ["$69.48", "$69 48"], "rows": {"stock": {"pred": "$69.48", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46513", "tokens": 266, "answers": ["65.58", "65 58", "$65.58"], "rows": {"stock": {"pred": "60.83", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5555", "tokens": 266, "answers": ["February 1997"], "rows": {"stock": {"pred": "February 1997", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "21061", "tokens": 252, "answers": ["American Foundation for the Blind"], "rows": {"stock": {"pred": "Assistant Secretary of the Board of Trustees of Helen Keller International", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5558", "tokens": 266, "answers": ["6"], "rows": {"stock": {"pred": "6", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5561", "tokens": 266, "answers": ["Affinnova"], "rows": {"stock": {"pred": "Affinnova", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5566", "tokens": 266, "answers": ["Industry Groups"], "rows": {"stock": {"pred": "Industry Groups", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "36928", "tokens": 252, "answers": ["9"], "rows": {"stock": {"pred": "9", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62917", "tokens": 252, "answers": ["James W. McKee, Jr.", "james"], "rows": {"stock": {"pred": "James W. McKee, Jr.", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62920", "tokens": 252, "answers": ["Howard C. Harder"], "rows": {"stock": {"pred": "Howard C. Harder", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62923", "tokens": 252, "answers": ["Howard C. Harder"], "rows": {"stock": {"pred": "Howard C. Hunter", "score": 0.8125}}}
+{"ds": "DocVQA", "qid": "61766", "tokens": 252, "answers": ["once per year for a period of two days"], "rows": {"stock": {"pred": "Per year for a period of two days", "score": 0.868421052631579}}}
+{"ds": "DocVQA", "qid": "5586", "tokens": 266, "answers": ["Daniel Johnson"], "rows": {"stock": {"pred": "Daniel Johnson", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62933", "tokens": 255, "answers": ["OFFICIAL INSTITUTIONAL PURCHASE ORDER", "Official Institutional Purchase order"], "rows": {"stock": {"pred": "Official Institutional Purchase Order", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5589", "tokens": 266, "answers": ["912-281-0012"], "rows": {"stock": {"pred": "912-281-0012", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5593", "tokens": 266, "answers": ["one", "one hour"], "rows": {"stock": {"pred": "One hour", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46555", "tokens": 266, "answers": ["Enforcement Committee Meeting", "Enforcement committee meeting"], "rows": {"stock": {"pred": "Stone Engle Stubbs White", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "62940", "tokens": 252, "answers": ["STATEMENT OF EXPENSES", "Statement of Expenses"], "rows": {"stock": {"pred": "Expense report", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "62942", "tokens": 252, "answers": ["USBA MEETINGS", "USBA Meetings"], "rows": {"stock": {"pred": "USBA Meetings, Australia", "score": 0.5416666666666667}}}
+{"ds": "DocVQA", "qid": "62943", "tokens": 252, "answers": ["OCTOBER 13-31, 1979", "October 13-31, 1979"], "rows": {"stock": {"pred": "October 13-31, 1979", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "40190", "tokens": 252, "answers": ["g"], "rows": {"stock": {"pred": "g", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5598", "tokens": 252, "answers": ["August 1998"], "rows": {"stock": {"pred": "August 1998", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62951", "tokens": 252, "answers": ["human subjects", "Human Subjects"], "rows": {"stock": {"pred": "Human subjects", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46569", "tokens": 266, "answers": ["Circular of January 31st", "Proud foot,China\u2019s reports", "Godchaux\u2019s objections"], "rows": {"stock": {"pred": "Circular of January 31st", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "36936", "tokens": 252, "answers": ["spouse", "Spouse"], "rows": {"stock": {"pred": "Self", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "30185", "tokens": 252, "answers": ["Robert E. Shank , M. D.", "Robert E. Shank, M. D."], "rows": {"stock": {"pred": "Robert E. Shank", "score": 0.6818181818181819}}}
+{"ds": "DocVQA", "qid": "46575", "tokens": 266, "answers": ["Henderson matter"], "rows": {"stock": {"pred": "Henderson matter", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5609", "tokens": 252, "answers": ["3-19-01"], "rows": {"stock": {"pred": "3-19-01", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5613", "tokens": 252, "answers": ["47-067-000 2530"], "rows": {"stock": {"pred": "47-067-000-2530", "score": 0.9333333333333333}}}
+{"ds": "DocVQA", "qid": "5621", "tokens": 266, "answers": ["LRW"], "rows": {"stock": {"pred": "LRW", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46583", "tokens": 270, "answers": ["NAMS (North American Menopause Society) - 14th Annual Meeting", "NAMS (North American Menopause society)-14th annual meeting"], "rows": {"stock": {"pred": "NAMS", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46585", "tokens": 270, "answers": ["WINNR201-014002"], "rows": {"stock": {"pred": "WINNR201-014002", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62970", "tokens": 252, "answers": ["389478"], "rows": {"stock": {"pred": "06321", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5626", "tokens": 252, "answers": ["(412) 363-5500"], "rows": {"stock": {"pred": "(412) 363-5500", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5628", "tokens": 266, "answers": ["907145-846500"], "rows": {"stock": {"pred": "907145-846500", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5642", "tokens": 252, "answers": ["2/27/01"], "rows": {"stock": {"pred": "2/27/01", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5646", "tokens": 252, "answers": ["camel club program(\"ccp\")"], "rows": {"stock": {"pred": "Camel Club Program", "score": 0.72}}}
+{"ds": "DocVQA", "qid": "5648", "tokens": 252, "answers": ["4149"], "rows": {"stock": {"pred": "4149", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62995", "tokens": 252, "answers": ["$166.75", "$ 166.75"], "rows": {"stock": {"pred": "$166.75", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "62997", "tokens": 252, "answers": ["$58.75", "$ 58.75"], "rows": {"stock": {"pred": "$58.75", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63001", "tokens": 252, "answers": ["108.00"], "rows": {"stock": {"pred": "$108.00", "score": 0.8571428571428572}}}
+{"ds": "DocVQA", "qid": "46619", "tokens": 266, "answers": ["CONFIDENTIAL", "Confidential"], "rows": {"stock": {"pred": "CONFIDENTIAL", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46621", "tokens": 266, "answers": ["May 15, 2002"], "rows": {"stock": {"pred": "May 15, 2002", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46623", "tokens": 266, "answers": ["Relevant Meetings and Conferences", "Relevant meetings and conferences", "Listing of Relevant meetings and conferences"], "rows": {"stock": {"pred": "Listing of Relevant Meetings and Conferences", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5660", "tokens": 252, "answers": ["Paul Yates"], "rows": {"stock": {"pred": "Paul Yates", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63011", "tokens": 250, "answers": ["15"], "rows": {"stock": {"pred": "Fifteen", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63013", "tokens": 250, "answers": ["309"], "rows": {"stock": {"pred": "309", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63015", "tokens": 250, "answers": ["24"], "rows": {"stock": {"pred": "24", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46632", "tokens": 266, "answers": ["R. Richardson Young"], "rows": {"stock": {"pred": "R. RichardsonYoung", "score": 0.9473684210526316}}}
+{"ds": "DocVQA", "qid": "46633", "tokens": 266, "answers": ["Nicole Cooper"], "rows": {"stock": {"pred": "Nicole Cooper", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46637", "tokens": 266, "answers": ["6095242329"], "rows": {"stock": {"pred": "6095242329", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46639", "tokens": 266, "answers": ["ncooper@dwrite.com"], "rows": {"stock": {"pred": "ncooper@dwrite.com", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5673", "tokens": 266, "answers": ["Eclipse Brand"], "rows": {"stock": {"pred": "Eclipse Brand", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46643", "tokens": 266, "answers": ["Page 2 of 2", "2 of 2", "2", "Page 2"], "rows": {"stock": {"pred": "Page 2 of 2", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46645", "tokens": 266, "answers": ["6094972304"], "rows": {"stock": {"pred": "6094972304", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63033", "tokens": 266, "answers": ["Relative vs. Absolute Risk in Breast Cancer"], "rows": {"stock": {"pred": "Relative vs. Absolute Risk in Breast Cancer", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22078", "tokens": 252, "answers": ["7/22/1947"], "rows": {"stock": {"pred": "7/22/1947", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22080", "tokens": 261, "answers": ["ON BACK OF THIS RECEIPT", "On back of this receipt"], "rows": {"stock": {"pred": "On back of this receipt", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5699", "tokens": 266, "answers": ["April 23, 2001"], "rows": {"stock": {"pred": "April 23, 2001", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63045", "tokens": 266, "answers": ["FIRST AMERICAN NATIONAL BANK", "First American National Bank"], "rows": {"stock": {"pred": "First American", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5700", "tokens": 266, "answers": ["97.9%"], "rows": {"stock": {"pred": "97.9%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63049", "tokens": 266, "answers": ["Oct"], "rows": {"stock": {"pred": "May", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "54859", "tokens": 266, "answers": ["3"], "rows": {"stock": {"pred": "3", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54861", "tokens": 266, "answers": ["store & forward"], "rows": {"stock": {"pred": "Store & Forward", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54863", "tokens": 266, "answers": ["1'58\""], "rows": {"stock": {"pred": "0:01:58", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63055", "tokens": 266, "answers": ["Sep"], "rows": {"stock": {"pred": "July", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63051", "tokens": 266, "answers": ["CONSULTANT $75 PER DAY", "Consultant $75 per day"], "rows": {"stock": {"pred": "Confidential", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46672", "tokens": 252, "answers": ["21"], "rows": {"stock": {"pred": "21", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5714", "tokens": 266, "answers": ["Richard Flemming"], "rows": {"stock": {"pred": "Kevin Berg", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5721", "tokens": 266, "answers": ["Manager"], "rows": {"stock": {"pred": "Manager", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46684", "tokens": 252, "answers": ["current cigarette smoking, n", "Current Cigarette Smoking, n"], "rows": {"stock": {"pred": "Current Cigarette Smoking", "score": 0.8928571428571429}}}
+{"ds": "DocVQA", "qid": "46708", "tokens": 252, "answers": ["Triglycerides", "Triglycerides (mmol/l)"], "rows": {"stock": {"pred": "Triglycerides", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54908", "tokens": 266, "answers": ["67.7%"], "rows": {"stock": {"pred": "67.7%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54910", "tokens": 266, "answers": ["8.5%"], "rows": {"stock": {"pred": "8.5%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54912", "tokens": 266, "answers": ["0.6%"], "rows": {"stock": {"pred": "0.6%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54915", "tokens": 266, "answers": ["Market Dynamics", "Market dynamics"], "rows": {"stock": {"pred": "Market Dynamics", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63109", "tokens": 252, "answers": ["4-5-6"], "rows": {"stock": {"pred": "4-5-7", "score": 0.8}}}
+{"ds": "DocVQA", "qid": "63113", "tokens": 252, "answers": ["Food Chemicals Codex"], "rows": {"stock": {"pred": "FOOD CHEMICALS CODEX", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63115", "tokens": 252, "answers": ["3.6"], "rows": {"stock": {"pred": "3.6", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63117", "tokens": 252, "answers": ["0.4"], "rows": {"stock": {"pred": "0.4", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5772", "tokens": 266, "answers": ["Swamp Fox Partnership"], "rows": {"stock": {"pred": "Swamp Fox Partnership", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "46737", "tokens": 266, "answers": ["U.S. Pharmacist"], "rows": {"stock": {"pred": "American Druggist", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5778", "tokens": 266, "answers": ["Florence"], "rows": {"stock": {"pred": "Florence", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54933", "tokens": 266, "answers": ["5"], "rows": {"stock": {"pred": "Five", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "54935", "tokens": 266, "answers": ["Label areas you could not observe"], "rows": {"stock": {"pred": "Label areas you could not observe.", "score": 0.9705882352941176}}}
+{"ds": "DocVQA", "qid": "54937", "tokens": 266, "answers": ["50629 1091"], "rows": {"stock": {"pred": "50629 1091", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63131", "tokens": 252, "answers": ["212"], "rows": {"stock": {"pred": "212", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63133", "tokens": 275, "answers": ["164"], "rows": {"stock": {"pred": "FORM 164", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63135", "tokens": 275, "answers": ["August 9, 1976"], "rows": {"stock": {"pred": "August 9, 1976", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63137", "tokens": 275, "answers": ["100.00", "100 00"], "rows": {"stock": {"pred": "100.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54952", "tokens": 252, "answers": ["fe - 59 incorporation guinea pig", "FE-59 INCORPORATION"], "rows": {"stock": {"pred": "FE - 59 INCORPORATION GUINEA PIG", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54955", "tokens": 252, "answers": ["time (days)", "Time (days)"], "rows": {"stock": {"pred": "Time (Days)", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54957", "tokens": 252, "answers": ["28"], "rows": {"stock": {"pred": "28", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54959", "tokens": 266, "answers": ["40.", "40"], "rows": {"stock": {"pred": "40", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5807", "tokens": 266, "answers": ["the halfmoon", "The Halfmoon"], "rows": {"stock": {"pred": "Tine Hallman", "score": 0.5833333333333333}}}
+{"ds": "DocVQA", "qid": "63155", "tokens": 252, "answers": ["750,026"], "rows": {"stock": {"pred": "750,026", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5811", "tokens": 266, "answers": ["1125 St.Mary St."], "rows": {"stock": {"pred": "1725 St. Mary St.", "score": 0.8823529411764706}}}
+{"ds": "DocVQA", "qid": "63159", "tokens": 252, "answers": ["2,485"], "rows": {"stock": {"pred": "18,392", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "54969", "tokens": 266, "answers": ["17"], "rows": {"stock": {"pred": "17%", "score": 0.6666666666666667}}}
+{"ds": "DocVQA", "qid": "54971", "tokens": 266, "answers": ["Television", "Television (20% of Sample)"], "rows": {"stock": {"pred": "Media", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63161", "tokens": 266, "answers": ["18598"], "rows": {"stock": {"pred": "18598", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63162", "tokens": 266, "answers": ["Hotel Dupont Plaza"], "rows": {"stock": {"pred": "Hotel Dupont Plaza", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63165", "tokens": 266, "answers": ["8.50", "8 50"], "rows": {"stock": {"pred": "$8.50", "score": 0.8}}}
+{"ds": "DocVQA", "qid": "63167", "tokens": 266, "answers": ["1.38", "1 38"], "rows": {"stock": {"pred": "138", "score": 0.75}}}
+{"ds": "DocVQA", "qid": "46783", "tokens": 266, "answers": ["Journal of Laboratory and Clinical Medicine"], "rows": {"stock": {"pred": "Journal of Experimental Medicine", "score": 0.5581395348837209}}}
+{"ds": "DocVQA", "qid": "63175", "tokens": 252, "answers": ["3"], "rows": {"stock": {"pred": "3", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5824", "tokens": 266, "answers": ["401"], "rows": {"stock": {"pred": "401", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63179", "tokens": 252, "answers": ["June 1980"], "rows": {"stock": {"pred": "June 1980", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54989", "tokens": 266, "answers": ["transmission report", "Transmission Report"], "rows": {"stock": {"pred": "Transmission Report", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63181", "tokens": 252, "answers": ["7"], "rows": {"stock": {"pred": "7", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54993", "tokens": 266, "answers": ["3"], "rows": {"stock": {"pred": "3", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "54995", "tokens": 266, "answers": ["store & forward", "Store & forward"], "rows": {"stock": {"pred": "Store", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "54997", "tokens": 266, "answers": ["Send to Mailbox"], "rows": {"stock": {"pred": "Memory", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "46805", "tokens": 266, "answers": ["100,000"], "rows": {"stock": {"pred": "100,000", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "1162", "tokens": 266, "answers": ["30/60"], "rows": {"stock": {"pred": "34/60", "score": 0.8}}}
+{"ds": "DocVQA", "qid": "1163", "tokens": 266, "answers": ["10.0"], "rows": {"stock": {"pred": "10.0", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63200", "tokens": 252, "answers": ["3/22/76"], "rows": {"stock": {"pred": "3/22/76", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63202", "tokens": 252, "answers": ["Unknown"], "rows": {"stock": {"pred": "\"unknown\"", "score": 0.7777777777777778}}}
+{"ds": "DocVQA", "qid": "63204", "tokens": 252, "answers": ["Management"], "rows": {"stock": {"pred": "Management", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55014", "tokens": 266, "answers": ["Agenda"], "rows": {"stock": {"pred": "Meeting Agenda", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63207", "tokens": 252, "answers": ["Coordination"], "rows": {"stock": {"pred": "Coordination", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5866", "tokens": 266, "answers": ["1/15/01"], "rows": {"stock": {"pred": "1/15/01", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "1166", "tokens": 266, "answers": ["41/60"], "rows": {"stock": {"pred": "41/60", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5870", "tokens": 266, "answers": ["804638"], "rows": {"stock": {"pred": "804638", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55024", "tokens": 266, "answers": ["Aerosol"], "rows": {"stock": {"pred": "Contract Studies", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55026", "tokens": 266, "answers": ["RJR studies", "RJR studies (Aerosol and CO)"], "rows": {"stock": {"pred": "Biological Activity", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55028", "tokens": 266, "answers": ["Tuesday - July 7, 1987"], "rows": {"stock": {"pred": "Tuesday, July 7, 1987", "score": 0.9090909090909091}}}
+{"ds": "DocVQA", "qid": "55030", "tokens": 266, "answers": ["10:00"], "rows": {"stock": {"pred": "10:00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55032", "tokens": 266, "answers": ["1:00 - 2:00"], "rows": {"stock": {"pred": "1:00 - 2:00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55034", "tokens": 266, "answers": ["R. Kampe"], "rows": {"stock": {"pred": "R. Kampe", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "1169", "tokens": 266, "answers": ["with inflammation"], "rows": {"stock": {"pred": "Footnotes", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "59499", "tokens": 273, "answers": ["the Board of Trustees", "The Board of Trustees", "Board of Trustees"], "rows": {"stock": {"pred": "The Board of Trustees", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63241", "tokens": 266, "answers": ["5485"], "rows": {"stock": {"pred": "5485", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63243", "tokens": 266, "answers": ["4/22/76"], "rows": {"stock": {"pred": "4/22/76", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63246", "tokens": 252, "answers": ["14"], "rows": {"stock": {"pred": "Fourteen", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63250", "tokens": 252, "answers": ["10"], "rows": {"stock": {"pred": "10", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63255", "tokens": 252, "answers": ["2"], "rows": {"stock": {"pred": "2", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63264", "tokens": 250, "answers": ["Request For Transportation", "Request for transportation", "U.S. Government"], "rows": {"stock": {"pred": "SH147, 647", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "22306", "tokens": 252, "answers": ["(615) 322-7311", "(615)322-7311"], "rows": {"stock": {"pred": "(615) 322-7311", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22309", "tokens": 252, "answers": ["nashville", "NASHVILLE", "nashville, tennessee 37232", "NASHVILLE, TENNESSEE"], "rows": {"stock": {"pred": "Nashville, Tennessee", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22311", "tokens": 252, "answers": ["THE NUTRITION FOUNDATION, INC."], "rows": {"stock": {"pred": "The Nutrition Foundation, Inc.", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22312", "tokens": 252, "answers": ["REPORT ON APPLICATION FOR GRANT IN AID"], "rows": {"stock": {"pred": "Grant application report", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "22313", "tokens": 252, "answers": ["Dr. Henri Brunengraber - \"Future Leader\"", "Dr. Henri Brunengraber", "Dr. Henri Brunengraber -\"Future Leader\""], "rows": {"stock": {"pred": "Dr. Henri Brunengraber", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55085", "tokens": 266, "answers": ["see other side for details.", "See other side for details.", "(See other side for details.)"], "rows": {"stock": {"pred": "(See other side for details.)", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22317", "tokens": 252, "answers": ["\"Side Effects of Hydroxycitrate an Inhibitor of Lipogenesis\""], "rows": {"stock": {"pred": "\"Side Effects of Hydroxycitrate an Inhibitor of Lipogenesis\"", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5937", "tokens": 266, "answers": ["Janice Williams or David"], "rows": {"stock": {"pred": "Janice Williams", "score": 0.625}}}
+{"ds": "DocVQA", "qid": "63283", "tokens": 260, "answers": ["421"], "rows": {"stock": {"pred": "4", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63285", "tokens": 260, "answers": ["2,030", "2030"], "rows": {"stock": {"pred": "8", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63287", "tokens": 260, "answers": ["61"], "rows": {"stock": {"pred": "61", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55094", "tokens": 266, "answers": ["190"], "rows": {"stock": {"pred": "240", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55096", "tokens": 266, "answers": ["35"], "rows": {"stock": {"pred": "35", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63293", "tokens": 260, "answers": ["1966"], "rows": {"stock": {"pred": "1966", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55103", "tokens": 266, "answers": ["[200700] Notes -  Additional disclosures on balance sheet", "[200700] notes- Additional disclosures on balance sheet"], "rows": {"stock": {"pred": "[200700] Notes - Additional disclosures on balance sheet", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55105", "tokens": 266, "answers": ["0.00%"], "rows": {"stock": {"pred": "0.00%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55098", "tokens": 266, "answers": ["35"], "rows": {"stock": {"pred": "35", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63298", "tokens": 260, "answers": ["1975-1977"], "rows": {"stock": {"pred": "1969", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63301", "tokens": 260, "answers": ["8,355", "8355"], "rows": {"stock": {"pred": "8,355", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55109", "tokens": 266, "answers": ["Raw and packing materials, manufactured and other goods"], "rows": {"stock": {"pred": "Raw and packing materials", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55111", "tokens": 266, "answers": ["105.15 rupees in lac", "105.15"], "rows": {"stock": {"pred": "105.15", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55113", "tokens": 266, "answers": ["1083.49", "1083.49 rupees in lac"], "rows": {"stock": {"pred": "5222.64", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55119", "tokens": 266, "answers": ["PROTECT"], "rows": {"stock": {"pred": "PROTECT", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55116", "tokens": 252, "answers": ["4,030", "$4,030"], "rows": {"stock": {"pred": "4,030", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55118", "tokens": 252, "answers": ["4,030", "$4,030"], "rows": {"stock": {"pred": "4,030", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "5964", "tokens": 252, "answers": ["Raw Lings"], "rows": {"stock": {"pred": "Rawlings", "score": 0.8888888888888888}}}
+{"ds": "DocVQA", "qid": "55127", "tokens": 266, "answers": ["B. B. CHATTERJEE", "B B CHATTERJEE"], "rows": {"stock": {"pred": "B. B. Chatterjee", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63313", "tokens": 260, "answers": ["Maternal and Child Health or Child Health centers .", "Maternal and Child Health or Child Health centers", "Maternal and Child Health or Child Health centers."], "rows": {"stock": {"pred": "Pediatric centers", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63318", "tokens": 260, "answers": ["data on total income", "Data on total income"], "rows": {"stock": {"pred": "Specific data", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63325", "tokens": 260, "answers": ["specially prepared oxalated tubes"], "rows": {"stock": {"pred": "in a portable box", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63327", "tokens": 260, "answers": ["blood and urine specimens", "The blood and urine specimens"], "rows": {"stock": {"pred": "Specimens", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55141", "tokens": 266, "answers": ["15"], "rows": {"stock": {"pred": "15", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "1191", "tokens": 266, "answers": ["August 13, 2002"], "rows": {"stock": {"pred": "August 13, 2002", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55149", "tokens": 266, "answers": ["4.", "4"], "rows": {"stock": {"pred": "None", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "5997", "tokens": 252, "answers": ["26205", "262.05"], "rows": {"stock": {"pred": "725.05", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "6001", "tokens": 252, "answers": ["100001"], "rows": {"stock": {"pred": "100001", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "1193", "tokens": 266, "answers": ["July 31, 2002"], "rows": {"stock": {"pred": "July 31, 2002", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55158", "tokens": 266, "answers": ["ATC Limited", "ATC LIMITED"], "rows": {"stock": {"pred": "ATC LIMITED", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55160", "tokens": 266, "answers": ["30"], "rows": {"stock": {"pred": "30", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6010", "tokens": 252, "answers": ["G14-9A and G19-33A"], "rows": {"stock": {"pred": "G14-9A and G19-33A", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6015", "tokens": 266, "answers": ["$125,000", "336/605-7171"], "rows": {"stock": {"pred": "$125,000", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6020", "tokens": 266, "answers": ["Joseph Russ"], "rows": {"stock": {"pred": "Joseph Russ", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6024", "tokens": 266, "answers": ["4-24-01"], "rows": {"stock": {"pred": "4-24-01", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6027", "tokens": 266, "answers": ["25"], "rows": {"stock": {"pred": "25", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6030", "tokens": 266, "answers": ["4/20/00"], "rows": {"stock": {"pred": "4/20/00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55187", "tokens": 266, "answers": ["-2-", "2"], "rows": {"stock": {"pred": "-2-", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55189", "tokens": 266, "answers": ["12"], "rows": {"stock": {"pred": "12", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55191", "tokens": 266, "answers": ["june 1", "June 1", "foreign deficits to be reported not later than june 1"], "rows": {"stock": {"pred": "June 1", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55193", "tokens": 266, "answers": ["members", "Members", "To members"], "rows": {"stock": {"pred": "Members", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47003", "tokens": 260, "answers": ["AGE (mos)", "Age (mos)"], "rows": {"stock": {"pred": "Age (mos)", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55197", "tokens": 266, "answers": ["for the year ended 31.3.2009", "For the year ended 31.3.2009", "2009"], "rows": {"stock": {"pred": "31.3.2008", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "6044", "tokens": 266, "answers": ["Consumer Focus Groups"], "rows": {"stock": {"pred": "Qualitative", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "59819", "tokens": 252, "answers": ["Dear Sandy:", "Dear Sandy"], "rows": {"stock": {"pred": "Dear Sandy", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55208", "tokens": 266, "answers": ["madras university", "Madras University"], "rows": {"stock": {"pred": "Madras University", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55210", "tokens": 266, "answers": ["mr. anup n. kothari", "Mr. Anup N. Kothari"], "rows": {"stock": {"pred": "Mr. Sarma", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55212", "tokens": 266, "answers": ["0.0 - 32.1"], "rows": {"stock": {"pred": "0.0 - 32.1", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55214", "tokens": 266, "answers": ["3.0 - 5.4"], "rows": {"stock": {"pred": "4.0 - 8.0", "score": 0.6666666666666667}}}
+{"ds": "DocVQA", "qid": "64705", "tokens": 252, "answers": ["COMMUNITY INTERVENTION", "Community Intervention"], "rows": {"stock": {"pred": "COMMUNITY INTERVENTION", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "64706", "tokens": 252, "answers": ["1978"], "rows": {"stock": {"pred": "1978", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6064", "tokens": 266, "answers": ["7"], "rows": {"stock": {"pred": "7 Rooms", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "64707", "tokens": 252, "answers": ["SEVERE RESTRICTION", "Severe restriction"], "rows": {"stock": {"pred": "severe", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55228", "tokens": 266, "answers": ["5,94,652", "5,94,652 rupees"], "rows": {"stock": {"pred": "5,94,552", "score": 0.875}}}
+{"ds": "DocVQA", "qid": "47037", "tokens": 252, "answers": ["dental caries project", "Dental caries project", "Expenditures and projections"], "rows": {"stock": {"pred": "DENTAL CARIES PROJECT", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47040", "tokens": 252, "answers": ["$81,520.00", "$81,520", "81,520", "81,520.00"], "rows": {"stock": {"pred": "$81,520.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55235", "tokens": 266, "answers": ["32,04,000", "32,04,000 rupees"], "rows": {"stock": {"pred": "32,04,000", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55237", "tokens": 266, "answers": ["19,83,110", "19,83,110 rupees"], "rows": {"stock": {"pred": "19,833,110", "score": 0.9}}}
+{"ds": "DocVQA", "qid": "55239", "tokens": 266, "answers": ["expenditure in foreign currency", "Expenditure in foreign currency"], "rows": {"stock": {"pred": "Expenditure in foreign currency", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47045", "tokens": 252, "answers": ["229,500.00", "$229,500.00", "229,500"], "rows": {"stock": {"pred": "229,500.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55245", "tokens": 266, "answers": ["22.80"], "rows": {"stock": {"pred": "22.80", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55248", "tokens": 266, "answers": ["18.00"], "rows": {"stock": {"pred": "18.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55252", "tokens": 266, "answers": ["3.00"], "rows": {"stock": {"pred": "3.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55254", "tokens": 266, "answers": ["3.00"], "rows": {"stock": {"pred": "3.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47064", "tokens": 264, "answers": ["Abdel-Hak, T.M."], "rows": {"stock": {"pred": "Abbas", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "47066", "tokens": 264, "answers": ["Ba-Angood, S.A."], "rows": {"stock": {"pred": "Abbas", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55257", "tokens": 252, "answers": ["102,168"], "rows": {"stock": {"pred": "102,168", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55258", "tokens": 252, "answers": ["102,168"], "rows": {"stock": {"pred": "102,168", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55264", "tokens": 266, "answers": ["45"], "rows": {"stock": {"pred": "45", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47074", "tokens": 264, "answers": ["Ba-Angood, S.A.", "Ba-Angood"], "rows": {"stock": {"pred": "Ayers", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "38880", "tokens": 266, "answers": ["34.4"], "rows": {"stock": {"pred": "35.0", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "47070", "tokens": 252, "answers": ["Budget Categories"], "rows": {"stock": {"pred": "Budget Categories", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55272", "tokens": 252, "answers": ["cancer mortality, england and wales", "Cancer mortality, England and Wales", "cancer mortality, england and wales (males)", "Males"], "rows": {"stock": {"pred": "Cancer Mortality, England and Wales", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22505", "tokens": 252, "answers": ["March 2, 1951"], "rows": {"stock": {"pred": "March 2, 1951", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47075", "tokens": 252, "answers": ["900.00"], "rows": {"stock": {"pred": "900.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47086", "tokens": 252, "answers": ["15 minutes"], "rows": {"stock": {"pred": "15 minutes", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "22511", "tokens": 252, "answers": ["Vanderbilt"], "rows": {"stock": {"pred": "Vanderbilt", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "47087", "tokens": 252, "answers": ["May 8, 1972"], "rows": {"stock": {"pred": "May 8, 1972", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55284", "tokens": 266, "answers": ["Composition"], "rows": {"stock": {"pred": "Composition", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55287", "tokens": 266, "answers": ["five", "Five", "five Board meetings were held", "Five board meetings"], "rows": {"stock": {"pred": "Five", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55289", "tokens": 266, "answers": ["28th April, 2003"], "rows": {"stock": {"pred": "April", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "38902", "tokens": 266, "answers": ["21.9"], "rows": {"stock": {"pred": "21.9", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "38910", "tokens": 266, "answers": ["rice-eaters", "Rice-eaters"], "rows": {"stock": {"pred": "Rice-eaters", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63488", "tokens": 266, "answers": ["February, 1954"], "rows": {"stock": {"pred": "February, 1954", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "32157", "tokens": 252, "answers": ["7,500.00", "$7,500.00"], "rows": {"stock": {"pred": "7,500.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55300", "tokens": 266, "answers": ["Significant Influence over the Company", "Significant influence over the company"], "rows": {"stock": {"pred": "Related Party", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63494", "tokens": 260, "answers": ["The American Heart Association In-store Information Intervention Project", "THE AMERICAN HEART ASSOCIATION IN-STORE INFORMATION INTERVENTION PROJECT", "In-store Information Intervention Project"], "rows": {"stock": {"pred": "In-Store Information Intervention Project", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55304", "tokens": 266, "answers": ["Related Party with whom transaction have taken place during the year"], "rows": {"stock": {"pred": "A. Related Party with whom transaction have taken place during the year", "score": 0.9577464788732395}}}
+{"ds": "DocVQA", "qid": "55306", "tokens": 266, "answers": ["2"], "rows": {"stock": {"pred": "Two", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "38920", "tokens": 273, "answers": ["2-inch"], "rows": {"stock": {"pred": "4 inches", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63506", "tokens": 260, "answers": ["American Heart Association", "American Heart Association Dallas, Texas"], "rows": {"stock": {"pred": "American Heart Association", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "38933", "tokens": 273, "answers": ["Jones,J.", "Jones, J."], "rows": {"stock": {"pred": "Jones", "score": 0.625}}}
+{"ds": "DocVQA", "qid": "65046", "tokens": 266, "answers": ["1962"], "rows": {"stock": {"pred": "1962", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63518", "tokens": 260, "answers": ["Esteban Soriano"], "rows": {"stock": {"pred": "Esteban Soriano", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55328", "tokens": 266, "answers": ["8.20%"], "rows": {"stock": {"pred": "8.20%", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "38946", "tokens": 273, "answers": ["25", "25 and Over"], "rows": {"stock": {"pred": "25 and over", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55335", "tokens": 252, "answers": ["0.00022", "Deaths per year per mid year population"], "rows": {"stock": {"pred": "0.00022", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55337", "tokens": 252, "answers": ["0.00070", "Deaths per year per mid year population"], "rows": {"stock": {"pred": "0.00070", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55339", "tokens": 252, "answers": ["45.2"], "rows": {"stock": {"pred": "45.2", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63534", "tokens": 266, "answers": ["Immunology"], "rows": {"stock": {"pred": "Social Studies", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63536", "tokens": 266, "answers": ["Social Studies"], "rows": {"stock": {"pred": "Immunology", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55340", "tokens": 252, "answers": ["54.9"], "rows": {"stock": {"pred": "54.9", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63532", "tokens": 252, "answers": ["Starting with Placebo"], "rows": {"stock": {"pred": "Starting with Placebo", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6194", "tokens": 266, "answers": ["0107-XX-XX"], "rows": {"stock": {"pred": "0107-XX-XX", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6198", "tokens": 266, "answers": ["immediate through september", "Immediate through September"], "rows": {"stock": {"pred": "Immediate through September", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "38965", "tokens": 273, "answers": ["Undergraduate Program in Clinical Dietetics", "Clinical Dietetics"], "rows": {"stock": {"pred": "Undergraduate Program in Clinical Dietetics", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55358", "tokens": 266, "answers": ["53"], "rows": {"stock": {"pred": "53", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "6208", "tokens": 266, "answers": ["jim merusi", "Jim Merusi"], "rows": {"stock": {"pred": "Jim Merusi", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63554", "tokens": 252, "answers": ["Carter"], "rows": {"stock": {"pred": "Ozark", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55366", "tokens": 266, "answers": ["Economic Growth", "Economic growth"], "rows": {"stock": {"pred": "Economic Growth", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63560", "tokens": 252, "answers": ["Reynolds"], "rows": {"stock": {"pred": "Carter", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55369", "tokens": 266, "answers": ["12.6"], "rows": {"stock": {"pred": "12.6", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55371", "tokens": 266, "answers": ["200600", "[200600]"], "rows": {"stock": {"pred": "[200600]", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "30798", "tokens": 252, "answers": ["october 22, 1975", "October 22, 1975"], "rows": {"stock": {"pred": "October 22, 1975", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63568", "tokens": 252, "answers": ["Franklin"], "rows": {"stock": {"pred": "Crawford", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "30802", "tokens": 252, "answers": ["robert shank, m.d.", "Robert Shank, M.D.", "Dr. Shank"], "rows": {"stock": {"pred": "Dear Dr. Shank", "score": 0.6428571428571428}}}
+{"ds": "DocVQA", "qid": "30804", "tokens": 252, "answers": ["robert stocking", "Robert Stocking"], "rows": {"stock": {"pred": "Robert Stocking", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55387", "tokens": 266, "answers": ["8638.41", "Rupees in lacs"], "rows": {"stock": {"pred": "8638.41", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55390", "tokens": 266, "answers": ["615.00", "Rupees in lacs"], "rows": {"stock": {"pred": "615.00", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55392", "tokens": 266, "answers": ["492.20", "Rupees in lacs"], "rows": {"stock": {"pred": "615.00", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55395", "tokens": 266, "answers": ["359.88", "Rupees in lacs"], "rows": {"stock": {"pred": "359.88", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55397", "tokens": 266, "answers": ["GPI"], "rows": {"stock": {"pred": "GODFREY PHILLIPS", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55399", "tokens": 266, "answers": ["Nature of other Tangible Assets", "Nature of other tangible assets"], "rows": {"stock": {"pred": "Disposals tangible assets", "score": 0.5483870967741935}}}
+{"ds": "DocVQA", "qid": "63593", "tokens": 266, "answers": ["WASHINGTON UNIVERSITY", "Washington University", "WASHINGTON"], "rows": {"stock": {"pred": "Washington University", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63595", "tokens": 266, "answers": ["465.00"], "rows": {"stock": {"pred": "469.00", "score": 0.8333333333333334}}}
+{"ds": "DocVQA", "qid": "63597", "tokens": 266, "answers": ["2/1-2/28/66"], "rows": {"stock": {"pred": "2/1-2/28/66", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55407", "tokens": 266, "answers": ["CIGFIL LTD Standalone Balance Sheet for period 01/04/2012 to 31/03/2013", "CIGFIL LTD standalone balance sheet for period 01/04/2012 to 31/03/2013"], "rows": {"stock": {"pred": "CIGFIL LTD", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "64744", "tokens": 252, "answers": ["1969 WISDOM AWARD OF HONOR", "1969 Wisdom Award of Honor", "WISDOM AWARD OF HONOR"], "rows": {"stock": {"pred": "Dean Dr. Shank", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55414", "tokens": 266, "answers": ["100.00%"], "rows": {"stock": {"pred": "100.00 %", "score": 0.875}}}
+{"ds": "DocVQA", "qid": "39040", "tokens": 260, "answers": ["Chemical Analysis of  2 day Raw Food Composite", "Chemical Analysis of 2 day Raw Food Composite"], "rows": {"stock": {"pred": "Chemical Analysis of", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "55430", "tokens": 266, "answers": ["Mr. Lalit Kumar Modi"], "rows": {"stock": {"pred": "Mr. Sameer Kumar Modi", "score": 0.7619047619047619}}}
+{"ds": "DocVQA", "qid": "39049", "tokens": 260, "answers": ["March"], "rows": {"stock": {"pred": "March", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "55441", "tokens": 266, "answers": ["200300", "[200300]"], "rows": {"stock": {"pred": "[3]", "score": 0.0}}}
+{"ds": "DocVQA", "qid": "63636", "tokens": 264, "answers": ["Mission"], "rows": {"stock": {"pred": "MISSION", "score": 1.0}}}
+{"ds": "DocVQA", "qid": "63638", "tokens": 264, "answers": ["ASPEN", "Aspen"], "rows": {"stock": {"pred": "ASPEN", "score": 1.0}}}

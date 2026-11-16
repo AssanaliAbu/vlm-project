@@ -1,0 +1,28 @@
+{
+ "git": "0434e91",
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "rows": [
+  "stock"
+ ],
+ "rows_info": {},
+ "args": {
+  "rung": 560,
+  "out": "/workspace/results_run2/stock_next/b560",
+  "sets": [
+   "InfographicVQA",
+   "DocVQA"
+  ],
+  "ckpt": [],
+  "n": 2000,
+  "fast": 1,
+  "fast_check": 10
+ },
+ "families": {
+  "OCRBench": "unseen",
+  "AI2D": "unseen",
+  "MMStar": "unseen",
+  "POPE": "unseen",
+  "ChartQA": "in-family",
+  "TextVQA": "in-family"
+ }
+}
