@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-14 21:45 UTC (strict timing F18 and distilled refiner F19 complete and documented; pod `o77tnqm65zpn7e` EXITED; block 0a below is the current status)
+**Last updated:** 2026-11-16 19:30 UTC (fovea gate 1 = KILL, F20. Still running on pod `yw16ly2lgp3lr1`: un-pooling test, then the two-scale control, expected end about 22:40 UTC, pod stops itself, safety stop 2026-11-17 00:30 UTC. Still running on pod `2s7fjbi5ds1d30`: refiner run 2, step 3a and Run A only; Run B and C cancelled. Rules for all of these are in `notes/decisions.md`, fixed before results. Block 0a below predates this.)
 
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
@@ -497,6 +497,39 @@ What these establish:
     the refiner improves each budget rather than replacing a higher one. Refined-280 (0.478 /
     0.797 at about 115 ms) is a new point between Stock-280 and Stock-560 (0.561 / 0.851 on the
     full sets at 129–139 ms).
+
+- **F20. In-encoder foveation, oracle gate 1 (2026-11-16, `scripts/45`, `src/merger/fovea.py`,
+  commit `b084bb3`, pod `yw16ly2lgp3lr1`): KILL under the rule fixed before results.** Idea
+  tested: all patches of the 1120-budget image through the first L ViT layers, question-relevant
+  6×6-patch cells kept sharp, every other 2×2 block merged into one token, remaining layers on
+  the mixed set; everything frozen; selector = oracle (Stock-1120 layer-29 last-token
+  attention). 500 + 500 validation questions (InfoVQA / DocVQA), full tables in
+  `outputs/results/fovea_gates/gate1/summary.md`.
+  - *Self-test exact:* keeping 100% reproduces the stock 1120 tokens (max abs diff 0.0, 20/20
+    answers equal), so the collapse below is not a code error.
+  - *Uniform merging (nothing sharp) collapses at every layer:* 0.105 / 0.050 (L2), 0.096 /
+    0.049 (L4), 0.101 / 0.051 (L8), against Stock-280 0.470 / 0.801 with the same 260 LLM
+    tokens. The frozen encoder + frozen LLM do not read merged tokens.
+  - *Oracle cells, 25% sharp:* 0.569 / 0.780 at L4, against Stock-560 0.556 / 0.858 with the
+    same token count and Stock-1120 0.617 / 0.874. Oracle band, 25%: 0.583 / 0.859, the best
+    setting, still −0.033 [−0.068, +0.002] / −0.016 [−0.040, +0.009] to Stock-1120 and only
+    level with Stock-560, which costs about half the time. 50% sharp: 0.593 / 0.786.
+  - *The merge layer does not matter:* L0 (merge the patch embeddings) 0.565 / 0.765, L2
+    0.566 / 0.761, L4 0.569 / 0.780, L8 0.567 / 0.772. Running early layers on all patches
+    buys nothing over cropping the input, which removes the reason for doing it inside the
+    encoder.
+  - *Oracle − random is huge* (+0.335 [+0.291, +0.380] / +0.581 [+0.538, +0.622] at 25%), but
+    this mostly says the merged region carries nothing readable, so the answer has to sit in
+    the sharp cells. It is not evidence that the method works.
+  - *Time:* vision drops from 73 ms to 24–64 ms, but totals were 88–105% of Stock-1120 because
+    the timing built the prompt through 96×96 placeholder images (about 30 ms of artefact, see
+    `notes/decisions.md`). Without the "pre" stage o_L4_f25 is 81 ms against 131 ms. The
+    verdict does not depend on time: no setting reaches the accuracy bar.
+  - *Design flaw of this gate (the assistant's):* a merged cell's page token is a 36-patch
+    average of high-resolution features, the old Arm A construction (F1), known to be
+    unreadable. The two-scale control (stock low-budget page pass + separately encoded sharp
+    band) separates "mid-stack merging" from "coarse tokens built by averaging"; gate 2
+    (learnability) is decided on that control, not on this gate.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
