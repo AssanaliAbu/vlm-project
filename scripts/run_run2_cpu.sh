@@ -4,7 +4,7 @@
 #   GIT_COMMIT=<hash> nohup bash scripts/run_run2_cpu.sh > /workspace/results_run2/logs/cpu.log 2>&1 < /dev/null &
 set -uo pipefail
 : "${GIT_COMMIT:?}"
-export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT OMP_NUM_THREADS=8
+export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
 source /workspace/venv/bin/activate
 cd "$(dirname "$0")/.."
 D=/workspace/results_run2/dedup; mkdir -p "$D"

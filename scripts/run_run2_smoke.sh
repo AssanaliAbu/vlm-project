@@ -4,7 +4,7 @@
 # No pod stop here (the operator continues with the full run); a safety timer is set separately.
 set -uo pipefail
 : "${GIT_COMMIT:?}"
-export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 source /workspace/venv/bin/activate
 cd "$(dirname "$0")/.."
 S=/workspace/results_run2_smoke; CK=/workspace/ckpt_smoke2; mkdir -p "$S" "$CK"

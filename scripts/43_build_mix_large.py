@@ -20,7 +20,7 @@ Usage: python scripts/43_build_mix_large.py --base /workspace/data/mix_quick --h
            --n 32000 --out /workspace/data/mix_32k
 Writes OUT/manifest.jsonl, OUT/images/, OUT/dedup_report.json (incl. manifest sha256, base-prefix sha256).
 """
-import argparse, hashlib, io, json, os, random, sys
+import argparse, hashlib, io, json, os, random, shutil, sys
 
 import datasets
 from datasets import load_dataset
@@ -62,9 +62,13 @@ report["base_rows_matching_eval_sets"] = {k: len(v) for k, v in hits.items()}
 report["base_rows_matching_any"] = sum(r["dhash"] in eval_hashes for r in base_rows)
 keep = [r for r in base_rows if r["dhash"] not in eval_hashes]
 print("base rows matching eval sets:", json.dumps(report["base_rows_matching_eval_sets"]), flush=True)
-for r in keep:   # hard links: no extra disk
+for r in keep:   # hard links (no extra disk); a copy if the two folders are on different filesystems
     dst = os.path.join(args.out, r["image"])
-    if not os.path.exists(dst): os.link(os.path.join(args.base, r["image"]), dst)
+    if not os.path.exists(dst):
+        try:
+            os.link(os.path.join(args.base, r["image"]), dst)
+        except OSError:
+            shutil.copyfile(os.path.join(args.base, r["image"]), dst)
 
 used_hash = {r["dhash"]: (r["source"], r["image"]) for r in base_rows}          # hash -> the image that owns it
 used_qa = {(r["dhash"], r["question"], r["answer"]) for r in base_rows}

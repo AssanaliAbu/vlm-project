@@ -6,7 +6,7 @@
 #   GIT_COMMIT=<hash> STAGES="3a next A B C" nohup bash scripts/run_run2.sh > /workspace/results_run2/logs/pipeline.log 2>&1 < /dev/null &
 set -uo pipefail
 : "${GIT_COMMIT:?}"
-export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export HF_HOME=/workspace/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 stop_pod() {
     code=$?
