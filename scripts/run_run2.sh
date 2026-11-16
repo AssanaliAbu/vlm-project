@@ -69,9 +69,13 @@ if has B; then
     X=$(python scripts/44_choose_runB_arm.py --runA "$RES/runA" --out "$RES/runB_choice.json") || { ts "runB choice failed"; exit 1; }
     ts "Run B 5M arm: $X ($(cat "$RES/runB_choice.json" | tr -d '\n'))"
     until [ -s /workspace/data/mix_32k/dedup_report.json ]; do ts "waiting for mix_32k"; sleep 120; done
+    # samples = rows of the large mix (about 32,000 asked; fewer if infographic_vqa runs out, see scripts/43);
+    # warmup scaled like the steps: 20 x N / 4,000 (160 at 32,000); cosine over the whole run
+    MSB=$(python -c "import json; print(json.load(open('/workspace/data/mix_32k/dedup_report.json'))['n'])")
+    WUB=$((20 * MSB / 4000)); ts "Run B: $MSB samples, warmup $WUB steps"
     for R in 140 280; do
         T=$((4 * R)); OD="$CK/runB/rung${R}_t$T"
-        tr_ runB "$R" "$T" /workspace/data/mix_32k 32000 160 "$([ "$R" = 140 ] && echo "${CHUNK_B140:-6}" || echo "${CHUNK_B280:-6}")" "8000 16000" \
+        tr_ runB "$R" "$T" /workspace/data/mix_32k "$MSB" "$WUB" "$([ "$R" = 140 ] && echo "${CHUNK_B140:-6}" || echo "${CHUNK_B280:-6}")" "8000 16000" \
             conv:0 conv:1 pconv:0 pconv:1 "$X:0" "$X:1" || continue
         # shellcheck disable=SC2086
         ev "$R" "$RES/runB/rung$R" --sets $DOCS $TSETS --ckpt "s8000=$OD/*_s8000.pt" --ckpt "s16000=$OD/*_s16000.pt" --ckpt "final=$OD/*_final.pt"
