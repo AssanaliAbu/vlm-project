@@ -1,0 +1,201 @@
+{
+ "rung": 280,
+ "teacher_budget": 1120,
+ "teacher_over_student": 4.0,
+ "arms": [
+  {
+   "spec": "conv:0",
+   "arch": "conv",
+   "seed": 0,
+   "excl": null,
+   "n_params": 1414528,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "conv:1",
+   "arch": "conv",
+   "seed": 1,
+   "excl": null,
+   "n_params": 1414528,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "conv:2",
+   "arch": "conv",
+   "seed": 2,
+   "excl": null,
+   "n_params": 1414528,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconv:0",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": null,
+   "n_params": 1420928,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconv:1",
+   "arch": "pconv",
+   "seed": 1,
+   "excl": null,
+   "n_params": 1420928,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconv:2",
+   "arch": "pconv",
+   "seed": 2,
+   "excl": null,
+   "n_params": 1420928,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconvL:0",
+   "arch": "pconvL",
+   "seed": 0,
+   "excl": null,
+   "n_params": 4985104,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconvL:1",
+   "arch": "pconvL",
+   "seed": 1,
+   "excl": null,
+   "n_params": 4985104,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconvL:2",
+   "arch": "pconvL",
+   "seed": 2,
+   "excl": null,
+   "n_params": 4985104,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "convL:0",
+   "arch": "convL",
+   "seed": 0,
+   "excl": null,
+   "n_params": 4990064,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "convL:1",
+   "arch": "convL",
+   "seed": 1,
+   "excl": null,
+   "n_params": 4990064,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "convL:2",
+   "arch": "convL",
+   "seed": 2,
+   "excl": null,
+   "n_params": 4990064,
+   "n": 3998,
+   "step": 499
+  },
+  {
+   "spec": "pconv:0:-docvqa",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": "docvqa",
+   "n_params": 1420928,
+   "n": 2600,
+   "step": 498
+  },
+  {
+   "spec": "pconv:0:-infographic_vqa",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": "infographic_vqa",
+   "n_params": 1420928,
+   "n": 2598,
+   "step": 499
+  },
+  {
+   "spec": "conv:0:-docvqa",
+   "arch": "conv",
+   "seed": 0,
+   "excl": "docvqa",
+   "n_params": 1414528,
+   "n": 2600,
+   "step": 498
+  },
+  {
+   "spec": "conv:0:-infographic_vqa",
+   "arch": "conv",
+   "seed": 0,
+   "excl": "infographic_vqa",
+   "n_params": 1414528,
+   "n": 2598,
+   "step": 499
+  }
+ ],
+ "lr": 0.001,
+ "warmup": 20,
+ "accum": 8,
+ "chunk": 4,
+ "max_samples": 4000,
+ "samples_used": 3998,
+ "skipped_long_answer": 2,
+ "source_counts": {
+  "docvqa": 1398,
+  "textvqa": 600,
+  "chartqa": 600,
+  "infographic_vqa": 1400
+ },
+ "data_manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3",
+ "mix": "/workspace/data/mix_quick",
+ "elapsed_s": 4407,
+ "samples_per_s": 0.907,
+ "suffix_pass": true,
+ "checks": {
+  "patch_reconstruction": {
+   "max_rel_l2": 0.0051114605739712715,
+   "min_cos": 0.9999956488609314,
+   "grid_tokens": [
+    19,
+    14
+   ],
+   "grid_patches": [
+    57,
+    42
+   ]
+  },
+  "suffix_vs_full": {
+   "teacher_kl": 2.341677372896811e-06,
+   "teacher_argmax_agree": 1.0,
+   "student_kl": 0.0003533563867677003,
+   "student_argmax_agree": 1.0,
+   "teacher_max_abs_dlogit": 0.4375,
+   "student_max_abs_dlogit": 0.5
+  },
+  "step0": {
+   "arms_vs_stock_tokens_max_abs": 0.0,
+   "arms_vs_stock_logits_max_abs": 0.0,
+   "batched_injected_vs_untouched_max_abs_dlogit": 0.4375,
+   "same_argmax": true
+  }
+ },
+ "git": "0434e91",
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "peak_gb": 20.8,
+ "loss": "KL(teacher: stock-1120 || student: stock-280 tokens + refiner residual), answer tokens, teacher-forced"
+}

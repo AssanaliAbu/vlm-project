@@ -1,0 +1,213 @@
+{
+ "git": "0434e91",
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "rows": [
+  "stock",
+  "convL:0",
+  "convL:1",
+  "convL:2",
+  "conv:0:-docvqa",
+  "conv:0:-infographic_vqa",
+  "conv:0",
+  "conv:1",
+  "conv:2",
+  "pconvL:0",
+  "pconvL:1",
+  "pconvL:2",
+  "pconv:0:-docvqa",
+  "pconv:0:-infographic_vqa",
+  "pconv:0",
+  "pconv:1",
+  "pconv:2"
+ ],
+ "rows_info": {
+  "convL:0": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/convL_0_final.pt",
+   "arch": "convL",
+   "seed": 0,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4990064,
+   "git": "0434e91"
+  },
+  "convL:1": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/convL_1_final.pt",
+   "arch": "convL",
+   "seed": 1,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4990064,
+   "git": "0434e91"
+  },
+  "convL:2": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/convL_2_final.pt",
+   "arch": "convL",
+   "seed": 2,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4990064,
+   "git": "0434e91"
+  },
+  "conv:0:-docvqa": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/conv_0_-docvqa_final.pt",
+   "arch": "conv",
+   "seed": 0,
+   "excl": "docvqa",
+   "teacher": 1120,
+   "samples": 2600,
+   "n_params": 1414528,
+   "git": "0434e91"
+  },
+  "conv:0:-infographic_vqa": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/conv_0_-infographic_vqa_final.pt",
+   "arch": "conv",
+   "seed": 0,
+   "excl": "infographic_vqa",
+   "teacher": 1120,
+   "samples": 2598,
+   "n_params": 1414528,
+   "git": "0434e91"
+  },
+  "conv:0": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/conv_0_final.pt",
+   "arch": "conv",
+   "seed": 0,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1414528,
+   "git": "0434e91"
+  },
+  "conv:1": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/conv_1_final.pt",
+   "arch": "conv",
+   "seed": 1,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1414528,
+   "git": "0434e91"
+  },
+  "conv:2": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/conv_2_final.pt",
+   "arch": "conv",
+   "seed": 2,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1414528,
+   "git": "0434e91"
+  },
+  "pconvL:0": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconvL_0_final.pt",
+   "arch": "pconvL",
+   "seed": 0,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4985104,
+   "git": "0434e91"
+  },
+  "pconvL:1": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconvL_1_final.pt",
+   "arch": "pconvL",
+   "seed": 1,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4985104,
+   "git": "0434e91"
+  },
+  "pconvL:2": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconvL_2_final.pt",
+   "arch": "pconvL",
+   "seed": 2,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 4985104,
+   "git": "0434e91"
+  },
+  "pconv:0:-docvqa": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconv_0_-docvqa_final.pt",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": "docvqa",
+   "teacher": 1120,
+   "samples": 2600,
+   "n_params": 1420928,
+   "git": "0434e91"
+  },
+  "pconv:0:-infographic_vqa": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconv_0_-infographic_vqa_final.pt",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": "infographic_vqa",
+   "teacher": 1120,
+   "samples": 2598,
+   "n_params": 1420928,
+   "git": "0434e91"
+  },
+  "pconv:0": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconv_0_final.pt",
+   "arch": "pconv",
+   "seed": 0,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1420928,
+   "git": "0434e91"
+  },
+  "pconv:1": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconv_1_final.pt",
+   "arch": "pconv",
+   "seed": 1,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1420928,
+   "git": "0434e91"
+  },
+  "pconv:2": {
+   "path": "/workspace/ckpt_refiner2/runA/rung280_t1120/pconv_2_final.pt",
+   "arch": "pconv",
+   "seed": 2,
+   "excl": null,
+   "teacher": 1120,
+   "samples": 3998,
+   "n_params": 1420928,
+   "git": "0434e91"
+  }
+ },
+ "args": {
+  "rung": 280,
+  "out": "/workspace/results_run2/runA/rung280",
+  "sets": [
+   "InfographicVQA",
+   "DocVQA",
+   "ChartQA",
+   "TextVQA",
+   "OCRBench",
+   "AI2D",
+   "MMStar",
+   "POPE"
+  ],
+  "ckpt": [
+   "=/workspace/ckpt_refiner2/runA/rung280_t1120/*_final.pt"
+  ],
+  "n": 2000,
+  "fast": 1,
+  "fast_check": 10
+ },
+ "families": {
+  "OCRBench": "unseen",
+  "AI2D": "unseen",
+  "MMStar": "unseen",
+  "POPE": "unseen",
+  "ChartQA": "in-family",
+  "TextVQA": "in-family"
+ }
+}
