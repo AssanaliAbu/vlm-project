@@ -16,6 +16,10 @@ Arms, matched at about 1.40M parameters:
   conv  3x3 convolution over the token grid (local context)
   attn  one pre-norm Transformer encoder layer over the token grid (global context),
         fixed 2-D sine/cosine positions
+Run 2 (2026-11-16) adds, leaving the three above unchanged:
+  convL   the token-only CNN widened to about 5.0M parameters
+  pconv   patch-reading CNN (tokens + the un-pooled ViT patches), about 1.42M
+  pconvL  the same at about 5.0M
 """
 import math
 
@@ -84,11 +88,50 @@ class AttnRefiner(Refiner):
         return self.w_o(self.block(y.reshape(1, h * w, -1))[0].reshape(h, w, -1))
 
 
-REFINERS = {"mlp": MLPRefiner, "conv": ConvRefiner, "attn": AttnRefiner}
+class PatchConvRefiner(nn.Module):
+    """Patch-reading CNN (2026-11-16, run 2). Reads the pooled tokens T [h, w, 768] AND the
+    un-pooled ViT patch features P [3h, 3w, 768] that Gemma's pooler averages into T (captured from
+    the pooler's input, so no second ViT pass). P and T are each RMS-normalised per vector.
+    P -> Linear(768->d) -> Conv2d(d->d, kernel 3, stride 3) gives [h, w, d] (one output per 3x3
+    window); + Linear(768->d)(T); GELU; Conv2d 3x3 (d->d); GELU; Linear(d->768, zero-init).
+    Output T + rms(T) * branch, so at step 0 it equals T exactly (rule 2).
+    d = 224: 1,420,928 parameters (CNN arm: 1,414,528; +0.45%). d = 466: 4,985,104 (pconvL)."""
+    needs_patches = True
+
+    def __init__(self, dim=768, d=224):
+        super().__init__()
+        self.fp, self.down = nn.Linear(dim, d), nn.Conv2d(d, d, 3, stride=3)
+        self.ft, self.conv, self.act = nn.Linear(dim, d), nn.Conv2d(d, d, 3, padding=1), nn.GELU()
+        self.w_o = nn.Linear(d, dim)
+        nn.init.zeros_(self.w_o.weight); nn.init.zeros_(self.w_o.bias)
+
+    def forward(self, T, P):  # T [h, w, 768] pooled, scaled; P [3h, 3w, 768] pooler input -> [h, w, 768] fp32
+        T, P = T.float(), P.float()
+        s = _rms(T)
+        y = self.down(self.fp(P / _rms(P)).permute(2, 0, 1)[None])[0].permute(1, 2, 0)
+        y = self.act(y + self.ft(T / s))
+        y = self.act(self.conv(y.permute(2, 0, 1)[None])[0].permute(1, 2, 0))
+        return T + s * self.w_o(y)
+
+
+REFINERS = {"mlp": MLPRefiner, "conv": ConvRefiner, "attn": AttnRefiner,
+            # run 2 (2026-11-16): capacity check of the token-only CNN, and patch-reading CNNs
+            "convL": lambda: ConvRefiner(r=664),          # 4,990,064 parameters
+            "pconv": lambda: PatchConvRefiner(d=224),     # 1,420,928
+            "pconvL": lambda: PatchConvRefiner(d=466)}    # 4,985,104
 
 
 def build_refiner(name):
     return REFINERS[name]()
+
+
+def needs_patches(m):
+    return bool(getattr(m, "needs_patches", False))
+
+
+def apply_refiner(m, grid, P=None):
+    """grid [h, w, 768] pooled tokens; P [3h, 3w, 768] pooler input (only patch-reading arms use it)."""
+    return m(grid, P) if needs_patches(m) else m(grid)
 
 
 def parse_arm(spec):
