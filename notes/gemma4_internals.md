@@ -77,3 +77,17 @@ Line numbers refer to `modeling_gemma4.py` unless another file is named. Runtime
 - ⚠️ **Rule 2's example tolerance can't be met in pooled space.** "max abs diff < 1e-3" fails under bf16 at these magnitudes. Proposal (needs sign-off, since it changes a hard-rule example): run the step-0 check in **fp32** and require the trainable residual to be exactly zero at init (zero-init `W_o` or α = 0 makes it bitwise zero), plus per-token relative L2 < 1e-5 vs the fp32 k×k average. Then a bf16 end-to-end check: identical greedy outputs on a small set.
 - **The vision tower returns a flat `[N_valid, 768]` tensor** (padding stripped at L2055), not `[B, H, W, 768]`. The merger wrapper must rebuild the grid from `pixel_position_ids` (inside the pooler, before stripping, is the easiest place).
 - LLM-side image-token count and vision output must match exactly (`torch_compilable_check`, L2330–2334), so the processor and model `k` must always change together.
+
+## Facts for the in-encoder foveation gate (read in source on 2026-11-16, `transformers` 5.15.0 `models/gemma4/modeling_gemma4.py`; runtime checks in `scripts/45_fovea_gate1.py --mode selftest`)
+
+| Fact | Status | Evidence |
+|---|---|---|
+| The learned absolute x / y position tables are added ONCE, in the patch embedder, before layer 0 (integer lookup, positions clamped at 0, padding zeroed) | ✅ | `Gemma4VisionPatchEmbedder._position_embeddings` L590–610, `forward` L612–621 |
+| The encoder computes the 2-D RoPE tables once from `pixel_position_ids` and passes the same `(cos, sin)` and positions to every layer | ✅ | `Gemma4VisionEncoder.forward` L1050 (`self.rotary_emb(hidden_states, pixel_position_ids)`), loop L1053–1060 |
+| RoPE accepts non-integer positions: each axis's positions are cast to float and multiplied by `inv_freq` | ✅ | `Gemma4VisionRotaryEmbedding.forward` L760–768 (`dim_position_ids[:, None, :].float()`, `freqs = inv_freq @ positions`); `rope_type` is "default", so `dynamic_rope_update` does nothing (`modeling_rope_utils.py`, wrapper only acts for dynamic / longrope) |
+| `apply_multidimensional_rope` uses `position_ids` only for its last dimension (number of axes, 2): head_dim 64 split into an x half and a y half | ✅ | L880–905 |
+| Vision attention is non-causal, `scaling = 1.0` (q_norm / k_norm RMSNorm instead), v_norm without scale | ✅ | `Gemma4VisionAttention` L918–928, L943–955 |
+| Mask = `create_bidirectional_mask` over valid tokens; with no padding every token attends to every token, so a sequence's order matters only through bf16 summation order | ✅ | L1042–1046 |
+| `Gemma4VisionModel.forward` = patch embedder → encoder → pooler → strip padding (→ standardize, off for E4B); nothing else between encoder and pooler | ✅ | L2035–2060 |
+| Consequence for foveation: a merge after layer L ≥ 1 needs only (a) the merged hidden states and (b) new positions for the merged tokens, with RoPE recomputed for the mixed sequence (`src/merger/fovea.py::Fovea._run`); a merge at L = 0 also averages the absolute position embeddings | ✅ (source) | as above |
+| Patch-grid alignment to 6: calling the processor with `max_soft_tokens=280, pooling_kernel_size=6` gives `max_patches = 280 · 36 = 10,080` (= Stock-1120's 1120 · 9) and rounds both sides down to multiples of 96 px instead of 48 | ✅ | `image_processing_gemma4.py` `get_aspect_ratio_preserving_size` L33–80 (`side_mult = pooling_kernel_size * patch_size`, L51), `_preprocess` L220 (`max_patches = max_soft_tokens * pooling_kernel_size**2`) |
