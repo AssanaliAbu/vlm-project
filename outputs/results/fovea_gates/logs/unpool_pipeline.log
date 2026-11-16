@@ -1,0 +1,5 @@
+[2026-11-16T18:00:03Z] waiting for gate 1 (/workspace/results_fovea/logs/pipeline.log)
+[2026-11-16T19:12:57Z] gate 1 done; its shell pid(s): 1210
+[2026-11-16T19:12:59Z] gate 1 shell gone (its stop is cancelled; this pipeline stops the pod)
+[2026-11-16T19:12:59Z] code at /root/code/7de1e30, commit 7de1e30; results /workspace/results_fovea/unpool
+[2026-11-16T19:13:50Z] selftest exit code 0

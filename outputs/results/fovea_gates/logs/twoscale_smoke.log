@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 671/2076 [00:00<00:00, 6707.90it/s]Loading weights:  65%|██████▍   | 1342/2076 [00:01<00:00, 849.10it/s]Loading weights:  79%|███████▉  | 1650/2076 [00:01<00:00, 995.53it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1274.14it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "4394d80", "gpu": "NVIDIA L40S", "torch": "2.8.0+cu128", "mode": "eval", "args": {"mode": "eval", "out": "/workspace/results_fovea/twoscale_smoke/eval", "gate1": "/workspace/results_fovea/gate1", "n": 3, "stride": [5, 10], "pages": [280, 560], "fracs": [0.25, 0.5], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32}}
+gate 1 rows: 401
+FINAL InfographicVQA/stock280 0.535 (n=3); InfographicVQA/stock560 0.667 (n=3); InfographicVQA/stock1120 1.000 (n=3); InfographicVQA/u_L16 0.333 (n=3); InfographicVQA/ts_p280_f25_o 1.000 (n=3); InfographicVQA/ts_p280_f25_r 0.667 (n=3); InfographicVQA/ts_p280_f50_o 1.000 (n=3); InfographicVQA/ts_p280_f50_r 1.000 (n=3); InfographicVQA/ts_p560_f25_o 1.000 (n=3); InfographicVQA/ts_p560_f25_r 0.667 (n=3); InfographicVQA/ts_p560_f50_o 1.000 (n=3); InfographicVQA/ts_p560_f50_r 1.000 (n=3); DocVQA/u_L16 0.583 (n=3); DocVQA/ts_p280_f25_o 0.917 (n=3); DocVQA/ts_p280_f25_r 0.917 (n=3); DocVQA/ts_p280_f50_o 0.917 (n=3); DocVQA/ts_p280_f50_r 0.917 (n=3); DocVQA/ts_p560_f25_o 0.917 (n=3); DocVQA/ts_p560_f25_r 0.917 (n=3); DocVQA/ts_p560_f50_o 0.917 (n=3); DocVQA/ts_p560_f50_r 0.917 (n=3)
+DONE
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 246/2076 [00:00<00:00, 2457.54it/s]Loading weights:  24%|██▎       | 492/2076 [00:00<00:00, 2197.53it/s]Loading weights:  36%|███▋      | 753/2076 [00:00<00:01, 727.78it/s] Loading weights:  43%|████▎     | 893/2076 [00:00<00:01, 778.79it/s]Loading weights:  49%|████▉     | 1016/2076 [00:01<00:01, 753.47it/s]Loading weights:  54%|█████▍    | 1120/2076 [00:01<00:01, 736.35it/s]Loading weights:  58%|█████▊    | 1212/2076 [00:01<00:01, 711.24it/s]Loading weights:  62%|██████▏   | 1295/2076 [00:01<00:01, 678.10it/s]Loading weights:  66%|██████▌   | 1370/2076 [00:01<00:01, 651.39it/s]Loading weights:  74%|███████▎  | 1530/2076 [00:01<00:00, 858.02it/s]Loading weights:  97%|█████████▋| 2013/2076 [00:01<00:00, 1802.03it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1061.39it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "4394d80", "gpu": "NVIDIA L40S", "torch": "2.8.0+cu128", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_fovea/twoscale_smoke/timing", "gate1": "/workspace/results_fovea/gate1", "n": 500, "stride": [5, 10], "pages": [280, 560], "fracs": [0.25, 0.5], "timing_n": 2, "reps": 1, "warmup": 1, "max_new": 32}}
+gate 1 rows: 409
+4 pages
+| Dataset | Setting | n | total ms (mean) | pre | vision | llm |
+|---|---|---|---|---|---|---|
+| InfographicVQA | stock280 | 2 | 193.4 | 105.9 | 28.8 | 58.8 |
+| InfographicVQA | stock560 | 2 | 353.5 | 208.8 | 72.1 | 72.6 |
+| InfographicVQA | stock1120 | 2 | 240.8 | 38.2 | 118.5 | 84.2 |
+| InfographicVQA | ts_p280_f25_o | 2 | 221.6 | 92.1 | 52.2 | 77.2 |
+| InfographicVQA | ts_p280_f25_r | 2 | 296.7 | 172.1 | 47.8 | 76.8 |
+| InfographicVQA | ts_p280_f50_o | 2 | 261.4 | 83.4 | 113.0 | 65.0 |
+| InfographicVQA | ts_p280_f50_r | 2 | 334.1 | 159.5 | 83.4 | 91.2 |
+| InfographicVQA | ts_p560_f25_o | 2 | 283.7 | 110.5 | 108.9 | 64.4 |
+| InfographicVQA | ts_p560_f25_r | 2 | 682.7 | 442.4 | 146.9 | 93.4 |
+| InfographicVQA | ts_p560_f50_o | 2 | 526.2 | 313.8 | 108.4 | 104.0 |
+| InfographicVQA | ts_p560_f50_r | 2 | 724.1 | 460.6 | 125.7 | 137.8 |
+| DocVQA | stock280 | 2 | 111.7 | 23.8 | 30.0 | 57.9 |
+| DocVQA | stock560 | 2 | 177.1 | 33.3 | 79.3 | 64.4 |
+| DocVQA | stock1120 | 2 | 268.0 | 38.4 | 143.6 | 85.9 |
+| DocVQA | ts_p280_f25_o | 2 | 397.0 | 268.8 | 53.3 | 75.0 |
+| DocVQA | ts_p280_f25_r | 2 | 253.0 | 120.1 | 54.9 | 78.1 |
+| DocVQA | ts_p280_f50_o | 2 | 235.7 | 68.0 | 86.6 | 81.1 |
+| DocVQA | ts_p280_f50_r | 2 | 295.5 | 96.0 | 110.5 | 89.0 |
+| DocVQA | ts_p560_f25_o | 2 | 400.2 | 187.5 | 114.1 | 98.6 |
+| DocVQA | ts_p560_f25_r | 2 | 308.0 | 107.0 | 109.6 | 91.4 |
+| DocVQA | ts_p560_f50_o | 2 | 364.0 | 130.1 | 118.3 | 115.6 |
+| DocVQA | ts_p560_f50_r | 2 | 320.6 | 115.9 | 101.0 | 103.6 |
+DONE
+SMOKE_END

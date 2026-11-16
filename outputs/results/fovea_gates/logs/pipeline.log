@@ -1,0 +1,6 @@
+[2026-11-16T17:40:49Z] code at /root/code/b084bb3, commit b084bb3, position rule topleft; results /workspace/results_fovea/gate1
+[2026-11-16T18:52:13Z] eval exit code 0
+[2026-11-16T19:12:45Z] timing exit code 0
+[2026-11-16T19:12:55Z] summary exit code 0
+[2026-11-16T19:12:55Z] PIPELINE DONE
+[2026-11-16T19:12:55Z] pipeline exit code 0; stopping pod in 900s
