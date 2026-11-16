@@ -439,3 +439,19 @@ Data: `outputs/results/encoder_levers/encoder_levers/preds.jsonl` (one-band refe
 | InfoVQA | bottom | +0.029 [−0.024, +0.084] (159) | +0.091 [+0.064, +0.115] (889) |
 
 Reading: no sign that answers at the top of the page gain less from the 1120 budget (the top third gains as much as or more than the bottom third; attention variant 1 gives the same picture). The sliding window is not a visible bottleneck with this proxy. Underpowered at 1120 (n ≈ 100–250 per cell) and the position proxy is the model's own attention.
+
+## 2026-11-16: fovea gate 1 (oracle gate: mid-stack merging in the frozen Gemma 4 E4B ViT), pod `yw16ly2lgp3lr1` (L40S), code `b31119b` / run `b084bb3`
+
+Rule: `notes/decisions.md` "Fovea gate 1" (fixed before results). Files: `outputs/results/fovea_gates/` (`selftest/`, `smoke/`, `diag/`, `gate1/{eval,timing}/`, `gate1/summary.md`). Gemma frozen (asserted, 0 trainable). Merged-token position rule: top-left (smoke procedure; 0.2834 vs 0.2780 mean ANLS over 10 cells).
+
+Self-test (20 questions): keep-100% tokens vs stock 1120 tokens on the same grid max abs diff 0.0 at L = 0 / 4 / 8; answers from them = Stock-1120a answers 20/20; merge after layer 16 = 6×6 mean of final patches (max rel 0.0069, min cos 0.99999); text ids from placeholders = processor's 20/20; fast first token = generate's 20/20; aligned grid = stock-1120 grid on 30% of pages.
+
+Accuracy (500 questions per set; ANLS; difference to Stock-1120 [paired 95% CI]); InfoVQA / DocVQA:
+- Stock-280 0.470 / 0.801; Stock-560 0.556 / 0.858; **Stock-1120 0.617 / 0.874**; Stock-1120a (96-px grid) 0.602 / 0.878.
+- Uniform merge f = 0: L2 0.105 / 0.050; L4 0.096 / 0.049; L8 0.101 / 0.051 (−0.37 / −0.75 vs Stock-280).
+- Oracle cells f = 0.25: L2 0.566 / 0.761; L4 0.569 (−0.048 [−0.084, −0.011]) / 0.780 (−0.094 [−0.123, −0.063]); L8 0.567 / 0.772; L0 (input merge) 0.565 / 0.765. L4 f = 0.10 0.515 / 0.716; L4 f = 0.50 0.593 (−0.023 [−0.058, +0.011]) / 0.786 (−0.088 [−0.118, −0.059]).
+- Random cells L4: f 0.10 0.188 / 0.127; 0.25 0.234 / 0.200; 0.50 0.358 / 0.388. Oracle − random: +0.327 / +0.589 (f 0.10), +0.335 [+0.291, +0.380] / +0.581 [+0.538, +0.622] (0.25), +0.236 / +0.398 (0.50).
+- Band L4 f = 0.25: oracle 0.583 (−0.033 [−0.068, +0.002]) / 0.859 (−0.016 [−0.040, +0.009]); random 0.296 / 0.274; oracle − random +0.287 / +0.585.
+Timing (60 pages per set, batch 1, ms total; vision): Stock-1120 182 / 210 (vision 73); fovea settings 160–209 total, vision 24–64; e.g. o_L4_f25 170 / 201 (vision 43 / 40; 93% / 96% of Stock-1120); ob_L4_f25 181 / 205 (99% / 98%). The fovea "pre" stage (70–140 ms) is inflated by the placeholder-image text path (about 30 ms for two placeholders vs 0.4 ms text-only, measured on the pod); without "pre", o_L4_f25 is 81 vs 131 ms.
+**Verdict: KILL** (no setting within 0.03 of Stock-1120 on both sets; best: ob_L4_f25 −0.033 / −0.016).
+Diagnostics (`scripts/47`, 30 + 30 smoke questions, not part of the rule): page-token cosine to the unmerged page rises smoothly with the merge layer (0.82 at L0 … 0.97 at L15, 1.00 at L16), u_L15 still only 0.39 / 0.33 vs Stock-280 0.55 / 0.82; halved coordinates for merged tokens do not help (0.09 / 0.09); proportional attention (log 4 on merged keys) +0.01 / +0.04–0.07 for o_L2/L4_f25.
