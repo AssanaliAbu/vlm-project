@@ -106,10 +106,35 @@ def stock_inputs(img, q, N):
                 pooling_kernel_size=3, return_tensors="pt").to(dev)
 
 
-def text_inputs(q, sizes):
+def text_tiny(q, sizes):
+    """Gate 1's text path: the processor on tiny placeholder images (it resizes and patchifies them,
+    a cost a real system does not have), then the image spans resized."""
     tb = proc(text=[prompt_for(proc, q, ("image",) * len(sizes) + ("text",))], images=[[TINY] * len(sizes)],
               max_soft_tokens=140, pooling_kernel_size=3, return_tensors="pt")
     return {k: v.to(dev) for k, v in with_spans(tb, sizes, img_tok).items()}, (tb["pixel_values"].to(dev), tb["image_position_ids"].to(dev))
+
+
+_TRIG = proc(text=[prompt_for(proc, "x", ("image", "text"))], images=[[TINY]], max_soft_tokens=140, pooling_kernel_size=3, return_tensors="pt")
+TRIGGER = (_TRIG["pixel_values"].to(dev), _TRIG["image_position_ids"].to(dev))   # constant; only switches on the image path (Injector)
+
+
+def text_fast(q, sizes):
+    """Text-only path (2026-11-16): the chat-template string with each image placeholder expanded to
+    boi + 1 image token + eoi (exactly what the processor writes, `replace_image_token`), the
+    tokenizer as the processor calls it (padding=True), `create_mm_token_type_ids`, then the image
+    spans resized. Checked equal to `text_tiny` at start-up."""
+    s = prompt_for(proc, q, ("image",) * len(sizes) + ("text",)).replace(proc.image_token, proc.boi_token + proc.image_token + proc.eoi_token)
+    tb = proc.tokenizer([s], padding=True, return_tensors="pt")
+    tb = {"input_ids": tb["input_ids"], "attention_mask": tb["attention_mask"],
+          "mm_token_type_ids": torch.tensor(proc.create_mm_token_type_ids(tb["input_ids"]))}
+    return {k: v.to(dev) for k, v in with_spans(tb, sizes, img_tok).items()}, TRIGGER
+
+
+for _q, _sz in (("What is the total?", [260, 520]), ("Who signed the letter on page two?", [1081])):
+    a, b = text_tiny(_q, _sz)[0], text_fast(_q, _sz)[0]
+    assert all(torch.equal(a[k], b[k]) for k in TEXT), "text_fast differs from the processor's text"
+print("text_fast == processor text (checked)", flush=True)
+text_inputs = text_fast
 
 
 @torch.no_grad()
@@ -292,7 +317,13 @@ for ds, stride in zip(["InfographicVQA", "DocVQA"], args.stride):
         seen.add(key)
         qid = str(ex["questionId"])
         sc, src = scores_for(ds, qid, img, ex["question"])
-        items.append({"ds": ds, "qid": qid, "img": img, "q": ex["question"], "size": list(img.size), "scores": sc, "oracle_source": src})
+        tc = {}
+        for lab, fn, sz in (("text_tiny_1img", text_tiny, [1081]), ("text_tiny_2img", text_tiny, [260, 520]), ("text_fast_2img", text_fast, [260, 520])):
+            v = []
+            for _ in range(3):
+                a = sync(); fn(ex["question"], sz); v.append((sync() - a) * 1000)
+            tc[lab] = statistics.median(v)
+        items.append({"ds": ds, "qid": qid, "img": img, "q": ex["question"], "size": list(img.size), "scores": sc, "oracle_source": src, "text_ms": tc})
         k += 1
 print(f"{len(items)} pages", flush=True)
 SETTINGS = [(f"stock{N}", lambda it, N=N: t_stock(it, N)) for N in (280, 560, 1120)] + [(nm, lambda it, nm=nm: t_twoscale(it, nm)) for nm in NAMES]
@@ -306,7 +337,7 @@ for i, it in enumerate(items):
         runs = [fn(it) for _ in range(args.reps)]
         ms = {k_: statistics.median(r[0][k_] for r in runs) * 1000 for k_ in runs[0][0]}
         fout.write(json.dumps({"ds": it["ds"], "qid": it["qid"], "setting": name, "size": it["size"], "ms": ms, "first_token": runs[0][1],
-                               "oracle_source": it["oracle_source"], **(runs[0][2] or {})}) + "\n")
+                               "oracle_source": it["oracle_source"], "text_ms": it["text_ms"], **(runs[0][2] or {})}) + "\n")
         agg.setdefault((it["ds"], name), []).append(ms)
     fout.flush()
     if (i + 1) % 20 == 0:
