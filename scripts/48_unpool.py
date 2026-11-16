@@ -149,7 +149,16 @@ if args.mode == "selftest":
                 mine = pool(encode(pv, pos), Wp, Hp, 3)[0].float()
                 ref = vt(pixel_values=hi["pixel_values"].to(dev), pixel_position_ids=hi["image_position_ids"].to(dev)).last_hidden_state.float()
             assert ref.shape == mine.shape, (ref.shape, mine.shape)
-            d = (mine - ref)
+            with torch.no_grad():   # the stock pooler module itself on the same (unpadded) encoder output
+                hs0 = encode(pv, pos)
+                po, _ = vt.pooler(hidden_states=hs0, pixel_position_ids=pos, padding_positions=torch.zeros(pos.shape[:2], dtype=torch.bool, device=dev),
+                                  output_length=hs0.shape[1] // 9)
+                po = po[0].float()
+            dp = mine - po
+            r[f"R{R}_k3_vs_pooler_module_maxabs"] = float(dp.abs().max())
+            r[f"R{R}_k3_vs_pooler_module_relmax"] = float((dp.norm(dim=-1) / po.norm(dim=-1)).max())
+            r[f"R{R}_k3_vs_pooler_module_mincos"] = float(torch.nn.functional.cosine_similarity(mine, po, dim=-1).min())
+            d = (mine - ref)   # against the untouched HF vision path (also encodes the processor's padding)
             r[f"R{R}_k3_vs_stock_pooler_maxabs"] = float(d.abs().max())
             r[f"R{R}_k3_vs_stock_pooler_relmax"] = float((d.norm(dim=-1) / ref.norm(dim=-1)).max())
             r[f"R{R}_k3_vs_stock_pooler_mincos"] = float(torch.nn.functional.cosine_similarity(mine, ref, dim=-1).min())
