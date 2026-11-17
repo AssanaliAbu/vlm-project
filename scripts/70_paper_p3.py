@@ -40,7 +40,11 @@ ALL_SETS = ["ChartQA", "TextVQA", "POPE"]
 # (hub path, config, split, revision = the dataset repo sha read on 2026-11-17, expected rows); as the lmms-eval yaml files
 DSPEC = {"ChartQA": ("lmms-lab-encoder/ChartQA", None, "test", "9e63b7df1592a1c2158e735cc1725454aef0d6d9", 2500),
          "TextVQA": ("lmms-lab-encoder/textvqa", None, "validation", "9c0699cd19768ac5ab97568f6b3cbac4c0062884", 5000),
-         "POPE": ("lmms-lab-encoder/POPE", "Full", "adversarial", "4db1276663dfa5eb8ad16a52d24c31a09e470896", 3000)}
+         "POPE": ("lmms-lab-encoder/POPE", "Full", ["adversarial", "popular", "random"], "4db1276663dfa5eb8ad16a52d24c31a09e470896", 9000)}
+# POPE (amendment of 2026-11-17 19:20 UTC): the three splits in ONE stream, in the order adversarial, popular, random, so that
+# j = 3000 * split_index + the index within the split; j < 3000 is the adversarial split exactly as before the amendment
+# (the committed timing sample of adversarial indices stays valid). A cut keeps the first --n of EACH split.
+POPE_SPLIT_N = 3000
 ID_FIELD = {"ChartQA": None, "TextVQA": "image_id", "POPE": "image_source"}
 QID_FIELD = {"ChartQA": None, "TextVQA": "question_id", "POPE": "question_id"}
 
@@ -417,15 +421,27 @@ def zoom_logits(x, cache, band):
 
 # ------------------------------------------------------------------ data (lmms-eval datasets, pinned revisions, image bytes kept for the key)
 def stream(ds, want=None):
+    path, name, split, rev, _ = DSPEC[ds]
+    if isinstance(split, list):
+        for si, sp in enumerate(split):
+            for j, ex, img, md5, key in _stream1(ds, path, name, sp, rev, want, si * POPE_SPLIT_N):
+                ex["_split"] = sp
+                yield j, ex, img, md5, key
+    else:
+        yield from _stream1(ds, path, name, split, rev, want, 0)
+
+
+def _stream1(ds, path, name, split, rev, want, off):
     """(j, doc, img, md5, key) over the full split in stream order; doc = the row without the image. The image is
     decoded as datasets' Image feature does (PIL.Image.open on the stored bytes), then .convert('RGB') as the task's
-    doc_to_visual (only for j in `want` if given, else None). key = ID_FIELD if present, else the md5 of the bytes."""
-    path, name, split, rev, _ = DSPEC[ds]
+    doc_to_visual (only for j in `want` if given (a set or a predicate), else None). key = ID_FIELD if present, else the md5 of the bytes."""
     d = load_dataset(path, name, split=split, streaming=True, revision=rev).cast_column("image", HFImage(decode=False))
-    for j, ex in enumerate(d):
+    for j0, ex in enumerate(d):
+        j = off + j0
         b = ex.pop("image")["bytes"]
         md5 = hashlib.md5(b).hexdigest()
-        img = Image.open(io.BytesIO(b)).convert("RGB") if (want is None or j in want) else None
+        ok = want is None or (want(j) if callable(want) else j in want)
+        img = Image.open(io.BytesIO(b)).convert("RGB") if ok else None
         idf = ID_FIELD[ds]
         key = str(ex[idf]) if idf and ex.get(idf) not in (None, "") else md5
         yield j, ex, img, md5, key
@@ -433,12 +449,14 @@ def stream(ds, want=None):
 
 def qid_of(ds, j, doc):
     f = QID_FIELD[ds]
+    if ds == "POPE":
+        return f"{doc['_split']}-{doc[f]}"          # question_id repeats across the three splits
     return str(doc[f]) if f else f"chartqa-test-{j}"
 
 
 def gold_of(ds, doc):
     return {"ChartQA": lambda: {"answer": doc["answer"], "type": doc["type"]}, "TextVQA": lambda: {"answers": list(doc["answers"])},
-            "POPE": lambda: {"answer": doc["answer"], "category": doc.get("category")}}[ds]()
+            "POPE": lambda: {"answer": doc["answer"], "category": doc.get("category"), "split": doc["_split"]}}[ds]()
 
 
 def write_meta(fout):
@@ -533,13 +551,14 @@ if args.mode == "eval":
     t0, n_q, agg = time.time(), 0, {}
     for ds in args.sets:
         n_seen = 0
-        for j, doc, img, md5, key in stream(ds):
+        cut = (lambda j: args.n is not None and j % POPE_SPLIT_N >= args.n) if ds == "POPE" else (lambda j: False)
+        for j, doc, img, md5, key in stream(ds, want=lambda j, ds=ds, cut=cut: (ds, j) not in done and not cut(j)):
             n_seen = j + 1
-            if args.n is not None and j >= args.n: break
-            if (ds, j) in done: continue
+            if args.n is not None and ds != "POPE" and j >= args.n: break
+            if (ds, j) in done or cut(j): continue
             text = M.doc_text(ds, doc)
             x = Q(img, text)
-            rec = {"ds": ds, "j": j, "qid": qid_of(ds, j, doc), "image_key": key, "image_md5": md5,
+            rec = {"ds": ds, "j": j, "split": doc.get("_split"), "qid": qid_of(ds, j, doc), "image_key": key, "image_md5": md5,
                    "image_id": str(doc[ID_FIELD[ds]]) if ID_FIELD[ds] else None, "question": doc["question"], "text": text,
                    "gold": gold_of(ds, doc), "size": list(img.size), "rows": {}}
             with torch.no_grad():

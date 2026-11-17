@@ -3,7 +3,10 @@
 # before results). ONE pipeline per device DEV, from a fresh pod:
 #   a: setup -> selftest (20 distinct images per set x 2 budgets) -> smoke eval (3 per set) -> smoke timing (2 per set)
 #      -> WAIT for $RES/GO (written after the cost projection is committed) -> eval ChartQA -> eval TextVQA -> eval POPE
-#      (first 1,500 only if $RES/POPE_CUT exists when POPE starts: drop item 2) -> timing (300 per set)
+#      (all three splits, 9,000, amendment 2026-11-17 19:20 UTC; first 1,500 of EACH split only if $RES/POPE_CUT exists
+#      when POPE starts: drop item 2) -> timing (300 per set)
+#   RESUME=1 (device a, after the amendment): skip smoke and GO, wait until no eval process of an earlier pipeline runs,
+#      then the eval steps (they resume on (ds, j)) and timing; step logs get the suffix $SFX (default _r2).
 #   b: setup -> selftest -> WAIT for $RES/GO -> smoke timing -> timing
 # Thresholds: P1's outputs/results/paper_p1/thresholds.json (shipped in the archive), sha256 asserted.
 # Exit trap: stop the pod STOP_GRACE s after success, FAIL_GRACE s after a failure, unless $RES/NOSTOP appears meanwhile.
@@ -56,29 +59,37 @@ REAL=(--thresholds "$THF" --thresholds-sha "$THSHA")
 if ! grep -q "SELFTEST PASSED" "$L/selftest.log" 2>/dev/null; then
     step selftest $P --mode selftest --n "${SELFTEST_N:-20}" --out "$RES/selftest_$DEV" || fail "selftest"
 fi
-if [ "$DEV" = "a" ]; then
+SFX=""
+if [ "${RESUME:-0}" = "1" ]; then
+    SFX=${SFX_R:-_r2}
+    ts "RESUME: waiting for running eval processes of the earlier pipeline"
+    while pgrep -f "70_paper_p3.py.*--mode eval" > /dev/null; do sleep 30; done
+    ts "RESUME: no eval process running"
+elif [ "$DEV" = "a" ]; then
     step smoke_eval $P --mode eval --n 3 --out "$RES/smoke_a/eval" || fail "smoke eval"
     step smoke_timing $P --mode timing --sample-n 2 --warmup 1 --reps 1 "${REAL[@]}" --out "$RES/smoke_a/timing" || fail "smoke timing"
     ts "SMOKE PASSED"
 fi
-ts "waiting for $RES/GO"
-for _ in $(seq 1 $(( ${GO_WAIT:-3600} / 15 ))); do [ -f "$RES/GO" ] && break; sleep 15; done
-[ -f "$RES/GO" ] || fail "no GO within ${GO_WAIT:-3600}s"
-ts "GO: $(tr '\n' ' ' < "$RES/GO")"
+if [ "${RESUME:-0}" != "1" ]; then
+    ts "waiting for $RES/GO"
+    for _ in $(seq 1 $(( ${GO_WAIT:-3600} / 15 ))); do [ -f "$RES/GO" ] && break; sleep 15; done
+    [ -f "$RES/GO" ] || fail "no GO within ${GO_WAIT:-3600}s"
+    ts "GO: $(tr '\n' ' ' < "$RES/GO")"
+fi
 if [ "$DEV" = "b" ]; then
     step smoke_timing $P --mode timing --sample-n 2 --warmup 1 --reps 1 "${REAL[@]}" --out "$RES/smoke_b/timing" || fail "smoke timing"
     ts "SMOKE PASSED"
 fi
 if [ "$DEV" = "a" ]; then
-    step eval_chartqa $P --mode eval --sets ChartQA --out "$RES/eval" || fail "eval ChartQA"
-    step eval_textvqa $P --mode eval --sets TextVQA --out "$RES/eval" || fail "eval TextVQA"
+    step eval_chartqa$SFX $P --mode eval --sets ChartQA --out "$RES/eval" || fail "eval ChartQA"
+    step eval_textvqa$SFX $P --mode eval --sets TextVQA --out "$RES/eval" || fail "eval TextVQA"
     if [ -f "$RES/POPE_CUT" ]; then
-        ts "POPE_CUT present: POPE cut to its first 1,500 (drop item 2)"
-        step eval_pope $P --mode eval --sets POPE --n 1500 --out "$RES/eval" || fail "eval POPE"
+        ts "POPE_CUT present: each POPE split cut to its first 1,500 (drop item 2)"
+        step eval_pope$SFX $P --mode eval --sets POPE --n 1500 --out "$RES/eval" || fail "eval POPE"
     else
-        step eval_pope $P --mode eval --sets POPE --out "$RES/eval" || fail "eval POPE"
+        step eval_pope$SFX $P --mode eval --sets POPE --out "$RES/eval" || fail "eval POPE"
     fi
 fi
 PC=(); [ -f "$RES/POPE_CUT" ] && PC=(--pope-cut)
-step timing $P --mode timing --sample-n "${SAMPLE_N:-300}" "${PC[@]}" "${REAL[@]}" --out "$RES/timing_$DEV" || fail "timing"
+step timing$SFX $P --mode timing --sample-n "${SAMPLE_N:-300}" "${PC[@]}" "${REAL[@]}" --out "$RES/timing_$DEV" || fail "timing"
 ts "PAPERP3 DONE"
