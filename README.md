@@ -1,180 +1,228 @@
-# Retrofitting Learned Token Merging to a Frozen Edge VLM (Gemma 4 E4B)
+# More detail from a frozen edge VLM at the same response time (Gemma 4 E4B)
 
-One-semester research project. Can a tiny (<1M-parameter), zero-initialized merger, trained for under $50 on a **frozen** Gemma 4 E4B, recover the fine visual detail that Gemma's parameter-free 3×3 average pooling throws away, and let the model run on **fewer visual tokens** at similar OCR/document accuracy?
+One-semester PhD course project. This README is the starting point for someone new to the
+project. It was rewritten on 2026-11-17; the original plan (a learned token merger) is in the git
+history of this file and is summarised in section 3.
 
----
+- **Day-to-day state, every finding with its evidence:** [notes/STATE.md](notes/STATE.md) (findings F1–F25)
+- **Working rules for this repo:** [CLAUDE.md](CLAUDE.md)
+- **Raw numbers:** [notes/results_log.md](notes/results_log.md). **Decisions and the rules fixed before each run:** [notes/decisions.md](notes/decisions.md)
+- **Literature:** [notes/related_work.md](notes/related_work.md). **Spend:** [notes/budget.md](notes/budget.md)
 
-## Motivation
+## 1. The project in short
 
-- Edge VLMs (Gemma 4 E2B/E4B, LFM2.5-VL, MiniCPM-V, Qwen3.5 small) spend most of their prefill cost on visual tokens.
-- When visual tokens are compressed, **OCR and fine-detail tasks break first** (UniPruneBench, HEED, Feather the Throttle).
-- Gemma 4 compresses with **parameter-free 3×3 average pooling** followed by a single linear projector. It's an obvious place where glyph-level detail gets blurred.
-- Prior work (LLaVA-UHD v3) showed content-adaptive pooling helps when a model is **trained end-to-end on ~20M samples**. Nobody has tested whether it can be **retrofitted cheaply to a frozen, already-deployed** edge model. That gap is this project.
+**Model.** `google/gemma-4-E4B-it`, a small vision-language model built for edge devices. It lets
+the user choose how many image tokens to spend per image: 70, 140, 280, 560 or 1120 (the "stock
+budgets"). A higher budget means a larger input image, better reading of small text, and more
+time.
 
-## Research questions
+**Question.** Can we get more accuracy out of the frozen model than its own stock budgets give
+at the same measured response time, on text-heavy images (documents, infographics)?
 
-- **RQ1 (diagnosis):** Where in Gemma 4 E4B's vision path is fine-grained information (characters, digits, sub-window position) lost: the encoder, the 3×3 average pool, or the projector? How does that change with token budget?
-- **RQ2 (method):** Can a <1M-parameter zero-initialized merger trained on a frozen Gemma 4 recover that information at 4× fewer visual tokens? Does it need access to the patches *before* pooling?
-- **RQ3 (architecture):** At equal parameters, does a **CNN** merger or a **Transformer** (attention) merger recover detail better?
-- **RQ4 (efficiency):** Does "keep resolution and merge smarter" beat Google's "downscale and pool" on accuracy vs. **measured** latency?
+**Scope.**
+- Gemma's weights stay frozen. Only small added modules may train (about 0.5–5M parameters).
+- Total compute budget $50 on RunPod. About $42.5 is spent.
+- Main test sets: InfographicVQA and DocVQA validation, scored with ANLS (0–1, higher is better).
+  In this file a pair such as "0.467 / 0.783" always means InfographicVQA / DocVQA.
+- Time means measured wall-clock time from the input image to the first answer token, one
+  request at a time, on one GPU. Token counts alone do not count as a result.
 
-## Method
+**Success criterion (agreed 2026-11-13).** Higher accuracy than stock E4B at the same measured
+time, at two or more operating points, on two or more datasets, with a trained component. The
+course grader also asks for a clear problem statement with research questions, a real data and
+training process, and a CNN-versus-Transformer comparison.
 
-### Gemma 4 E4B vision path (stock)
+## 2. Where we stand
 
-```
-image → resize (aspect kept, sides multiple of 48 px, ≤ budget×9 patches)
-      → patch embed: 16×16 px → Linear(768→768) + learned x/y position tables
-      → ViT encoder: 16 layers, 768-d, 12 heads, axial 2D RoPE (~150M params)
-      → Gemma4VisionPooler: 3×3 average pool by position, × sqrt(768)  [no params]
-      → embed_vision: RMSNorm (no scale) → Linear(768→2560)            [~2M params]
-      → <boi> + N soft tokens + <eoi> into the LLM sequence
-```
+| Question | Answer |
+|---|---|
+| Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
+| Do we have a new method that clearly beats the stock trade-off? | No. |
+| What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
+| Is anything running? | One last test, "single-prefill self-zoom" (section 7). |
+| What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
 
-Supported budgets: 70 / 140 / 280 / 560 / 1120 tokens (tokens = patches ÷ 9).
+## 3. How the project changed direction
 
-### Our modification
+The original plan was a learned token merger: keep the image large, pool 6×6 instead of 3×3
+(560 → 140 tokens), and train a tiny module to keep the detail. That plan failed early, and each
+later direction came from what the previous one showed.
 
-The input resolution is held **fixed** (decided by the week-1 latency go/no-go; default is the 560-budget resolution, ~5,040 patches) and the merge window is enlarged (6×6 → 140 tokens). A trainable merger reads the **unpooled** ViT patches and adds a **zero-initialized residual** to the pooled tokens:
+| Phase | Idea | Outcome |
+|---|---|---|
+| 1. Learned merger (F1–F7) | Merge more tokens of a large image, train a small merger | Failed. Simply downscaling the image (Stock-140) beats every merger at the same token count, and is faster |
+| 2. Sharp rows where the question needs them (F8–F13) | Low-budget page plus full-detail rows chosen by the model's own attention | Works on tokens (beats Stock-280 at equal tokens). Not a time win for single requests |
+| 3. Trained row selectors, encoder shortcuts (F14–F17) | Train a small head to choose the rows; skip blank regions; encode in bands | All failed. No trained selector beats the model's own attention |
+| 4. Trained refiner (F19, F23) | A small module improves the stock tokens, taught by the same model at a higher budget | Small, significant gain at the same time. Meets the criterion as worded |
+| 5. Foveation inside the encoder (F20, F21) | Merge unimportant patches inside the vision encoder; or pool less | Failed completely. The frozen model cannot read tokens it was not trained on |
+| 6. Two-scale input (F22, F24) | Stock page plus one separately encoded full-detail band, one LLM pass | Passes with a perfect band choice. A real band choice needs an extra LLM pass |
+| 7. Confidence-gated zoom (F25) | Zoom only when the model is unsure of its first answer | No win. The gate works, the zoom is too expensive |
 
-```
-out = avgpool_k×k(patches) + W_o · branch(patches)      # W_o = 0 at init
-```
+## 4. Best results
 
-At step 0 the model is exactly "Gemma with k×k average pooling", and training can only add what averaging loses. Gemma's weights are never changed.
+### 4.1 Reference: the stock model
 
-### Arms
+Accuracy on the full validation sets (2,801 InfographicVQA and 5,349 DocVQA questions), and time
+for one request on an RTX PRO 4500 (F18). Stock-1120 accuracy comes from a 500 + 500 question
+subset (F24), so it is not exactly comparable to the other rows.
 
-| Arm | Merger | Tokens | Trained | Purpose |
+| Budget | InfographicVQA | DocVQA | Time, ms (DocVQA / InfographicVQA pages) |
+|---|---|---|---|
+| Stock-140 | 0.351 | 0.653 | 113 / 114 |
+| Stock-280 | 0.467 | 0.783 | 115 / 115 |
+| Stock-560 | 0.561 | 0.851 | 129 / 139 |
+| Stock-1120 | 0.617 | 0.874 | 191 / 209 |
+
+Two facts in this table shape everything else:
+
+- **The LLM pass costs about 70 ms whatever the number of image tokens** (up to about 1,000
+  tokens on this GPU). Only image preprocessing and the vision encoder get slower with the
+  budget.
+- **So the stock budgets are almost free up to 560.** Going from 140 to 280 costs 2 ms; 280 to
+  560 costs 14–24 ms. Any method that reduces tokens but keeps a large image saves almost nothing.
+
+### 4.2 Best result for the course requirements: the trained CNN refiner (F19, F23)
+
+A small module (1.41M parameters, one 3×3 convolution block with a zero-initialised residual)
+sits on the stock image tokens. The teacher is the same frozen model at four times the budget;
+the student is trained to match the teacher's answer distribution. Gemma stays frozen, and at
+step 0 the output equals the stock model exactly.
+
+Gain over the stock model at the same budget, 3 seeds, 2,000 questions per set, paired 95%
+intervals:
+
+| Budget | Module | InfographicVQA | DocVQA | Added time |
 |---|---|---|---|---|
-| Stock-70/140/280/560 | Google's (downscale + 3×3 avg) | 70–560 | No | Reference speed/accuracy curve |
-| A | 6×6 avg at fixed res | 140 | No | How much plain averaging loses |
-| B | 6×6 avg + post-pool MLP (sees only the average) | 140 | Yes | Control: is extra capacity enough? |
-| CA | LLaVA-UHD v3 content-adaptive pooling, retrofitted | 140 | Yes | Prior-work design |
-| Conv | 6×6 avg + CNN branch (C-Abstractor / LDP style) | 140 | Yes | CNN family (RQ3) |
-| **Attn (ours)** | 6×6 avg + attention-pool branch | 140 | Yes | Transformer family (RQ2/RQ3) |
-| Best@4×4 | Winner of Conv/Attn at 4×4 window | ~315 | Yes | Second point on our speed/accuracy curve |
+| 140 | CNN | +0.016 [+0.005, +0.028] | +0.041 [+0.029, +0.054] | 0.4 ms |
+| 140 | Transformer | −0.001 [−0.013, +0.011] | +0.015 [+0.003, +0.029] | 0.8 ms |
+| 280 | CNN | +0.020 [+0.009, +0.031] | +0.020 [+0.011, +0.029] | 0.4 ms |
+| 280 | Transformer | −0.013 [−0.025, −0.001] | +0.002 [−0.009, +0.012] | 0.8 ms |
 
-All trained arms: same data, steps, LR, schedule, and a matched parameter count (~0.5M), 1 seed.
+- **Criterion:** met for the CNN. A trained component, more accurate than stock at the same
+  measured time, two operating points, two datasets.
+- **CNN versus Transformer:** the CNN is better on every cell, by 0.017–0.033, with all
+  intervals excluding zero.
+- **Second, larger run (F23):** the gains repeat (+0.017 / +0.042 at 140, +0.019 / +0.020 at
+  280). A 3.5× larger CNN and a variant that reads raw patches are no better.
+- **Transfer to other test sets at 140:** ChartQA +0.045, OCRBench +0.022, TextVQA +0.017, AI2D
+  0, MMStar +0.010 (not significant), POPE −0.016. At 280 the effect is neutral.
 
-## Data
+Weaknesses that must be stated in any write-up:
 
-**Training (~30K images, same mix for every arm):**
+- **The next stock budget is better and nearly free.** Refined-140 (about 0.357 / 0.679) loses
+  to plain Stock-280 (0.467 / 0.783), which costs 2 ms more. The refiner improves each budget;
+  it is not a reason to choose a lower one.
+- **The gain is small.** It closes 15–30% of the gap to the next budget (F23), below the bar we
+  set for calling it a strong result.
+- **Held-out transfer is weak.** Leave-one-dataset-out arms reached the bar on 1 of 4 cells.
 
-| Part | Share | Source |
+### 4.3 Best accuracy-for-time result that needs no training: zoom
+
+The model first sees the page at a low budget. Its own attention (LLM layer 29, last prompt
+token) marks the rows that matter. Those rows are encoded separately at full detail and added to
+the prompt.
+
+| Setting (500 + 500 questions, F24, F25) | InfographicVQA | DocVQA | Time vs Stock-1120 |
+|---|---|---|---|
+| Stock-560 | 0.557 | 0.857 | 66–67% |
+| Stock-1120 | 0.617 | 0.874 | 100% |
+| Page 280 + band, band chosen with the answer location known (upper bound) | 0.607 | 0.888 | 72–76% |
+| Page 560 + band, upper bound | 0.633 | 0.894 | 84% |
+| Page 560 + band chosen by attention, two LLM passes | 0.619 | 0.890 | 116–120% |
+| Page 560 + band, zoom only when unsure (threshold b) | 0.605 | 0.888 | 94% / 80% |
+| Page 560 + two bands chosen by attention | 0.632 | 0.892 | slower than Stock-1120 |
+
+- **Upper bound:** with a perfect band choice the method beats the stock trade-off on both sets.
+- **Real selector:** the band choice needs a first LLM pass, which costs about 70 ms, so the time
+  win disappears.
+- **Gated version:** on DocVQA it reaches Stock-1120 accuracy at 70–80% of its time. On
+  InfographicVQA it is no better than mixing Stock-560 and Stock-1120.
+- **Most accurate setting overall:** two bands at page 560, +0.015 / +0.018 over Stock-1120
+  (significant on DocVQA only), but slower than Stock-1120.
+
+## 5. What we learned (the findings that hold)
+
+1. **Downscaling beats merging.** At equal tokens, a smaller input image is far better than
+   averaging the tokens of a larger one (0.351 / 0.653 against 0.261 / 0.326), and trained
+   mergers recover only half of the gap (F1, F2).
+2. **On this model, resolution is the cost lever, not token count.** The vision encoder and
+   preprocessing carry the cost; the LLM pass is flat (F5, F18).
+3. **The frozen model reads only what it was trained on.** Tokens merged inside the encoder
+   give 0.10 / 0.05 ANLS; pooling less than 3×3 is worse at every budget. Extra detail is
+   accepted only as a separately encoded view at the stock token density (F20, F21, F24).
+4. **The model knows where to look, from layer 23 onward.** Attention at the late full-attention
+   layers finds the answer rows; early layers are at chance. No trained selector (CNN,
+   Transformer, per-cell MLP) beats it, and more training data does not help (F15, F17).
+5. **The model knows when it is wrong.** The entropy of the first answer token predicts a wrong
+   first answer with AUROC 0.85 (F25).
+6. **A second LLM pass cannot pay for itself for single requests on this GPU.** It costs about
+   30% of the Stock-1120 time (F18, F25).
+7. **The stock Hugging Face vision path wastes 9–38% of its time** by encoding padding. All our
+   timings give the stock model a trimmed path, so comparisons are fair (F14, F18).
+8. **A small trained CNN on the stock tokens gives a small, significant gain; a Transformer of
+   the same size does not** (F19, F23).
+
+## 6. What did not work
+
+| Attempt | Result | Finding |
 |---|---|---|
-| Teacher transcriptions | ~65% (~20K images) | Stock E4B at 560 tokens (non-thinking) writes full transcriptions/descriptions of images from the **train splits** of DocVQA, TextVQA, ChartQA, InfoVQA (balanced by type). Sequence-level distillation. |
-| Labeled QA | ~20% (~6K) | ~1.5K each from DocVQA / TextVQA / ChartQA / InfoVQA train splits |
-| General | ~15% (~4K) | Random slice of LLaVA-665K (no regression on everyday images) |
+| Trained mergers (MLP on the average, retrained projector) | Below Stock-140 by about 0.04 / 0.18 | F1, F2 |
+| Hybrid merger reading high-resolution patches | No better than a control that does not read them | F7 |
+| Trained row selectors (CNN, Transformer, MLP) | Below the model's own attention | F15 |
+| Skipping blank regions, encoding in bands | Loses accuracy, or saves no time | F14 |
+| Same idea on Qwen2.5-VL-7B | Works on documents and charts, fails our rule, below published methods | F11 |
+| Merging patches inside the encoder | Collapses to 0.10 / 0.05 | F20 |
+| Pooling less than 3×3 | Worse at every budget | F21 |
+| Reusing the cache for the second pass | No time saved at 280, impossible at 560 | F25 |
+| Gated zoom | Equal to mixing stock budgets on InfographicVQA | F25 |
 
-Scaling sweep: 10K subset (same proportions) vs 30K, attention arm only.
+## 7. In progress
 
-**Probe data (separate, never used to train the merger):** synthetic rendered characters, digits and position grids with controlled glyph size and density.
+**Single-prefill self-zoom** (launched 2026-11-17, cost cap $4). In Gemma 4 E4B the top 18 LLM
+layers reuse the keys and values of layer 23, which is also where "where to look" becomes
+readable. The test keeps one sequence and one cache: page and question first, then the chosen
+band and the question again, so the page is never processed twice. It also times everything on a
+second, slower GPU, because on the fast GPU the LLM pass is flat in tokens and the saving may be
+small. The pass rule is written in `notes/decisions.md` before any result. Results will go to
+`outputs/results/prefill_zoom/` and to `notes/STATE.md`.
 
-**Leakage rules:** train splits only; deduplicate against OCRBench v2 and all eval sets by image hash.
+## 8. What is still missing
 
-## Evaluation
+- **Write-up.** No report, figures or slides exist yet.
+- **Novelty search.** We read 21 related papers in full
+  ([notes/related_work.md](notes/related_work.md), section 29). We have not searched the ICLR
+  2027 submissions, and one cited method paper (SD-RPN) is unread.
+- **Novelty itself.** Zoom by the model's own attention is published (ViCrop and later work),
+  and so are entropy gates. Our contribution so far is the measurements on a frozen edge model,
+  with controls and real timing, plus the refiner.
+- **Timing on edge hardware.** All timings are on large GPUs (A40, L40S, RTX PRO 4500), where the
+  LLM pass is flat in tokens. On slower hardware the picture may differ. The run in section 7
+  gives the first such measurement.
+- **Batched timing.** An early result suggested zoom is faster than stock in batches of 8
+  (F12). An audit found it unreliable (preprocessing was not timed, few distinct pages). It was
+  never redone.
+- **A second model.** Qwen was tried once (F11). Claims of the form "Gemma does this, others do
+  not" are untested.
+- **Refiner checks.** Held-out transfer with the CNN, and a refiner at the 560 budget, were not
+  run. Possible thread oversubscription in the timings of F18 and F22 was not checked.
+- **Housekeeping.** No git remote; `CLAUDE.md` still describes the original merger plan in its
+  "Project in one paragraph" and milestones.
 
-| Role | Benchmarks |
+## 9. Working in this repo
+
+- **Read first:** [notes/STATE.md](notes/STATE.md), then [CLAUDE.md](CLAUDE.md) for the hard
+  rules (frozen weights, no test leakage, non-thinking mode, budget cap, commit before each run).
+- **Compute:** all inference and training runs on RunPod, not on a laptop. Each run is shipped
+  from a commit, logs its commit hash, copies results back and stops its own pod.
+- **Rules before results:** every experiment has its pass rule written in
+  [notes/decisions.md](notes/decisions.md) before the test numbers exist.
+- **Environment:** Python 3.11, `torch==2.8.0`, `transformers==5.15.0` (see `requirements.txt`).
+
+| Path | Content |
 |---|---|
-| Headline, held-out | OCRBench v2, OmniDocBench 1.5 (~300-page subset) |
-| Headline, in-domain | DocVQA val, ChartQA test, TextVQA val, InfoVQA val |
-| No regression | MMStar, POPE, MMMU-Pro |
-| Optional | RefCOCO val |
-
-- **Latency:** time-to-first-token (TTFT), batch size 1, same GPU, warm-up runs, median of ≥20 runs.
-- **Statistics (1 seed):** paired bootstrap 95% CIs, McNemar's test on exact-match tasks, a pre-registered "≥1 point" threshold for calling a difference real.
-- **Harness sanity check:** stock E4B should roughly reproduce MMMU-Pro ≈ 52.6 (Google model card), DocVQA ≈ 87.4 and OCRBench v2 ≈ 48.7 (Liquid AI's comparison table).
-
-**Key figure:** OCRBench v2 vs measured TTFT: the stock curve vs our curve.
-
-## Probes (RQ1)
-
-Linear probes for character identity, digit identity, sub-window position and smallest readable glyph size, at:
-
-1. ViT output (before pooling)
-2. after the pool (stock 3×3, 6×6, and 6×6 + each merger)
-3. after the projector (LLM input)
-
-They include control tasks and an MLP-probe ceiling, so "not linearly decodable" isn't confused with "lost". Features are extracted on free GPUs; probes are fitted on CPU.
-
-## Budget (RunPod, Community H100 at ~$2.69/hr, estimates)
-
-| Step | GPU-hours | ≈ Cost |
-|---|---|---|
-| Probes | 0 (free tier) | $0 |
-| Teacher transcriptions | ~1 | ~$3 |
-| Training (5 arms + 10K sweep) | ~5 | ~$13 |
-| Evaluation (~10 settings, OmniDocBench subset) | ~5–6 | ~$15 |
-| Latency + probes on merger outputs | ~0.7 | ~$2 |
-| Buffer (+30%) | ~3.5 | ~$9 |
-| Storage (stream from HF Hub) | — | ~$2–5 |
-| **Total** | **~15** | **~$45 (cap: $50)** |
-
-**Fallback:** Gemma 4 E2B has the identical vision encoder and pooling and roughly half the LLM cost.
-
-## Timeline (presentation in weeks 13–14)
-
-| Weeks | Milestone |
-|---|---|
-| 1–3 | Environment, Gemma internals verified, step-0 equivalence test, latency go/no-go, probes |
-| 4–7 | Training mix + teacher transcriptions, all training runs |
-| 8–10 | Evaluation, latency, probes on merger outputs, statistics |
-| 11–12 | **Results frozen**, slides, rehearsal (10 min + 5 min Q&A) |
-| 13–14 | Presentation (PDF on Moodle; include a "who did what" slide) |
-
-## Repository layout
-
-```
-gemma4-token-merger/
-├── README.md
-├── CLAUDE.md                 # instructions for the coding agent
-├── requirements.txt
-├── configs/                  # one YAML per arm; arms differ only in `merger:`
-├── src/merger/
-│   ├── modules.py            # A, B, CA, Conv, Attn merger modules
-│   └── patch_gemma.py        # hooks Gemma4VisionPooler + processor token count
-├── scripts/
-│   ├── 00_env_check.py
-│   ├── 01_step0_equivalence.py
-│   ├── 02_latency_gonogo.py
-│   ├── 03_make_probe_data.py
-│   ├── 04_extract_features.py
-│   ├── 05_fit_probes.py
-│   ├── 06_build_train_mix.py
-│   ├── 07_teacher_generate.py
-│   ├── 08_train.py
-│   ├── 09_eval.py
-│   └── 10_stats.py
-├── notes/
-│   ├── gemma4_internals.md   # verified facts with file:line references
-│   ├── decisions.md          # every design decision + why
-│   ├── results_log.md        # every run: config, data hash, metrics
-│   └── budget.md             # spend ledger
-├── data/                     # gitignored
-└── outputs/                  # gitignored
-```
-
-## References (starting list)
-
-1. Liu et al. *Improved Baselines with Visual Instruction Tuning* (LLaVA-1.5). arXiv:2310.03744
-2. McKinzie et al. *MM1: Methods, Analysis & Insights from Multimodal LLM Pre-training*. arXiv:2403.09611
-3. Cha et al. *Honeybee: Locality-enhanced Projector for Multimodal LLM*. arXiv:2312.06742
-4. Chu et al. *MobileVLM V2* (LDP projector). arXiv:2402.03766
-5. Yao et al. *Dense Connector for MLLMs*. arXiv:2405.13800
-6. *To Preserve or To Compress: An In-Depth Study of Connector Selection in MLLMs*. arXiv:2410.06765
-7. *LLaVA-UHD v3: Progressive Visual Compression for Efficient Native-Resolution Encoding*. arXiv:2511.21150
-8. *LLaVA-UHD v4: What Makes Efficient Visual Encoding in MLLMs?* arXiv:2605.08985
-9. *Lost in Embeddings: Information Loss in Vision-Language Models*. arXiv:2509.11986
-10. *Detached Skip-Links and R-Probe for MLLM OCR*. arXiv:2603.20020
-11. *Can Visual Input Be Compressed? A Visual Input Token Compression Benchmark*. arXiv:2511.02650
-12. Chen et al. *FastV: An Image is Worth 1/2 Tokens After Layer 2*. arXiv:2403.06764
-13. *HEED: Density-Weighted Residual Alignment for Hybrid VLM Distillation*. arXiv:2605.17093
-14. Google. *Gemma 4 Technical Report*. arXiv:2607.02770
-15. Liquid AI. *LFM2 Technical Report*. arXiv:2511.23404
-16. *Qwen3-VL Technical Report*. arXiv:2511.21631
-17. *Seeing is Free, Speaking is Not* (edge energy of visual tokens). arXiv:2607.09520
-18. Cai et al. *Matryoshka Multimodal Models*
-19. OCRBench v2 and OmniDocBench (benchmark papers)
-
-Verify each citation's exact title and authors before the final slides.
+| `src/merger/` | Reusable code: model patching, mergers, refiner, zoom, timing |
+| `scripts/` | Numbered experiment scripts (`36`/`37` refiner, `38` strict timing, `45`–`51` foveation and two-scale, `52`/`53` gated zoom) and `run_*.sh` pipelines |
+| `configs/` | Training configurations |
+| `outputs/results/` | Result folders with a `summary.md` each and per-question predictions |
+| `notes/gemma4_internals.md` | Verified facts about the model, with source file and line numbers |
+| `notes/related_works/` | Paper PDFs (not in git) |
