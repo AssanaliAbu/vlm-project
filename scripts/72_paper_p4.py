@@ -100,11 +100,11 @@ _SA.repeat_kv = lambda h, n: _repeat_kv_orig(h, n).contiguous()
 def _sdpa_lastrow_check(patched=True):
     """Synthetic check at the failing shapes (model's KV heads and head dims, query 257 rows after 284 cached
     positions, explicit causal mask): last-row max |error| of sdpa_attention_forward against an fp32 reference."""
-    tc = model.model.language_model.config
     out = {}
-    for D in sorted({tc.head_dim, getattr(tc, "global_head_dim", tc.head_dim) or tc.head_dim}):
+    for D, ng in sorted({(L_.self_attn.head_dim, L_.self_attn.num_key_value_groups) for L_ in model.model.language_model.layers}):
         g_ = torch.Generator(device=dev).manual_seed(0)
-        Qn, past, H, Hkv = 257, 284, tc.num_attention_heads, tc.num_key_value_heads
+        Qn, past, H = 257, 284, model.model.language_model.config.num_attention_heads
+        Hkv = H // ng
         q = torch.randn(1, Qn, H, D, device=dev, dtype=torch.bfloat16, generator=g_).transpose(1, 2)
         k = torch.randn(1, Hkv, Qn + past, D, device=dev, dtype=torch.bfloat16, generator=g_)
         v = torch.randn(1, Hkv, Qn + past, D, device=dev, dtype=torch.bfloat16, generator=g_)
@@ -118,7 +118,7 @@ def _sdpa_lastrow_check(patched=True):
             _SA.repeat_kv = lambda h, n: _repeat_kv_orig(h, n).contiguous()
         kr, vr = (_repeat_kv_orig(t, H // Hkv).float() for t in (k, v))
         ref = (torch.softmax(q[:, :, -1:].float() @ kr.transpose(-1, -2) * sc + torch.where(m[..., -1:, :], 0.0, float("-inf")), -1) @ vr)[:, :, 0]
-        out[str(D)] = float((o.float() - ref).abs().max())
+        out[f"head_dim{D}_kvheads{Hkv}"] = float((o.float() - ref).abs().max())
     if patched:
         assert all(v_ < 0.1 for v_ in out.values()), f"SDPA last-row check failed: {out}"
     return out
