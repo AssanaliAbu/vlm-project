@@ -130,7 +130,8 @@ for tdir in sorted(glob.glob(os.path.join(args.dir, "timing_*"))):
             for st in ("pre", "vision", "llm", "decode1", "band_pre", "band_vision", "llm2"):
                 if st in v[keys[0]]["ms"]: e[st] = float(np.mean([v[k]["ms"][st] for k in keys]))
             if "zoom" in v[keys[0]]: e["zoom_rate_timed"] = float(np.mean([v[k]["zoom"] for k in keys]))
-            if "prompt_tokens" in v[keys[0]]: e["prompt_tokens"] = float(np.mean([v[k]["prompt_tokens"] for k in keys]))
+            pt = [v[k]["prompt_tokens"] for k in keys if "prompt_tokens" in v[k]]
+            if pt: e["prompt_tokens"] = float(np.mean(pt))
             tt[nm] = e
         # re-weighted time of gated rows = first-look part of mt + rate(500) x zoom part of mt
         for B in PAGES:
