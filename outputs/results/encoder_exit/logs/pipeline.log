@@ -26,3 +26,5 @@ Terminated
 [2026-11-17T10:00:39Z] kl exit code 143
 [2026-11-17T10:00:39Z] KL arm failed: continuing without it
 [2026-11-17T10:00:39Z] start eval
+[2026-11-17T12:08:15Z] eval exit code 0
+[2026-11-17T12:08:15Z] start timing

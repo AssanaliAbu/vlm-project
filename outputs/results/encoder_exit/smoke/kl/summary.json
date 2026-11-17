@@ -1,0 +1,14 @@
+{
+ "k": 8,
+ "rows": 16,
+ "steps": 4,
+ "skipped_long": 0,
+ "first_kl": 6.927528381347656,
+ "n_params": 1414528,
+ "lr": 0.0003,
+ "accum": 4,
+ "elapsed_s": 11,
+ "git": "13c6d79",
+ "teacher": "stock 1120 (all 16 layers, trimmed path)",
+ "student": "exit_8 + CNN adapter (feature-trained init)"
+}

@@ -39,7 +39,7 @@ training process, and a CNN-versus-Transformer comparison.
 | Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
 | Do we have a new method that clearly beats the stock trade-off? | Partly. Single-prefill gated zoom (section 4.4) passes our pre-written rule on two GPUs with nothing trained, but the margins are thin. |
 | What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
-| Is anything running? | Encoder early exit with trained CNN and Transformer adapters (section 7). |
+| Is anything running? | No. |
 | What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
 
 ## 3. How the project changed direction
@@ -200,15 +200,12 @@ which is a WIN by the rule written before the run. The gains over the line are s
 | Same idea on Qwen2.5-VL-7B | Works on documents and charts, fails our rule, below published methods | F11 |
 | Merging patches inside the encoder | Collapses to 0.10 / 0.05 | F20 |
 | Pooling less than 3×3 | Worse at every budget | F21 |
-| Gated zoom | Equal to mixing stock budgets on InfographicVQA | F25 |
+| Two-pass gated zoom | Equal to mixing stock budgets on InfographicVQA (the single-prefill version works, section 4.4) | F25 |
+| Stopping the vision encoder early, with a trained CNN or Transformer adapter | 0.02–0.14 ANLS up to layer 12; at layer 14 of 16 still 0.11–0.18 below stock for a 5% time saving | F28 |
 
 ## 7. In progress
 
-**Encoder early exit** (launched 2026-11-17, cost cap $3). The vision encoder is stopped at
-layer 8–14 of 16 and a small trained adapter (CNN or Transformer, about 1.4M parameters each)
-maps the features to what the full encoder would give. It is the second trained
-CNN-versus-Transformer comparison in the project. The pass rule is in `notes/decisions.md`;
-results go to `outputs/results/encoder_exit/` and to `notes/STATE.md`.
+Nothing is running. The next step is the write-up (section 8).
 
 ## 8. What is still missing
 
