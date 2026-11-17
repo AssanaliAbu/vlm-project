@@ -14,3 +14,16 @@ torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NV
 [2026-11-17T20:20:02Z] thresholds exit code 0
 [2026-11-17T20:20:02Z] THRESHOLDS READY: sha256 b7b94ff7cda4a39e6377a91725b33ba15a7b8ed23468769d6d4316e055a9d51e
 [2026-11-17T20:20:02Z] waiting for /workspace/results_p4/GO
+[2026-11-17T20:21:17Z] GO: thresholds sha256 b7b94ff7cda4a39e6377a91725b33ba15a7b8ed23468769d6d4316e055a9d51e
+[2026-11-17T20:21:17Z] start smoke_eval
+[2026-11-17T20:21:43Z] smoke_eval exit code 0
+[2026-11-17T20:21:43Z] start smoke_timing
+[2026-11-17T20:24:48Z] smoke_timing exit code 0
+[2026-11-17T20:24:48Z] SMOKE PASSED
+[2026-11-17T20:24:48Z] start eval
+[2026-11-17T21:20:41Z] paper-p4 tail started (tail script commit 2c6c404, code 9ec524c): waiting for the eval process
+[2026-11-17T23:03:13Z] eval exit seen (DONE in eval.log)
+[2026-11-17T23:03:13Z] start timing (drop item 1: no g50 real execution; threads 6)
+[2026-11-17T23:24:21Z] timing exit code 0
+[2026-11-17T23:24:21Z] PAPERP4 DONE
+[2026-11-17T23:24:21Z] paper-p4 tail: stopping pod in 120s unless /workspace/results_p4/NOSTOP appears
