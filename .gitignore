@@ -16,3 +16,6 @@ __pycache__/
 notes/*.pdf
 notes/related_works/*.pdf
 outputs/**/feat_*.npz
+
+# run-2 checkpoint folder (weights and copies of the training summaries, kept locally)
+/outputs/ckpt_refiner2/

@@ -1,0 +1,17 @@
+{
+ "choice": "convL",
+ "mean_gain": {
+  "pconvL": -0.045939992468385704,
+  "convL": 0.023012169197168277
+ },
+ "cells": {
+  "pconvL/140/InfographicVQA": -0.052457940199809996,
+  "pconvL/140/DocVQA": -0.16523072823862137,
+  "pconvL/280/InfographicVQA": 0.018009780608827426,
+  "pconvL/280/DocVQA": 0.01591891795606112,
+  "convL/140/InfographicVQA": 0.015094925849899117,
+  "convL/140/DocVQA": 0.03881396819447076,
+  "convL/280/InfographicVQA": 0.015454435720323574,
+  "convL/280/DocVQA": 0.02268534702397965
+ }
+}
