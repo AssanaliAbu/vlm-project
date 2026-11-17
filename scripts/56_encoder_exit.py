@@ -359,20 +359,29 @@ if args.mode == "train":
     print(f"[rule 4] {len(rows)} train pages + {len(held)} held-out (train splits only), de-duplicated against "
           f"{rep['eval_hashes']} eval-image hashes; manifest sha256 {rep['manifest_train.jsonl']['sha256'][:16]}", flush=True)
 
-    class DS(torch.utils.data.Dataset):
-        def __init__(self, rr, epochs): self.rr, self.n = rr, len(rr) * epochs
-        def __len__(self): return self.n
-        def __getitem__(self, i):
-            r = self.rr[i % len(self.rr)]
-            pv, pos, Wp, Hp = pixels(Image.open(os.path.join(args.data, r["image"])).convert("RGB"), r["budget"])
-            return pv, pos, Wp, Hp, i
+    # Preprocessing in a thread pool (2026-11-17 smoke: forked DataLoader workers deadlocked after the
+    # CUDA / OpenMP initialisation of the parent; the processor's torch ops release the GIL).
+    from concurrent.futures import ThreadPoolExecutor
 
-    def _wi(_):
-        torch.set_num_threads(2)
+    def _load(i):
+        r = rows[i % len(rows)]
+        pv, pos, Wp, Hp = pixels(Image.open(os.path.join(args.data, r["image"])).convert("RGB"), r["budget"])
+        return pv.pin_memory(), pos.pin_memory(), Wp, Hp, i
 
-    dl = torch.utils.data.DataLoader(DS(rows, args.epochs), batch_size=None, shuffle=False, num_workers=args.workers,
-                                     worker_init_fn=_wi, prefetch_factor=4, persistent_workers=False)
     total = min(len(rows) * args.epochs, args.max_steps or 10**9)
+
+    def _prefetch():
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            q, nxt = [], 0
+            while nxt < total and len(q) < 3 * args.workers:
+                q.append(ex.submit(_load, nxt)); nxt += 1
+            while q:
+                item = q.pop(0).result()
+                if nxt < total:
+                    q.append(ex.submit(_load, nxt)); nxt += 1
+                yield item
+
+    dl = _prefetch()
     arms = {}
     for fam in ("cnn", "tr"):
         for k in KS:
