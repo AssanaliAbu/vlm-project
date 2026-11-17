@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+InfographicVQA {'features': ['questionId', 'question', 'answers', 'answer_type', 'image', 'image_url', 'operation/reasoning', 'ocr', 'data_split'], 'key': 'id:image_url', 'questions': 2801, 'distinct_keys': 500, 'distinct_md5': 500, 'distinct_id': 500, 'ids_with_several_md5': 0, 'md5_with_several_ids': 0, 'qid_unique': True}
+DocVQA {'features': ['questionId', 'question', 'question_types', 'image', 'docId', 'ucsf_document_id', 'ucsf_document_page_no', 'answers', 'data_split'], 'key': 'id:docId', 'questions': 5349, 'distinct_keys': 1286, 'distinct_md5': 1285, 'distinct_id': 1286, 'ids_with_several_md5': 0, 'md5_with_several_ids': 1, 'qid_unique': True}
+DONE /workspace/results_p1/image_keys.json 01891088949bbc75e0702b696fb0e104345acd17251920948f7505faa935d04c

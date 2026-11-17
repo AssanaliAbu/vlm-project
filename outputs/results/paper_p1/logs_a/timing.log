@@ -6,3 +6,78 @@ crop resize reproduces tvF.resize bit for bit (float cast: False)
 text_fast == processor text (checked)
 timing: sample /root/code/4d34745/scripts/../outputs/results/paper_p1/timing_sample.json (sha 3438dc9ce7d7), 300 per set; settings stock280, stock560, stock1120, mt_p280, mt_p560, g50r_p280, g50r_p560
 warm-up done on 5 questions
+10 questions timed, 39s, peak 14.5 GB
+20 questions timed, 67s, peak 14.5 GB
+30 questions timed, 97s, peak 14.5 GB
+40 questions timed, 124s, peak 14.5 GB
+50 questions timed, 150s, peak 14.5 GB
+60 questions timed, 180s, peak 14.5 GB
+70 questions timed, 211s, peak 14.5 GB
+80 questions timed, 242s, peak 14.5 GB
+90 questions timed, 270s, peak 14.5 GB
+100 questions timed, 299s, peak 14.5 GB
+110 questions timed, 327s, peak 14.5 GB
+120 questions timed, 358s, peak 14.5 GB
+130 questions timed, 386s, peak 14.5 GB
+140 questions timed, 416s, peak 14.5 GB
+150 questions timed, 442s, peak 14.5 GB
+160 questions timed, 471s, peak 14.5 GB
+170 questions timed, 498s, peak 14.5 GB
+180 questions timed, 524s, peak 14.5 GB
+190 questions timed, 551s, peak 14.5 GB
+200 questions timed, 579s, peak 14.5 GB
+210 questions timed, 607s, peak 14.5 GB
+220 questions timed, 634s, peak 14.5 GB
+230 questions timed, 663s, peak 14.5 GB
+240 questions timed, 690s, peak 14.5 GB
+250 questions timed, 718s, peak 14.5 GB
+260 questions timed, 744s, peak 14.5 GB
+270 questions timed, 775s, peak 14.5 GB
+280 questions timed, 805s, peak 14.5 GB
+290 questions timed, 833s, peak 14.5 GB
+300 questions timed, 860s, peak 14.5 GB
+310 questions timed, 889s, peak 14.5 GB
+320 questions timed, 917s, peak 14.5 GB
+330 questions timed, 949s, peak 14.5 GB
+340 questions timed, 977s, peak 14.5 GB
+350 questions timed, 1006s, peak 14.5 GB
+360 questions timed, 1035s, peak 14.5 GB
+370 questions timed, 1066s, peak 14.5 GB
+380 questions timed, 1092s, peak 14.5 GB
+390 questions timed, 1120s, peak 14.5 GB
+400 questions timed, 1150s, peak 14.5 GB
+410 questions timed, 1179s, peak 14.5 GB
+420 questions timed, 1212s, peak 14.5 GB
+430 questions timed, 1242s, peak 14.5 GB
+440 questions timed, 1272s, peak 14.5 GB
+450 questions timed, 1303s, peak 14.5 GB
+460 questions timed, 1336s, peak 14.5 GB
+470 questions timed, 1367s, peak 14.5 GB
+480 questions timed, 1399s, peak 14.5 GB
+490 questions timed, 1427s, peak 14.5 GB
+500 questions timed, 1454s, peak 14.5 GB
+510 questions timed, 1486s, peak 14.5 GB
+520 questions timed, 1516s, peak 14.5 GB
+530 questions timed, 1546s, peak 14.5 GB
+540 questions timed, 1576s, peak 14.5 GB
+550 questions timed, 1606s, peak 14.5 GB
+560 questions timed, 1637s, peak 14.5 GB
+570 questions timed, 1668s, peak 14.5 GB
+580 questions timed, 1697s, peak 14.5 GB
+590 questions timed, 1727s, peak 14.5 GB
+600 questions timed, 1758s, peak 14.5 GB
+InfographicVQA stock280: total 63.6 ms (n=300)
+InfographicVQA stock560: total 100.9 ms (n=300)
+InfographicVQA stock1120: total 208.7 ms (n=300)
+InfographicVQA mt_p280: total 127.6 ms (n=300)
+InfographicVQA mt_p560: total 164.9 ms (n=300)
+InfographicVQA g50r_p280: total 107.4 ms (n=300)
+InfographicVQA g50r_p560: total 142.1 ms (n=300)
+DocVQA stock280: total 63.1 ms (n=300)
+DocVQA stock560: total 98.4 ms (n=300)
+DocVQA stock1120: total 210.6 ms (n=300)
+DocVQA mt_p280: total 126.6 ms (n=300)
+DocVQA mt_p560: total 161.4 ms (n=300)
+DocVQA g50r_p280: total 89.5 ms (n=300)
+DocVQA g50r_p560: total 123.4 ms (n=300)
+DONE
