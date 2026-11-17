@@ -1,0 +1,48 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  60%|██████    | 1249/2076 [00:00<00:00, 12486.26it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 12390.66it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "dfefbfc", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "device_tag": "a", "torch": "2.8.0+cu128", "mode": "timing", "args": {"mode": "timing", "split": "test", "out": "/workspace/results_pz2/timing_a", "stored": "/root/code/dfefbfc/scripts/../outputs/results/gated_zoom/test/preds.jsonl", "stored_v1": "/root/code/dfefbfc/scripts/../outputs/results/prefill_zoom/eval/preds.jsonl", "gate": "/root/code/dfefbfc/scripts/../outputs/results/gated_zoom/gate.json", "variant": "c1", "n": 500, "pages": [280, 560], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32, "first": "DocVQA", "threads": 13, "device_tag": "a"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text paths == processor text (checked). ap template: "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+120 pages; variant c1; thresholds {280: {'a': -0.6254251301288605, 'b': -0.1452764794230461}, 560: {'a': -1.041625440120697, 'b': -0.4299129545688629}}
+timing settings: stock280, stock560, stock1120, ts_p280_f25_a280, ap_p280_skip, mt_p280, mtg_p280_Ta, mtg_p280_Tb, ts_p560_f25_a560, ap_p560_skip, mt_p560, mtg_p560_Ta, mtg_p560_Tb; order ['DocVQA', 'InfographicVQA']
+10/120 pages, 48s, peak 14.5 GB
+20/120 pages, 97s, peak 14.5 GB
+30/120 pages, 145s, peak 14.5 GB
+40/120 pages, 196s, peak 14.5 GB
+50/120 pages, 249s, peak 14.5 GB
+60/120 pages, 301s, peak 14.5 GB
+70/120 pages, 357s, peak 14.5 GB
+80/120 pages, 411s, peak 14.5 GB
+90/120 pages, 464s, peak 14.5 GB
+100/120 pages, 517s, peak 14.5 GB
+110/120 pages, 570s, peak 14.5 GB
+120/120 pages, 625s, peak 14.5 GB
+DocVQA stock280: total 64.3 ms, llm 33.2 (n=60)
+DocVQA stock560: total 101.3 ms, llm 48.4 (n=60)
+DocVQA stock1120: total 212.4 ms, llm 81.0 (n=60)
+DocVQA ts_p280_f25_a280: total 139.6 ms, llm 33.8 (n=60)
+DocVQA ap_p280_skip: total 121.9 ms, llm 30.1 (n=60)
+DocVQA mt_p280: total 128.2 ms, llm 34.7 (n=60)
+DocVQA mtg_p280_Ta: total 76.1 ms, llm 34.6 (n=60)
+DocVQA mtg_p280_Tb: total 84.4 ms, llm 34.7 (n=60)
+DocVQA ts_p560_f25_a560: total 190.4 ms, llm 48.7 (n=60)
+DocVQA ap_p560_skip: total 160.3 ms, llm 45.1 (n=60)
+DocVQA mt_p560: total 166.7 ms, llm 50.1 (n=60)
+DocVQA mtg_p560_Ta: total 105.2 ms, llm 50.2 (n=60)
+DocVQA mtg_p560_Tb: total 117.7 ms, llm 50.3 (n=60)
+InfographicVQA stock280: total 64.8 ms, llm 33.0 (n=60)
+InfographicVQA stock560: total 105.4 ms, llm 48.6 (n=60)
+InfographicVQA stock1120: total 215.8 ms, llm 80.9 (n=60)
+InfographicVQA ts_p280_f25_a280: total 140.6 ms, llm 33.5 (n=60)
+InfographicVQA ap_p280_skip: total 124.1 ms, llm 30.4 (n=60)
+InfographicVQA mt_p280: total 128.6 ms, llm 34.6 (n=60)
+InfographicVQA mtg_p280_Ta: total 99.3 ms, llm 34.6 (n=60)
+InfographicVQA mtg_p280_Tb: total 110.6 ms, llm 34.6 (n=60)
+InfographicVQA ts_p560_f25_a560: total 193.1 ms, llm 48.9 (n=60)
+InfographicVQA ap_p560_skip: total 164.9 ms, llm 45.1 (n=60)
+InfographicVQA mt_p560: total 170.5 ms, llm 50.4 (n=60)
+InfographicVQA mtg_p560_Ta: total 134.5 ms, llm 50.4 (n=60)
+InfographicVQA mtg_p560_Tb: total 143.0 ms, llm 50.5 (n=60)
+CONT_STATS {"c3_text_eq_ids": 0, "c3_n": 0}
+DONE

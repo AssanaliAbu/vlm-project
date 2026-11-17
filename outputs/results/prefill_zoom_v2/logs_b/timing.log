@@ -1,0 +1,48 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 691/2076 [00:00<00:00, 6870.20it/s]Loading weights:  66%|██████▋   | 1379/2076 [00:00<00:00, 2806.86it/s]Loading weights:  86%|████████▌ | 1779/2076 [00:00<00:00, 2883.84it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 3354.99it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "dfefbfc", "gpu": "NVIDIA RTX A4000", "device_tag": "b", "torch": "2.8.0+cu126", "mode": "timing", "args": {"mode": "timing", "split": "test", "out": "/workspace/results_pz2/timing_b", "stored": "/root/code/dfefbfc/scripts/../outputs/results/gated_zoom/test/preds.jsonl", "stored_v1": "/root/code/dfefbfc/scripts/../outputs/results/prefill_zoom/eval/preds.jsonl", "gate": "/root/code/dfefbfc/scripts/../outputs/results/gated_zoom/gate.json", "variant": "c1", "n": 500, "pages": [280, 560], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32, "first": "DocVQA", "threads": 4, "device_tag": "b"}, "torch_threads": 4, "cpu_count": 40, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 15.62969970703125, "weights_gb": 14.216598510742188}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text paths == processor text (checked). ap template: "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+120 pages; variant c1; thresholds {280: {'a': -0.6254251301288605, 'b': -0.1452764794230461}, 560: {'a': -1.041625440120697, 'b': -0.4299129545688629}}
+timing settings: stock280, stock560, stock1120, ts_p280_f25_a280, ap_p280_skip, mt_p280, mtg_p280_Ta, mtg_p280_Tb, ts_p560_f25_a560, ap_p560_skip, mt_p560, mtg_p560_Ta, mtg_p560_Tb; order ['DocVQA', 'InfographicVQA']
+10/120 pages, 170s, peak 14.5 GB
+20/120 pages, 326s, peak 14.5 GB
+30/120 pages, 481s, peak 14.5 GB
+40/120 pages, 638s, peak 14.5 GB
+50/120 pages, 816s, peak 14.5 GB
+60/120 pages, 981s, peak 14.5 GB
+70/120 pages, 1149s, peak 14.5 GB
+80/120 pages, 1308s, peak 14.5 GB
+90/120 pages, 1469s, peak 14.5 GB
+100/120 pages, 1633s, peak 14.5 GB
+110/120 pages, 1795s, peak 14.5 GB
+120/120 pages, 1960s, peak 14.5 GB
+DocVQA stock280: total 221.7 ms, llm 126.7 (n=60)
+DocVQA stock560: total 330.6 ms, llm 136.7 (n=60)
+DocVQA stock1120: total 592.7 ms, llm 199.3 (n=60)
+DocVQA ts_p280_f25_a280: total 440.1 ms, llm 129.0 (n=60)
+DocVQA ap_p280_skip: total 418.7 ms, llm 104.4 (n=60)
+DocVQA mt_p280: total 448.7 ms, llm 134.0 (n=60)
+DocVQA mtg_p280_Ta: total 272.0 ms, llm 133.3 (n=60)
+DocVQA mtg_p280_Tb: total 291.4 ms, llm 132.7 (n=60)
+DocVQA ts_p560_f25_a560: total 563.0 ms, llm 137.5 (n=60)
+DocVQA ap_p560_skip: total 531.6 ms, llm 126.4 (n=60)
+DocVQA mt_p560: total 565.8 ms, llm 158.3 (n=60)
+DocVQA mtg_p560_Ta: total 352.2 ms, llm 158.6 (n=60)
+DocVQA mtg_p560_Tb: total 401.4 ms, llm 158.2 (n=60)
+InfographicVQA stock280: total 210.6 ms, llm 116.6 (n=60)
+InfographicVQA stock560: total 305.5 ms, llm 125.6 (n=60)
+InfographicVQA stock1120: total 577.1 ms, llm 197.8 (n=60)
+InfographicVQA ts_p280_f25_a280: total 410.7 ms, llm 118.2 (n=60)
+InfographicVQA ap_p280_skip: total 388.1 ms, llm 94.9 (n=60)
+InfographicVQA mt_p280: total 416.5 ms, llm 121.9 (n=60)
+InfographicVQA mtg_p280_Ta: total 316.7 ms, llm 121.7 (n=60)
+InfographicVQA mtg_p280_Tb: total 361.2 ms, llm 122.1 (n=60)
+InfographicVQA ts_p560_f25_a560: total 531.9 ms, llm 125.9 (n=60)
+InfographicVQA ap_p560_skip: total 502.7 ms, llm 124.3 (n=60)
+InfographicVQA mt_p560: total 535.5 ms, llm 154.3 (n=60)
+InfographicVQA mtg_p560_Ta: total 421.6 ms, llm 154.3 (n=60)
+InfographicVQA mtg_p560_Tb: total 450.0 ms, llm 153.8 (n=60)
+CONT_STATS {"c3_text_eq_ids": 0, "c3_n": 0}
+DONE

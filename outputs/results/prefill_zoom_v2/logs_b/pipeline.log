@@ -1,0 +1,8 @@
+[2026-11-17T10:41:29Z] code at /root/code/dfefbfc, commit dfefbfc; device b; CPU threads 4; results /workspace/results_pz2
+[2026-11-17T10:46:25Z] selftest passed
+[2026-11-17T10:46:25Z] waiting for /workspace/results_pz2/GO
+[2026-11-17T10:46:25Z] GO: variant c1
+[2026-11-17T10:47:14Z] smoke passed
+[2026-11-17T11:21:26Z] timing exit code 0
+[2026-11-17T11:21:26Z] PREFILLZOOM2 DONE
+[2026-11-17T11:21:26Z] prefill-zoom-v2 pipeline exit code 0; stopping pod in 300s

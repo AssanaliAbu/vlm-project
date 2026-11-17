@@ -163,22 +163,28 @@ for dev, tim in res["timing"].items():
             A, idx = ACC[d]
             tt = tim["sets"][d]["settings"]
             t, t280, t560, t1120 = tt[op]["total"], tt["stock280"]["total"], tt["stock560"]["total"], tt["stock1120"]["total"]
-            if t <= t280:
-                line, desc = A["stock280_skip"], "clamped to Stock-280"
-            elif t <= t560:
-                w = (t - t280) / (t560 - t280); line, desc = (1 - w) * A["stock280_skip"] + w * A["stock560_skip"], f"280-560, w560 {w:.2f}"
-            elif t <= t1120:
-                w = (t - t560) / (t1120 - t560); line, desc = (1 - w) * A["stock560_skip"] + w * A["stock1120_skip"], f"560-1120, w1120 {w:.2f}"
-            else:
-                line, desc = A["stock1120_skip"], "clamped to Stock-1120"
+
+            def stock_line(t):
+                if t <= t280:
+                    return A["stock280_skip"], "clamped to Stock-280"
+                if t <= t560:
+                    w = (t - t280) / (t560 - t280); return (1 - w) * A["stock280_skip"] + w * A["stock560_skip"], f"280-560, w560 {w:.2f}"
+                if t <= t1120:
+                    w = (t - t560) / (t1120 - t560); return (1 - w) * A["stock560_skip"] + w * A["stock1120_skip"], f"560-1120, w1120 {w:.2f}"
+                return A["stock1120_skip"], "clamped to Stock-1120"
+            line, desc = stock_line(t)
             dl = boot(A[op] - line, idx)
+            # reported only: the same test at the time re-weighted to the 500-question zoom rate
+            d_rw = boot(A[op] - stock_line(tt[op]["total_reweighted"])[0], idx) if "total_reweighted" in tt[op] else None
             per[d] = {"anls": float(A[op].mean()), "stockline": float(np.mean(line)), "line": desc, "d_stockline": dl,
                       "time_ms": t, "pct1120": tt[op]["pct1120"], "pct560": tt[op]["pct560"],
                       "zoom_rate_timed": tt[op].get("zoom_rate_timed"), "zoom_rate_500": ZR[(d, op)],
-                      "pct1120_reweighted": tt[op].get("pct1120_reweighted")}
+                      "pct1120_reweighted": tt[op].get("pct1120_reweighted"), "d_stockline_reweighted": d_rw}
         passes = all(per[d]["d_stockline"][0] > 0 for d in SETS) and any(per[d]["d_stockline"][1] > 0 for d in SETS)
         tm = float(np.mean([per[d]["time_ms"] for d in SETS])) / float(np.mean([tim["sets"][d]["settings"]["stock1120"]["total"] for d in SETS]))
-        V["points"][op] = {"per_set": per, "pass": passes, "time_frac_1120": tm}
+        rw = [per[d]["d_stockline_reweighted"] for d in SETS]
+        pass_rw = None if None in rw else (all(x[0] > 0 for x in rw) and any(x[1] > 0 for x in rw))
+        V["points"][op] = {"per_set": per, "pass": passes, "time_frac_1120": tm, "pass_at_reweighted_time_reported_only": pass_rw}
     res["verdicts"][dev] = V
 devs = list(res["verdicts"])
 both = [op for op in OPS if all(res["verdicts"][dv]["points"][op]["pass"] for dv in devs)]
@@ -197,12 +203,14 @@ L = ["# Prefill zoom v2 (multi-turn zoom): summary", "",
      f"Points passing on all devices ({', '.join(devs)}): {both or 'none'}.", ""]
 for dev, V in res["verdicts"].items():
     L += [f"### Device {dev} ({res['timing'][dev]['gpu']})", "",
-          "| Point | set | ANLS | stock line (bracket) | − stock line | time % Stock-1120 | re-weighted % | zoom rate timed / 500 | PASS |", "|---|---|---|---|---|---|---|---|---|"]
+          "| Point | set | ANLS | stock line (bracket) | − stock line | time % Stock-1120 | re-weighted % | − stock line at re-weighted time (reported only) | zoom rate timed / 500 | PASS (PASS at re-weighted time) |", "|---|---|---|---|---|---|---|---|---|---|"]
     for op, e in V["points"].items():
         for d, p in e["per_set"].items():
             rw = f"{100 * p['pct1120_reweighted']:.1f}%" if p["pct1120_reweighted"] else "–"
             zr = f"{p['zoom_rate_timed']:.2f} / {p['zoom_rate_500']:.2f}" if p["zoom_rate_timed"] is not None else "–"
-            L.append(f"| {op} | {d} | {p['anls']:.3f} | {p['stockline']:.3f} ({p['line']}) | {ci(p['d_stockline'])} | {ci(p['pct1120'], True)} | {rw} | {zr} | {'**PASS**' if e['pass'] else 'no'} |")
+            prw = e["pass_at_reweighted_time_reported_only"]
+            L.append(f"| {op} | {d} | {p['anls']:.3f} | {p['stockline']:.3f} ({p['line']}) | {ci(p['d_stockline'])} | {ci(p['pct1120'], True)} | {rw} | "
+                     f"{ci(p['d_stockline_reweighted'])} | {zr} | {'**PASS**' if e['pass'] else 'no'} ({'–' if prw is None else 'pass' if prw else 'no'}) |")
     L.append("")
 L += ["## Accuracy (test)", ""]
 for d, S in res["sets"].items():

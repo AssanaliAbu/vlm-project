@@ -1,0 +1,17 @@
+{
+ "pages": 60,
+ "checks": 120,
+ "band_eq_twopass_live": 120,
+ "logits_equal_cache_vs_nocache_step1": 120,
+ "first_tok_eq": 120,
+ "zoom_c1_cache_eq_nocache": 118,
+ "zoom_c2_cache_eq_nocache": 117,
+ "d_c1_nocache_max": 1.5625,
+ "d_c2_nocache_max": 1.96875,
+ "c3_answer_text_retokenizes_to_ids": {
+  "c3_text_eq_ids": 120,
+  "c3_n": 120
+ },
+ "example_c1": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n",
+ "example_c3": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n$24.74<turn|>\n<|turn>user\n<|image|>The image above is a zoomed-in crop of part of the same page.\nWhat is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+}
