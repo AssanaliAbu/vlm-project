@@ -1,0 +1,33 @@
+{
+ "eval_hashes": 1785,
+ "eval_sets": {
+  "lmms-lab/DocVQA:InfographicVQA:validation": {
+   "questions": 2801,
+   "unique_image_hashes": 500
+  },
+  "lmms-lab/DocVQA:DocVQA:validation": {
+   "questions": 5349,
+   "unique_image_hashes": 1285
+  }
+ },
+ "hash": "dHash 256-bit (scripts/06_eval_hashes.py)",
+ "source": "HuggingFaceM4/the_cauldron train, streaming shuffle(seed=0, buffer_size=1000)",
+ "per_source": {
+  "infographic_vqa": {
+   "scanned": 1000,
+   "dup_eval": 0,
+   "dup_calib": 0,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 1000
+  },
+  "docvqa": {
+   "scanned": 1007,
+   "dup_eval": 2,
+   "dup_calib": 5,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 1000
+  }
+ }
+}

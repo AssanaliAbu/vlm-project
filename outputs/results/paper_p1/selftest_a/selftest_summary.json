@@ -1,0 +1,46 @@
+{
+ "pages": 60,
+ "checks": 180,
+ "per_budget": {
+  "280": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 60,
+   "pred_skip_eq_gen": 60,
+   "first_tok_mismatch_margins_gen": [],
+   "bitwise_full_c1": 60,
+   "bitwise_full_c1_maxdiff_max": 0.0,
+   "bitwise_stock": 60,
+   "bitwise_stock_maxdiff_max": 0.0,
+   "band_eq_twopass_live": 60,
+   "step1_logits_equal_cache_nocache": 60,
+   "zoom_c1_cache_eq_nocache": 60,
+   "d_c1_nocache_max": 1.50390625,
+   "pass": true
+  },
+  "560": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 60,
+   "pred_skip_eq_gen": 60,
+   "first_tok_mismatch_margins_gen": [],
+   "bitwise_full_c1": 60,
+   "bitwise_full_c1_maxdiff_max": 0.0,
+   "bitwise_stock": 60,
+   "bitwise_stock_maxdiff_max": 0.0,
+   "band_eq_twopass_live": 60,
+   "step1_logits_equal_cache_nocache": 60,
+   "zoom_c1_cache_eq_nocache": 58,
+   "d_c1_nocache_max": 1.0625,
+   "pass": true
+  },
+  "1120": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 59,
+   "pred_skip_eq_gen": 59,
+   "first_tok_mismatch_margins_gen": [
+    0.125
+   ]
+  }
+ },
+ "example_c1": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n",
+ "passed": true
+}

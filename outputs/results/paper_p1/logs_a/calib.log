@@ -1,0 +1,30 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 21176.91it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "4d34745", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "device_tag": "a", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "calib", "args": {"mode": "calib", "out": "/workspace/results_p1/calib", "n": 1000, "pages": [280, 560], "sample": "/root/code/4d34745/scripts/../outputs/results/paper_p1/timing_sample.json", "sample_n": 300, "thresholds": null, "thresholds_sha": null, "reps": 3, "warmup": 5, "max_new": 32, "threads": 13, "device_tag": "a"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1"}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+infographic_vqa {'scanned': 100, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 100} 20s
+infographic_vqa {'scanned': 200, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 200} 37s
+infographic_vqa {'scanned': 300, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 300} 54s
+infographic_vqa {'scanned': 400, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 400} 71s
+infographic_vqa {'scanned': 500, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 500} 88s
+infographic_vqa {'scanned': 600, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 600} 105s
+infographic_vqa {'scanned': 700, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 700} 122s
+infographic_vqa {'scanned': 800, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 800} 138s
+infographic_vqa {'scanned': 900, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 900} 155s
+infographic_vqa {'scanned': 1000, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 1000} 172s
+infographic_vqa {'scanned': 1000, 'dup_eval': 0, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 1000}
+docvqa {'scanned': 101, 'dup_eval': 1, 'dup_calib': 0, 'multi_image': 0, 'bad': 0, 'kept': 100} 212s
+docvqa {'scanned': 202, 'dup_eval': 1, 'dup_calib': 1, 'multi_image': 0, 'bad': 0, 'kept': 200} 233s
+docvqa {'scanned': 302, 'dup_eval': 1, 'dup_calib': 1, 'multi_image': 0, 'bad': 0, 'kept': 300} 255s
+docvqa {'scanned': 402, 'dup_eval': 1, 'dup_calib': 1, 'multi_image': 0, 'bad': 0, 'kept': 400} 276s
+docvqa {'scanned': 503, 'dup_eval': 1, 'dup_calib': 2, 'multi_image': 0, 'bad': 0, 'kept': 500} 297s
+docvqa {'scanned': 605, 'dup_eval': 2, 'dup_calib': 3, 'multi_image': 0, 'bad': 0, 'kept': 600} 317s
+docvqa {'scanned': 705, 'dup_eval': 2, 'dup_calib': 3, 'multi_image': 0, 'bad': 0, 'kept': 700} 339s
+docvqa {'scanned': 805, 'dup_eval': 2, 'dup_calib': 3, 'multi_image': 0, 'bad': 0, 'kept': 800} 360s
+docvqa {'scanned': 906, 'dup_eval': 2, 'dup_calib': 4, 'multi_image': 0, 'bad': 0, 'kept': 900} 381s
+docvqa {'scanned': 1007, 'dup_eval': 2, 'dup_calib': 5, 'multi_image': 0, 'bad': 0, 'kept': 1000} 403s
+docvqa {'scanned': 1007, 'dup_eval': 2, 'dup_calib': 5, 'multi_image': 0, 'bad': 0, 'kept': 1000}
+DEDUP {"infographic_vqa": {"scanned": 1000, "dup_eval": 0, "dup_calib": 0, "multi_image": 0, "bad": 0, "kept": 1000}, "docvqa": {"scanned": 1007, "dup_eval": 2, "dup_calib": 5, "multi_image": 0, "bad": 0, "kept": 1000}}
+DONE
