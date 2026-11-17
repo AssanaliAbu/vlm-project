@@ -213,7 +213,8 @@ The paper experiment set (`notes/decisions.md`, 2026-11-17): P0 thinking-mode re
 against Google's reported numbers (done, F30: with thinking on, stock E4B scores 58.3 / 71.3 on
 InfographicVQA validation at 280 / 1120 against Google's 54.8 / 70.0; with thinking off, as in
 all our comparisons, 47.0 / 62.0), P3 more datasets, P4 Gemma 4 E2B, P5 one ablation
-table, and a test-server submission of the final method. P1 and P2 are done (F29).
+table (done, F31: the band must come from attention and be at 1120 density; layer and gate
+signal do not matter; on a workstation RTX PRO 4500 the method is not faster than Stock-1120), and a test-server submission of the final method. P1 and P2 are done (F29).
 
 ## 8. What is still missing
 
