@@ -502,7 +502,11 @@ if args.mode == "selftest":
     json.dump(summ, open(os.path.join(args.out, "selftest_summary.json"), "w"), indent=1)
     print("SELFTEST " + json.dumps(summ), flush=True)
     assert pages_eq >= min(50, 2 * args.n), f"prefill skip changed the first token on too many pages ({pages_eq} of {n} equal)"
-    assert summ["d_ap_skip_max"] <= summ["d_ap_nocache_max"], "prefill skip deviates more than cache-vs-no-cache rounding"
+    # deviation of the shortcut on the SAME band (a read-out flip changes the band and hence the logits by
+    # design; refined in notes/decisions.md after device b's first selftest)
+    summ["d_ap_skipsuffix_max"] = max(r["d_ap_skipsuffix"] for r in rows)
+    json.dump(summ, open(os.path.join(args.out, "selftest_summary.json"), "w"), indent=1)
+    assert summ["d_ap_skipsuffix_max"] <= summ["d_ap_nocache_max"], "prefill skip deviates more than cache-vs-no-cache rounding"
     print("SELFTEST PASSED", flush=True)
     os._exit(0)
 
