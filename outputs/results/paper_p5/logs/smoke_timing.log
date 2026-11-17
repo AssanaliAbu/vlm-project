@@ -1,0 +1,9 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  29%|██▉       | 599/2076 [00:00<00:00, 5962.75it/s]Loading weights:  58%|█████▊    | 1196/2076 [00:00<00:00, 4415.59it/s]Loading weights:  80%|████████  | 1662/2076 [00:00<00:00, 4376.52it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 4516.39it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "41684f8", "gpu": "NVIDIA RTX PRO 4500 Blackwell", "device_tag": "a", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_p5/smoke/timing", "n": null, "pages": [280, 560], "p1": "/root/code/41684f8/scripts/../outputs/results/paper_p1/eval/preds.jsonl", "sample": "/root/code/41684f8/scripts/../outputs/results/paper_p1/timing_sample.json", "sample_n": 2, "reps": 1, "warmup": 1, "max_new": 32, "threads": 23, "device_tag": "a", "settings": null, "drop": "", "scope": "trimmed"}, "torch_threads": 23, "cpu_count": 112, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "layer_types": {"23": "full_attention", "29": "full_attention", "35": "full_attention", "41": "full_attention"}, "gpu_mem_total_gb": 31.3739013671875}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+timing: sample /root/code/41684f8/scripts/../outputs/results/paper_p1/timing_sample.json (sha 3438dc9ce7d7), 2 per set; settings stock280_skip, stock560_skip, stock1120_skip, stock280_trim, stock560_trim, stock1120_trim, stock280_hf, stock560_hf, stock1120_hf, mt_p280, E_noskip_p280, E_ts_p280, B_f12_p280, B_f50_p280, mt_p560, E_noskip_p560, E_ts_p560, B_f12_p560, B_f50_p560
+warm-up done on 1 questions
+DONE

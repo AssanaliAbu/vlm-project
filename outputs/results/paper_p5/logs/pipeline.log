@@ -1,0 +1,23 @@
+[2026-11-17T19:11:50Z] code at /root/code/41684f8, commit 41684f8; CPU threads 23 (nproc 23); results /workspace/results_p5; safety stop in 15800s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T19:12:28Z] start model_dl
+[2026-11-17T19:12:43Z] model_dl exit code 0
+[2026-11-17T19:12:43Z] start selftest
+[2026-11-17T19:13:49Z] selftest exit code 0
+[2026-11-17T19:13:49Z] start smoke_eval
+[2026-11-17T19:15:12Z] smoke_eval exit code 0
+[2026-11-17T19:15:12Z] start smoke_timing
+[2026-11-17T19:18:44Z] smoke_timing exit code 0
+[2026-11-17T19:18:44Z] start smoke_summary
+[2026-11-17T19:18:44Z] smoke_summary exit code 0
+[2026-11-17T19:18:44Z] SMOKE PASSED
+[2026-11-17T19:18:44Z] waiting for /workspace/results_p5/GO
+[2026-11-17T19:21:29Z] GO: DROP='' SETTINGS=''
+[2026-11-17T19:21:29Z] start eval
+[2026-11-17T21:24:56Z] eval exit code 0
+[2026-11-17T21:24:56Z] start timing
+[2026-11-17T22:04:39Z] timing exit code 0
+[2026-11-17T22:04:39Z] start summary
+[2026-11-17T22:04:52Z] summary exit code 0
+[2026-11-17T22:04:52Z] PAPERP5 DONE
+[2026-11-17T22:04:52Z] paper-p5 pipeline exit code 0; stopping pod in 300s unless /workspace/results_p5/NOSTOP appears

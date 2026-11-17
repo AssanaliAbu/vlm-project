@@ -358,7 +358,7 @@ L = ["# Paper P5: ablation table (single-prefill gated zoom, frozen Gemma 4 E4B)
      f"Eval rows {res['eval_rows']} (S = the first 500 of j % STRIDE == 0 per set); code {sorted({m['git'] for m in res['eval_meta']})}, GPU {sorted({m['gpu'] for m in res['eval_meta']})}. "
      f"Distinct images: {json.dumps(res['images'])}. No verdict: every row is reported.",
      "ANLS cells: row ANLS, then row minus the method row (Δ) with the paired 95% CI of the **image-cluster bootstrap** (c, 2,000 resamples); "
-     "question-level (q) CIs in the second table of each group. Time (device a, first 150 + 150 questions of P1's timing sample, batch 1, "
+     "question-level (q) CIs in the second table of each group. Time (device a, the first N per set of P1's timing sample (N in the timing section below), batch 1, "
      "5 warm-ups, median of 3): mean ms, % of Stock-1120 (skip path) with an image-cluster CI over the timed questions, and the paired time difference "
      "to the method row (zoom rows) or to the same budget's trimmed + skip stock row (stock rows).", "",
      f"**Method rows equal to P1's stored rows over the full run (S):** exact = **{rp['exact']}**. " + "; ".join(
