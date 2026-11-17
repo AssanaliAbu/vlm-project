@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-17 00:40 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22 two-scale control = accuracy bar met, time held until preprocessing is fixed and re-timed. Pod `yw16ly2lgp3lr1` EXITED. Refiner run 2 (step 3a, Run A) done = F23, pod `2s7fjbi5ds1d30` EXITED; two-scale re-timing running on `yw16ly2lgp3lr1`. Project spend about $40.4 of $50 before that re-run. Block 0a below predates this.)
+**Last updated:** 2026-11-17 02:30 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All pods EXITED: `yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e` (stopped disks still bill). Spend about $41.3 of $50. No job running. Block 0a below predates this.)
 
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
@@ -600,6 +600,35 @@ What these establish:
     Given "more capacity does not help" at 4,000 rows, the case for Run B is weak; it would
     test more data only. The mix is on the pod's host-local volume
     (`/workspace/mix_32k_store`, sha256 `6fcbeda2…`), or rebuild with `scripts/43`.
+
+- **F24. Two-scale control, crop-first re-run (2026-11-17, `scripts/50` `--band-path crop`,
+  commit `6cc9264`, pod `h4531rakh9mgq0`, RTX PRO 4500, so times are not comparable with F22):
+  PASS under the rule, with an oracle band.** Tables:
+  `outputs/results/fovea_gates/twoscale2/summary.md`. Timing complete (60 pages per set).
+  - *Passing settings (difference to Stock-1120, InfoVQA / DocVQA; time as % of Stock-1120):*
+    page 280 + 50% oracle band +0.006 [−0.023, +0.031] / +0.009 [−0.006, +0.025] at 81.6% /
+    77.6%; page 560 + 25% oracle band +0.016 [−0.015, +0.047] / +0.020 [+0.003, +0.037] at
+    84.2% / 83.8% (time CIs reach about 87%). Page 280 + 25%: −0.010 [−0.042, +0.021] / +0.013
+    at 76.1% / 71.8%, misses only the InfoVQA CI bound.
+  - *Where F22's time went:* cutting the band out of a full-page resize cost 53–66 ms; cropping
+    first costs 10–13 ms (25%) or 18–26 ms (50%). Old path re-timed on this GPU: 95–112% of
+    Stock-1120. Crop-first and old path give the same first token on 477 of 480 cases.
+  - *Thread oversubscription found:* torch started 128 CPU threads on a 27-core quota; the
+    processor then took 101 / 116 ms (budget 1120 / 280) against 55 / 10 ms with 8–32 threads.
+    This run pins threads for all settings. Not checked: whether earlier timing runs (F18, F22)
+    were affected.
+  - *Realistic selector (band from the page pass's own layer-29 attention, accuracy only):*
+    page 280 + 25%: 0.605 / 0.873, i.e. −0.002 [−0.025, +0.020] / −0.015 [−0.028, −0.003] to
+    the oracle and −0.011 / −0.002 to Stock-1120; page 560 + 25%: 0.626 / 0.891, −0.007 /
+    −0.003 to the oracle, +0.009 / +0.017 [+0.000, +0.035] to Stock-1120. It picks the oracle's
+    band on only 40–58% of questions but scores nearly the same.
+  - *Reading:* this is the zoom of F9–F17 with honest preprocessing, not a new method. The
+    attention selector needs an extra LLM pass (about 65–70 ms on this GPU, flat in tokens),
+    which puts page 280 + 25% at roughly 233 ms against Stock-1120's 220 ms (estimate, not
+    measured in this run). The selector is the whole problem: an LLM-free one would turn the
+    oracle rows into a real method, and trained one-shot selectors already failed (F15). F22's
+    "early stop" was most likely the pipeline finishing normally (stop at 21:40:31 UTC = end
+    of timing + 300 s grace); only the local copy was incomplete.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
