@@ -1,0 +1,17 @@
+[2026-11-17T18:43:06Z] code at /root/code/7b19240, commit 7b19240; CPU threads 27 (nproc 27); results /workspace/results_p5; safety stop in 14400s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T18:43:47Z] start model_dl
+[2026-11-17T18:44:04Z] model_dl exit code 0
+[2026-11-17T18:44:04Z] start selftest
+[2026-11-17T18:45:16Z] selftest exit code 0
+[2026-11-17T18:45:16Z] start smoke_eval
+[2026-11-17T18:47:07Z] smoke_eval exit code 0
+[2026-11-17T18:47:07Z] start smoke_timing
+[2026-11-17T18:51:08Z] smoke_timing exit code 0
+[2026-11-17T18:51:08Z] start smoke_summary
+[2026-11-17T18:51:08Z] smoke_summary exit code 0
+[2026-11-17T18:51:08Z] SMOKE PASSED
+[2026-11-17T18:51:08Z] waiting for /workspace/results_p5/GO
+scripts/run_paper_p5.sh: line 60:   172 Killed                  ( podenv; sleep "$SAFETY"; echo "[$(date -u +%FT%TZ)] SAFETY STOP" >> "$L/safety.log"; runpodctl stop pod "$RUNPOD_POD_ID" ) > /dev/null 2>&1
+[2026-11-17T18:53:53Z] GO: DROP='' SETTINGS=''
+[2026-11-17T18:53:53Z] start eval

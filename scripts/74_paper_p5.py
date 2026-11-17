@@ -552,7 +552,7 @@ def write_meta(fout):
 # ======================================================================================= per-question rows (eval)
 @torch.no_grad()
 def question_rows(x, qid, golds):
-    rows, bands, ZC = {}, {}, {}
+    rows, bands = {}, {}
 
     def row(name, pred, ids, t0, **kw):
         rows[name] = {"pred": pred, "anls": anls(pred, golds), "first_tok": ids[0] if ids else None, "n_new": len(ids), "sec": sync() - t0, **kw}
@@ -563,6 +563,7 @@ def question_rows(x, qid, golds):
     bands["or1120_rowscores"] = [round(float(v), 6) for v in sc.sum(1)]
     sec_or = sync() - t0
     for B in args.pages:
+        ZC = {}            # answer cache of THIS page budget only (fix 2026-11-17: commit 7b19240 shared it across B)
         t0 = sync()
         cache, lg, rc, ti = step1(x, B)
         page, pw, ph = x.page(B)

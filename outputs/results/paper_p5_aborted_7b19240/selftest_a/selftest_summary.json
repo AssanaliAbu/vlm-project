@@ -1,0 +1,38 @@
+{
+ "pages": 20,
+ "checks": 40,
+ "recon_cos_min": {
+  "23": 0.9999683499336243,
+  "29": 0.9998949766159058,
+  "35": 0.9998536109924316,
+  "41": 0.9999494552612305
+ },
+ "recon_rel_max": {
+  "23": 0.008997862227261066,
+  "29": 0.014523956924676895,
+  "35": 0.0195536520332098,
+  "41": 0.014567621052265167
+ },
+ "stock_eq_p1": 40,
+ "mt_eq_p1": 40,
+ "band_eq_p1": 40,
+ "entropy_eq_p1": 40,
+ "noskip_band_eq": 40,
+ "noskip_first_tok_eq": 40,
+ "stock1120_eq_p1": 20,
+ "stock1120_checks": 20,
+ "noskip_max_abs_dlogit_max": 0.8125,
+ "xband_frac_equal_min": {
+  "280": 0.9881631135940552,
+  "560": 0.9812410473823547
+ },
+ "xband_max_abs_px_max": {
+  "280": 1.000015139579773,
+  "560": 1.000015139579773
+ },
+ "band1120_frac_equal_min": 0.9852200746536255,
+ "band1120_max_abs_px_max": 1.000015139579773,
+ "example_c1": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n",
+ "example_c3": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n$24.74<turn|>\n<|turn>user\n<|image|>The image above is a zoomed-in crop of part of the same page.\nWhat is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n",
+ "passed": true
+}

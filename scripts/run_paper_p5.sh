@@ -55,6 +55,8 @@ if [ ! -f "$RES/smoke/smoke_summary.json" ]; then
     step smoke_timing $P --mode timing --sample-n 2 --warmup 1 --reps 1 --out "$RES/smoke/timing" || fail "smoke timing"
     step smoke_summary python scripts/75_paper_p5_summary.py --stage smoke --dir "$RES" || fail "smoke summary"
 fi
+python -c "import json, sys; sys.exit(0 if json.load(open('$RES/smoke/smoke_summary.json'))['reproduction']['exact'] else 1)" \
+    || [ "${ALLOW_REPRO_DIFF:-0}" = "1" ] || fail "smoke method rows differ from P1 (set ALLOW_REPRO_DIFF=1 only after inspection)"
 ts "SMOKE PASSED"
 ts "waiting for $RES/GO"
 for _ in $(seq 1 $(( ${GO_WAIT:-3600} / 15 ))); do [ -f "$RES/GO" ] && break; sleep 15; done

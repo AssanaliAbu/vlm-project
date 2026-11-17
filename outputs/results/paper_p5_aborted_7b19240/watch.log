@@ -1,0 +1,27 @@
+[18:43:19] copied
+[18:44:22] copied
+[18:45:24] copied
+[18:46:27] copied
+[18:47:30] copied
+[18:48:33] copied
+[18:49:36] copied
+[18:50:38] copied
+[18:51:41] copied
+[18:52:44] copied
+[18:53:47] copied
+[18:54:50] copied
+[18:55:54] copied
+[18:56:57] copied
+[18:58:00] copied
+[18:59:03] copied
+[19:00:07] copied
+[19:01:11] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:02:14] copied
+[19:03:17] copied
+ssh: connect to host 213.173.107.30 port 24168: Network is unreachable
+
+gzip: stdin: unexpected end of file
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+[19:04:17] copy failed (1)
