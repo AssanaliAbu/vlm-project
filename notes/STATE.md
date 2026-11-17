@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-16 19:30 UTC (fovea gate 1 = KILL, F20. Still running on pod `yw16ly2lgp3lr1`: un-pooling test, then the two-scale control, expected end about 22:40 UTC, pod stops itself, safety stop 2026-11-17 00:30 UTC. Still running on pod `2s7fjbi5ds1d30`: refiner run 2, step 3a and Run A only; Run B and C cancelled. Rules for all of these are in `notes/decisions.md`, fixed before results. Block 0a below predates this.)
+**Last updated:** 2026-11-17 00:40 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22 two-scale control = accuracy bar met, time held until preprocessing is fixed and re-timed. Pod `yw16ly2lgp3lr1` EXITED. Refiner run 2, step 3a and Run A, still running on pod `2s7fjbi5ds1d30`. Block 0a below predates this.)
 
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
@@ -530,6 +530,45 @@ What these establish:
     unreadable. The two-scale control (stock low-budget page pass + separately encoded sharp
     band) separates "mid-stack merging" from "coarse tokens built by averaging"; gate 2
     (learnability) is decided on that control, not on this gate.
+
+- **F21. Un-pooling (2026-11-16, `scripts/48`, commit `7de1e30`): dead as a training-free method.**
+  Same encoder pass, smaller pooling window handed to the frozen LLM (k = 2: 2.25× the tokens;
+  k = 1: 9×). 500 + 500 questions, InfoVQA / DocVQA, difference to the 3×3 reference at the same
+  encoder budget: k = 2 at 280 −0.042 [−0.071, −0.014] / −0.063 [−0.090, −0.035]; at 560 −0.006 /
+  −0.014 (CIs include 0); at 1120 −0.025 [−0.051, +0.001] / −0.023 [−0.046, −0.002]. k = 1:
+  −0.07 to −0.15 everywhere, and 912 ms at 1120 (9,377 tokens; LLM time is no longer flat:
+  58 ms at 1,081 tokens, 116 ms at 2,344, 734 ms at 9,377). The frozen LLM reads only tokens
+  that look like 3×3 averages; finer tokens are out of distribution even though they carry more
+  information. Tables: `outputs/results/fovea_gates/unpool/summary.md`.
+- **F22. Two-scale control (2026-11-16, `scripts/50`, commit `15e73f0`): accuracy bar met,
+  time bar not met as implemented; timing incomplete.** Stock page pass at 280 or 560 + a
+  full-width band of the 1120-density grid encoded in its own pass (oracle = Stock-1120
+  attention, or random), one LLM pass; the oracle's own pass is not counted. 500 + 500
+  questions (InfoVQA / DocVQA), Stock-1120 = 0.617 / 0.874:
+  - page 280 + 25% oracle band (521 tokens): 0.607 / 0.888, i.e. −0.010 [−0.041, +0.021] /
+    +0.013 [−0.004, +0.033]; random band 0.515 / 0.840.
+  - page 280 + 50% oracle band (780 tokens): 0.623 / 0.888, +0.006 [−0.022, +0.033] / +0.014
+    [−0.001, +0.031]; random 0.560 / 0.861.
+  - page 560 + 25% oracle band (791 tokens): 0.632 / 0.892, +0.015 [−0.015, +0.046] / +0.018
+    [−0.000, +0.037]; random 0.594 / 0.876.
+  - page 560 + 50% oracle band (1,051 tokens): 0.643 / 0.899, +0.026 [+0.001, +0.052] / +0.025
+    [+0.009, +0.042]: above Stock-1120 on both sets at the same token count; random 0.588 /
+    0.894 (random is also above Stock-1120 on DocVQA, +0.019 [+0.005, +0.036]).
+  - *Oracle − random:* +0.091 / +0.048 (280, 25%), +0.063 / +0.027 (280, 50%), +0.037 / +0.017
+    (560, 25%), +0.055 / +0.005 (560, 50%). A random band alone adds +0.03 to +0.09 over the
+    stock page (the placebo effect of F16 again), so a selector can earn at most the
+    oracle − random part.
+  - *u_L16 (6×6 average of the final 1120 features, 260 tokens):* 0.334 / 0.458, against
+    Stock-280 0.470 / 0.801 and gate 1's mid-stack merge 0.10 / 0.05. Both causes of gate 1's
+    collapse are real; mid-stack merging is the larger one.
+  - *Time (InfoVQA 60 pages; DocVQA only 11 pages, the pod stopped early):* totals are 93–122%
+    of Stock-1120, so the rule as written says KILL on time. But vision + LLM is 71.5 ms
+    (280 + 25%) against 132 ms for Stock-1120; the loss is all in preprocessing: 106 ms against
+    48 ms (Stock-1120) and 16 ms (Stock-280), because the script resizes and patchifies the
+    whole page at 1120 size and then cuts the band, on top of the page's own preprocessing and
+    extra overhead. Cropping the band from the original image before resizing should bring
+    "pre" to about 30 ms. The verdict is therefore held until the timing is re-measured with
+    that path (run of 2026-11-17, rule in `notes/decisions.md`).
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
