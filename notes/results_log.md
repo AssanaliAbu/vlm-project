@@ -1178,3 +1178,27 @@ Timing device a (NVIDIA RTX PRO 4500 Blackwell Server Edition), ms: Info stock28
 Timing device b (NVIDIA RTX A4000), ms: Info stock280 152.2, stock560 278.0, stock1120 555.4, mt_p280 309.0, mt_p560 431.0, g50r_p280 261.5, g50r_p560 376.4 ; DocV stock280 149.8, stock560 271.3, stock1120 552.4, mt_p280 305.6, mt_p560 425.7, g50r_p280 214.6, g50r_p560 332.9. LLM stage vs prompt tokens: 295 tok 72.8 ms; 565 tok 123.8 ms; 1118 tok 208.4 ms; slope 163.0 ms/1000.
 
 Full tables (both schemes, sub-set U, cascade, random gate, sweep): `outputs/results/paper_p1/summary.md`, `sweep.csv`.
+
+## P0 thinking-mode reference check (2026-11-17; scripts 60/61, code `f09bc1c`; rule decisions.md 16:00 / 16:15 UTC; results `outputs/results/paper_p0_thinking/`)
+
+Stock Gemma 4 E4B, processor + `model.generate`, greedy, batch 64 (left padding), prompt "<question>\nAnswer the question using a single word or phrase.", ANLS (tau 0.5). Thinking = `enable_thinking=True` in the model's chat template (system turn `<|think|>`), `max_new_tokens` 2048, answer = `tokenizer.parse_response(...)["content"]`; non-thinking `max_new_tokens` 32. GPU RTX PRO 4500 Blackwell Server Edition. Stage 1 verdict **PARTLY**; stage 2 verdict **REPRODUCED** (280 within 3.49 of 3.5).
+
+Stage 1 (InfographicVQA j % 5 == 0 first 500; DocVQA j % 10 == 0 first 500; DocVQA thinking rows dropped, decisions.md 16:58 UTC):
+
+| Set | Budget | Report (thinking) | Non-thinking | Thinking | t − n [95% CI, paired bootstrap 2,000] | Unfinished | Tokens/q t (think + answer) | s/q n / t |
+|---|---|---|---|---|---|---|---|---|
+| InfographicVQA | 280 | 54.8 | 47.33 | 58.50 | +11.2 [+7.3, +15.0] | 0 | 352 (348 + 3.6) | 0.084 / 1.83 |
+| InfographicVQA | 1120 | 70.0 | 61.47 | 69.43 | +8.0 [+3.9, +11.7] | 0 | 301 (297 + 3.6) | 0.405 / 3.02 |
+| DocVQA | 280 | – | 80.24 | – | – | – | – | 0.082 / – |
+| DocVQA | 1120 | – | 87.44 | – | – | – | – | 0.402 / – |
+
+Non-thinking vs stored `stock{B}_gen` (prefill_zoom_v2 test file; feature-injection path): identical answers 477 / 478 / 493 / 498 of 500 (Info 280 / Info 1120 / Doc 280 / Doc 1120); ANLS 47.33 vs 47.29, 61.47 vs 61.66, 80.24 vs 80.23, 87.44 vs 87.44.
+
+Stage 2 (all 2,801 InfographicVQA validation questions, thinking; non-thinking = P1 `stock{B}_skip`, complete, qid match 2,801/2,801):
+
+| Budget | Report | Thinking | P1 non-thinking | t − n [95% CI] | Unfinished (hit cap) | Thought channel opened | Answers > 8 words | Tokens/q (think + answer) | s/q |
+|---|---|---|---|---|---|---|---|---|---|
+| 280 | 54.8 | 58.29 | 47.03 | +11.3 [+9.6, +13.0] | 1 | 2,578 / 2,801 | 44 | 361 (357 + 3.6) | 2.05 |
+| 1120 | 70.0 | 71.29 | 61.98 | +9.3 [+7.9, +10.8] | 1 | 2,420 / 2,801 | 30 | 289 (285 + 3.4) | 2.61 |
+
+Our subset n rows vs P1 skip rows: 475 / 475 of 500 identical answers. Selftest: non-thinking batched = batch-1 = stored on 12/12; thinking batched vs batch-1 (6 rows, 280): 5/6 same answer, 2/6 identical text (chains drift in bf16). Stage 2 was resumed once after a container restart at ≈ 20:35 UTC (no audit-log action; cause unknown), from 2,548 of 2,801 rows, same code and settings.

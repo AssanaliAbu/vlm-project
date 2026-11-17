@@ -1,0 +1,13 @@
+[2026-11-17T16:42:50Z] code at /root/code/f09bc1c, commit f09bc1c; results /workspace/results_p0t
+[2026-11-17T16:46:23Z] selftest passed
+[2026-11-17T16:53:15Z] SMOKE DONE
+[2026-11-17T16:53:15Z] waiting for /workspace/results_p0t/GO1
+[2026-11-17T16:54:45Z] GO1: extra args '--t-sets InfographicVQA'
+[2026-11-17T17:47:16Z] stage 1 eval exit code 0
+[2026-11-17T17:47:16Z] STAGE1 DONE: stage 1 verdict: PARTLY
+[2026-11-17T17:47:16Z] waiting for /workspace/results_p0t/GO2
+[2026-11-17T20:35:22Z] p0-thinking pipeline exit code 0; stopping pod in 300s
+[2026-11-17T20:56:43Z] stage 2 resumed after container restart (commit f09bc1c)
+[2026-11-17T21:12:09Z] stage 2 (resumed) eval exit code 0
+[2026-11-17T21:12:09Z] P0THINK DONE
+[2026-11-17T21:12:09Z] resume driver exit; stopping pod in 120s

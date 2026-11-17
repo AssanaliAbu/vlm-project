@@ -1,0 +1,18 @@
+{
+ "n": {
+  "rows": 12,
+  "answer_eq": 12,
+  "raw_eq": 12,
+  "b1_eq_stored": 12,
+  "stored_available": 12
+ },
+ "t": {
+  "rows": 6,
+  "answer_eq": 5,
+  "raw_eq": 2,
+  "b1_eq_stored": 3,
+  "stored_available": 6
+ },
+ "peak_gb": 29.613860607147217,
+ "prompt_t_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+}

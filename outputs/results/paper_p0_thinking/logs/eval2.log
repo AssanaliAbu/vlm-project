@@ -1,0 +1,36 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 1153/2076 [00:00<00:00, 11458.41it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 11118.81it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "f09bc1c", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "eval", "args": {"mode": "eval", "out": "/workspace/results_p0t/eval", "sets": ["InfographicVQA"], "n_info": 500, "n_doc": 500, "full": true, "budgets": [280, 1120], "modes": ["t"], "t_sets": null, "bs": 64, "max_new_n": 32, "max_new_t": 2048, "vchunk": 8, "selftest_n": 6, "stored": "/root/code/f09bc1c/scripts/../outputs/results/prefill_zoom_v2/test/preds.jsonl"}, "trainable_params": 0, "audio_params_removed": 304824608, "eos": [1, 50, 106], "soc": 100, "eoc": 101, "think_tok": 98, "prompt_n_example": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "prompt_t_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "thinking_system_prefix": "<bos><|turn>system\n<|think|>\n<turn|>\n", "chat_template_sha_hint": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5", "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188}
+[504s] peak 29.7 GB | Info/t280: n=64 anls 0.615 3.14 s/q 339 tok unf 0; Info/t1120: n=64 anls 0.801 4.59 s/q 308 tok unf 1
+[807s] peak 29.9 GB | Info/t280: n=128 anls 0.610 2.63 s/q 393 tok unf 0; Info/t1120: n=128 anls 0.746 3.55 s/q 306 tok unf 1
+[1094s] peak 29.9 GB | Info/t280: n=192 anls 0.628 2.31 s/q 399 tok unf 0; Info/t1120: n=192 anls 0.743 3.28 s/q 320 tok unf 1
+[1409s] peak 29.9 GB | Info/t280: n=256 anls 0.557 2.41 s/q 404 tok unf 0; Info/t1120: n=256 anls 0.696 2.99 s/q 319 tok unf 1
+[1759s] peak 29.9 GB | Info/t280: n=320 anls 0.554 2.52 s/q 400 tok unf 0; Info/t1120: n=320 anls 0.686 2.87 s/q 309 tok unf 1
+[1983s] peak 29.9 GB | Info/t280: n=384 anls 0.539 2.38 s/q 404 tok unf 0; Info/t1120: n=384 anls 0.698 2.69 s/q 307 tok unf 1
+[2179s] peak 29.9 GB | Info/t280: n=448 anls 0.558 2.29 s/q 398 tok unf 0; Info/t1120: n=448 anls 0.727 2.47 s/q 298 tok unf 1
+[2490s] peak 29.9 GB | Info/t280: n=512 anls 0.560 2.20 s/q 387 tok unf 0; Info/t1120: n=512 anls 0.739 2.57 s/q 295 tok unf 1
+[2783s] peak 29.9 GB | Info/t280: n=576 anls 0.568 2.22 s/q 377 tok unf 0; Info/t1120: n=576 anls 0.755 2.51 s/q 288 tok unf 1
+[3180s] peak 29.9 GB | Info/t280: n=640 anls 0.557 2.20 s/q 374 tok unf 0; Info/t1120: n=640 anls 0.741 2.67 s/q 292 tok unf 1
+[3394s] peak 29.9 GB | Info/t280: n=704 anls 0.570 2.10 s/q 368 tok unf 0; Info/t1120: n=704 anls 0.745 2.63 s/q 285 tok unf 1
+[3725s] peak 29.9 GB | Info/t280: n=768 anls 0.584 2.10 s/q 365 tok unf 0; Info/t1120: n=768 anls 0.757 2.65 s/q 285 tok unf 1
+[4067s] peak 29.9 GB | Info/t280: n=832 anls 0.570 2.08 s/q 367 tok unf 0; Info/t1120: n=832 anls 0.740 2.72 s/q 289 tok unf 1
+[4370s] peak 29.9 GB | Info/t280: n=896 anls 0.571 2.06 s/q 366 tok unf 0; Info/t1120: n=896 anls 0.734 2.73 s/q 291 tok unf 1
+[4664s] peak 29.9 GB | Info/t280: n=960 anls 0.569 2.07 s/q 367 tok unf 0; Info/t1120: n=960 anls 0.726 2.69 s/q 290 tok unf 1
+[5001s] peak 29.9 GB | Info/t280: n=1024 anls 0.568 2.06 s/q 368 tok unf 0; Info/t1120: n=1024 anls 0.719 2.73 s/q 292 tok unf 1
+[5272s] peak 29.9 GB | Info/t280: n=1088 anls 0.574 2.05 s/q 366 tok unf 0; Info/t1120: n=1088 anls 0.720 2.70 s/q 290 tok unf 1
+[5483s] peak 29.9 GB | Info/t280: n=1152 anls 0.575 1.99 s/q 360 tok unf 0; Info/t1120: n=1152 anls 0.721 2.67 s/q 287 tok unf 1
+[5857s] peak 29.9 GB | Info/t280: n=1216 anls 0.574 2.02 s/q 360 tok unf 0; Info/t1120: n=1216 anls 0.716 2.70 s/q 289 tok unf 1
+[6191s] peak 29.9 GB | Info/t280: n=1280 anls 0.571 2.06 s/q 360 tok unf 0; Info/t1120: n=1280 anls 0.709 2.68 s/q 288 tok unf 1
+[6593s] peak 29.9 GB | Info/t280: n=1344 anls 0.558 2.09 s/q 366 tok unf 0; Info/t1120: n=1344 anls 0.700 2.72 s/q 292 tok unf 1
+[7015s] peak 29.9 GB | Info/t280: n=1408 anls 0.558 2.14 s/q 369 tok unf 0; Info/t1120: n=1408 anls 0.698 2.75 s/q 291 tok unf 1
+[7349s] peak 29.9 GB | Info/t280: n=1472 anls 0.554 2.15 s/q 368 tok unf 0; Info/t1120: n=1472 anls 0.703 2.75 s/q 289 tok unf 1
+[7688s] peak 29.9 GB | Info/t280: n=1536 anls 0.557 2.18 s/q 370 tok unf 0; Info/t1120: n=1536 anls 0.704 2.73 s/q 289 tok unf 1
+[7970s] peak 29.9 GB | Info/t280: n=1600 anls 0.555 2.16 s/q 372 tok unf 0; Info/t1120: n=1600 anls 0.700 2.73 s/q 293 tok unf 1
+[8258s] peak 29.9 GB | Info/t280: n=1664 anls 0.557 2.17 s/q 371 tok unf 0; Info/t1120: n=1664 anls 0.702 2.70 s/q 294 tok unf 1
+[8532s] peak 29.9 GB | Info/t280: n=1728 anls 0.565 2.17 s/q 371 tok unf 0; Info/t1120: n=1728 anls 0.704 2.68 s/q 294 tok unf 1
+[8801s] peak 29.9 GB | Info/t280: n=1792 anls 0.569 2.15 s/q 370 tok unf 0; Info/t1120: n=1792 anls 0.708 2.67 s/q 293 tok unf 1
+[9118s] peak 29.9 GB | Info/t280: n=1856 anls 0.565 2.13 s/q 369 tok unf 0; Info/t1120: n=1856 anls 0.705 2.69 s/q 293 tok unf 1
+[9351s] peak 29.9 GB | Info/t280: n=1920 anls 0.568 2.11 s/q 366 tok unf 0; Info/t1120: n=1920 anls 0.710 2.66 s/q 291 tok unf 1
+[9541s] peak 29.9 GB | Info/t280: n=1984 anls 0.570 2.09 s/q 366 tok unf 0; Info/t1120: n=1984 anls 0.710 2.62 s/q 289 tok unf 1
+[9942s] peak 29.9 GB | Info/t280: n=2048 anls 0.574 2.13 s/q 366 tok unf 1; Info/t1120: n=2048 anls 0.712 2.63 s/q 289 tok unf 1

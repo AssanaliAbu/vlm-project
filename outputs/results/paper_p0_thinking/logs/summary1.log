@@ -1,0 +1,31 @@
+stage 1 verdict: PARTLY
+# P0 thinking-mode reference check: summary
+
+Rule: notes/decisions.md 2026-11-17 16:00 UTC (stage 2: 16:15 UTC). Stock E4B, greedy `generate`, ANLS x 100.
+Stage 1 verdict (InfographicVQA, 500 subset): **PARTLY**
+
+## Stage 1: mode x budget x dataset
+
+| Dataset | Budget | Report (thinking) | Non-thinking (ours) | Thinking (ours) | Thinking - non-thinking [95% CI] | n | Unfinished (t) | Hit cap (t) | Tokens/q n / t (think + answer) | s/q n / t |
+|---|---|---|---|---|---|---|---|---|---|---|
+| InfographicVQA | 280 | 54.8 | 47.3 | 58.5 | +11.2 [+7.3, +15.0] | 500 / 500 | 0 | 0 | 4.1 / 352 (348 + 4) | 0.084 / 1.83 |
+| InfographicVQA | 1120 | 70.0 | 61.5 | 69.4 | +8.0 [+3.9, +11.7] | 500 / 500 | 0 | 0 | 4.4 / 301 (297 + 4) | 0.405 / 3.02 |
+| DocVQA | 280 | - | 80.2 | - | - | 500 / - | - | - | 5.3 / - | 0.082 / - |
+| DocVQA | 1120 | - | 87.4 | - | - | 500 / - | - | - | 5.5 / - | 0.402 / - |
+
+Time per question = batch wall time / batch size (batched greedy generate, left padding).
+
+Verdict detail (InfographicVQA): {"280": {"t": 58.5, "n": 47.33, "report": 54.8, "abs_dev": 3.7, "gap": 7.47, "closed": 11.17, "closed_frac": 1.5}, "1120": {"t": 69.43, "n": 61.47, "report": 70.0, "abs_dev": 0.57, "gap": 8.53, "closed": 7.96, "closed_frac": 0.93}}
+
+## Reproduction of the stored non-thinking rows (`stock{B}_gen`, prefill_zoom_v2 test file)
+
+| Set / budget | n | identical answers | ours | stored |
+|---|---|---|---|---|
+| InfographicVQA/280 | 500 | 477 | 47.33 | 47.29 |
+| InfographicVQA/1120 | 500 | 478 | 61.47 | 61.66 |
+| DocVQA/280 | 500 | 493 | 80.24 | 80.23 |
+| DocVQA/1120 | 500 | 498 | 87.44 | 87.44 |
+
+## Diagnostics of the thinking rows (parsing)
+
+| Cell | think channel opened | empty answer though finished | answer > 8 words | ANLS if unfinished rows were scored on their parsed content |
