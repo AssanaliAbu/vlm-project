@@ -6,6 +6,14 @@ Details live in the files linked from each section; this file must stay true on 
 
 **Last updated:** 2026-11-17 (F25 confidence-gated self-zoom = no WIN; PARTIAL at page 560 on DocVQA only, NO at page 280; results in `outputs/results/gated_zoom/`. Pod `jwxvfa7aa1z41d` is EXITED (stopped by its own script, not terminated; its disk bills at the stopped rate). Spend about $42.5 of $50 after this run (≈ $1.19 for it). No job running. Earlier entry, 02:30 UTC: F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend then about $41.3 of $50. Block 0a below predates this.)
 
+## 0b. Limitations / future work of 21 papers (read 2026-11-17, before the F25 run)
+
+Two Sonnet readers (11 + 10 papers, text extractions in the session scratchpad) collected every
+stated limitation, failure case and future-work item, with verbatim quotes and page numbers:
+`notes/related_work.md` section 29. Adaptive per-question budgets and LLM-derived selection signals
+were the most often named open directions; confidence-gated self-zoom was chosen from them and
+tested (F25: no WIN).
+
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
 The user chose the road on 2026-11-14 ("okay go ahead"; Gemma only for now): (1) strict timing,
