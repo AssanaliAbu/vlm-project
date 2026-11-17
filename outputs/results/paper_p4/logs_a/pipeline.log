@@ -1,0 +1,16 @@
+[2026-11-17T20:09:10Z] code at /root/code/9ec524c, commit 9ec524c; device a; CPU threads 6 (nproc 6); results /workspace/results_p4; safety stop in 19800s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T20:09:40Z] start model_dl
+[2026-11-17T20:09:52Z] model_dl exit code 0
+[2026-11-17T20:09:52Z] start smoke_calib
+[2026-11-17T20:10:42Z] smoke_calib exit code 0
+[2026-11-17T20:10:42Z] start smoke_thresholds
+[2026-11-17T20:10:42Z] smoke_thresholds exit code 0
+[2026-11-17T20:10:42Z] start selftest
+[2026-11-17T20:12:56Z] selftest exit code 0
+[2026-11-17T20:12:56Z] start calib
+[2026-11-17T20:20:01Z] calib exit code 0
+[2026-11-17T20:20:01Z] start thresholds
+[2026-11-17T20:20:02Z] thresholds exit code 0
+[2026-11-17T20:20:02Z] THRESHOLDS READY: sha256 b7b94ff7cda4a39e6377a91725b33ba15a7b8ed23468769d6d4316e055a9d51e
+[2026-11-17T20:20:02Z] waiting for /workspace/results_p4/GO
