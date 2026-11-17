@@ -21,7 +21,11 @@ stop_pod() {
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; fi
 source /root/local/venv/bin/activate
 cd "$(dirname "$0")/.."
-TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null); TH=${TH:-$(nproc)}; [ "$TH" -ge 1 ] 2>/dev/null || TH=$(nproc)
+TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)
+if [ -z "$TH" ] && [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]; then   # cgroup v1 hosts
+    TH=$(awk -v q="$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us)" -v p="$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)" 'BEGIN { if (q > 0) print int(q / p) }')
+fi
+TH=${TH:-$(nproc)}; [ "$TH" -ge 1 ] 2>/dev/null || TH=$(nproc)
 export OMP_NUM_THREADS=$TH
 RES=${RES:-/workspace/results_pz}; L=$RES/logs_$DEV; mkdir -p "$RES" "$L"
 P="python scripts/54_prefill_zoom.py --threads $TH --device-tag $DEV"
