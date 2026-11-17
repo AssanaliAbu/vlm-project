@@ -9,7 +9,7 @@ export HF_HOME=/root/local/hf_cache PYTHONUNBUFFERED=1 PIP_DEFAULT_TIMEOUT=120 P
 mkdir -p /root/local/hf_cache /workspace/results_pz
 python3 -m venv --system-site-packages /root/local/venv
 source /root/local/venv/bin/activate
-if [ -n "${TORCH_INDEX:-}" ]; then pip install -q torch==2.8.0 torchvision==0.23.0 --index-url "$TORCH_INDEX"; fi
+if [ -n "${TORCH_INDEX:-}" ]; then pip install -q torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url "$TORCH_INDEX"; fi
 pip install -q transformers==5.15.0 accelerate datasets pillow safetensors numpy
 python -c "import torch, torchvision, transformers, datasets; print('torch', torch.__version__, 'torchvision', torchvision.__version__, 'transformers', transformers.__version__, 'datasets', datasets.__version__, torch.cuda.get_device_name(0), torch.cuda.is_available())"
 echo "[$(date -u +%T)] env ready"
