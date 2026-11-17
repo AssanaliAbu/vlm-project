@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-17 00:40 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22 two-scale control = accuracy bar met, time held until preprocessing is fixed and re-timed. Pod `yw16ly2lgp3lr1` EXITED. Refiner run 2, step 3a and Run A, still running on pod `2s7fjbi5ds1d30`. Block 0a below predates this.)
+**Last updated:** 2026-11-17 00:40 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22 two-scale control = accuracy bar met, time held until preprocessing is fixed and re-timed. Pod `yw16ly2lgp3lr1` EXITED. Refiner run 2 (step 3a, Run A) done = F23, pod `2s7fjbi5ds1d30` EXITED; two-scale re-timing running on `yw16ly2lgp3lr1`. Project spend about $40.4 of $50 before that re-run. Block 0a below predates this.)
 
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
@@ -569,6 +569,37 @@ What these establish:
     extra overhead. Cropping the band from the original image before resizing should bring
     "pre" to about 30 ms. The verdict is therefore held until the timing is re-measured with
     that path (run of 2026-11-17, rule in `notes/decisions.md`).
+
+- **F23. Refiner run 2 (2026-11-16/17, pod `2s7fjbi5ds1d30`, pipeline commit `0434e91`): the
+  refiner's gain is real but small, does not grow with capacity or with patch input, and does
+  not transfer beyond text-reading tasks.** Tables: `outputs/results/refiner_run2/summary.md`.
+  - *Gap-closed rule (fixed before results): neither STRONG nor MODERATE.* Share of the gap to
+    the next stock budget closed, InfoVQA / DocVQA: rung 140 conv 14.5% [5.7, 23.8] / 30.4%
+    [22.7, 38.4]; rung 280 conv 20.8% / 28.6%, convL 16.8% / 32.8%. No arm reaches 33% on both.
+  - *Run 1 replicates:* conv gain over stock +0.017 / +0.042 at 140, +0.019 / +0.020 at 280
+    (2,000 questions per set, 3 seeds, all CIs exclude 0).
+  - *More capacity does not help:* convL (4.99M) − conv (1.41M): CIs include 0 on both sets at
+    both rungs.
+  - *Reading the unpooled patches does not help:* pconv − conv −0.001 [−0.007, +0.004] /
+    −0.002 [−0.007, +0.003] at 140 and −0.002 / −0.000 at 280. pconvL: one of three seeds
+    diverged at rung 140 (DocVQA 0.058).
+  - *Transfer (never trained on these sets; conv, gain over stock):* rung 140: ChartQA +0.045
+    [+0.033, +0.057], TextVQA +0.017 [+0.006, +0.029], OCRBench +0.022 [+0.007, +0.038], AI2D
+    −0.000, MMStar +0.010 [−0.003, +0.024], POPE accuracy −0.016 [−0.024, −0.007]. Rung 280:
+    everything within ±0.01 with CIs including 0, except POPE +0.009 [+0.001, +0.017]. So at
+    140 it helps text-reading sets, hurts POPE slightly; at 280 (Gemma's default) it is
+    neutral off the training family.
+  - *Leave-one-dataset-out (seed 0):* conv without DocVQA still gains on DocVQA +0.031 (140) /
+    +0.016 (280); without InfoVQA on InfoVQA +0.014 / +0.003 [−0.007, +0.014].
+  - *Run-1 Transformer arm on transfer sets:* at or below stock nearly everywhere, at 280
+    OCRBench −0.032 [−0.047, −0.018], MMStar −0.028; CNN > Transformer holds.
+  - *Stock sanity caveats:* MMStar stock 0.358 is low because the 32-token cap cuts off 463 of
+    1,500 answers before a letter (same cap for every row); ChartQA loses 66 of 1,250 to
+    number words. No published Gemma 4 E4B numbers exist for these sets.
+  - Run B (5M arm on the 28,322-row mix, about 12 h ≈ $8.6) and Run C (≈ $2.2) did not run.
+    Given "more capacity does not help" at 4,000 rows, the case for Run B is weak; it would
+    test more data only. The mix is on the pod's host-local volume
+    (`/workspace/mix_32k_store`, sha256 `6fcbeda2…`), or rebuild with `scripts/43`.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
