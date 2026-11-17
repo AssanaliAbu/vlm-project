@@ -144,7 +144,9 @@ R = load(os.path.join(args.dir, "test", "preds.jsonl"))
 C = load(os.path.join(args.dir, "calib", "preds.jsonl"))
 STORED = {(r["ds"], r["qid"]): r for r in load(args.stored)}
 tp = os.path.join(args.dir, "timing", "raw.jsonl")
-TR = [x for x in map(json.loads, open(tp)) if "setting" in x] if os.path.exists(tp) else []
+TR_ALL = [x for x in map(json.loads, open(tp)) if "setting" in x] if os.path.exists(tp) else []
+TR = [x for x in TR_ALL if "ms" in x]
+TR_ERR = [x for x in TR_ALL if "error" in x]
 rng = np.random.default_rng(0)
 res = {"signal": SIG, "T": TH, "sets": {}}
 
@@ -195,6 +197,7 @@ for d in SETS:
                 chk[f"pol{B}_{tag}_kv_vs_nokv_zoomed"] = [sum(a_[k]["first_token"] == b_[k]["first_token"] for k in z), len(z)]
     tim[d] = {"settings": tt, "checks": chk, "pages": len(keys)}
 res["timing"] = tim
+res["timing_errors"] = {f"{x['ds']}/{x['setting']}": sum(1 for y in TR_ERR if (y["ds"], y["setting"]) == (x["ds"], x["setting"])) for x in TR_ERR}
 
 # ---- accuracy per set
 L = ["# Confidence-gated self-zoom: summary", "",

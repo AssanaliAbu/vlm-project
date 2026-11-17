@@ -474,23 +474,33 @@ for B in args.pages:
         for tag, T in ops:
             if tag != "never":
                 SETTINGS.append((f"pol{B}_{tag}_kv", lambda it, B=B, T=T: t_policy(it, B, T, kv=True)))
-# a KV variant that raises on the warm-up pages is dropped (logged), never silently
+# KV variants of a budget are dropped together (logged) when the always-zoom KV variant raises on a warm-up page
+# (2026-11-17 smoke: at B = 560 the page prefix exceeds the sliding window, so the cache cannot be cropped);
+# a KV error later in the timed loop is written as an error row, never silently.
 for it in items[:args.warmup]:
-    keep = []
+    keep, bad = [], set()
     for name, fn in SETTINGS:
+        if name.endswith("_kv") and name.split("_")[0] in bad: continue
         try:
             fn(it); keep.append((name, fn))
         except Exception as e:  # noqa: BLE001
             if not name.endswith("_kv"): raise
-            print(f"DROPPED {name}: {type(e).__name__}: {e}", flush=True)
-    SETTINGS = keep
+            bad.add(name.split("_")[0])
+            print(f"DROPPED all {name.split('_')[0]} KV variants ({name}: {type(e).__name__}: {e})", flush=True)
+    SETTINGS = [(n, f) for n, f in keep if not (n.endswith("_kv") and n.split("_")[0] in bad)]
 print("timing settings: " + ", ".join(n for n, _ in SETTINGS) + f"; order {SETS}", flush=True)
 fout = open(os.path.join(args.out, "raw.jsonl"), "w")
 fout.write(json.dumps({"meta": meta, "gate": GATE}) + "\n")
 t_start, agg = time.time(), {}
 for i, it in enumerate(items):
     for name, fn in SETTINGS:
-        runs = [fn(it) for _ in range(args.reps)]
+        try:
+            runs = [fn(it) for _ in range(args.reps)]
+        except Exception as e:  # noqa: BLE001
+            if not name.endswith("_kv"): raise
+            fout.write(json.dumps({"ds": it["ds"], "qid": it["qid"], "setting": name, "error": f"{type(e).__name__}: {e}"}) + "\n")
+            print(f"ERROR {name} on {it['qid']}: {type(e).__name__}", flush=True)
+            continue
         ms = {k_: statistics.median(r[0][k_] for r in runs) * 1000 for k_ in runs[0][0]}
         fout.write(json.dumps({"ds": it["ds"], "qid": it["qid"], "setting": name, "size": it["size"], "ms": ms,
                                "first_token": runs[0][1], "first_tokens_reps": [r[1] for r in runs], **(runs[0][2] or {})}) + "\n")
