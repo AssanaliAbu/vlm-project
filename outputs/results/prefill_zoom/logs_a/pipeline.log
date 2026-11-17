@@ -1,0 +1,8 @@
+[2026-11-17T08:49:24Z] code at /root/code/d87a4bf, commit d87a4bf; device a; CPU threads 13; results /workspace/results_pz
+[2026-11-17T08:51:11Z] selftest exit code 0
+[2026-11-17T08:51:57Z] smoke passed
+[2026-11-17T09:17:22Z] eval exit code 0
+[2026-11-17T09:34:05Z] timing exit code 0
+[2026-11-17T09:34:06Z] summary exit code 0
+[2026-11-17T09:34:06Z] PREFILLZOOM DONE
+[2026-11-17T09:34:06Z] prefill-zoom pipeline exit code 0; stopping pod in 600s

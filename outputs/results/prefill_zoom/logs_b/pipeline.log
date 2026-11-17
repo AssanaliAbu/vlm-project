@@ -1,0 +1,6 @@
+[2026-11-17T08:57:26Z] code at /root/code/f6ff142, commit f6ff142; device b; CPU threads 11; results /workspace/results_pz
+[2026-11-17T09:01:10Z] selftest exit code 0
+[2026-11-17T09:02:05Z] smoke passed
+[2026-11-17T09:43:17Z] timing exit code 0
+[2026-11-17T09:43:17Z] PREFILLZOOM DONE
+[2026-11-17T09:43:17Z] prefill-zoom pipeline exit code 0; stopping pod in 600s

@@ -1,0 +1,5 @@
+[2026-11-17T08:42:53Z] code at /root/code/e230cdf, commit e230cdf; device a; CPU threads 13; results /workspace/results_pz
+[2026-11-17T08:44:39Z] selftest exit code 1
+[2026-11-17T08:44:39Z] SELFTEST FAILED
+[2026-11-17T08:44:39Z] PREFILLZOOM DONE
+[2026-11-17T08:44:39Z] prefill-zoom pipeline exit code 1; stopping pod in 900s

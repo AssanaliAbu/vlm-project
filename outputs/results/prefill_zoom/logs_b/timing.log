@@ -1,0 +1,53 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  40%|████      | 838/2076 [00:00<00:00, 8378.91it/s]Loading weights:  81%|████████  | 1676/2076 [00:00<00:00, 7371.19it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 7459.59it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "f6ff142", "gpu": "NVIDIA RTX A4000", "device_tag": "b", "torch": "2.8.0+cu126", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_pz/timing_b", "stored": "/root/code/f6ff142/scripts/../outputs/results/gated_zoom/test/preds.jsonl", "n": 500, "pages": [280, 560], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32, "first": "DocVQA", "threads": 11, "device_tag": "b"}, "torch_threads": 11, "cpu_count": 112, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 15.724365234375, "weights_gb": 14.216598510742188}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text paths == processor text (checked). ap template: "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+120 pages
+timing settings: stock280, stock560, stock1120, stock280_plain, stock560_plain, stock1120_plain, ts_p280_f25_a280, ts_p280_f25_a280_s29, ap_p280, ap_p280_skip, ap_p280_nocache, ts_p560_f25_a560, ts_p560_f25_a560_s29, ap_p560, ap_p560_skip, ap_p560_nocache; order ['DocVQA', 'InfographicVQA']
+10/120 pages, 194s, peak 14.5 GB
+20/120 pages, 389s, peak 14.5 GB
+30/120 pages, 580s, peak 14.5 GB
+40/120 pages, 778s, peak 14.5 GB
+50/120 pages, 983s, peak 14.5 GB
+60/120 pages, 1190s, peak 14.5 GB
+70/120 pages, 1401s, peak 14.5 GB
+80/120 pages, 1598s, peak 14.5 GB
+90/120 pages, 1796s, peak 14.5 GB
+100/120 pages, 1990s, peak 14.5 GB
+110/120 pages, 2188s, peak 14.5 GB
+120/120 pages, 2392s, peak 14.5 GB
+DocVQA stock280: total 155.1 ms, llm 71.1 (n=60)
+DocVQA stock560: total 288.2 ms, llm 120.4 (n=60)
+DocVQA stock1120: total 559.0 ms, llm 202.9 (n=60)
+DocVQA stock280_plain: total 180.8 ms, llm 97.3 (n=60)
+DocVQA stock560_plain: total 347.4 ms, llm 180.5 (n=60)
+DocVQA stock1120_plain: total 672.6 ms, llm 317.1 (n=60)
+DocVQA ts_p280_f25_a280: total 346.1 ms, llm 71.5 (n=60)
+DocVQA ts_p280_f25_a280_s29: total 336.3 ms, llm 62.2 (n=60)
+DocVQA ap_p280: total 353.1 ms, llm 96.8 (n=60)
+DocVQA ap_p280_skip: total 296.8 ms, llm 65.7 (n=60)
+DocVQA ap_p280_nocache: total 433.3 ms, llm 94.9 (n=60)
+DocVQA ts_p560_f25_a560: total 515.9 ms, llm 121.0 (n=60)
+DocVQA ts_p560_f25_a560_s29: total 507.0 ms, llm 110.8 (n=60)
+DocVQA ap_p560: total 520.4 ms, llm 179.7 (n=60)
+DocVQA ap_p560_skip: total 428.1 ms, llm 113.4 (n=60)
+DocVQA ap_p560_nocache: total 661.3 ms, llm 177.6 (n=60)
+InfographicVQA stock280: total 159.6 ms, llm 71.7 (n=60)
+InfographicVQA stock560: total 293.9 ms, llm 121.4 (n=60)
+InfographicVQA stock1120: total 561.7 ms, llm 202.6 (n=60)
+InfographicVQA stock280_plain: total 186.1 ms, llm 98.2 (n=60)
+InfographicVQA stock560_plain: total 353.6 ms, llm 182.1 (n=60)
+InfographicVQA stock1120_plain: total 676.3 ms, llm 316.8 (n=60)
+InfographicVQA ts_p280_f25_a280: total 349.7 ms, llm 72.0 (n=60)
+InfographicVQA ts_p280_f25_a280_s29: total 339.1 ms, llm 62.6 (n=60)
+InfographicVQA ap_p280: total 356.2 ms, llm 97.4 (n=60)
+InfographicVQA ap_p280_skip: total 298.8 ms, llm 66.5 (n=60)
+InfographicVQA ap_p280_nocache: total 434.0 ms, llm 95.4 (n=60)
+InfographicVQA ts_p560_f25_a560: total 516.9 ms, llm 121.8 (n=60)
+InfographicVQA ts_p560_f25_a560_s29: total 510.3 ms, llm 111.8 (n=60)
+InfographicVQA ap_p560: total 525.0 ms, llm 181.0 (n=60)
+InfographicVQA ap_p560_skip: total 432.9 ms, llm 114.5 (n=60)
+InfographicVQA ap_p560_nocache: total 663.0 ms, llm 178.8 (n=60)
+DONE

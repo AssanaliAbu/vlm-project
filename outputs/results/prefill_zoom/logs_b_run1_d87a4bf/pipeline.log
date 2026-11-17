@@ -1,0 +1,5 @@
+[2026-11-17T08:50:08Z] code at /root/code/d87a4bf, commit d87a4bf; device b; CPU threads 11; results /workspace/results_pz
+[2026-11-17T08:53:24Z] selftest exit code 1
+[2026-11-17T08:53:24Z] SELFTEST FAILED
+[2026-11-17T08:53:24Z] PREFILLZOOM DONE
+[2026-11-17T08:53:24Z] prefill-zoom pipeline exit code 1; stopping pod in 600s

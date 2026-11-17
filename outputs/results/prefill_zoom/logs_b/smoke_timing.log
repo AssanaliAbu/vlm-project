@@ -1,0 +1,41 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  41%|████      | 855/2076 [00:00<00:00, 8475.40it/s]Loading weights:  82%|████████▏ | 1703/2076 [00:00<00:00, 8304.94it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 8306.50it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "f6ff142", "gpu": "NVIDIA RTX A4000", "device_tag": "b", "torch": "2.8.0+cu126", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_pz/smoke_b/timing", "stored": "/root/code/f6ff142/scripts/../outputs/results/gated_zoom/test/preds.jsonl", "n": 500, "pages": [280, 560], "timing_n": 2, "reps": 1, "warmup": 1, "max_new": 32, "first": "InfographicVQA", "threads": 11, "device_tag": "b"}, "torch_threads": 11, "cpu_count": 112, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 15.724365234375, "weights_gb": 14.216598510742188}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text paths == processor text (checked). ap template: "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"
+4 pages
+timing settings: stock280, stock560, stock1120, stock280_plain, stock560_plain, stock1120_plain, ts_p280_f25_a280, ts_p280_f25_a280_s29, ap_p280, ap_p280_skip, ap_p280_nocache, ts_p560_f25_a560, ts_p560_f25_a560_s29, ap_p560, ap_p560_skip, ap_p560_nocache; order ['InfographicVQA', 'DocVQA']
+InfographicVQA stock280: total 168.2 ms, llm 69.6 (n=2)
+InfographicVQA stock560: total 292.8 ms, llm 116.9 (n=2)
+InfographicVQA stock1120: total 555.9 ms, llm 196.0 (n=2)
+InfographicVQA stock280_plain: total 183.8 ms, llm 95.6 (n=2)
+InfographicVQA stock560_plain: total 333.1 ms, llm 175.2 (n=2)
+InfographicVQA stock1120_plain: total 669.0 ms, llm 305.8 (n=2)
+InfographicVQA ts_p280_f25_a280: total 349.7 ms, llm 69.8 (n=2)
+InfographicVQA ts_p280_f25_a280_s29: total 327.6 ms, llm 61.3 (n=2)
+InfographicVQA ap_p280: total 351.4 ms, llm 95.4 (n=2)
+InfographicVQA ap_p280_skip: total 298.3 ms, llm 64.1 (n=2)
+InfographicVQA ap_p280_nocache: total 423.8 ms, llm 92.5 (n=2)
+InfographicVQA ts_p560_f25_a560: total 506.0 ms, llm 117.9 (n=2)
+InfographicVQA ts_p560_f25_a560_s29: total 495.3 ms, llm 107.6 (n=2)
+InfographicVQA ap_p560: total 507.8 ms, llm 175.4 (n=2)
+InfographicVQA ap_p560_skip: total 414.7 ms, llm 110.6 (n=2)
+InfographicVQA ap_p560_nocache: total 624.2 ms, llm 171.9 (n=2)
+DocVQA stock280: total 159.8 ms, llm 71.2 (n=2)
+DocVQA stock560: total 267.1 ms, llm 119.8 (n=2)
+DocVQA stock1120: total 540.8 ms, llm 201.2 (n=2)
+DocVQA stock280_plain: total 178.2 ms, llm 98.1 (n=2)
+DocVQA stock560_plain: total 328.9 ms, llm 180.8 (n=2)
+DocVQA stock1120_plain: total 657.8 ms, llm 315.2 (n=2)
+DocVQA ts_p280_f25_a280: total 355.9 ms, llm 71.4 (n=2)
+DocVQA ts_p280_f25_a280_s29: total 334.0 ms, llm 62.0 (n=2)
+DocVQA ap_p280: total 356.4 ms, llm 96.9 (n=2)
+DocVQA ap_p280_skip: total 299.3 ms, llm 66.9 (n=2)
+DocVQA ap_p280_nocache: total 432.0 ms, llm 94.6 (n=2)
+DocVQA ts_p560_f25_a560: total 505.9 ms, llm 120.2 (n=2)
+DocVQA ts_p560_f25_a560_s29: total 497.9 ms, llm 110.6 (n=2)
+DocVQA ap_p560: total 517.1 ms, llm 177.9 (n=2)
+DocVQA ap_p560_skip: total 427.7 ms, llm 112.2 (n=2)
+DocVQA ap_p560_nocache: total 660.3 ms, llm 175.4 (n=2)
+DONE

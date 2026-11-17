@@ -1,0 +1,22 @@
+{
+ "pages": 60,
+ "checks": 120,
+ "dep_exact": 120,
+ "dep_maxdiff_max": 0.0,
+ "skip_eq_ap": 119,
+ "skip_band_eq_ap": 119,
+ "skipsuffix_eq_ap": 119,
+ "nocache_eq_ap": 119,
+ "f25mask_eq_ap": 7,
+ "prefix_backoff": 0,
+ "d_ap_nocache_median": 0.5,
+ "d_ap_skip_median": 0.4375,
+ "d_ap_f25mask_median": 32.40625,
+ "pages_skip_eq_ap_all_budgets": 59,
+ "d_ap_skip_max": 11.5625,
+ "d_ap_nocache_max": 2.25,
+ "skip_mismatch_margins": [
+  0.0
+ ],
+ "d_ap_skipsuffix_max": 0.75
+}

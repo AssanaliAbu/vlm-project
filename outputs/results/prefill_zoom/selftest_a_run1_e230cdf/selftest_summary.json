@@ -1,0 +1,15 @@
+{
+ "pages": 60,
+ "checks": 120,
+ "dep_exact": 120,
+ "dep_maxdiff_max": 0.0,
+ "skip_eq_ap": 118,
+ "skip_band_eq_ap": 120,
+ "skipsuffix_eq_ap": 118,
+ "nocache_eq_ap": 119,
+ "f25mask_eq_ap": 7,
+ "prefix_backoff": 0,
+ "d_ap_nocache_median": 0.515625,
+ "d_ap_skip_median": 0.4140625,
+ "d_ap_f25mask_median": 32.515625
+}
