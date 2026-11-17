@@ -39,7 +39,7 @@ training process, and a CNN-versus-Transformer comparison.
 | Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
 | Do we have a new method that clearly beats the stock trade-off? | Yes. Single-prefill gated zoom (section 4.4), nothing trained, confirmed on the full validation sets on two GPUs (F29). |
 | What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
-| Is anything running? | Yes: paper run P4 (Gemma 4 E2B); see `notes/STATE.md`. |
+| Is anything running? | No. The paper set P0–P5 is complete (F29–F33). |
 | What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
 
 ## 3. How the project changed direction
@@ -212,7 +212,8 @@ accuracy–time curve: `outputs/results/paper_p1/summary.md`, `sweep.csv`.
 The paper experiment set (`notes/decisions.md`, 2026-11-17): P0 thinking-mode reference check
 against Google's reported numbers (done, F30: with thinking on, stock E4B scores 58.3 / 71.3 on
 InfographicVQA validation at 280 / 1120 against Google's 54.8 / 70.0; with thinking off, as in
-all our comparisons, 47.0 / 62.0), P3 more datasets (done, F32: helps on ChartQA and TextVQA by 1–2 points, hurts on POPE), P4 Gemma 4 E2B, P5 one ablation
+all our comparisons, 47.0 / 62.0), P3 more datasets (done, F32: helps on ChartQA and TextVQA by 1–2 points, hurts on POPE), P4 Gemma 4 E2B (done, F33: PARTIAL on one device; two page-560 points pass, page-280 zoom is
+below stock), P5 one ablation
 table (done, F31: the band must come from attention and be at 1120 density; layer and gate
 signal do not matter; on a workstation RTX PRO 4500 the method is not faster than Stock-1120), and a test-server submission of the final method. P1 and P2 are done (F29).
 
