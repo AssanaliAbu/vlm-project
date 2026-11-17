@@ -1,0 +1,285 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 392/2076 [00:00<00:00, 3902.92it/s]Loading weights:  38%|███▊      | 783/2076 [00:01<00:02, 575.16it/s] Loading weights:  46%|████▋     | 965/2076 [00:01<00:02, 546.83it/s]Loading weights:  52%|█████▏    | 1087/2076 [00:01<00:01, 546.47it/s]Loading weights:  57%|█████▋    | 1182/2076 [00:01<00:01, 555.20it/s]Loading weights:  61%|██████    | 1265/2076 [00:02<00:01, 534.95it/s]Loading weights:  64%|██████▍   | 1335/2076 [00:02<00:01, 536.87it/s]Loading weights:  67%|██████▋   | 1400/2076 [00:02<00:01, 548.51it/s]Loading weights:  79%|███████▊  | 1634/2076 [00:02<00:00, 896.08it/s]Loading weights:  95%|█████████▍| 1972/2076 [00:02<00:00, 1433.89it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 801.83it/s] 
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "6cc9264", "gpu": "NVIDIA RTX PRO 4500 Blackwell", "torch": "2.8.0+cu128", "mode": "selftest", "args": {"mode": "selftest", "out": "/workspace/results_fovea/twoscale2/selftest", "gate1": "/workspace/results_fovea/gate1", "n": 500, "stride": [5, 10], "pages": [280, 560], "fracs": [0.25, 0.5], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32, "band_path": "crop", "page_selector": false, "no_u16": false, "timing_full_oracle": false, "first": "InfographicVQA", "threads": 27, "selftest_n": 20, "selftest_max_diff": 3}, "torch_threads": 27, "cpu_count": 256}
+gate 1 rows: 1000
+image processor Gemma4ImageProcessor (torchvision backend), resample 3, rescale 0.00392156862745098
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+{"ds": "InfographicVQA", "qid": "98313", "size": [969, 2221], "aligned": [1056, 2400], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98320", "size": [969, 2221], "aligned": [1056, 2400], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98325", "size": [1200, 7237], "aligned": [576, 3936], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98330", "size": [969, 2221], "aligned": [1056, 2400], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98365", "size": [816, 8256], "aligned": [480, 5088], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98386", "size": [410, 1280], "aligned": [864, 2784], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98417", "size": [800, 2453], "aligned": [864, 2784], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98429", "size": [800, 2453], "aligned": [864, 2784], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98441", "size": [630, 1800], "aligned": [864, 2688], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98448", "size": [630, 1800], "aligned": [864, 2688], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "98463", "size": [2084, 13938], "aligned": [576, 4128], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "90974", "size": [6250, 4354], "aligned": [1920, 1248], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "90983", "size": [600, 1846], "aligned": [864, 2784], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "90990", "size": [600, 1846], "aligned": [864, 2784], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "90995", "size": [6250, 4354], "aligned": [1920, 1248], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "91000", "size": [1920, 1182], "aligned": [2016, 1248], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "91017", "size": [4200, 4200], "aligned": [1536, 1536], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "91046", "size": [4200, 4200], "aligned": [1536, 1536], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "91113", "size": [1500, 1941], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "InfographicVQA", "qid": "91143", "size": [900, 3085], "aligned": [864, 2880], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "49153", "size": [2257, 1764], "aligned": [1728, 1344], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "49172", "size": [850, 1644], "aligned": [1152, 2208], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57374", "size": [1679, 2340], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57391", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57409", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "24437", "size": [1695, 1553], "aligned": [1632, 1536], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "16473", "size": [2164, 1695], "aligned": [1728, 1344], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "32876", "size": [1685, 2191], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "32886", "size": [2284, 1786], "aligned": [1728, 1344], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "32896", "size": [1784, 2284], "aligned": [1344, 1728], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "49297", "size": [1768, 2266], "aligned": [1344, 1728], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57519", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57529", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57543", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "57564", "size": [1701, 2386], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "32989", "size": [2284, 1782], "aligned": [1728, 1344], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "49392", "size": [838, 1638], "aligned": [1056, 2208], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "49402", "size": [838, 1638], "aligned": [1056, 2208], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "271", "size": [1695, 2106], "aligned": [1440, 1728], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{"ds": "DocVQA", "qid": "298", "size": [1607, 2106], "aligned": [1344, 1824], "grid_ok": true, "whole_grid_maxdiff": 0.0, "whole_grid_pos_equal": true}
+{
+ "n": {
+  "InfographicVQA": 20,
+  "DocVQA": 20
+ },
+ "grid_ok": true,
+ "whole_grid_maxdiff": 0.0,
+ "whole_grid_pos_equal": true,
+ "per_setting": {
+  "InfographicVQA/ts_p280_f25_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.9999998807907104,
+   "pix_meandiff_255": 0.005200088489800692,
+   "frac_patches_differ": 0.22348809838294983,
+   "tok_cos_min": 0.8235728144645691,
+   "tok_cos_mean": 0.9998822033405304,
+   "emb_cos_min": 0.33755236864089966,
+   "max_abs_err_rows": 0.005589430894360703,
+   "rows_in_mean": 1032.6,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.675,
+   "anls_crop": 0.675
+  },
+  "DocVQA/ts_p280_f25_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.002399984188377857,
+   "frac_patches_differ": 0.15939153879880905,
+   "tok_cos_min": 0.938266396522522,
+   "tok_cos_mean": 0.9999431848526001,
+   "emb_cos_min": 0.840312123298645,
+   "max_abs_err_rows": 0.0027412280701355485,
+   "rows_in_mean": 614.6,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.9775,
+   "anls_crop": 0.9775
+  },
+  "InfographicVQA/ts_p280_f25_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.007938151410780848,
+   "frac_patches_differ": 0.24554111808538437,
+   "tok_cos_min": 0.8157405853271484,
+   "tok_cos_mean": 0.9998880088329315,
+   "emb_cos_min": 0.5755975246429443,
+   "max_abs_err_rows": 0.010670731707250525,
+   "rows_in_mean": 1044.2
+  },
+  "DocVQA/ts_p280_f25_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.003979739201713528,
+   "frac_patches_differ": 0.21303587928414344,
+   "tok_cos_min": 0.9859160780906677,
+   "tok_cos_mean": 0.9999684035778046,
+   "emb_cos_min": 0.9559402465820312,
+   "max_abs_err_rows": 0.002976190476147167,
+   "rows_in_mean": 641.1
+  },
+  "InfographicVQA/ts_p280_f50_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.0061154322465881705,
+   "frac_patches_differ": 0.24958736896514894,
+   "tok_cos_min": 0.9155524373054504,
+   "tok_cos_mean": 0.9998836666345596,
+   "emb_cos_min": 0.7196580171585083,
+   "max_abs_err_rows": 0.0033028455286512326,
+   "rows_in_mean": 1886.1,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.675,
+   "anls_crop": 0.675
+  },
+  "DocVQA/ts_p280_f50_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.003652509266976267,
+   "frac_patches_differ": 0.19520091619342567,
+   "tok_cos_min": 0.9450622200965881,
+   "tok_cos_mean": 0.9999681055545807,
+   "emb_cos_min": 0.7732137441635132,
+   "max_abs_err_rows": 0.005434782608745081,
+   "rows_in_mean": 1138.3,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.9775,
+   "anls_crop": 0.9775
+  },
+  "InfographicVQA/ts_p280_f50_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.006526798236882314,
+   "frac_patches_differ": 0.2562480911612511,
+   "tok_cos_min": 0.9070507287979126,
+   "tok_cos_mean": 0.9998939514160157,
+   "emb_cos_min": 0.7686170339584351,
+   "max_abs_err_rows": 0.010670731707250525,
+   "rows_in_mean": 1905.55
+  },
+  "DocVQA/ts_p280_f50_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.0030099317315034567,
+   "frac_patches_differ": 0.19275433775037526,
+   "tok_cos_min": 0.9852995276451111,
+   "tok_cos_mean": 0.99997318983078,
+   "emb_cos_min": 0.960523247718811,
+   "max_abs_err_rows": 0.00231481481478113,
+   "rows_in_mean": 1160.25
+  },
+  "InfographicVQA/ts_p560_f25_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.9999998807907104,
+   "pix_meandiff_255": 0.005200088489800692,
+   "frac_patches_differ": 0.22348809838294983,
+   "tok_cos_min": 0.8235728144645691,
+   "tok_cos_mean": 0.9998822033405304,
+   "emb_cos_min": 0.33755236864089966,
+   "max_abs_err_rows": 0.005589430894360703,
+   "rows_in_mean": 1032.6,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.675,
+   "anls_crop": 0.675
+  },
+  "DocVQA/ts_p560_f25_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.002399984188377857,
+   "frac_patches_differ": 0.15939153879880905,
+   "tok_cos_min": 0.938266396522522,
+   "tok_cos_mean": 0.9999431848526001,
+   "emb_cos_min": 0.840312123298645,
+   "max_abs_err_rows": 0.0027412280701355485,
+   "rows_in_mean": 614.6,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.9875,
+   "anls_crop": 0.9875
+  },
+  "InfographicVQA/ts_p560_f25_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.007938151410780848,
+   "frac_patches_differ": 0.24554111808538437,
+   "tok_cos_min": 0.8157405853271484,
+   "tok_cos_mean": 0.9998880088329315,
+   "emb_cos_min": 0.5755975246429443,
+   "max_abs_err_rows": 0.010670731707250525,
+   "rows_in_mean": 1044.2
+  },
+  "DocVQA/ts_p560_f25_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.003979739201713528,
+   "frac_patches_differ": 0.21303587928414344,
+   "tok_cos_min": 0.9859160780906677,
+   "tok_cos_mean": 0.9999684035778046,
+   "emb_cos_min": 0.9559402465820312,
+   "max_abs_err_rows": 0.002976190476147167,
+   "rows_in_mean": 641.1
+  },
+  "InfographicVQA/ts_p560_f50_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.0061154322465881705,
+   "frac_patches_differ": 0.24958736896514894,
+   "tok_cos_min": 0.9155524373054504,
+   "tok_cos_mean": 0.9998836666345596,
+   "emb_cos_min": 0.7196580171585083,
+   "max_abs_err_rows": 0.0033028455286512326,
+   "rows_in_mean": 1886.1,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.675,
+   "anls_crop": 0.675
+  },
+  "DocVQA/ts_p560_f50_o": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.003652509266976267,
+   "frac_patches_differ": 0.19520091619342567,
+   "tok_cos_min": 0.9450622200965881,
+   "tok_cos_mean": 0.9999681055545807,
+   "emb_cos_min": 0.7732137441635132,
+   "max_abs_err_rows": 0.005434782608745081,
+   "rows_in_mean": 1138.3,
+   "answers_differ": 0,
+   "of": 20,
+   "anls_full": 0.9848684210526315,
+   "anls_crop": 0.9848684210526315
+  },
+  "InfographicVQA/ts_p560_f50_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 2.0000150203704834,
+   "pix_meandiff_255": 0.006526798236882314,
+   "frac_patches_differ": 0.2562480911612511,
+   "tok_cos_min": 0.9070507287979126,
+   "tok_cos_mean": 0.9998939514160157,
+   "emb_cos_min": 0.7686170339584351,
+   "max_abs_err_rows": 0.010670731707250525,
+   "rows_in_mean": 1905.55
+  },
+  "DocVQA/ts_p560_f50_r": {
+   "pos_equal": true,
+   "pix_maxdiff_255": 1.000015139579773,
+   "pix_meandiff_255": 0.0030099317315034567,
+   "frac_patches_differ": 0.19275433775037526,
+   "tok_cos_min": 0.9852995276451111,
+   "tok_cos_mean": 0.99997318983078,
+   "emb_cos_min": 0.960523247718811,
+   "max_abs_err_rows": 0.00231481481478113,
+   "rows_in_mean": 1160.25
+  },
+  "InfographicVQA/ts_p280_f25_a280": {
+   "same_start_as_oracle": 12,
+   "of": 20
+  },
+  "DocVQA/ts_p280_f25_a280": {
+   "same_start_as_oracle": 11,
+   "of": 20
+  },
+  "InfographicVQA/ts_p560_f25_a560": {
+   "same_start_as_oracle": 13,
+   "of": 20
+  },
+  "DocVQA/ts_p560_f25_a560": {
+   "same_start_as_oracle": 11,
+   "of": 20
+  }
+ },
+ "fails": []
+}
+SELFTEST PASS

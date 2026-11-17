@@ -1,0 +1,7 @@
+[2026-11-17T00:46:27Z] code at /root/code/6cc9264, commit 6cc9264; CPU threads 27; results /workspace/results_fovea/twoscale2; gate 1 rows 1001
+[2026-11-17T00:49:01Z] selftest exit code 0
+[2026-11-17T01:29:56Z] eval exit code 0
+[2026-11-17T01:48:33Z] timing exit code 0
+[2026-11-17T01:48:53Z] summary exit code 0
+[2026-11-17T01:48:53Z] TWOSCALE2 DONE
+[2026-11-17T01:48:53Z] twoscale2 pipeline exit code 0; stopping pod in 300s

@@ -484,3 +484,40 @@ Pipeline `scripts/run_run2.sh` from commit `0434e91` (16:59 → 01:17:55 UTC, ev
 Arm vs arm (seed-averaged, paired), Info / Doc: pconv − conv −0.001 [−0.007, +0.004] / −0.002 [−0.007, +0.003] (140), −0.002 [−0.007, +0.003] / −0.000 [−0.004, +0.005] (280); convL − conv −0.002 / −0.003 (140), −0.004 / +0.003 (280), all CIs include 0; pconvL − convL −0.068 [−0.076, −0.060] / −0.204 [−0.212, −0.196] (140, seed-1 divergence), +0.003 [−0.003, +0.008] / −0.007 [−0.012, −0.002] (280); pconvL − conv at 280 −0.001 [−0.006, +0.004] / −0.004 [−0.008, −0.000]. Leave-one-dataset-out (seed 0), on the set left out: 140: conv −DocVQA on DocVQA +0.031 [+0.019, +0.044], conv −InfoVQA on InfoVQA +0.014 [+0.003, +0.026], pconv −DocVQA +0.021 [+0.008, +0.035], pconv −InfoVQA +0.008 [−0.004, +0.019]; 280: conv −DocVQA +0.016 [+0.007, +0.026], conv −InfoVQA +0.003 [−0.007, +0.014], pconv −DocVQA +0.014 [+0.005, +0.023], pconv −InfoVQA +0.013 [+0.002, +0.024].
 
 Transfer sets (Run A and 3a): tables in `outputs/results/refiner_run2/summary.md`. Caveats: (1) MMStar: 463 of 1,500 stock-280 answers contain no parseable letter (non-thinking Gemma starts an explanation and our 32-token cap, an lmms-eval default not set for MMStar, cuts it off), so the MMStar level is depressed; the comparison is paired and every row has the same cap. (2) ChartQA: 66 of 1,250 stock-280 answers are number words ("Sixty-two") under lmms-eval's "single word" prompt and score 0. (3) The stock row's score differs slightly between 3a and Run A on the same questions (e.g. POPE 0.848 vs 0.851 at 140) because the batches have 10 vs 17 rows (bf16 batching); each comparison uses its own batch's stock row.
+
+## 2026-11-17: two-scale control, crop-first re-run (pod `h4531rakh9mgq0`, RTX PRO 4500 Blackwell 32 GB, commit `6cc9264`)
+
+Rule: `notes/decisions.md` "Two-scale control, crop-first re-run" (fixed before results; summary `--rule v2`). Files: `outputs/results/fovea_gates/twoscale2/` (`selftest/`, `eval/`, `timing/`, `logs/`, `summary.md`, `summary.json`). Gemma frozen (0 trainable). Torch CPU threads 27 (container quota; 256 visible cores). Torchvision backend; the crop resize reproduces `tvF.resize` bit for bit (uint8 path, no float cast).
+
+Self-test (20 questions per set, crop-first vs old band): grid size and positions equal on all 40 pages; whole grid through the crop path max abs diff 0.0; band pixels max diff 1–2 / 255, mean 0.002–0.008 / 255, 16–26% of patches differ in at least one value; crop-start error ≤ 0.011 original rows; band-token cosine mean 0.9999–1.0000 (min 0.816 InfoVQA, 0.938 DocVQA; after `embed_vision` min 0.34 / 0.77); answers equal 20 / 20 for all 4 oracle settings on both sets → PASS.
+
+Accuracy (500 + 500 questions; ANLS; − Stock-1120 [paired 95% CI]); InfoVQA / DocVQA. Stock rows from gate 1: Stock-280 0.470 / 0.801, Stock-560 0.556 / 0.858, Stock-1120 0.617 / 0.874.
+- ts_p280_f25_o 0.607 −0.010 [−0.042, +0.021] / 0.888 +0.013 [−0.004, +0.033]; random 0.524 / 0.838; oracle − random +0.083 [+0.047, +0.118] / +0.050 [+0.029, +0.071].
+- ts_p280_f50_o 0.622 +0.006 [−0.023, +0.031] / 0.883 +0.009 [−0.006, +0.025]; random 0.566 / 0.864; o − r +0.056 [+0.030, +0.084] / +0.020 [+0.005, +0.035].
+- ts_p560_f25_o 0.633 +0.016 [−0.015, +0.047] / 0.894 +0.020 [+0.003, +0.037]; random 0.590 / 0.874; o − r +0.043 [+0.018, +0.070] / +0.020 [+0.005, +0.034].
+- ts_p560_f50_o 0.642 +0.025 [−0.001, +0.051] / 0.897 +0.023 [+0.007, +0.040]; random 0.589 / 0.893; o − r +0.053 [+0.029, +0.078] / +0.005 [−0.009, +0.019].
+- Page-attention selector (not part of the rule): ts_p280_f25_a280 0.605 / 0.873 (− oracle −0.002 [−0.025, +0.020] / −0.015 [−0.028, −0.003]; − random +0.082 [+0.049, +0.115] / +0.034 [+0.011, +0.058]; − Stock-1120 −0.011 [−0.046, +0.024] / −0.002 [−0.021, +0.018]; same band as the oracle 40% / 47%); ts_p560_f25_a560 0.626 / 0.891 (− oracle −0.007 [−0.023, +0.009] / −0.003 [−0.011, +0.006]; − random +0.036 [+0.011, +0.063] / +0.017 [+0.002, +0.031]; − Stock-1120 +0.009 [−0.020, +0.037] / +0.017 [+0.000, +0.035]; same band 51% / 58%).
+
+Timing (60 distinct pages per set, DocVQA first, batch 1, PIL image → first token, median of 3, ms mean over pages; pre / vision / llm / total; % of Stock-1120 [page bootstrap CI]):
+
+| Setting | InfoVQA pre / vis / llm / total (%) | DocVQA pre / vis / llm / total (%) |
+|---|---|---|
+| Stock-280 | 30.0 / 31.1 / 65.8 / 127.9 (58.1%) | 24.3 / 30.7 / 65.1 / 120.9 (53.2%) |
+| Stock-560 | 44.1 / 35.6 / 70.4 / 150.1 (68.2%) | 47.7 / 35.5 / 69.1 / 152.2 (67.0%) |
+| Stock-1120 | 59.7 / 89.2 / 70.9 / 220.0 (100%) | 67.0 / 89.8 / 70.0 / 227.1 (100%) |
+| p280 f25 o (crop) | 34.0 / 61.5 / 71.2 / 167.4 (76.1% [73.7, 78.6]) | 33.5 / 59.5 / 69.3 / 163.1 (71.8% [69.0, 75.3]) |
+| p280 f25 r (crop) | 33.8 / 60.9 / 70.7 / 165.5 (75.2%) | 32.4 / 59.4 / 68.9 / 160.9 (70.9%) |
+| p280 f50 o (crop) | 44.5 / 64.5 / 70.4 / 179.5 (81.6% [78.1, 85.5]) | 40.4 / 65.5 / 69.5 / 176.2 (77.6% [74.0, 82.1]) |
+| p280 f50 r (crop) | 44.9 / 64.4 / 70.9 / 180.4 (82.0%) | 40.5 / 65.5 / 69.7 / 175.8 (77.4%) |
+| p560 f25 o (crop) | 49.1 / 64.7 / 71.2 / 185.2 (84.2% [81.9, 86.7]) | 56.7 / 63.6 / 70.1 / 190.2 (83.8% [81.3, 86.8]) |
+| p560 f25 r (crop) | 49.5 / 65.0 / 70.8 / 185.9 (84.5%) | 57.9 / 63.8 / 69.8 / 192.0 (84.5%) |
+| p560 f50 o (crop) | 62.6 / 68.6 / 70.7 / 202.3 (92.0%) | 67.5 / 69.9 / 69.9 / 207.5 (91.4%) |
+| p560 f50 r (crop) | 61.2 / 68.7 / 70.8 / 201.4 (91.5%) | 65.4 / 69.8 / 69.3 / 204.9 (90.2%) |
+| p280 f25 o (old full) | 82.2 / 61.5 / 72.4 / 216.2 (98.3%) | 86.3 / 59.4 / 69.9 / 215.8 (95.1%) |
+| p280 f50 o (old full) | 82.8 / 64.7 / 71.8 / 219.7 (99.9%) | 90.6 / 65.7 / 70.4 / 227.4 (100.1%) |
+| p560 f25 o (old full) | 97.6 / 64.8 / 71.7 / 234.2 (106.5%) | 113.9 / 63.6 / 69.9 / 247.7 (109.1%) |
+| p560 f50 o (old full) | 95.3 / 68.5 / 71.1 / 235.2 (106.9%) | 114.1 / 69.6 / 69.8 / 253.8 (111.8%) |
+
+"pre" split (page / band / text, ms), InfoVQA; DocVQA: crop-first band 10.5–12.8 (f 0.25) and 20.4–25.7 (f 0.50); 10.1–12.6 and 18.1–25.7; old full band 52.8–57.2; 54.3–65.5; page 21.7–23.0 (280) and 34.2–35.6 (560); 20.9–21.7 and 39.3–44.2; old-path page 28.3–39.0; 31.1–47.4; text 1.2–1.3. First token equal crop vs old path on 477 / 480 page × oracle-setting pairs.
+
+**Verdict (rule v2): PASS** — passing: ts_p280_f50_o (InfoVQA +0.006 [−0.023, +0.031] at 81.6%; DocVQA +0.009 [−0.006, +0.025] at 77.6%) and ts_p560_f25_o (+0.016 [−0.015, +0.047] at 84.2%; +0.020 [+0.003, +0.037] at 83.8%). Timing complete (60 / 60 pages per set). Within 0.03 on both sets: p280 f25 o, p280 f50 o, p560 f25 o, p560 f25 r, p560 f50 o, p560 f50 r; best saving (worse set) p280 f25 o 23.9% (its InfoVQA CI lower bound −0.042 misses the PASS accuracy bar).
