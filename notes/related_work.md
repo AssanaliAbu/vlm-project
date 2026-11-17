@@ -679,3 +679,72 @@ Two Sonnet reader agents read text extractions (pypdf, figures lost, some tables
 - Reader A: (1) 2610.07729 p8–9, selection "will require selection signals that draw on language-model computation" (AUC 0.5239 prefill-free vs 0.7651 first-token entropy, p7); (2) 2610.07729 p8, finer grids / larger K untested, "adaptive budgets remain future work", no wall-clock, no crop-and-reprocess comparison; (3) 2502.17422 p10, time overhead, multi-region and uncertainty-based combination left to future work; (4) 2504.00654 p9 / p13, "dynamic compression rates" and the untested need to fine-tune the encoder for document VQA; (5) 2511.19820 p8 / p12, alternative cropping-network design and the small-cropper negative result; (6) 2503.19903 p26 / p22, scale selection hard to supervise, DocVQA needs more coverage; (7) 2608.21762 p6, mine labels per backbone (finding, not future work); (8) 2511.21150 p8 / p14, avg-pool OCR degradation and pre-alignment (authors' claims from fine-tuned encoders).
 - Reader B: (1) 2610.32664 p17–18, multi-region zoom left for future work; (2) 2610.32664 p1 / p3, pre-answer attention points only in the top layers, diffusely (a frozen cheap pointer remains open); (3) 2610.32664 p13, tight windows lose context at larger budgets; (4) 2604.06912 p7, frozen LLM fusing coarse + local inputs; (5) 2604.06912 p10–11, single-layer selector localizes poorly (3 copied LLM blocks, not ~1M); (6) 2610.33688 p3 with the p19–20 latency-floor fit; (7) 2608.03649 p1 / p8, autoregressive probes slower than Full, Oracle gap "not a pre-vision latency opportunity"; (8) 2609.25635 p10, document understanding left to future work.
 - Reader B's cross-paper notes: query-to-visual-token similarity is used as a free signal by 2610.24102 and found "below random selection" alone by 2609.36916; none of the pruning papers (2604.11240, 2609.25635, 2609.36916, 2610.24102) reports a document benchmark, only LookZoom and Q-Zoom evaluate documents and infographics; the reader is not certain whether each "prior work" characterisation (e.g. Q-Zoom's "requires multiple redundant prefilling passes") is the authors' own measurement.
+
+
+## 30. Prior-art search for encoder early exit and single-prefill self-zoom (Sonnet reader, web, 2026-11-17)
+
+Abstract and HTML pages only, no full PDFs; ICLR 2027 / NeurIPS 2026 OpenReview not searched. Absence claims are medium confidence.
+
+### Prior art: (1) ViT early exit + adapter, (2) single-prefill self-zoom
+
+Searched 2026-11-17 via web search + page fetches (arXiv abs/html, NeurIPS proceedings). "Opened" = the fetch tool returned the page and a small model summarised it for me; I did not read full PDFs. Quotes below are short (tool limit), taken from those fetches. "Snippet only" = seen only in search results.
+Not searched/checked: OpenReview ICLR 2027 / NeurIPS 2026 listings directly (no OpenReview page opened), CVPR/ICCV/ECCV proceedings beyond what search surfaced, Google Scholar itself. Only about 12 queries total, so absence claims are medium confidence.
+
+#### IDEA 1: stop frozen ViT at layer k, small adapter distilled to final-layer features, LLM+encoder frozen
+
+### Closest papers
+| # | Paper | id / venue | What they do | Frozen? | Wall-clock? | Headline | Difference |
+|---|---|---|---|---|---|---|---|
+| 1 | FREE: Fast and Robust VLMs with Early Exits (opened abs + html) | arXiv 2506.06884, Jun 2025 | Exits at intermediate layers of the LM decoder of BLIP-2 (ViT-g + OPT/FlanT5); each exit = a trainable "exit transformer" trained adversarially (GAN) to mimic final-layer features | Backbone frozen after fine-tuning; exit transformers trained | Reports speedup only (>1.51x), no absolute ms | ">1.51x" inference speed, comparable accuracy | This is the nearest "intermediate -> final feature mimic" recipe, but in the LM decoder, not the vision encoder |
+| 2 | FastVLM: Self-Speculative Decoding (opened abs) | arXiv 2510.22641, IJCNLP-AACL 2025 | Draft from early layers of the VLM + imitation net; verify with full model | not stated | speedups 1.55-1.85x | decode-side | Decoder, not encoder |
+| 3 | t-gems: text-guided exit modules for CLIP image encoder (opened abs) | arXiv 2605.17499, ICASSP 2026 | Exit modules on intermediate CLIP image-encoder layers, rate regulariser | not stated | none | none in abstract | Only encoder-side early exit found, but CLIP classification/retrieval, no LLM, no feature-distillation-to-final adapter stated |
+| 4 | The Rescue Effect (LRA-EE) (opened abs) | arXiv 2605.26415, May 2026 | Early exit in INT8 CLIP ViT-B/32 with learned gate | n/s | FLOPs only (-13.4%) | +2.44 top-1 | Classification, confidence-gated exit, no LLM |
+| 5 | LaCo (opened abs) | arXiv 2507.02279 | Token merging (pixel shuffle) inside intermediate ViT layers of an MLLM | n/s | throughput +15% | | Reduces tokens, does not cut depth |
+| 6 | LLaVA-UHD v4 (opened abs) | arXiv 2605.08985, May 2026 | Intra-ViT early token compression after shallow layers + slice encoding | n/s | FLOPs -55.8% (no latency) | | Token compression in ViT; trains encoder; not depth truncation |
+| 7 | IPCV (opened abs) | arXiv 2512.18747 | Training-free token pruning inside ViT with reconstruction | training-free | none | | Tokens, not depth |
+| 8 | HiDrop (opened abs) | arXiv 2602.23699, ICLR 2026 | Skips shallow LLM layers (late injection), pyramid pruning, early exit of vision tokens in LLM | n/s | training speedup 1.72x, not inference ms | ~90% tokens pruned | LLM side |
+| 9 | Sparse Shortcuts / SparseCut (opened abs) | arXiv 2602.00505 | Feeds multi-level ViT features to LLM | n/s | none | | Uses intermediate features for accuracy, not speed |
+| 10 | LGViT / ViT multi-exit (snippet only) | arXiv 2308.00255, 2106.15183 | Internal classifiers on ViTs | | ~1.8x | | Classification ViTs, no VLM |
+| 11 | FastVID note on penultimate SigLIP layer (snippet only) | arXiv 2503.11187 | Video LLMs use penultimate layer | | | | Layer choice convention, not an exit |
+
+### Verdict: NOT FOUND (as a combination). Confidence: medium (about 65-70%).
+- Parts done: early exit with exit-module trained to match final-layer features (FREE, but on LM decoder); early exit in CLIP image encoders (t-gems, Rescue Effect, no LLM); token compression inside ViT (LaCo, UHD v4, IPCV) which cuts encoder cost another way.
+- Not found: a frozen VLM ViT truncated at layer k with a small adapter distilled from the full encoder, LLM + encoder frozen, plus measured encoder latency at high resolution.
+- Could not check: full text of t-gems (does it distil / adapt?), whether any VLM paper has an ablation "feature layer k vs last" with a trained adapter, the OpenReview ICLR 2027 / NeurIPS 2026 submissions, SigLIP/Qwen-ViT specific truncation papers (search surfaced none). Note the field's de facto "penultimate-layer features" (LLaVA) is a trivial case of using layer L-1 without an adapter.
+
+### Quotes bearing on novelty
+- FREE, abs: speeds up "by more than 1.51x" with comparable performance (tool paraphrase). Sec 3.3: "we attach KK exits to the LM component of the VLM" (tool-quoted; typo as given). Exits are in the decoder.
+- LaCo (abs, paraphrase): existing methods compress "after the vision encoder"; LaCo compresses in the encoder's intermediate layers.
+- t-gems abs: "Early exit methods reduce computational load by utilizing intermediate layers, saving time and memory."
+
+#### IDEA 2: single-prefill self-zoom (low-res page + question -> read answer location from LLM mid-layer attention -> append hi-res crop to SAME sequence reusing KV -> answer; cross-layer KV sharing / prefill skipping)
+
+### Closest papers
+| # | Paper | id / venue | What they do | Frozen? | Wall-clock? | Headline | Difference |
+|---|---|---|---|---|---|---|---|
+| 1 | Q-Zoom: Query-Aware Adaptive Perception for Efficient MLLMs (opened abs + html, first 100k chars) | arXiv 2604.06912, Apr 2026 | Gate decides whether to zoom; SD-RPN (R=3 blocks initialised from layers B+1..B+R, B=18 of Qwen2.5-VL-7B) predicts RoI heatmap from frozen backbone's layer-B hidden states; RoI cropped from hi-res image, re-encoded, "inserted just before the textual query"; "optimized partial-prefill strategy utilizing prefix KV-cache reuse" so coarse context is not re-encoded | Base MLLM frozen in stage 1; optional Post-SFT updates LLM (Qwen only) | Relative throughput only; samples/s on RTX A6000 (4.6 at 512 tok, 2.2 at 2048) | 2.52x (Doc/OCR), 4.39x (hi-res) throughput; +1.1% / +8.1% accuracy | CLOSEST. Does mid-layer intermediate-feature localisation + prefix KV reuse + appended RoI tokens. Differences: needs trained SD-RPN/gate (not LLM attention read-out), KV reuse is of a prefix up to layer B and RoI/user tokens re-run through layers 0..B, not cross-layer KV sharing; no Gemma |
+| 2 | InnerZoom (opened abs + html) | arXiv 2606.30084, Jun 2026 | GUI grounding; region from decoder layer 19 attention in same forward pass; fetch unmerged patches of the region from the same ViT pass and inject as KV-only evidence at layers 20-29; no second pass | Stage 1 adapter only, later stages unfreeze decoder | End-to-end latency -31.8%, TFLOPs -29% vs two-pass ZoomIn | OSWorld-G 64.7 | Single forward, mid-layer attention region, but no new hi-res crop (re-uses unmerged features already computed) and trained; GUI grounding, not page QA |
+| 3 | Adaptive Visual KV Cache Reuse for Multi-Turn Iterative Reasoning (opened abs + html) | arXiv 2606.26631, Jun/Nov 2026 | Reuses KV of previously re-encoded crops (bank) with position rebinding, inserted into the current cache; for Mini-o3 multi-turn zoom | Frozen, no training | 1.30-1.40x end-to-end; -28% time on VisualProbe | | KV reuse of crops across turns; region chosen by the agent, not mid-layer attention; no single-prefill |
+| 4 | FOCUS (opened NeurIPS abstract) | NeurIPS 2025 | Relevance map from KV cache, rank candidate regions, answer on top region | training-free | "3-6.5x less compute" than ZoomEye | | Uses KV for localisation, then a fresh pass on the crop (page says nothing about appending to cache) |
+| 5 | MLLMs Know Where to Look (ViCrop) (opened abs) | arXiv 2502.17422, ICLR 2025 | Attention/gradient maps crop; training-free | training-free | latency not on page (a review snippet claims 1-2 s overhead, unverified) | | Two passes, re-process |
+| 6 | Zoom-Refine (opened abs) | arXiv 2506.01663 | Model predicts bbox, then refines with crop; two-step | training-free | none | | Two passes |
+| 7 | Visual Funnel (opened abs) | arXiv 2512.10362 | ROI found "in a single forward pass" by attention, multi-crop portfolio | training-free | none | | Localisation single pass, crops are new passes |
+| 8 | HiDe (opened abs) | arXiv 2510.00054 | Token-wise attention decoupling to locate key tokens, rebuild compact representation | training-free | none (75% less memory) | V* 92.1% | No KV reuse |
+| 9 | Zooming without Zooming (R2I) (snippet + abs link only) | arXiv 2602.11858 | Distils zoom into single-pass model, no test-time crop | trained | | | Different |
+| 10 | SwiftKV (opened abs) | arXiv 2410.03960 | Prompt tokens skip later layers; later-layer KV computed from an earlier layer's output; distillation | adapted by distillation | prefill FLOPs -25-50% | | Prefill skipping on text LLM, not zoom |
+| 11 | POP: Prefill-Only Pruning (opened abs) | arXiv 2602.03295 | Skip deep layers in prefill, full model in decode; tested on Qwen3-VL, Gemma-3 | n/s | prefill up to 1.37x | | General; no zoom |
+| 12 | Gemma 3n/4 KV sharing (secondary sources only: InfoQ, Raschka page, snippet only) | n/a | Upper layers reuse KV of layer 23 (E4B: 24 own-KV layers of 42 per Raschka) | | ~2x prefill claim (InfoQ, unverified) | | Architecture fact; no zoom paper found exploiting it |
+
+### Verdict: PARTLY DONE. Confidence: medium (about 60-65%).
+- Done: single-forward-pass region localisation from mid-layer signals (InnerZoom layer 19; Q-Zoom layers 18-21; Visual Funnel); inserting a re-encoded hi-res RoI into the sequence just before the query with prefix KV-cache reuse so coarse context is not recomputed (Q-Zoom); KV reuse of zoom crops (2606.26631).
+- Not found: (a) reading the location directly from the frozen LLM's own mid-layer attention (no trained RPN) combined with appending the crop to the same sequence and answering in one prefill; (b) any work exploiting cross-layer KV sharing (Gemma 3n/4 E) so that tokens appended later only need layers up to the shared-KV layer / prompt tokens skip upper layers, for zoom; (c) a Gemma-family implementation. Q-Zoom is the main threat: reviewers will cite it for "append crop + KV prefix reuse + mid-layer localisation".
+- Could not check: Q-Zoom last 32k chars (appendix, possible Gemma/LLaVA details), full text of FOCUS (whether the crop is appended or re-run), ViCrop layers used, OpenReview ICLR 2027 / NeurIPS 2026 submissions, CVPR/ICCV 2026 papers beyond search hits.
+
+### Quotes bearing on novelty
+- Q-Zoom Sec III-C1 (tool-quoted fragments): "we employ an optimized partial-prefill strategy utilizing prefix KV-cache reuse"; RoI tokens "are inserted just before the textual query"; "bypasses redundant re-encoding of the coarse visual context". Sec IV-A: "we freeze the base MLLM and optimize only the newly introduced branch parameters". Table I caption: "Throughput is measured in samples/second on a single RTX A6000 GPU."
+- InnerZoom Sec 1: works "without external crops, additional test-time inputs, or a second forward pass"; Sec 4.1: "We attain the target regions from decoder layer 19 and keep the top-3 candidate regions."
+- 2606.26631 Sec 4.2: adapted states are "inserted into the current cache, and decoding resumes"; Sec 5.1: "with frozen weights and no additional training".
+- HiDe abs (intro of its argument): methods locating regions via attention or tree search "are often inefficient at inference due to multiple forward passes" (from search snippet, snippet only).
+
+#### Pages not opened / snippet only
+2308.00255, 2106.15183, 2602.11858 (abs not opened), 2503.11187, InfoQ Gemma 3n article, Raschka KV-sharing page, 2512.12977 (VLCache), 2609.05821 (CONDUIT), 2602.01901 (Q Cache). No page failed to open except the URL-format errors on my first attempts (retried with https).
