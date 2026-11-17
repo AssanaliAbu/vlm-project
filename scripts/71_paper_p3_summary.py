@@ -403,7 +403,7 @@ if SWEEP:
 for sc in SCHEMES:
     for d in present:
         res["acc"][sc][d].pop("_bt", None)
-L = ["# Paper P3: more datasets (ChartQA, TextVQA, POPE adversarial): summary", "",
+L = ["# Paper P3: more datasets (ChartQA test, TextVQA validation, POPE adversarial + popular + random): summary", "",
      f"Eval rows: {res['eval_rows']} (expected {NVAL}). Eval code: {sorted({str(m['git']) for m in res['eval_meta']})}, GPU {sorted({str(m['gpu']) for m in res['eval_meta']})}, "
      f"lmms-eval commit {sorted({str(m['lmms_eval_commit']) for m in res['eval_meta']})}, metrics module sha256 {sorted({str(m['metrics_module_sha256'])[:16] for m in res['eval_meta']})}.",
      f"Metrics: {METRIC}. Prompts (lmms-eval default post_prompt, verbatim): {json.dumps(M.DEFAULT_KWARGS)}.",
