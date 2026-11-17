@@ -39,7 +39,7 @@ training process, and a CNN-versus-Transformer comparison.
 | Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
 | Do we have a new method that clearly beats the stock trade-off? | Yes. Single-prefill gated zoom (section 4.4), nothing trained, confirmed on the full validation sets on two GPUs (F29). |
 | What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
-| Is anything running? | No. |
+| Is anything running? | Yes: paper runs P3 (more datasets), P4 (Gemma 4 E2B), P5 (ablations); see `notes/STATE.md`. |
 | What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
 
 ## 3. How the project changed direction
@@ -210,7 +210,9 @@ accuracy–time curve: `outputs/results/paper_p1/summary.md`, `sweep.csv`.
 ## 7. In progress
 
 The paper experiment set (`notes/decisions.md`, 2026-11-17): P0 thinking-mode reference check
-against Google's reported numbers (running), P3 more datasets, P4 Gemma 4 E2B, P5 one ablation
+against Google's reported numbers (done, F30: with thinking on, stock E4B scores 58.3 / 71.3 on
+InfographicVQA validation at 280 / 1120 against Google's 54.8 / 70.0; with thinking off, as in
+all our comparisons, 47.0 / 62.0), P3 more datasets, P4 Gemma 4 E2B, P5 one ablation
 table, and a test-server submission of the final method. P1 and P2 are done (F29).
 
 ## 8. What is still missing
