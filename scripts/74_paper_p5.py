@@ -56,9 +56,19 @@ ap.add_argument("--threads", type=int, default=None)
 ap.add_argument("--device-tag", default="a")
 ap.add_argument("--settings", default=None, help="timing: comma-separated subset of settings (drop order)")
 ap.add_argument("--drop", default="", help="eval: comma-separated row prefixes not computed (drop order), e.g. A_l35,A_l41")
+ap.add_argument("--scope", choices=["full", "trimmed"], default="full",
+                help="trimmed = the coordinator's 19:40 UTC scope: no (D) rows, no accuracy rows for stock hf / trim and E_noskip; "
+                     "timing of the (E) and (B) settings only")
 args = ap.parse_args()
 SETS = ["InfographicVQA", "DocVQA"]
 DROP = [x for x in args.drop.split(",") if x]
+TRIM_ROWS = ["D_c2", "D_c3", "E_noskip"] + [f"stock{N}_{p}" for N in (280, 560, 1120) for p in ("trim", "hf")]
+if args.scope == "trimmed":
+    DROP += TRIM_ROWS
+
+
+def want(name):
+    return not any(name == p_ or name.startswith(p_ + "_") for p_ in DROP)
 STRIDE = {"InfographicVQA": 5, "DocVQA": 10}
 NS = 500
 os.makedirs(args.out, exist_ok=True)
@@ -575,7 +585,7 @@ def question_rows(x, qid, golds):
         bands[f"p{B}"]["rowscores_l29"] = [round(float(v), 6) for v in rc[29]]
 
         def zoom(name, s, k, X=1120, variant="c1", extra_sec=0.0, **kw):
-            if any(name.startswith(p_ + "_") for p_ in DROP): return
+            if not want(name): return
             key = (X, s, k, variant)
             t1 = sync() - extra_sec
             if key in ZC:
@@ -605,49 +615,54 @@ def question_rows(x, qid, golds):
         for X in (280, 560):
             zoom(f"C_d{X}_p{B}", *b29, X=X)
         zoom(f"D_c2_p{B}", *b29, variant="c2")
-        # c3 on the stock row's own cache (56's decode_answer tail: feed the last answer token unless it is EOS)
-        t1 = sync()
-        try:
-            if ids[-1] in EOS:
-                a_ids = ids[:-1]
-            else:
-                model(input_ids=torch.tensor([[ids[-1]]], device=dev), past_key_values=cache, use_cache=True, logits_to_keep=1)
-                a_ids = ids
-            ans = proc.decode(a_ids, skip_special_tokens=True).strip()
+        if want(f"D_c3_p{B}"):
+            # c3 on the stock row's own cache (56's decode_answer tail: feed the last answer token unless it is EOS)
+            t1 = sync()
+            try:
+                if ids[-1] in EOS:
+                    a_ids = ids[:-1]
+                else:
+                    model(input_ids=torch.tensor([[ids[-1]]], device=dev), past_key_values=cache, use_cache=True, logits_to_keep=1)
+                    a_ids = ids
+                ans = proc.decode(a_ids, skip_special_tokens=True).strip()
+                S = x.band(*b29)
+                lz = chunk(cont_inputs(x.q, "c3", S.shape[0], ans, a_ids), S, cache=cache, use_cache=True, mode="fast").logits
+                pz, idz = greedy_from(cache, lz)
+                row(f"D_c3_p{B}", pz, idz, t1, variant="c3", band_start=b29[0], band_rows=b29[1], first_look_answer=ans)
+            except AssertionError as e:
+                rows[f"D_c3_p{B}"] = {"pred": "", "anls": 0.0, "error": str(e), "sec": sync() - t1}
+        if want(f"E_ts_p{B}"):
+            # E: two-pass zoom (second LLM pass over [page][band][question], prefill skip)
+            t1 = sync()
             S = x.band(*b29)
-            lz = chunk(cont_inputs(x.q, "c3", S.shape[0], ans, a_ids), S, cache=cache, use_cache=True, mode="fast").logits
-            pz, idz = greedy_from(cache, lz)
-            row(f"D_c3_p{B}", pz, idz, t1, variant="c3", band_start=b29[0], band_rows=b29[1], first_look_answer=ans)
-        except AssertionError as e:
-            rows[f"D_c3_p{B}"] = {"pred": "", "anls": 0.0, "error": str(e), "sec": sync() - t1}
-        # E: two-pass zoom (second LLM pass over [page][band][question], prefill skip)
-        t1 = sync()
-        S = x.band(*b29)
-        o2 = run_fast(text_fast(x.q, [pw * ph, S.shape[0]]), torch.cat([page, S], 0), TRIGGER, use_cache=True)
-        pz, idz = greedy_from(o2.past_key_values, o2.logits)
-        row(f"E_ts_p{B}", pz, idz, t1, band_start=b29[0], band_rows=b29[1], tokens=int(pw * ph + S.shape[0]))
-        # E: single prefill without the layer skip (step 1 and step 2 through all layers on every position)
-        t1 = sync()
-        cp, lgp, rcp, _ = step1_plain(x, B)
-        bp = one_band(rcp, x.cw)
-        S = x.band(*bp)
-        lz = chunk(cont_inputs(x.q, "c1", S.shape[0]), S, cache=cp, use_cache=True, mode="plain").logits
-        pz, idz = greedy_from(cp, lz)
-        row(f"E_noskip_p{B}", pz, idz, t1, band_start=bp[0], band_rows=bp[1], band_eq_method=list(bp) == list(b29),
-            step1_first_tok=int(lgp.argmax()), step1_first_tok_eq_skip=int(lgp.argmax()) == int(lg.argmax()),
-            step1_max_abs_dlogit=float((lgp.float() - lg.float()).abs().max()))
+            o2 = run_fast(text_fast(x.q, [pw * ph, S.shape[0]]), torch.cat([page, S], 0), TRIGGER, use_cache=True)
+            pz, idz = greedy_from(o2.past_key_values, o2.logits)
+            row(f"E_ts_p{B}", pz, idz, t1, band_start=b29[0], band_rows=b29[1], tokens=int(pw * ph + S.shape[0]))
+        if want(f"E_noskip_p{B}"):
+            # E: single prefill without the layer skip (step 1 and step 2 through all layers on every position)
+            t1 = sync()
+            cp, lgp, rcp, _ = step1_plain(x, B)
+            bp = one_band(rcp, x.cw)
+            S = x.band(*bp)
+            lz = chunk(cont_inputs(x.q, "c1", S.shape[0]), S, cache=cp, use_cache=True, mode="plain").logits
+            pz, idz = greedy_from(cp, lz)
+            row(f"E_noskip_p{B}", pz, idz, t1, band_start=bp[0], band_rows=bp[1], band_eq_method=list(bp) == list(b29),
+                step1_first_tok=int(lgp.argmax()), step1_first_tok_eq_skip=int(lgp.argmax()) == int(lg.argmax()),
+                step1_max_abs_dlogit=float((lgp.float() - lg.float()).abs().max()))
     t0 = sync()
     c1120, lg1120, rc1120, _ = step1(x, 1120, layers=(29,))
     p1120, i1120 = greedy_from(c1120, lg1120.view(1, 1, -1))
     row("stock1120_skip", p1120, i1120, t0, **signals(lg1120), page_tokens=int(x.page(1120)[1] * x.page(1120)[2]))
     for N in (280, 560, 1120):
-        t0 = sync()
-        page, pw, ph = x.page(N)
-        p, i = generate_inj(text_fast(x.q, [pw * ph]), page)
-        row(f"stock{N}_trim", p, i, t0)
-        t0 = sync()
-        p, i = generate_hf(x.img, x.q, N)
-        row(f"stock{N}_hf", p, i, t0)
+        if want(f"stock{N}_trim"):
+            t0 = sync()
+            page, pw, ph = x.page(N)
+            p, i = generate_inj(text_fast(x.q, [pw * ph]), page)
+            row(f"stock{N}_trim", p, i, t0)
+        if want(f"stock{N}_hf"):
+            t0 = sync()
+            p, i = generate_hf(x.img, x.q, N)
+            row(f"stock{N}_hf", p, i, t0)
     return rows, bands
 
 
@@ -924,6 +939,8 @@ for B in args.pages:
                  (f"E_ts_p{B}", lambda it, B=B: t_twopass(it, B)),
                  (f"B_f12_p{B}", lambda it, B=B: t_mt(it, B, f=0.125)), (f"B_f50_p{B}", lambda it, B=B: t_mt(it, B, f=0.5)),
                  (f"C_d280_p{B}", lambda it, B=B: t_mt(it, B, X=280)), (f"C_d560_p{B}", lambda it, B=B: t_mt(it, B, X=560))]
+if args.scope == "trimmed":       # coordinator 19:40 UTC: timing of the (E) and (B) settings only; (C) not timed
+    SETTINGS = [s_ for s_ in SETTINGS if not s_[0].startswith("C_")]
 if args.settings:
     keep = set(args.settings.split(","))
     SETTINGS = [s for s in SETTINGS if s[0] in keep]

@@ -200,10 +200,12 @@ for d in SETS:
     rs = [r for r in R if r["ds"] == d]
     e = {}
     for B in PAGES:
-        e[f"E_noskip_p{B}"] = {"band_eq_method": sum(r["rows"][f"E_noskip_p{B}"]["band_eq_method"] for r in rs),
-                               "step1_first_tok_eq_skip": sum(r["rows"][f"E_noskip_p{B}"]["step1_first_tok_eq_skip"] for r in rs),
-                               "step1_max_abs_dlogit_max": max(r["rows"][f"E_noskip_p{B}"]["step1_max_abs_dlogit"] for r in rs), "n": len(rs)}
-        e[f"D_c3_p{B}_errors"] = sum("error" in r["rows"][f"D_c3_p{B}"] for r in rs)
+        if all(f"E_noskip_p{B}" in r["rows"] for r in rs):
+            e[f"E_noskip_p{B}"] = {"band_eq_method": sum(r["rows"][f"E_noskip_p{B}"]["band_eq_method"] for r in rs),
+                                   "step1_first_tok_eq_skip": sum(r["rows"][f"E_noskip_p{B}"]["step1_first_tok_eq_skip"] for r in rs),
+                                   "step1_max_abs_dlogit_max": max(r["rows"][f"E_noskip_p{B}"]["step1_max_abs_dlogit"] for r in rs), "n": len(rs)}
+        if all(f"D_c3_p{B}" in r["rows"] for r in rs):
+            e[f"D_c3_p{B}_errors"] = sum("error" in r["rows"][f"D_c3_p{B}"] for r in rs)
     chk[d] = e
 G1 = {(r["ds"], r["qid"]): r for r in load(args.gate1, "qid")}
 GZ = {(r["ds"], r["qid"]): r for r in load(args.gated, "qid")}
@@ -221,8 +223,10 @@ for d in SETS:
     chk[d]["or1120_band_eq_gate1_stored"] = {"n": len(m), "equal": sum(r["bands"]["or1120"] == np_band(np.array(g["oracle_scores"]).reshape(g["grid_cells"][1], g["grid_cells"][0]).sum(1).tolist(), g["grid_cells"][0])
                                                                       for r, g in m)}
     mz = [(r, GZ[(d, r["qid"])]) for r in rs if (d, r["qid"]) in GZ]
-    chk[d]["trim_eq_gated_zoom_stock_generate"] = {f"stock{N}": sum(r["rows"][f"stock{N}_trim"]["pred"] == g["rows"][f"stock{N}"]["pred"] for r, g in mz) for N in (280, 560, 1120)}
-    chk[d]["E_ts_eq_gated_zoom_ts"] = {f"p{B}": sum(r["rows"][f"E_ts_p{B}"]["pred"] == g["rows"][f"ts_p{B}_f25_a{B}"]["pred"] for r, g in mz) for B in PAGES}
+    chk[d]["trim_eq_gated_zoom_stock_generate"] = {f"stock{N}": sum(r["rows"][f"stock{N}_trim"]["pred"] == g["rows"][f"stock{N}"]["pred"] for r, g in mz)
+                                                   for N in (280, 560, 1120) if all(f"stock{N}_trim" in r["rows"] for r, _ in mz)}
+    chk[d]["E_ts_eq_gated_zoom_ts"] = {f"p{B}": sum(r["rows"][f"E_ts_p{B}"]["pred"] == g["rows"][f"ts_p{B}_f25_a{B}"]["pred"] for r, g in mz)
+                                       for B in PAGES if all(f"E_ts_p{B}" in r["rows"] for r, _ in mz)}
     chk[d]["matched_gated_zoom"] = len(mz)
 res["checks"] = chk
 
@@ -357,10 +361,13 @@ L = ["# Paper P5: ablation table (single-prefill gated zoom, frozen Gemma 4 E4B)
      "question-level (q) CIs in the second table of each group. Time (device a, first 150 + 150 questions of P1's timing sample, batch 1, "
      "5 warm-ups, median of 3): mean ms, % of Stock-1120 (skip path) with an image-cluster CI over the timed questions, and the paired time difference "
      "to the method row (zoom rows) or to the same budget's trimmed + skip stock row (stock rows).", "",
-     f"**Reproduction of P1 (method rows on S):** exact = **{rp['exact']}**. " + "; ".join(
+     f"**Method rows equal to P1's stored rows over the full run (S):** exact = **{rp['exact']}**. " + "; ".join(
          f"{SHORT[d]}: " + ", ".join(f"{nm} {rp[d][nm]['pred_equal']}/{rp[d]['n']}" for nm in CHECK_ROWS) for d in SETS), ""]
 COLS = [(d, B) for B in PAGES for d in SETS]
 for g, (title, fn) in GROUPS.items():
+    if not any(nm in rows_all for B in PAGES for nm, _ in fn(B) if not nm.startswith("mt_")):
+        L += [f"## ({g}) {title}: not run in this scope", ""]
+        continue
     L += [f"## ({g}) {title}", "", "| Row | " + " | ".join(f"{SHORT[d]} p{B}" for d, B in COLS) + " |", "|---" * (len(COLS) + 1) + "|"]
     labels = list(dict.fromkeys(lab for _, lab in fn(280)))
     for i, lab in enumerate(labels):
@@ -383,7 +390,7 @@ for g, (title, fn) in GROUPS.items():
             sb = f", same band {100 * e['same_band_as_method']:.0f}%" if e.get("same_band_as_method") is not None else ""
             cells.append((fci(e["d_q"]) if "d_q" in e else "method") + f"; {tk}{sb}")
         L.append(f"| {lab} | " + " | ".join(cells) + " |")
-    if g in "BCE":
+    if g in "BE":
         L += ["", f"Time ({g}), device {DEV} ({res['timing'][DEV]['gpu'] if DEV else '–'}):", "",
               "| Row | " + " | ".join(f"{SHORT[d]} p{B}" for d, B in COLS) + " |", "|---" * (len(COLS) + 1) + "|"]
         for i, lab in enumerate(labels):

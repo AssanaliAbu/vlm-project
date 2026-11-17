@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paper P5, ablation table (2026-11-17; procedure in notes/decisions.md, "P5 ablation table" and the P5 implementation
-# entry, fixed before results). ONE pipeline on device a, from a fresh pod:
+# entry, fixed before results; re-run scope of the 19:40 UTC entry: SCOPE=trimmed, 100 + 100 timing questions). ONE pipeline on device a:
 #   setup -> selftest (10 + 10 pages x 2 budgets) -> smoke eval (5 + 5 questions, all rows) -> smoke timing
 #   (2 + 2 questions, all settings, 1 warm-up, 1 rep) -> smoke summary (P1 reproduction, seconds per row)
 #   -> WAIT for $RES/GO (written after the cost projection is in notes/budget.md and committed; the file is sourced
@@ -23,7 +23,7 @@ stop_pod() {
     podenv; ts "runpodctl stop pod $RUNPOD_POD_ID"; runpodctl stop pod "$RUNPOD_POD_ID"
 }
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; fi
-SAFETY=${SAFETY:-14400}
+SAFETY=${SAFETY:-15800}          # re-run (2026-11-17 19:40 UTC scope): 4.39 h at $0.72/hr ≈ $3.16 < the $3.3 cap
 ( podenv; sleep "$SAFETY"; echo "[$(date -u +%FT%TZ)] SAFETY STOP" >> "$L/safety.log"; runpodctl stop pod "$RUNPOD_POD_ID" ) > /dev/null 2>&1 &
 cd "$(dirname "$0")/.."
 TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)
@@ -45,7 +45,7 @@ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv >> "$L/env.
 free -g >> "$L/env.log"; nproc >> "$L/env.log"
 sha256sum "$(python -c 'import transformers.models.gemma4.modeling_gemma4 as m; print(m.__file__)')" >> "$L/env.log"
 step model_dl hf download google/gemma-4-E4B-it || fail "model download"
-P="python scripts/74_paper_p5.py --threads $TH --device-tag a"
+P="python scripts/74_paper_p5.py --threads $TH --device-tag a --scope ${SCOPE:-trimmed}"
 
 if ! grep -q "SELFTEST PASSED" "$L/selftest.log" 2>/dev/null; then
     step selftest $P --mode selftest --n "${SELFTEST_N:-10}" --out "$RES/selftest_a" || fail "selftest"
@@ -65,6 +65,6 @@ DROP=""; SETTINGS=""
 source "$RES/GO"
 ts "GO: DROP='$DROP' SETTINGS='$SETTINGS'"
 step eval $P --mode eval ${DROP:+--drop "$DROP"} --out "$RES/eval" || fail "eval"
-step timing $P --mode timing --sample-n "${SAMPLE_N:-150}" ${SETTINGS:+--settings "$SETTINGS"} --out "$RES/timing_a" || fail "timing"
+step timing $P --mode timing --sample-n "${SAMPLE_N:-100}" ${SETTINGS:+--settings "$SETTINGS"} --out "$RES/timing_a" || fail "timing"
 step summary python scripts/75_paper_p5_summary.py --stage final --dir "$RES" || fail "summary"
 ts "PAPERP5 DONE"
