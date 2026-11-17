@@ -205,6 +205,37 @@ for d in present:
         res["acc"][sc][d] = S
 
 
+# ---- ChartQA answer-format check (reported only; the binding score is lmms-eval's relaxed_correctness on the raw answer).
+# A "format-lenient" re-reading of the SAME stored answers: trailing period stripped, number words zero..twenty -> digits,
+# leading $, thousands commas, a trailing % sign and a trailing k / m / bn / million / billion / thousand removed; then
+# relaxed_correctness again. Also counted: answers with a % sign where the gold has none (relaxed_correctness divides them
+# by 100), answers that hit the 32-token cap, number words.
+import re as _re
+_NUMW = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+
+
+def _lenient(p):
+    q = p.strip().rstrip(".").strip()
+    q = _NUMW.get(q.lower(), q)
+    return _re.sub(r"^\$|,(?=\d{3})|%$|\s*(k|m|bn|million|billion|thousand)$", "", q, flags=_re.I)
+
+
+if "ChartQA" in present:
+    rows = D["ChartQA"]["rows"]
+    fc = {}
+    for part in ("human_test", "augmented_test", "all"):
+        R_ = [r for r in rows if part == "all" or r["gold"]["type"] == part]
+        e = {"n": len(R_)}
+        for nm in ROWS:
+            e[nm] = {"official": float(np.mean([r["rows"][nm]["score"] for r in R_])),
+                     "format_lenient": float(np.mean([M.relaxed_correctness(_lenient(r["rows"][nm]["pred"]), r["gold"]["answer"]) for r in R_])),
+                     "pct_sign_gold_without": int(sum(r["rows"][nm]["pred"].strip().endswith("%") and not r["gold"]["answer"].strip().endswith("%") for r in R_)),
+                     "hit_32_token_cap": int(sum(r["rows"][nm]["n_new"] >= 32 for r in R_)),
+                     "number_word": int(sum(r["rows"][nm]["pred"].strip().rstrip(".").lower() in _NUMW for r in R_))}
+        fc[part] = e
+    res["chartqa_format_check"] = fc
+
+
 # ---- per part (ChartQA human / augmented, POPE split): scores and paired differences, both schemes (reported only)
 for d in present:
     parts = sorted(set(D[d]["part"]) - {"None"})
@@ -419,6 +450,16 @@ if res["pope_f1"]:
     for k, v in res["pope_f1"].items():
         L.append(f"| {k} | " + " | ".join(f"{v[s]['accuracy']:.4f} / {v[s]['f1']:.4f}" for s in ks) + f" | {v['mean_of_splits']['accuracy']:.4f} / {v['mean_of_splits']['f1']:.4f} | "
                  f"{v['pooled']['accuracy']:.4f} / {v['pooled']['f1']:.4f} / {v['pooled']['precision']:.4f} / {v['pooled']['recall']:.4f} / {v['pooled']['yes_ratio']:.4f} |")
+    L.append("")
+if res.get("chartqa_format_check"):
+    L += ["## ChartQA answer-format check (reported only; the official score is binding)", "",
+          "Format-lenient = the same stored answers re-read after stripping a trailing period, a trailing % sign, k / m / bn / million / billion / thousand, "
+          "a leading $, thousands commas, and number words zero..twenty -> digits; then lmms-eval's relaxed_correctness.", "",
+          "| part | row | official | format-lenient | answers with % (gold without) | hit 32-token cap | number words |", "|---|---|---|---|---|---|---|"]
+    for part, e in res["chartqa_format_check"].items():
+        for nm in ROWS:
+            v = e[nm]
+            L.append(f"| {part} (n={e['n']}) | {nm} | {v['official']:.4f} | {v['format_lenient']:.4f} | {v['pct_sign_gold_without']} | {v['hit_32_token_cap']} | {v['number_word']} |")
     L.append("")
 for key, e in res["parts"].items():
     L += [f"## Part {key} (n = {e['n']}, {e['images']} images; reported only)", "", "Rows: " + "; ".join(f"{k} {v:.4f}" for k, v in e["rows"].items()), "",
