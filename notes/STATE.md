@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-17 (F25 confidence-gated self-zoom = no WIN; PARTIAL at page 560 on DocVQA only, NO at page 280; results in `outputs/results/gated_zoom/`. Pod `jwxvfa7aa1z41d` is EXITED (stopped by its own script, not terminated; its disk bills at the stopped rate). Spend about $42.5 of $50 after this run (≈ $1.19 for it). No job running. Earlier entry, 02:30 UTC: F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend then about $41.3 of $50. Block 0a below predates this.)
+**Last updated:** 2026-11-17 11:30 UTC (F27 multi-turn single-prefill zoom = WIN by the pre-written rule, thin margins; F26 single-prefill zoom = PARTIAL; both in section 2. F25's KV-reuse claim is withdrawn (bug) and "LLM time is flat in tokens" is device-specific; see the correction under F25. Encoder early-exit run still in progress on pod `h90zvgoc2y8cue` (RUNNING, $0.72/hr, cap $3; results arrive in `outputs/results/encoder_exit/`). Stopped, not terminated, disks billing: `jwxvfa7aa1z41d`, `wxxxjcyrc08k84`, `16msp759oybhdn`, `rbfd2f0hbag5aw`, `r0hl8uh6qo4p34`. Spend ≈ $44.4 of $50 plus the encoder-exit run. Earlier entry: F25 confidence-gated self-zoom = no WIN; PARTIAL at page 560 on DocVQA only, NO at page 280; results in `outputs/results/gated_zoom/`. Pod `jwxvfa7aa1z41d` is EXITED (stopped by its own script, not terminated; its disk bills at the stopped rate). Spend about $42.5 of $50 after this run (≈ $1.19 for it). No job running. Earlier entry, 02:30 UTC: F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend then about $41.3 of $50. Block 0a below predates this.)
 
 ## 0b. Limitations / future work of 21 papers (read 2026-11-17, before the F25 run)
 
@@ -650,6 +650,50 @@ What these establish:
   - KV-cache reuse in the second pass: no time saved at 280 (slightly slower), impossible at 560, and the first token differs from the non-KV run on almost every zoomed page; not used.
   - Caveat: the zoom rate on the 60 timed pages differs from the rate on the 500 questions (InfoVQA 560 T_a 0.43 timed vs 0.30 eval; DocVQA 280 T_b 0.32 vs 0.44), so the reported time shares are off by several points in both directions. No verdict changes: the InfoVQA points fail on accuracy, not time.
   - Against the project criterion (above stock at the same measured time, two operating points, two datasets): met on DocVQA only. Not met.
+  - **Corrections made on 2026-11-17 after F26/F27:** (1) the KV-reuse bullet above is withdrawn. That run had a bug: the attention mask covered only the suffix, and transformers pads a short mask with zeros (`masking_utils.py` L205–214), so the suffix could not see the cached page. KV reuse works (F26). (2) "LLM time is flat in tokens" holds only on the workstation RTX PRO 4500 used here. On the RTX PRO 4500 Server Edition the LLM stage is 33 / 48 / 81 ms at 296 / 565 / 1118 prompt tokens, and on an RTX A4000 71 / 121 / 203 ms (F26, F27).
+
+- **F26. Single-prefill self-zoom (`ap`, nothing trained): PARTIAL. One operating point above
+  the stock line on both sets and both devices; the low point fails. 2026-11-17, 500 + 500 test
+  questions, 60 + 60 timed pages, device a = RTX PRO 4500 Server Edition, device b = RTX A4000.
+  Rule in `notes/decisions.md` (commit abbee7b) before results; results in
+  `outputs/results/prefill_zoom/` (commit c0e251b).**
+  - Method: [page][question] is prefilled once and cached. The band is read from layer-29 attention of the last prefix token. [band][question][generation prompt] is appended on the same cache, so the page is never processed twice. `ap_skip` also runs layers 24–41 on the last position only.
+  - Why this is exact on Gemma 4 E4B: layers 24–41 read the keys and values stored by layers 22/23 (`modeling_gemma4.py` L1186–1191, L1198–1212, L1388–1445; `cache_utils.py` L229–277). Runtime check: zeroing every non-last position at the outputs of layers 24–41 leaves the last-position logits bitwise identical on 120 / 120 inputs on both devices. Details in `notes/gemma4_internals.md`.
+  - The stock rows already use the same skip (`FastPrefill`, in use since F12/F18), so the comparison is fair. The plain Hugging Face path is 13–17% slower end to end.
+  - Accuracy (InfoVQA / DocVQA): Stock-280 0.473 / 0.802, Stock-560 0.557 / 0.857, Stock-1120 0.617 / 0.874; two-pass zoom p280 0.605 / 0.873, p560 0.619 / 0.890; `ap_p280` 0.586 / 0.869; `ap_p560` 0.629 / 0.893. Skip and no-cache variants are within ±0.002 of `ap`.
+  - Time, InfoVQA / DocVQA ms. Device a: Stock-560 112 / 110, Stock-1120 220 / 219, two-pass p560 203 / 201, `ap_p560` 209 / 205, **`ap_p560_skip` 174 / 172 (79.4% / 78.5% of Stock-1120)**, `ap_p280_skip` 132 / 129. Device b: Stock-560 294 / 288, Stock-1120 562 / 559, **`ap_p560_skip` 433 / 428 (77.1% / 76.6%)**, `ap_p280_skip` 299 / 297.
+  - High point: `ap_p560_skip` − Stock-1120 = +0.013 [−0.017, +0.044] / +0.018 [−0.000, +0.038] at 77–79% of its time: above the stock line, PASS on both devices. `ap_p560` − Stock-560 = +0.072 [+0.042, +0.101] on InfoVQA.
+  - Low point: `ap_p280_skip` costs 102–117% of Stock-560 time and its gain over Stock-560 (+0.030 [−0.005, +0.063] / +0.014 [−0.006, +0.035]) does not clear the line. Fails.
+  - Weakness found: the band read from the question-only prefix (no generation prompt) equals the validated two-pass band on only 49% / 60% of questions at 280 and 43% / 60% at 560. F27 fixes this.
+  - Cost ≈ $1.06.
+
+- **F27. Multi-turn single-prefill zoom, always (`mt`) and entropy-gated (`mtg`): WIN by the
+  pre-written rule, with thin margins. Nothing trained. 2026-11-17, same split and devices as
+  F26 (device b on a new, CPU-starved A4000 host). Rule and continuation-choice procedure in
+  `notes/decisions.md` (commit 70b827f) before results; results in
+  `outputs/results/prefill_zoom_v2/` (commit b80f457).**
+  - Method: step 1 is the exact stock prompt including the generation prompt, so the first look gives the stock first token, its entropy (the F25 gate) and the validated band. If the gate fires, step 2 appends on the same cache an empty model turn and a new user turn [band][question]. If it does not fire, the request is a plain stock request with no extra cost. Layers 24–41 run on the last position only in both steps.
+  - Continuation wording chosen on a 300 + 300 calibration split before any test row: c1 (empty model turn) 0.7557 mean ANLS, c2 (fixed phrase) 0.7451, c3 (first-look answer) 0.7368.
+  - Band check: step 1's band equals the stored two-pass band on 1000 / 1000 questions per budget.
+  - Results, InfoVQA / DocVQA ANLS; difference to the stock line (mixture of the two neighbouring stock budgets at the same measured time) on device a; time as % of Stock-1120 on device a and b:
+
+    | Point | ANLS | − stock line (device a) | Time a | Time b | Passes on both devices |
+    |---|---|---|---|---|---|
+    | mt_p280 | 0.598 / 0.868 | +0.029 [−0.004, +0.058] / +0.004 | 60 / 60% | 72 / 76% | no |
+    | mt_p560 | 0.639 / 0.885 | +0.049 [+0.024, +0.074] / +0.013 [−0.003, +0.031] | 79 / 79% | 93 / 96% | yes |
+    | mtg_p280_Ta | 0.567 / 0.843 | +0.022 / +0.023 [+0.006, +0.041] | 46 / 36% | 55 / 46% | no (a only) |
+    | mtg_p280_Tb | 0.576 / 0.858 | +0.016 / +0.025 [+0.007, +0.045] | 51 / 40% | 63 / 49% | yes (fails the re-weighted check) |
+    | mtg_p560_Ta | 0.603 / 0.876 | +0.031 [+0.013, +0.051] / +0.017 [+0.007, +0.028] | 62 / 50% | 73 / 59% | yes |
+    | mtg_p560_Tb | 0.627 / 0.886 | +0.051 [+0.028, +0.074] / +0.024 [+0.009, +0.040] | 66 / 55% | 78 / 68% | yes |
+
+  - Reference rows (skip path): Stock-280 0.474 / 0.802, Stock-560 0.557 / 0.859, Stock-1120 0.613 / 0.880. DocVQA time, ms, device a / b: Stock-280 64 / 222, Stock-560 101 / 331, Stock-1120 212 / 593, `mt_p560` 167 / 566, `mtg_p560_Ta` 105 / 352.
+  - Strongest points: `mtg_p560_Ta` and `mtg_p560_Tb`. Both are above the stock line with the CI excluding 0 on both datasets on device a, and they survive the check that re-weights time to the 500-question zoom rate, on both devices. `mtg_p560_Tb` reaches 0.627 / 0.886 (Stock-1120: 0.613 / 0.880) at 66% / 55% of Stock-1120 time on device a.
+  - `mt_p560` − Stock-1120 = +0.026 [−0.004, +0.055] / +0.004; `mt_p560` − Stock-560 = +0.082 / +0.026, both CIs excluding 0.
+  - Every gated point beats a random gate at the same zoom rate (+0.014 to +0.031 ANLS, 15 of 16 CIs exclude 0).
+  - Against the two-pass zoom and against F26's `ap_skip`, accuracy is equal within the CIs. The gain of F27 over F26 is the gate at no extra cost, and the exact band.
+  - Stock skip path against `generate`: differences within ±0.006 ANLS; first token identical on 491–500 of 500.
+  - Limits. (1) Gains over the stock line are +0.003 to +0.054 ANLS and most passes rest on one dataset's CI. (2) On device b `mt_p560` is at 93–96% of Stock-1120 time, so the always-zoom point is close to worthless there; device b's new host has 5 vCPUs and its LLM stage is launch-bound (122 / 131 / 199 ms), so it is not comparable with F26's device b. (3) Thresholds are F25's and were set on the two-pass method. (4) Time comes from 60 + 60 pages whose zoom rates differ from the 500-question rates. (5) Two datasets, both document-style; one model. (6) Nothing is trained, so the course's "trained component" and CNN-vs-Transformer requirement still rest on the refiner (F19) and on the encoder-exit adapters (running).
+  - Cost ≈ $0.74. Project ≈ $44.4 of $50 before the encoder-exit run.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).

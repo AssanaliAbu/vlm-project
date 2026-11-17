@@ -37,9 +37,9 @@ training process, and a CNN-versus-Transformer comparison.
 | Question | Answer |
 |---|---|
 | Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
-| Do we have a new method that clearly beats the stock trade-off? | No. |
+| Do we have a new method that clearly beats the stock trade-off? | Partly. Single-prefill gated zoom (section 4.4) passes our pre-written rule on two GPUs with nothing trained, but the margins are thin. |
 | What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
-| Is anything running? | One last test, "single-prefill self-zoom" (section 7). |
+| Is anything running? | Encoder early exit with trained CNN and Transformer adapters (section 7). |
 | What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
 
 ## 3. How the project changed direction
@@ -140,13 +140,40 @@ the prompt.
 - **Most accurate setting overall:** two bands at page 560, +0.015 / +0.018 over Stock-1120
   (significant on DocVQA only), but slower than Stock-1120.
 
+### 4.4 Single-prefill gated zoom (nothing trained; F26, F27)
+
+In Gemma 4 E4B the top 18 LLM layers reuse the keys and values stored by layers 22/23. Two
+things follow. The top layers need to run only on the last position during prefill. And a zoom
+can be appended to the same cache, so the page is never processed twice.
+
+The method: answer the stock prompt at a low budget. If the first answer token is uncertain
+(entropy above a threshold fixed on a calibration split), read the band from the model's own
+attention, append the band and the question as a new turn on the same cache, and answer again.
+If the model is certain, the request is a plain stock request.
+
+| Setting (500 + 500 questions) | InfographicVQA | DocVQA | Time vs Stock-1120, GPU a | GPU b |
+|---|---|---|---|---|
+| Stock-560 | 0.557 | 0.859 | 49% / 48% | 53% / 56% |
+| Stock-1120 | 0.613 | 0.880 | 100% | 100% |
+| Page 560, always zoom | 0.639 | 0.885 | 79% / 79% | 93% / 96% |
+| Page 560, gated (threshold a) | 0.603 | 0.876 | 62% / 50% | 73% / 59% |
+| Page 560, gated (threshold b) | 0.627 | 0.886 | 66% / 55% | 78% / 68% |
+
+Times are InfographicVQA / DocVQA pages; GPU a is an RTX PRO 4500 Server Edition, GPU b an RTX
+A4000. Four operating points lie above the stock trade-off line on both datasets and both GPUs,
+which is a WIN by the rule written before the run. The gains over the line are small (+0.003 to
++0.054 ANLS) and most rest on one dataset's confidence interval. Full tables:
+`outputs/results/prefill_zoom_v2/summary.md`.
+
 ## 5. What we learned (the findings that hold)
 
 1. **Downscaling beats merging.** At equal tokens, a smaller input image is far better than
    averaging the tokens of a larger one (0.351 / 0.653 against 0.261 / 0.326), and trained
    mergers recover only half of the gap (F1, F2).
 2. **On this model, resolution is the cost lever, not token count.** The vision encoder and
-   preprocessing carry the cost; the LLM pass is flat (F5, F18).
+   preprocessing carry most of the cost (F5, F18). On the workstation RTX PRO 4500 the LLM pass
+   is flat in tokens; on the Server Edition card and on an RTX A4000 it grows with tokens
+   (F26, F27).
 3. **The frozen model reads only what it was trained on.** Tokens merged inside the encoder
    give 0.10 / 0.05 ANLS; pooling less than 3×3 is worse at every budget. Extra detail is
    accepted only as a separately encoded view at the stock token density (F20, F21, F24).
@@ -155,8 +182,8 @@ the prompt.
    Transformer, per-cell MLP) beats it, and more training data does not help (F15, F17).
 5. **The model knows when it is wrong.** The entropy of the first answer token predicts a wrong
    first answer with AUROC 0.85 (F25).
-6. **A second LLM pass cannot pay for itself for single requests on this GPU.** It costs about
-   30% of the Stock-1120 time (F18, F25).
+6. **A full second LLM pass cannot pay for itself for single requests** (about 30% of the
+   Stock-1120 time, F18, F25). **Appending the zoom to the same cache can** (F26, F27).
 7. **The stock Hugging Face vision path wastes 9–38% of its time** by encoding padding. All our
    timings give the stock model a trimmed path, so comparisons are fair (F14, F18).
 8. **A small trained CNN on the stock tokens gives a small, significant gain; a Transformer of
@@ -173,18 +200,15 @@ the prompt.
 | Same idea on Qwen2.5-VL-7B | Works on documents and charts, fails our rule, below published methods | F11 |
 | Merging patches inside the encoder | Collapses to 0.10 / 0.05 | F20 |
 | Pooling less than 3×3 | Worse at every budget | F21 |
-| Reusing the cache for the second pass | No time saved at 280, impossible at 560 | F25 |
 | Gated zoom | Equal to mixing stock budgets on InfographicVQA | F25 |
 
 ## 7. In progress
 
-**Single-prefill self-zoom** (launched 2026-11-17, cost cap $4). In Gemma 4 E4B the top 18 LLM
-layers reuse the keys and values of layer 23, which is also where "where to look" becomes
-readable. The test keeps one sequence and one cache: page and question first, then the chosen
-band and the question again, so the page is never processed twice. It also times everything on a
-second, slower GPU, because on the fast GPU the LLM pass is flat in tokens and the saving may be
-small. The pass rule is written in `notes/decisions.md` before any result. Results will go to
-`outputs/results/prefill_zoom/` and to `notes/STATE.md`.
+**Encoder early exit** (launched 2026-11-17, cost cap $3). The vision encoder is stopped at
+layer 8–14 of 16 and a small trained adapter (CNN or Transformer, about 1.4M parameters each)
+maps the features to what the full encoder would give. It is the second trained
+CNN-versus-Transformer comparison in the project. The pass rule is in `notes/decisions.md`;
+results go to `outputs/results/encoder_exit/` and to `notes/STATE.md`.
 
 ## 8. What is still missing
 
