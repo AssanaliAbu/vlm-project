@@ -24,7 +24,7 @@ ap.add_argument("--boot", type=int, default=2000)
 ap.add_argument("--draws", type=int, default=200)
 args = ap.parse_args()
 SETS = ["ChartQA", "TextVQA", "POPE"]
-NVAL = {"ChartQA": 2500, "TextVQA": 5000, "POPE": 3000}
+NVAL = {"ChartQA": 2500, "TextVQA": 5000, "POPE": 9000}   # POPE: adversarial + popular + random (amendment 19:20 UTC)
 METRIC = {"ChartQA": "relaxed accuracy (lmms-eval relaxed_overall)", "TextVQA": "VQA accuracy (lmms-eval exact_match)",
           "POPE": "accuracy (lmms-eval pope_accuracy)"}
 PAGES = [280, 560]
@@ -40,7 +40,7 @@ def sha(p):
 # ======================================================================================= sample
 if args.stage == "sample":
     rng = np.random.default_rng(SEED_SAMPLE)
-    perm = {d: [int(v) for v in rng.permutation(NVAL[d])] for d in SETS}
+    perm = {d: [int(v) for v in rng.permutation({"ChartQA": 2500, "TextVQA": 5000, "POPE": 3000}[d])] for d in SETS}   # as committed (POPE adversarial)
     out = {"seed": SEED_SAMPLE, "procedure": "np.random.default_rng(seed); per set in order ChartQA, TextVQA, POPE: rng.permutation(N); "
            "j = the first 300 (stream indices of the full split); j_pope_cut = the first 300 entries < 1500 of the same POPE permutation "
            "(used only if POPE is cut to its first 1,500, drop item 2)",
@@ -72,7 +72,7 @@ res = {"thresholds_file": THF, "thresholds_sha256": sha(THF), "thresholds": TH["
        "eval_rows": {d: sum(k[0] == d for k in R) for d in SETS}, "expected_rows": NVAL, "schemes": SCHEMES, "selftest": {},
        "eval_meta": [{k: m.get(k) for k in ("git", "gpu", "torch", "transformers", "torch_threads", "lmms_eval_commit", "metrics_module_sha256")}
                      for m in meta_eval],
-       "acc": {s: {} for s in SCHEMES}, "timing": {}, "rule": {}, "images": {}, "pope_f1": {}, "chartqa_splits": {}}
+       "acc": {s: {} for s in SCHEMES}, "timing": {}, "rule": {}, "images": {}, "pope_f1": {}, "parts": {}}
 for p in sorted(glob.glob(os.path.join(args.dir, "selftest_*", "selftest_summary.json"))):
     res["selftest"][os.path.basename(os.path.dirname(p))] = {k: v for k, v in json.load(open(p)).items() if not k.startswith("example")}
 
@@ -147,18 +147,26 @@ for d in present:
                          "qid_unique": len({r["qid"] for r in rows}) == len(rows),
                          "rows": [{"j": r["j"], "qid": r["qid"], "key": r["image_key"], "md5": r["image_md5"]} for r in rows]}
     res["images"][d] = {"questions": len(rows), "images": len(set(img))}
+    part = {"ChartQA": lambda r: "human" if r["gold"]["type"] == "human_test" else "augmented", "TextVQA": lambda r: None,
+            "POPE": lambda r: r["gold"].get("split") or r.get("split")}[d]
+    D[d]["part"] = np.array([str(part(r)) for r in rows])
     if d == "POPE":
         P = {nm: [r["rows"][nm]["parsed"] for r in rows] for nm in ROWS}
-        gts = [r["gold"]["answer"].lower().strip() for r in rows]
-        f1 = {nm: M.pope_f1(P[nm], gts) for nm in ROWS}
         for op in OPS + EXTRA:
             B, _ = thr(op)
-            f1[op] = M.pope_f1([P[f"mt_p{B}"][i] if FIRE[op][i] else P[f"stock{B}_skip"][i] for i in range(len(rows))], gts)
+            P[op] = [P[f"mt_p{B}"][i] if FIRE[op][i] else P[f"stock{B}_skip"][i] for i in range(len(rows))]
+        gts = [r["gold"]["answer"].lower().strip() for r in rows]
+        sp = D[d]["part"]
+        f1 = {}
+        for nm in list(ROWS) + OPS + EXTRA:
+            e = {"pooled": M.pope_f1(P[nm], gts)}
+            for s_ in sorted(set(sp)):
+                idx = np.flatnonzero(sp == s_)
+                e[s_] = M.pope_f1([P[nm][i] for i in idx], [gts[i] for i in idx])
+            ss = [k for k in e if k != "pooled"]
+            e["mean_of_splits"] = {m: float(np.mean([e[k][m] for k in ss])) for m in ("accuracy", "f1", "precision", "recall", "yes_ratio")}
+            f1[nm] = e
         res["pope_f1"] = f1
-    if d == "ChartQA":
-        hm = np.array([r["gold"]["type"] == "human_test" for r in rows])
-        res["chartqa_splits"] = {nm: {"human": float(A[nm][hm].mean()), "augmented": float(A[nm][~hm].mean()), "n_human": int(hm.sum()),
-                                      "n_augmented": int((~hm).sum())} for nm in list(ROWS) + OPS}
 json.dump(KEYOUT, open(os.path.join(args.dir, "image_keys.json"), "w"))
 res["image_keys"] = {"file": "image_keys.json", "sha256": sha(os.path.join(args.dir, "image_keys.json")),
                      **{d: {k: v for k, v in s.items() if k != "rows"} for d, s in KEYOUT["sets"].items()}}
@@ -195,6 +203,33 @@ for d in present:
             S["diff"][f"{a_} - {b_}"] = ci_of((A[a_] - A[b_]).mean(), bt.means(A[a_] - A[b_]))
         S["_bt"] = bt
         res["acc"][sc][d] = S
+
+
+# ---- per part (ChartQA human / augmented, POPE split): scores and paired differences, both schemes (reported only)
+for d in present:
+    parts = sorted(set(D[d]["part"]) - {"None"})
+    for pt in parts:
+        m = D[d]["part"] == pt
+        A = {k: v[m] for k, v in D[d]["A"].items()}
+        n = int(m.sum())
+        RG = {op: random_gate(A[f"mt_p{thr(op)[0]}"], A[f"stock{thr(op)[0]}_skip"], D[d]["FIRE"][op][m].mean(), n) for op in OPS if not op.startswith("g100")}
+        e = {"n": n, "images": int(len(set(D[d]["img"][m]))), "rows": {k: float(v.mean()) for k, v in A.items()},
+             "zoom_rate": {op: float(D[d]["FIRE"][op][m].mean()) for op in OPS}, "diff": {}}
+        for sc in SCHEMES:
+            bt = Boot(sc, n, D[d]["img"][m] if sc == "c" else None, seed=3)
+            dd = {}
+            for op in OPS:
+                B, _ = thr(op)
+                for ref in ("stock1120_skip", f"stock{B}_skip"):
+                    dd[f"{op} - {ref}"] = ci_of((A[op] - A[ref]).mean(), bt.means(A[op] - A[ref]))
+                if op in RG:
+                    dd[f"{op} - random gate"] = ci_of((A[op] - RG[op]).mean(), bt.means(A[op] - RG[op]))
+                cas = D[d]["CAS"][op][m]
+                dd[f"{op} - stock cascade"] = ci_of((A[op] - cas).mean(), bt.means(A[op] - cas))
+            for a_, b_ in (("stock1120_skip", "stock280_skip"), ("stock1120_skip", "stock560_skip")):
+                dd[f"{a_} - {b_}"] = ci_of((A[a_] - A[b_]).mean(), bt.means(A[a_] - A[b_]))
+            e["diff"][sc] = dd
+        res["parts"][f"{d}/{pt}"] = e
 
 
 # ---- timing per device (scripts/59)
@@ -378,11 +413,18 @@ for sc in SCHEMES:
               "Zoom rates: " + "; ".join(f"{k} {v:.3f}" for k, v in S["zoom_rate"].items()), "",
               "| Difference | score [95% CI] |", "|---|---|"] + [f"| {k} | {ci(v)} |" for k, v in S["diff"].items()] + [""]
 if res["pope_f1"]:
-    L += ["## POPE adversarial: F1 / precision / recall / yes ratio (lmms-eval aggregates)", "", "| row | accuracy | F1 | precision | recall | yes ratio |", "|---|---|---|---|---|---|"]
-    L += [f"| {k} | {v['accuracy']:.4f} | {v['f1']:.4f} | {v['precision']:.4f} | {v['recall']:.4f} | {v['yes_ratio']:.4f} |" for k, v in res["pope_f1"].items()] + [""]
-if res["chartqa_splits"]:
-    L += ["## ChartQA human / augmented split", "", "| row | human | augmented |", "|---|---|---|"]
-    L += [f"| {k} | {v['human']:.4f} (n={v['n_human']}) | {v['augmented']:.4f} (n={v['n_augmented']}) |" for k, v in res["chartqa_splits"].items()] + [""]
+    ks = [k for k in next(iter(res["pope_f1"].values())) if k not in ("pooled", "mean_of_splits")]
+    L += ["## POPE: accuracy / F1 per split, mean of the splits, pooled (lmms-eval aggregates over parsed predictions)", "",
+          "| row | " + " | ".join(f"{k} acc / F1" for k in ks) + " | mean of splits acc / F1 | pooled acc / F1 / precision / recall / yes ratio |", "|---|" + "---|" * (len(ks) + 2)]
+    for k, v in res["pope_f1"].items():
+        L.append(f"| {k} | " + " | ".join(f"{v[s]['accuracy']:.4f} / {v[s]['f1']:.4f}" for s in ks) + f" | {v['mean_of_splits']['accuracy']:.4f} / {v['mean_of_splits']['f1']:.4f} | "
+                 f"{v['pooled']['accuracy']:.4f} / {v['pooled']['f1']:.4f} / {v['pooled']['precision']:.4f} / {v['pooled']['recall']:.4f} / {v['pooled']['yes_ratio']:.4f} |")
+    L.append("")
+for key, e in res["parts"].items():
+    L += [f"## Part {key} (n = {e['n']}, {e['images']} images; reported only)", "", "Rows: " + "; ".join(f"{k} {v:.4f}" for k, v in e["rows"].items()), "",
+          "Zoom rates: " + "; ".join(f"{k} {v:.3f}" for k, v in e["zoom_rate"].items()), "",
+          "| Difference | (c) cluster [95% CI] | (q) questions [95% CI] |", "|---|---|---|"]
+    L += [f"| {k} | {ci(v)} | {ci(e['diff']['q'][k])} |" for k, v in e["diff"]["c"].items()] + [""]
 L += ["## Calibration zoom rates (P1 thresholds) vs realised zoom rates here", "", "| point | T (entropy) | P1 calib pooled | " + " | ".join(present) + " |",
       "|---|---|---|" + "---|" * len(present)]
 for B in PAGES:
