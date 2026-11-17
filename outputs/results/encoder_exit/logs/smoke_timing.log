@@ -1,0 +1,81 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 384/2076 [00:00<00:00, 3833.87it/s]Loading weights:  37%|███▋      | 768/2076 [00:00<00:01, 750.16it/s] Loading weights:  46%|████▌     | 955/2076 [00:01<00:01, 754.11it/s]Loading weights:  53%|█████▎    | 1092/2076 [00:01<00:01, 695.47it/s]Loading weights:  58%|█████▊    | 1197/2076 [00:01<00:01, 657.93it/s]Loading weights:  62%|██████▏   | 1284/2076 [00:01<00:01, 628.57it/s]Loading weights:  65%|██████▌   | 1359/2076 [00:01<00:01, 617.10it/s]Loading weights:  69%|██████▉   | 1429/2076 [00:01<00:01, 619.23it/s]Loading weights:  86%|████████▌ | 1775/2076 [00:02<00:00, 1199.90it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 950.82it/s] 
+{"git": "13c6d79", "gpu": "NVIDIA RTX PRO 4500 Blackwell", "torch": "2.8.0+cu128", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_ee/smoke/timing", "data": "/root/local/data_ee", "ckpt": "/workspace/results_ee/smoke/train/ckpt/adapters_final.pt", "kl_ckpt": "/workspace/results_ee/smoke/kl/ckpt/kl_adapter.pt", "ks": [8, 10, 12, 14], "n": 500, "n_train": 2000, "n_held": 100, "held_n": null, "epochs": 3, "max_steps": null, "lr": 0.001, "warmup": 100, "workers": 6, "ckpt_every_min": 15, "best_k": null, "kl_n": 1000, "kl_lr": 0.0003, "kl_accum": 8, "kl_minutes": 25, "calib_timing_n": 10, "timing_n": 1, "reps": 1, "warmup_pages": 1, "max_new": 32, "gen_chunk": 18, "first": "InfographicVQA", "threads": 23}, "torch_threads": 23, "cpu_count": 112, "gemma_trainable_params": 0}
+[rule 1] Gemma fully frozen: 0 trainable Gemma parameters
+adapters loaded from /workspace/results_ee/smoke/train/ckpt/adapters_final.pt (step 20): cnn8, cnn10, cnn12, cnn14, tr8, tr10, tr12, tr14; KL adapter at k = 8
+2 pages; settings: stock@280, stock@1120, exit8@1120, exit10@1120, exit12@1120, exit14@1120, skip8@1120, skip10@1120, skip12@1120, skip14@1120, cnn8@1120, cnn10@1120, cnn12@1120, cnn14@1120, tr8@1120, tr10@1120, tr12@1120, tr14@1120, kl8@1120, stock@560, exit8@560, exit10@560, exit12@560, exit14@560, skip8@560, skip10@560, skip12@560, skip14@560, cnn8@560, cnn10@560, cnn12@560, cnn14@560, tr8@560, tr10@560, tr12@560, tr14@560, kl8@560; order ['InfographicVQA', 'DocVQA']
+InfographicVQA stock@280: total 105.5 ms, vision 27.6, adapter 0.01 (n=1)
+InfographicVQA stock@1120: total 223.4 ms, vision 93.6, adapter 0.01 (n=1)
+InfographicVQA exit8@1120: total 174.6 ms, vision 47.5, adapter 0.01 (n=1)
+InfographicVQA exit10@1120: total 186.3 ms, vision 59.0, adapter 0.01 (n=1)
+InfographicVQA exit12@1120: total 200.2 ms, vision 70.6, adapter 0.01 (n=1)
+InfographicVQA exit14@1120: total 214.6 ms, vision 82.1, adapter 0.02 (n=1)
+InfographicVQA skip8@1120: total 172.0 ms, vision 47.5, adapter 0.01 (n=1)
+InfographicVQA skip10@1120: total 187.8 ms, vision 59.0, adapter 0.01 (n=1)
+InfographicVQA skip12@1120: total 201.6 ms, vision 70.5, adapter 0.01 (n=1)
+InfographicVQA skip14@1120: total 213.2 ms, vision 82.1, adapter 0.01 (n=1)
+InfographicVQA cnn8@1120: total 179.8 ms, vision 48.3, adapter 0.81 (n=1)
+InfographicVQA cnn10@1120: total 190.7 ms, vision 59.8, adapter 0.82 (n=1)
+InfographicVQA cnn12@1120: total 200.2 ms, vision 71.3, adapter 0.81 (n=1)
+InfographicVQA cnn14@1120: total 214.3 ms, vision 82.8, adapter 0.80 (n=1)
+InfographicVQA tr8@1120: total 177.0 ms, vision 49.5, adapter 2.05 (n=1)
+InfographicVQA tr10@1120: total 189.8 ms, vision 61.1, adapter 2.06 (n=1)
+InfographicVQA tr12@1120: total 201.3 ms, vision 72.6, adapter 2.05 (n=1)
+InfographicVQA tr14@1120: total 215.2 ms, vision 84.1, adapter 2.06 (n=1)
+InfographicVQA kl8@1120: total 177.2 ms, vision 48.3, adapter 0.81 (n=1)
+InfographicVQA stock@560: total 130.8 ms, vision 35.8, adapter 0.01 (n=1)
+InfographicVQA exit8@560: total 113.5 ms, vision 18.9, adapter 0.01 (n=1)
+InfographicVQA exit10@560: total 118.8 ms, vision 23.1, adapter 0.01 (n=1)
+InfographicVQA exit12@560: total 122.2 ms, vision 27.4, adapter 0.01 (n=1)
+InfographicVQA exit14@560: total 126.6 ms, vision 31.6, adapter 0.01 (n=1)
+InfographicVQA skip8@560: total 114.2 ms, vision 18.9, adapter 0.01 (n=1)
+InfographicVQA skip10@560: total 118.0 ms, vision 23.1, adapter 0.01 (n=1)
+InfographicVQA skip12@560: total 122.3 ms, vision 27.3, adapter 0.01 (n=1)
+InfographicVQA skip14@560: total 126.7 ms, vision 31.7, adapter 0.01 (n=1)
+InfographicVQA cnn8@560: total 114.6 ms, vision 19.5, adapter 0.62 (n=1)
+InfographicVQA cnn10@560: total 118.9 ms, vision 23.7, adapter 0.60 (n=1)
+InfographicVQA cnn12@560: total 123.0 ms, vision 27.9, adapter 0.60 (n=1)
+InfographicVQA cnn14@560: total 127.3 ms, vision 32.2, adapter 0.61 (n=1)
+InfographicVQA tr8@560: total 114.9 ms, vision 19.9, adapter 1.06 (n=1)
+InfographicVQA tr10@560: total 119.8 ms, vision 24.1, adapter 1.05 (n=1)
+InfographicVQA tr12@560: total 123.5 ms, vision 28.4, adapter 1.07 (n=1)
+InfographicVQA tr14@560: total 128.2 ms, vision 32.6, adapter 1.06 (n=1)
+InfographicVQA kl8@560: total 114.7 ms, vision 19.4, adapter 0.60 (n=1)
+DocVQA stock@280: total 113.1 ms, vision 27.0, adapter 0.01 (n=1)
+DocVQA stock@1120: total 222.0 ms, vision 91.5, adapter 0.01 (n=1)
+DocVQA exit8@1120: total 182.9 ms, vision 46.5, adapter 0.01 (n=1)
+DocVQA exit10@1120: total 195.6 ms, vision 57.7, adapter 0.01 (n=1)
+DocVQA exit12@1120: total 207.1 ms, vision 69.0, adapter 0.01 (n=1)
+DocVQA exit14@1120: total 219.0 ms, vision 80.2, adapter 0.01 (n=1)
+DocVQA skip8@1120: total 183.4 ms, vision 46.5, adapter 0.01 (n=1)
+DocVQA skip10@1120: total 195.5 ms, vision 57.7, adapter 0.01 (n=1)
+DocVQA skip12@1120: total 207.4 ms, vision 69.0, adapter 0.01 (n=1)
+DocVQA skip14@1120: total 219.1 ms, vision 80.3, adapter 0.01 (n=1)
+DocVQA cnn8@1120: total 186.0 ms, vision 48.5, adapter 2.10 (n=1)
+DocVQA cnn10@1120: total 190.7 ms, vision 58.6, adapter 0.83 (n=1)
+DocVQA cnn12@1120: total 203.9 ms, vision 69.8, adapter 0.82 (n=1)
+DocVQA cnn14@1120: total 214.4 ms, vision 81.1, adapter 0.82 (n=1)
+DocVQA tr8@1120: total 182.7 ms, vision 48.6, adapter 2.07 (n=1)
+DocVQA tr10@1120: total 194.8 ms, vision 59.8, adapter 2.04 (n=1)
+DocVQA tr12@1120: total 208.2 ms, vision 71.0, adapter 2.00 (n=1)
+DocVQA tr14@1120: total 219.8 ms, vision 82.3, adapter 2.01 (n=1)
+DocVQA kl8@1120: total 182.8 ms, vision 47.3, adapter 0.82 (n=1)
+DocVQA stock@560: total 134.4 ms, vision 35.8, adapter 0.01 (n=1)
+DocVQA exit8@560: total 120.5 ms, vision 18.8, adapter 0.01 (n=1)
+DocVQA exit10@560: total 126.1 ms, vision 23.1, adapter 0.01 (n=1)
+DocVQA exit12@560: total 129.0 ms, vision 27.3, adapter 0.01 (n=1)
+DocVQA exit14@560: total 133.5 ms, vision 31.6, adapter 0.01 (n=1)
+DocVQA skip8@560: total 120.6 ms, vision 18.8, adapter 0.01 (n=1)
+DocVQA skip10@560: total 125.0 ms, vision 23.0, adapter 0.01 (n=1)
+DocVQA skip12@560: total 129.3 ms, vision 27.3, adapter 0.01 (n=1)
+DocVQA skip14@560: total 133.6 ms, vision 31.5, adapter 0.01 (n=1)
+DocVQA cnn8@560: total 122.9 ms, vision 21.2, adapter 2.27 (n=1)
+DocVQA cnn10@560: total 125.3 ms, vision 23.8, adapter 0.62 (n=1)
+DocVQA cnn12@560: total 130.1 ms, vision 27.8, adapter 0.62 (n=1)
+DocVQA cnn14@560: total 134.7 ms, vision 32.1, adapter 0.61 (n=1)
+DocVQA tr8@560: total 122.8 ms, vision 19.9, adapter 1.13 (n=1)
+DocVQA tr10@560: total 126.5 ms, vision 24.1, adapter 1.05 (n=1)
+DocVQA tr12@560: total 131.1 ms, vision 28.3, adapter 1.07 (n=1)
+DocVQA tr14@560: total 135.5 ms, vision 32.6, adapter 1.06 (n=1)
+DocVQA kl8@560: total 122.0 ms, vision 19.4, adapter 0.61 (n=1)
+DONE

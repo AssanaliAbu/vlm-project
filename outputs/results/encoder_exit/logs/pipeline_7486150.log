@@ -1,0 +1,9 @@
+[2026-11-17T09:25:35Z] code at /root/code/7486150, commit 7486150; CPU threads 23; results /workspace/results_ee; data /root/local/data_ee; safety stop in 13500s
+torch 2.8.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T09:26:07Z] start model_dl
+[2026-11-17T09:26:07Z] start data
+[2026-11-17T09:26:25Z] model_dl exit code 0
+[2026-11-17T09:26:25Z] start selftest
+[2026-11-17T09:27:36Z] selftest exit code 0
+[2026-11-17T09:30:56Z] data exit code 0
+[2026-11-17T09:30:56Z] start smoke_train

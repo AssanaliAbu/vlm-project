@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+docvqa {'scanned': 202, 'dup_eval': 1, 'dup_train': 1, 'bad': 0, 'kept': 200}
+docvqa {'scanned': 403, 'dup_eval': 1, 'dup_train': 1, 'bad': 1, 'kept': 400}
+docvqa {'scanned': 607, 'dup_eval': 2, 'dup_train': 3, 'bad': 2, 'kept': 600}
+docvqa {'scanned': 808, 'dup_eval': 2, 'dup_train': 3, 'bad': 3, 'kept': 800}
+docvqa {'scanned': 1011, 'dup_eval': 2, 'dup_train': 5, 'bad': 4, 'kept': 1000}
+docvqa {'scanned': 1062, 'dup_eval': 2, 'dup_train': 5, 'bad': 5, 'kept': 1050}
+infographic_vqa {'scanned': 200, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 200}
+infographic_vqa {'scanned': 400, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 400}
+infographic_vqa {'scanned': 600, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 600}
+infographic_vqa {'scanned': 801, 'dup_eval': 0, 'dup_train': 0, 'bad': 1, 'kept': 800}
+infographic_vqa {'scanned': 1002, 'dup_eval': 0, 'dup_train': 0, 'bad': 2, 'kept': 1000}
+infographic_vqa {'scanned': 1052, 'dup_eval': 0, 'dup_train': 0, 'bad': 2, 'kept': 1050}
+DONE {"eval_hashes": 1785, "eval_sets": {"lmms-lab/DocVQA:InfographicVQA:validation": {"questions": 2801, "unique_image_hashes": 500}, "lmms-lab/DocVQA:DocVQA:validation": {"questions": 5349, "unique_image_hashes": 1285}}, "per_source": {"docvqa": {"scanned": 1062, "dup_eval": 2, "dup_train": 5, "bad": 5, "kept": 1050}, "infographic_vqa": {"scanned": 1052, "dup_eval": 0, "dup_train": 0, "bad": 2, "kept": 1050}}, "manifest_train.jsonl": {"n": 2000, "sha256": "59ade0d65d6acecb338af20261e7c88db7e2fd75bd5079bab7965f08c73edf0e"}, "manifest_held.jsonl": {"n": 100, "sha256": "5ce34d889e40ef55a16cb7504a82a8fe8ba1dd5c5c9078186b6ef203c2359994"}}

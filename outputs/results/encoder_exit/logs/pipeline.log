@@ -1,0 +1,28 @@
+[2026-11-17T09:34:04Z] code at /root/code/13c6d79, commit 13c6d79; CPU threads 23; results /workspace/results_ee; data /root/local/data_ee; safety stop in 99999s
+torch 2.8.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T09:34:10Z] start model_dl
+[2026-11-17T09:34:10Z] model_dl exit code 0
+[2026-11-17T09:34:10Z] start selftest
+[2026-11-17T09:35:20Z] selftest exit code 0
+[2026-11-17T09:35:20Z] start smoke_train
+[2026-11-17T09:35:40Z] smoke_train exit code 0
+[2026-11-17T09:35:40Z] start smoke_calib
+[2026-11-17T09:36:32Z] smoke_calib exit code 0
+[2026-11-17T09:36:32Z] start smoke_kl
+[2026-11-17T09:37:00Z] smoke_kl exit code 0
+[2026-11-17T09:37:00Z] start smoke_eval
+[2026-11-17T09:37:56Z] smoke_eval exit code 0
+[2026-11-17T09:37:56Z] start smoke_timing
+[2026-11-17T09:38:36Z] smoke_timing exit code 0
+[2026-11-17T09:38:36Z] start smoke_summary
+[2026-11-17T09:38:37Z] smoke_summary exit code 0
+[2026-11-17T09:38:37Z] SMOKE PASSED
+[2026-11-17T09:38:37Z] start train
+[2026-11-17T09:50:43Z] train exit code 0
+[2026-11-17T09:50:43Z] start calib
+[2026-11-17T10:00:36Z] calib exit code 0
+[2026-11-17T10:00:36Z] start kl
+Terminated
+[2026-11-17T10:00:39Z] kl exit code 143
+[2026-11-17T10:00:39Z] KL arm failed: continuing without it
+[2026-11-17T10:00:39Z] start eval
