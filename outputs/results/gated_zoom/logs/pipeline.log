@@ -1,0 +1,11 @@
+[2026-11-17T05:08:33Z] code at /root/code/ede9ba2, commit ede9ba2; CPU threads 27; results /workspace/results_gz
+[2026-11-17T05:10:21Z] smoke exit code 0
+[2026-11-17T05:34:25Z] calib eval exit code 0
+[2026-11-17T05:34:25Z] gate choice exit code 0
+[2026-11-17T05:34:25Z] GATE READY; waiting for /workspace/results_gz/GO
+[2026-11-17T05:35:40Z] GO: decisions commit d72b50b
+[2026-11-17T06:19:22Z] test eval exit code 0
+[2026-11-17T06:36:31Z] timing exit code 0
+[2026-11-17T06:36:32Z] summary exit code 0
+[2026-11-17T06:36:32Z] GATEDZOOM DONE
+[2026-11-17T06:36:32Z] gated-zoom pipeline exit code 0; stopping pod in 300s

@@ -1,0 +1,42 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 499/2076 [00:00<00:00, 4938.99it/s]Loading weights:  48%|████▊     | 993/2076 [00:01<00:01, 749.30it/s] Loading weights:  59%|█████▉    | 1224/2076 [00:01<00:01, 740.70it/s]Loading weights:  67%|██████▋   | 1383/2076 [00:01<00:00, 737.50it/s]Loading weights:  81%|████████  | 1677/2076 [00:01<00:00, 1013.41it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1109.91it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "ede9ba2", "gpu": "NVIDIA RTX PRO 4500 Blackwell", "torch": "2.8.0+cu128", "mode": "timing", "args": {"mode": "timing", "split": "test", "out": "/workspace/results_gz/smoke/timing", "stored": "/root/code/ede9ba2/scripts/../outputs/results/fovea_gates/twoscale2/eval/preds.jsonl", "n": 500, "pages": [280, 560], "two_band": false, "gate": "/workspace/results_gz/smoke/gate_dummy.json", "kv": true, "timing_n": 2, "reps": 1, "warmup": 1, "max_new": 32, "first": "InfographicVQA", "threads": 27}, "torch_threads": 27, "cpu_count": 128, "trainable_params": 0, "sliding_window": 512, "eos": [1, 50, 106]}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+4 pages; gate signal maxp; thresholds {'280': {'a': 0.5, 'b': 0.9}, '560': {'a': 0.5, 'b': 0.9}}
+DROPPED all pol560 KV variants (pol560_always_kv: RuntimeError: `crop` was called, but the current layer does not track past states, and the sliding window size was already reached. Call `activate_past_recording` before `crop` to be able to rollback the cache.)
+timing settings: stock280, stock560, stock1120, fl280_plain, pol280_never, pol280_always, pol280_a, pol280_b, pol280_always_kv, pol280_a_kv, pol280_b_kv, fl560_plain, pol560_never, pol560_always, pol560_a, pol560_b; order ['InfographicVQA', 'DocVQA']
+InfographicVQA stock280: total 131.5 ms (n=2)
+InfographicVQA stock560: total 147.3 ms (n=2)
+InfographicVQA stock1120: total 212.1 ms (n=2)
+InfographicVQA fl280_plain: total 115.0 ms (n=2)
+InfographicVQA pol280_never: total 125.6 ms (n=2)
+InfographicVQA pol280_always: total 238.4 ms (n=2)
+InfographicVQA pol280_a: total 119.6 ms (n=2)
+InfographicVQA pol280_b: total 184.0 ms (n=2)
+InfographicVQA pol280_always_kv: total 236.2 ms (n=2)
+InfographicVQA pol280_a_kv: total 122.5 ms (n=2)
+InfographicVQA pol280_b_kv: total 187.6 ms (n=2)
+InfographicVQA fl560_plain: total 137.7 ms (n=2)
+InfographicVQA pol560_never: total 151.5 ms (n=2)
+InfographicVQA pol560_always: total 262.8 ms (n=2)
+InfographicVQA pol560_a: total 140.0 ms (n=2)
+InfographicVQA pol560_b: total 148.5 ms (n=2)
+DocVQA stock280: total 113.4 ms (n=2)
+DocVQA stock560: total 125.2 ms (n=2)
+DocVQA stock1120: total 203.6 ms (n=2)
+DocVQA fl280_plain: total 111.9 ms (n=2)
+DocVQA pol280_never: total 104.9 ms (n=2)
+DocVQA pol280_always: total 210.1 ms (n=2)
+DocVQA pol280_a: total 104.3 ms (n=2)
+DocVQA pol280_b: total 105.9 ms (n=2)
+DocVQA pol280_always_kv: total 217.5 ms (n=2)
+DocVQA pol280_a_kv: total 107.1 ms (n=2)
+DocVQA pol280_b_kv: total 107.1 ms (n=2)
+DocVQA fl560_plain: total 124.3 ms (n=2)
+DocVQA pol560_never: total 127.8 ms (n=2)
+DocVQA pol560_always: total 233.3 ms (n=2)
+DocVQA pol560_a: total 125.4 ms (n=2)
+DocVQA pol560_b: total 179.5 ms (n=2)
+DONE

@@ -1,0 +1,32 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 364/2076 [00:00<00:00, 3618.08it/s]Loading weights:  35%|███▍      | 726/2076 [00:00<00:00, 3072.35it/s]Loading weights:  50%|█████     | 1039/2076 [00:01<00:01, 558.41it/s]Loading weights:  59%|█████▉    | 1221/2076 [00:01<00:01, 546.32it/s]Loading weights:  65%|██████▌   | 1352/2076 [00:02<00:01, 524.49it/s]Loading weights:  70%|██████▉   | 1452/2076 [00:02<00:01, 550.96it/s]Loading weights:  85%|████████▍ | 1764/2076 [00:02<00:00, 878.66it/s]Loading weights: 100%|█████████▉| 2075/2076 [00:02<00:00, 1214.37it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 860.34it/s] 
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "ede9ba2", "gpu": "NVIDIA RTX PRO 4500 Blackwell", "torch": "2.8.0+cu128", "mode": "eval", "args": {"mode": "eval", "split": "calib", "out": "/workspace/results_gz/calib", "stored": "/root/code/ede9ba2/scripts/../outputs/results/fovea_gates/twoscale2/eval/preds.jsonl", "n": 300, "pages": [280, 560], "two_band": false, "gate": null, "kv": false, "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32, "first": "InfographicVQA", "threads": 27}, "torch_threads": 27, "cpu_count": 128, "trainable_params": 0, "sliding_window": 512, "eos": [1, 50, 106]}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+[25] InfographicVQA 52s (2.07 s/question, peak 15.1 GB) | stock280 0.458; ts_p280_f25_a280 0.600; stock560 0.418; ts_p560_f25_a560 0.600; stock1120 0.520
+[50] InfographicVQA 101s (2.03 s/question, peak 15.1 GB) | stock280 0.502; ts_p280_f25_a280 0.624; stock560 0.541; ts_p560_f25_a560 0.644; stock1120 0.620
+[75] InfographicVQA 154s (2.05 s/question, peak 15.1 GB) | stock280 0.408; ts_p280_f25_a280 0.524; stock560 0.463; ts_p560_f25_a560 0.587; stock1120 0.568
+[100] InfographicVQA 211s (2.11 s/question, peak 15.1 GB) | stock280 0.407; ts_p280_f25_a280 0.530; stock560 0.473; ts_p560_f25_a560 0.574; stock1120 0.617
+[125] InfographicVQA 256s (2.05 s/question, peak 15.1 GB) | stock280 0.430; ts_p280_f25_a280 0.558; stock560 0.513; ts_p560_f25_a560 0.593; stock1120 0.635
+[150] InfographicVQA 307s (2.05 s/question, peak 15.1 GB) | stock280 0.462; ts_p280_f25_a280 0.606; stock560 0.553; ts_p560_f25_a560 0.650; stock1120 0.664
+[175] InfographicVQA 358s (2.05 s/question, peak 15.1 GB) | stock280 0.502; ts_p280_f25_a280 0.625; stock560 0.591; ts_p560_f25_a560 0.671; stock1120 0.685
+[200] InfographicVQA 411s (2.06 s/question, peak 15.1 GB) | stock280 0.500; ts_p280_f25_a280 0.621; stock560 0.604; ts_p560_f25_a560 0.665; stock1120 0.686
+[225] InfographicVQA 458s (2.04 s/question, peak 15.1 GB) | stock280 0.490; ts_p280_f25_a280 0.604; stock560 0.589; ts_p560_f25_a560 0.647; stock1120 0.673
+[250] InfographicVQA 511s (2.05 s/question, peak 15.1 GB) | stock280 0.498; ts_p280_f25_a280 0.595; stock560 0.573; ts_p560_f25_a560 0.633; stock1120 0.654
+[275] InfographicVQA 561s (2.04 s/question, peak 15.1 GB) | stock280 0.499; ts_p280_f25_a280 0.609; stock560 0.590; ts_p560_f25_a560 0.635; stock1120 0.658
+[300] InfographicVQA 611s (2.04 s/question, peak 15.1 GB) | stock280 0.493; ts_p280_f25_a280 0.604; stock560 0.580; ts_p560_f25_a560 0.627; stock1120 0.642
+[325] DocVQA 676s (2.08 s/question, peak 15.1 GB) | stock280 0.857; ts_p280_f25_a280 0.908; stock560 0.954; ts_p560_f25_a560 0.954; stock1120 0.954
+[350] DocVQA 740s (2.11 s/question, peak 15.1 GB) | stock280 0.839; ts_p280_f25_a280 0.920; stock560 0.904; ts_p560_f25_a560 0.943; stock1120 0.884
+[375] DocVQA 802s (2.14 s/question, peak 15.1 GB) | stock280 0.879; ts_p280_f25_a280 0.934; stock560 0.922; ts_p560_f25_a560 0.935; stock1120 0.909
+[400] DocVQA 870s (2.17 s/question, peak 15.1 GB) | stock280 0.861; ts_p280_f25_a280 0.892; stock560 0.898; ts_p560_f25_a560 0.889; stock1120 0.888
+[425] DocVQA 927s (2.18 s/question, peak 15.1 GB) | stock280 0.839; ts_p280_f25_a280 0.888; stock560 0.890; ts_p560_f25_a560 0.893; stock1120 0.878
+[450] DocVQA 1000s (2.22 s/question, peak 15.1 GB) | stock280 0.841; ts_p280_f25_a280 0.871; stock560 0.876; ts_p560_f25_a560 0.879; stock1120 0.872
+[475] DocVQA 1068s (2.25 s/question, peak 15.1 GB) | stock280 0.856; ts_p280_f25_a280 0.886; stock560 0.885; ts_p560_f25_a560 0.887; stock1120 0.884
+[500] DocVQA 1137s (2.27 s/question, peak 15.1 GB) | stock280 0.858; ts_p280_f25_a280 0.885; stock560 0.892; ts_p560_f25_a560 0.895; stock1120 0.887
+[525] DocVQA 1205s (2.30 s/question, peak 15.1 GB) | stock280 0.841; ts_p280_f25_a280 0.876; stock560 0.878; ts_p560_f25_a560 0.881; stock1120 0.869
+[550] DocVQA 1277s (2.32 s/question, peak 15.1 GB) | stock280 0.823; ts_p280_f25_a280 0.870; stock560 0.870; ts_p560_f25_a560 0.862; stock1120 0.855
+[575] DocVQA 1351s (2.35 s/question, peak 15.1 GB) | stock280 0.813; ts_p280_f25_a280 0.869; stock560 0.867; ts_p560_f25_a560 0.858; stock1120 0.861
+[600] DocVQA 1428s (2.38 s/question, peak 15.1 GB) | stock280 0.802; ts_p280_f25_a280 0.866; stock560 0.865; ts_p560_f25_a560 0.857; stock1120 0.859
+FINAL InfographicVQA/stock280 0.493 (n=300); InfographicVQA/ts_p280_f25_a280 0.604 (n=300); InfographicVQA/stock560 0.580 (n=300); InfographicVQA/ts_p560_f25_a560 0.627 (n=300); InfographicVQA/stock1120 0.642 (n=300); DocVQA/stock280 0.802 (n=300); DocVQA/ts_p280_f25_a280 0.866 (n=300); DocVQA/stock560 0.865 (n=300); DocVQA/ts_p560_f25_a560 0.857 (n=300); DocVQA/stock1120 0.859 (n=300)
+DONE
