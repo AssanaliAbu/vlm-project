@@ -222,7 +222,6 @@ small. The pass rule is written in `notes/decisions.md` before any result. Resul
 |---|---|
 | `src/merger/` | Reusable code: model patching, mergers, refiner, zoom, timing |
 | `scripts/` | Numbered experiment scripts (`36`/`37` refiner, `38` strict timing, `45`–`51` foveation and two-scale, `52`/`53` gated zoom) and `run_*.sh` pipelines |
-| `configs/` | Training configurations |
 | `outputs/results/` | Result folders with a `summary.md` each and per-question predictions |
 | `notes/gemma4_internals.md` | Verified facts about the model, with source file and line numbers |
 | `notes/related_works/` | Paper PDFs (not in git) |
