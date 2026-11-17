@@ -28,3 +28,8 @@ Terminated
 [2026-11-17T10:00:39Z] start eval
 [2026-11-17T12:08:15Z] eval exit code 0
 [2026-11-17T12:08:15Z] start timing
+[2026-11-17T12:43:09Z] timing exit code 0
+[2026-11-17T12:43:09Z] start summary
+[2026-11-17T12:43:10Z] summary exit code 0
+[2026-11-17T12:43:10Z] ENCEXIT DONE
+[2026-11-17T12:43:10Z] encoder-exit pipeline exit code 0; stopping pod in 300s unless /workspace/results_ee/NOSTOP appears
