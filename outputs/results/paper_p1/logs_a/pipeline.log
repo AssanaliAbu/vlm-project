@@ -14,3 +14,12 @@ torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NV
 [2026-11-17T14:13:11Z] thresholds exit code 0
 [2026-11-17T14:13:11Z] THRESHOLDS READY: sha256 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521
 [2026-11-17T14:13:11Z] waiting for /workspace/results_p1/GO
+[2026-11-17T14:14:41Z] GO: thresholds sha256 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521
+[2026-11-17T14:14:41Z] start smoke_eval
+[2026-11-17T14:14:57Z] smoke_eval exit code 0
+[2026-11-17T14:14:57Z] start smoke_timing
+[2026-11-17T14:17:23Z] smoke_timing exit code 0
+[2026-11-17T14:17:23Z] SMOKE PASSED
+[2026-11-17T14:17:23Z] start eval
+[2026-11-17T16:39:21Z] eval exit code 0
+[2026-11-17T16:39:21Z] start timing

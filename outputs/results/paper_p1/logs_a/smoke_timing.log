@@ -1,0 +1,23 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 23963.43it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "4d34745", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "device_tag": "a", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_p1/smoke_a/timing", "n": null, "pages": [280, 560], "sample": "/root/code/4d34745/scripts/../outputs/results/paper_p1/timing_sample.json", "sample_n": 2, "thresholds": "/workspace/results_p1/thresholds.json", "thresholds_sha": "90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521", "reps": 1, "warmup": 1, "max_new": 32, "threads": 13, "device_tag": "a"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1"}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+timing: sample /root/code/4d34745/scripts/../outputs/results/paper_p1/timing_sample.json (sha 3438dc9ce7d7), 2 per set; settings stock280, stock560, stock1120, mt_p280, mt_p560, g50r_p280, g50r_p560
+warm-up done on 1 questions
+InfographicVQA stock280: total 80.3 ms (n=2)
+InfographicVQA stock560: total 111.6 ms (n=2)
+InfographicVQA stock1120: total 207.0 ms (n=2)
+InfographicVQA mt_p280: total 140.7 ms (n=2)
+InfographicVQA mt_p560: total 183.3 ms (n=2)
+InfographicVQA g50r_p280: total 111.6 ms (n=2)
+InfographicVQA g50r_p560: total 112.1 ms (n=2)
+DocVQA stock280: total 68.3 ms (n=2)
+DocVQA stock560: total 100.0 ms (n=2)
+DocVQA stock1120: total 205.7 ms (n=2)
+DocVQA mt_p280: total 118.9 ms (n=2)
+DocVQA mt_p560: total 151.8 ms (n=2)
+DocVQA g50r_p280: total 90.3 ms (n=2)
+DocVQA g50r_p560: total 123.7 ms (n=2)
+DONE

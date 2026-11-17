@@ -1,0 +1,9 @@
+[2026-11-17T16:28:15Z] code at /root/code/4d34745, commit 4d34745; device b; CPU threads 11 (nproc 11); results /workspace/results_p1; safety stop in 14400s
+torch 2.8.0+cu126 torchvision 0.23.0+cu126 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX A4000
+[2026-11-17T16:30:35Z] start model_dl
+[2026-11-17T16:30:57Z] model_dl exit code 0
+[2026-11-17T16:30:57Z] start selftest
+[2026-11-17T16:36:44Z] selftest exit code 0
+[2026-11-17T16:36:44Z] waiting for /workspace/results_p1/GO
+[2026-11-17T16:36:44Z] GO: thresholds sha256 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521
+[2026-11-17T16:36:44Z] start smoke_timing
