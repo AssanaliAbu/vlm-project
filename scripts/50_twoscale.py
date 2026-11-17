@@ -62,6 +62,7 @@ ap.add_argument("--page-selector", action="store_true", help="eval: extra rows t
 ap.add_argument("--no-u16", action="store_true", help="eval: skip the u_L16 reference row")
 ap.add_argument("--timing-full-oracle", action="store_true", help="timing: also the oracle settings with the old full path (suffix _full)")
 ap.add_argument("--first", default="InfographicVQA", choices=["InfographicVQA", "DocVQA"], help="dataset processed first")
+ap.add_argument("--threads", type=int, default=None, help="torch CPU threads (2026-11-17: set to the container's CPU quota; default = torch's choice)")
 ap.add_argument("--selftest-n", type=int, default=20)
 ap.add_argument("--selftest-max-diff", type=int, default=3, help="selftest fails if answers differ on more questions than this (per setting and set)")
 args = ap.parse_args()
@@ -69,6 +70,8 @@ SETS = [args.first] + [d for d in ("InfographicVQA", "DocVQA") if d != args.firs
 STRIDE = {"InfographicVQA": args.stride[0], "DocVQA": args.stride[1]}
 os.makedirs(args.out, exist_ok=True)
 
+if args.threads:
+    torch.set_num_threads(args.threads)
 MID, dev = "google/gemma-4-E4B-it", "cuda"
 proc = AutoProcessor.from_pretrained(MID)
 model = Gemma4ForConditionalGeneration.from_pretrained(MID, dtype=torch.bfloat16, device_map=dev).eval()
@@ -82,7 +85,7 @@ img_tok = proc.tokenizer.convert_tokens_to_ids(proc.image_token)
 TINY = Image.new("RGB", (96, 96), "white")
 TEXT = ("input_ids", "attention_mask", "mm_token_type_ids")
 meta = {"git": os.environ.get("GIT_COMMIT", "unknown"), "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__,
-        "mode": args.mode, "args": vars(args)}
+        "mode": args.mode, "args": vars(args), "torch_threads": torch.get_num_threads(), "cpu_count": os.cpu_count()}
 print(json.dumps(meta), flush=True)
 G1 = {(r["ds"], r["qid"]): r for r in map(json.loads, open(os.path.join(args.gate1, "eval", "preds.jsonl"))) if "qid" in r}
 print(f"gate 1 rows: {len(G1)}", flush=True)
