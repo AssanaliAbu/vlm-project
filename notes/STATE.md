@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-17 11:30 UTC (F27 multi-turn single-prefill zoom = WIN by the pre-written rule, thin margins; F26 single-prefill zoom = PARTIAL; both in section 2. F25's KV-reuse claim is withdrawn (bug) and "LLM time is flat in tokens" is device-specific; see the correction under F25. F28 encoder early exit with trained CNN/Transformer adapters = KILL. Pod `h90zvgoc2y8cue` finished at 12:43 UTC and stopped itself (EXITED, not terminated). All six pods of 2026-11-17 (`jwxvfa7aa1z41d`, `wxxxjcyrc08k84`, `16msp759oybhdn`, `rbfd2f0hbag5aw`, `r0hl8uh6qo4p34`, `h90zvgoc2y8cue`) were terminated at the user's request at about 13:00 UTC; nothing bills now. Any new run needs a new pod and a fresh setup. Spend ≈ $46.9 of $50. Earlier entry: F25 confidence-gated self-zoom = no WIN; PARTIAL at page 560 on DocVQA only, NO at page 280; results in `outputs/results/gated_zoom/`. Pod `jwxvfa7aa1z41d` is EXITED (stopped by its own script, not terminated; its disk bills at the stopped rate). Spend about $42.5 of $50 after this run (≈ $1.19 for it). No job running. Earlier entry, 02:30 UTC: F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend then about $41.3 of $50. Block 0a below predates this.)
+**Last updated:** 2026-11-17 17:45 UTC (F29 paper run P1 + P2 = CONFIRMED on both devices: single-prefill gated zoom beats the stock trade-off line at 7 of 8 operating points on the full validation sets. Plan from here: paper experiment set P0–P5 in `notes/decisions.md`; budget cap about $65 by user decision. P0 thinking-mode reference check running on pod `f328rige9jpauz`. Stopped, disks billing: `wpoy04hgswkjap`, `x6e2pgrxqmy8j0`. Spend ≈ $49.3 plus P0. Earlier entry: F27 multi-turn single-prefill zoom = WIN by the pre-written rule, thin margins; F26 single-prefill zoom = PARTIAL; both in section 2. F25's KV-reuse claim is withdrawn (bug) and "LLM time is flat in tokens" is device-specific; see the correction under F25. F28 encoder early exit with trained CNN/Transformer adapters = KILL. Pod `h90zvgoc2y8cue` finished at 12:43 UTC and stopped itself (EXITED, not terminated). All six pods of 2026-11-17 (`jwxvfa7aa1z41d`, `wxxxjcyrc08k84`, `16msp759oybhdn`, `rbfd2f0hbag5aw`, `r0hl8uh6qo4p34`, `h90zvgoc2y8cue`) were terminated at the user's request at about 13:00 UTC; nothing bills now. Any new run needs a new pod and a fresh setup. Spend ≈ $46.9 of $50. Earlier entry: F25 confidence-gated self-zoom = no WIN; PARTIAL at page 560 on DocVQA only, NO at page 280; results in `outputs/results/gated_zoom/`. Pod `jwxvfa7aa1z41d` is EXITED (stopped by its own script, not terminated; its disk bills at the stopped rate). Spend about $42.5 of $50 after this run (≈ $1.19 for it). No job running. Earlier entry, 02:30 UTC: F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend then about $41.3 of $50. Block 0a below predates this.)
 
 ## 0b. Limitations / future work of 21 papers (read 2026-11-17, before the F25 run)
 
@@ -708,6 +708,37 @@ What these establish:
   - Not tested: an adapter trained through the frozen LLM with the answer loss (the KL arm was dropped by the pre-written drop order for time), more than 2,000 pages, larger adapters. With the last two layers alone worth 0.4 ANLS and a 5% time saving at k = 14, there is little room.
   - LLM stage on this card: 64 / 67 / 88 ms at budgets 280 / 560 / 1120, close to flat, as in F18/F25.
   - Cost ≈ $2.5 (estimate from uptime).
+
+- **F29. Paper run P1 + P2, single-prefill gated zoom at full scale: CONFIRMED on both devices
+  by the rule written before the run. Nothing trained. 2026-11-17, full validation sets
+  (InfographicVQA 2,801 questions / 500 images, DocVQA 5,349 / 1,286), timing on 300 + 300 random
+  test questions, device a = RTX PRO 4500 Server Edition, device b = RTX A4000 (14 vCPU). Rule
+  in `notes/decisions.md` (13:30 UTC entry, amended 16:35 UTC before any summary); results in
+  `outputs/results/paper_p1/` (commit 325dbf9).**
+  - Method unchanged from F27. Thresholds are entropy quantiles of the first look on 1,000 + 1,000 train-split questions (zoom rates 25 / 50 / 75%, no accuracy used), committed before any test row. Gated points are computed offline from the stored per-question rows; the real gated execution of g50 agrees with the composed time within 1.6%.
+  - Rule: a point passes if ANLS minus the stock line (mixture of the neighbouring stock budgets at the same measured time) has a CI excluding 0 on both datasets; binding CI = paired cluster bootstrap over images. 7 of 8 points pass on both devices (g25_p280 passes on b only). Question-level CIs give the same verdict.
+  - Stock (skip path), InfoVQA / DocVQA: 280 0.470 / 0.784; 560 0.559 / 0.851; 1120 0.620 / 0.873. Time on a: 64 / 101 / 209 ms (InfoVQA), 63 / 98 / 211 ms (DocVQA).
+  - Points, ANLS InfoVQA / DocVQA; minus stock line on device a; time as % of Stock-1120 on a (b in `summary.md`):
+
+    | Point | ANLS | − stock line, InfoVQA | − stock line, DocVQA | Time a |
+    |---|---|---|---|---|
+    | g25_p280 | 0.554 / 0.823 | +0.014 [−0.003, +0.030] | +0.021 [+0.013, +0.029] | 45 / 35% |
+    | g50_p280 | 0.586 / 0.848 | +0.023 [+0.009, +0.038] | +0.017 [+0.007, +0.027] | 51 / 42% |
+    | g75_p280 | 0.603 / 0.860 | +0.032 [+0.019, +0.046] | +0.008 [+0.000, +0.015] | 58 / 51% |
+    | g100_p280 | 0.604 / 0.865 | +0.030 [+0.017, +0.043] | +0.008 [+0.001, +0.016] | 61 / 60% |
+    | g25_p560 | 0.615 / 0.871 | +0.041 [+0.031, +0.051] | +0.018 [+0.013, +0.023] | 61 / 52% |
+    | g50_p560 | 0.630 / 0.880 | +0.049 [+0.037, +0.061] | +0.024 [+0.019, +0.031] | 68 / 58% |
+    | g75_p560 | 0.637 / 0.884 | +0.046 [+0.034, +0.057] | +0.024 [+0.018, +0.030] | 76 / 67% |
+    | g100_p560 | 0.637 / 0.885 | +0.042 [+0.030, +0.053] | +0.022 [+0.015, +0.028] | 79 / 77% |
+
+  - Headline: g50_p560 beats Stock-1120 accuracy (0.630 / 0.880 against 0.620 / 0.873) at 68% / 58% of its time on device a and 68% / 60% on device b. g100_p560 − Stock-1120 = +0.017 [+0.004, +0.029] / +0.012 [+0.005, +0.019]. g100_p280 − Stock-1120 = −0.016 [−0.031, −0.002] / −0.008 [−0.016, −0.001].
+  - Against the stock cascade (same gate; rerun the page at Stock-1120 when it fires): at B = 560 the zoom is more accurate at g50 / g75 / g100 (+0.014 to +0.017 InfoVQA, +0.009 to +0.012 DocVQA, CIs exclude 0) and cheaper. At B = 280 the cascade is more accurate by 0.007–0.017 but costs far more time (g50: 99% / 70% of Stock-1120 against 51% / 42%).
+  - Against a random gate at the same zoom rate: +0.008 to +0.029, every CI excludes 0.
+  - Sub-set U (questions not used in any F25–F28 choice or test; 1,680 / 4,279 questions): CONFIRMED; all four B = 560 points pass on both devices.
+  - The old 500 + 500 subset reproduces F27 exactly (500 / 500 identical predictions per row).
+  - LLM stage against prompt tokens (295 / 565 / 1,118): device a 33 / 48 / 80 ms, device b 73 / 124 / 208 ms. Stage times in `summary.md`.
+  - Limits. (1) The DocVQA gains are small in absolute terms (+0.008 to +0.024 over the line). (2) The test sets zoom more often than the train-split calibration set at the same threshold (e.g. g50_p560: 0.67 / 0.43 on test against 0.62 / 0.38), so a threshold does not give a fixed zoom rate on new data. (3) U is untouched only by the F25–F28 choices; the band layer (29) was chosen in F15 / F17 on the full validation sets. A test-server submission would remove this. (4) Two document-style datasets and one model so far (P3, P4 open). (5) Device a is the Server Edition card; the workstation card, where the LLM stage is nearly flat, was not available.
+  - Cost ≈ $2.53.
 
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).

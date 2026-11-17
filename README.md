@@ -37,7 +37,7 @@ training process, and a CNN-versus-Transformer comparison.
 | Question | Answer |
 |---|---|
 | Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
-| Do we have a new method that clearly beats the stock trade-off? | Partly. Single-prefill gated zoom (section 4.4) passes our pre-written rule on two GPUs with nothing trained, but the margins are thin. |
+| Do we have a new method that clearly beats the stock trade-off? | Yes. Single-prefill gated zoom (section 4.4), nothing trained, confirmed on the full validation sets on two GPUs (F29). |
 | What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
 | Is anything running? | No. |
 | What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
@@ -140,30 +140,34 @@ the prompt.
 - **Most accurate setting overall:** two bands at page 560, +0.015 / +0.018 over Stock-1120
   (significant on DocVQA only), but slower than Stock-1120.
 
-### 4.4 Single-prefill gated zoom (nothing trained; F26, F27)
+### 4.4 Single-prefill gated zoom (nothing trained; F26, F27, F29): the main result
 
 In Gemma 4 E4B the top 18 LLM layers reuse the keys and values stored by layers 22/23. Two
 things follow. The top layers need to run only on the last position during prefill. And a zoom
 can be appended to the same cache, so the page is never processed twice.
 
 The method: answer the stock prompt at a low budget. If the first answer token is uncertain
-(entropy above a threshold fixed on a calibration split), read the band from the model's own
+(entropy above a threshold set on train-split questions), read the band from the model's own
 attention, append the band and the question as a new turn on the same cache, and answer again.
 If the model is certain, the request is a plain stock request.
 
-| Setting (500 + 500 questions) | InfographicVQA | DocVQA | Time vs Stock-1120, GPU a | GPU b |
-|---|---|---|---|---|
-| Stock-560 | 0.557 | 0.859 | 49% / 48% | 53% / 56% |
-| Stock-1120 | 0.613 | 0.880 | 100% | 100% |
-| Page 560, always zoom | 0.639 | 0.885 | 79% / 79% | 93% / 96% |
-| Page 560, gated (threshold a) | 0.603 | 0.876 | 62% / 50% | 73% / 59% |
-| Page 560, gated (threshold b) | 0.627 | 0.886 | 66% / 55% | 78% / 68% |
+Full validation sets (2,801 InfographicVQA and 5,349 DocVQA questions), time on an RTX PRO 4500
+Server Edition for InfographicVQA / DocVQA pages:
 
-Times are InfographicVQA / DocVQA pages; GPU a is an RTX PRO 4500 Server Edition, GPU b an RTX
-A4000. Four operating points lie above the stock trade-off line on both datasets and both GPUs,
-which is a WIN by the rule written before the run. The gains over the line are small (+0.003 to
-+0.054 ANLS) and most rest on one dataset's confidence interval. Full tables:
-`outputs/results/prefill_zoom_v2/summary.md`.
+| Setting | InfographicVQA | DocVQA | Time vs Stock-1120 |
+|---|---|---|---|
+| Stock-280 | 0.470 | 0.784 | 30% / 30% |
+| Stock-560 | 0.559 | 0.851 | 48% / 47% |
+| Stock-1120 | 0.620 | 0.873 | 100% |
+| Page 280, zoom on 50% of calibration questions | 0.586 | 0.848 | 51% / 42% |
+| Page 560, zoom on 25% | 0.615 | 0.871 | 61% / 52% |
+| Page 560, zoom on 50% | 0.630 | 0.880 | 68% / 58% |
+| Page 560, always zoom | 0.637 | 0.885 | 79% / 77% |
+
+Seven of eight operating points lie above the stock trade-off line on both datasets and on both
+GPUs (the second is an RTX A4000), with confidence intervals that resample whole images. The
+rule, thresholds and statistics were fixed before the results. Full tables and the
+accuracy–time curve: `outputs/results/paper_p1/summary.md`, `sweep.csv`.
 
 ## 5. What we learned (the findings that hold)
 
@@ -205,7 +209,9 @@ which is a WIN by the rule written before the run. The gains over the line are s
 
 ## 7. In progress
 
-Nothing is running. The next step is the write-up (section 8).
+The paper experiment set (`notes/decisions.md`, 2026-11-17): P0 thinking-mode reference check
+against Google's reported numbers (running), P3 more datasets, P4 Gemma 4 E2B, P5 one ablation
+table, and a test-server submission of the final method. P1 and P2 are done (F29).
 
 ## 8. What is still missing
 
