@@ -1,0 +1,99 @@
+{
+ "pages": 60,
+ "checks": 180,
+ "per_budget": {
+  "280": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 60,
+   "pred_skip_eq_gen": 60,
+   "first_tok_mismatch_margins_gen": [],
+   "bitwise_full_c1": 60,
+   "bitwise_full_c1_maxdiff_max": 0.0,
+   "bitwise_stock": 60,
+   "bitwise_stock_maxdiff_max": 0.0,
+   "band_eq_twopass_live": 60,
+   "step1_logits_equal_cache_nocache": 60,
+   "zoom_c1_cache_eq_nocache": 55,
+   "d_c1_nocache_max": 44.25,
+   "pass": true
+  },
+  "560": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 58,
+   "pred_skip_eq_gen": 58,
+   "first_tok_mismatch_margins_gen": [
+    0.0,
+    0.375
+   ],
+   "bitwise_full_c1": 60,
+   "bitwise_full_c1_maxdiff_max": 0.0,
+   "bitwise_stock": 60,
+   "bitwise_stock_maxdiff_max": 0.0,
+   "band_eq_twopass_live": 60,
+   "step1_logits_equal_cache_nocache": 60,
+   "zoom_c1_cache_eq_nocache": 55,
+   "d_c1_nocache_max": 36.75,
+   "pass": true
+  },
+  "1120": {
+   "n": 60,
+   "first_tok_skip_eq_gen": 60,
+   "pred_skip_eq_gen": 60,
+   "first_tok_mismatch_margins_gen": []
+  }
+ },
+ "example_c1": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n",
+ "layers": {
+  "model": "google/gemma-4-E2B-it",
+  "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+  "num_hidden_layers": 35,
+  "num_kv_shared_layers": 20,
+  "first_kv_shared_layer": 15,
+  "full_attention_layers": [
+   4,
+   9,
+   14,
+   19,
+   24,
+   29,
+   34
+  ],
+  "kv_shared_layers": [
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34
+  ],
+  "store_full_length_kv_layers": [
+   13,
+   14
+  ],
+  "band_layer": 19,
+  "sliding_window": 512,
+  "hidden_size": 1536,
+  "use_double_wide_mlp": true,
+  "modeling_gemma4_sha256": "a0a5aaaeb61430bca1d13f3e8aed0bafb0d2ee9bef05135e16e7c84d7084db2c",
+  "vision": {
+   "hidden_size": 768,
+   "pooling_kernel_size": 3,
+   "patch_size": 16
+  }
+ },
+ "passed": true
+}

@@ -1,0 +1,55 @@
+{
+ "n": {
+  "infographic_vqa": 1000,
+  "docvqa": 1000
+ },
+ "T": {
+  "280": {
+   "g25": 0.5761608928442001,
+   "g50": 0.04542205668985844,
+   "g75": 0.0007699216366745532
+  },
+  "560": {
+   "g25": 0.3640373796224594,
+   "g50": 0.01401800150051713,
+   "g75": 0.00017531896810396574
+  }
+ },
+ "calib_zoom_rate": {
+  "280": {
+   "g25": {
+    "pooled": 0.25,
+    "infographic_vqa": 0.355,
+    "docvqa": 0.145
+   },
+   "g50": {
+    "pooled": 0.5,
+    "infographic_vqa": 0.654,
+    "docvqa": 0.346
+   },
+   "g75": {
+    "pooled": 0.75,
+    "infographic_vqa": 0.872,
+    "docvqa": 0.628
+   }
+  },
+  "560": {
+   "g25": {
+    "pooled": 0.25,
+    "infographic_vqa": 0.365,
+    "docvqa": 0.135
+   },
+   "g50": {
+    "pooled": 0.5,
+    "infographic_vqa": 0.652,
+    "docvqa": 0.348
+   },
+   "g75": {
+    "pooled": 0.75,
+    "infographic_vqa": 0.867,
+    "docvqa": 0.633
+   }
+  }
+ }
+}
+thresholds.json sha256 3402c5d9ba3c6af24a706655b58e4b24eda84433800adaaf183304011eb8d4ee

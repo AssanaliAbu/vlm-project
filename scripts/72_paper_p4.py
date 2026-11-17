@@ -88,6 +88,42 @@ n_audio = sum(p.numel() for p in model.model.audio_tower.parameters()) if getatt
 model.model.audio_tower = None
 model.model.embed_audio = None
 model.to(dev)
+# ---- SDPA fix (2026-11-17, notes/decisions.md "P4 SDPA last-row bug"): with ONE KV head (E2B) transformers'
+# repeat_kv returns K/V with a stride-0 head dim; torch SDPA with an explicit mask then returns a wrong LAST query row
+# whenever the query length is 1 mod 32 (sliding prefill > 512 tokens, cache continuations). Contiguous K/V fix it.
+# For >= 2 KV heads (E4B) repeat_kv already copies, so .contiguous() is a no-op (bit-identical).
+_SA = import_module("transformers.integrations.sdpa_attention")
+_repeat_kv_orig = _SA.repeat_kv
+_SA.repeat_kv = lambda h, n: _repeat_kv_orig(h, n).contiguous()
+
+
+def _sdpa_lastrow_check(patched=True):
+    """Synthetic check at the failing shapes (model's KV heads and head dims, query 257 rows after 284 cached
+    positions, explicit causal mask): last-row max |error| of sdpa_attention_forward against an fp32 reference."""
+    tc = model.model.language_model.config
+    out = {}
+    for D in sorted({tc.head_dim, getattr(tc, "global_head_dim", tc.head_dim) or tc.head_dim}):
+        g_ = torch.Generator(device=dev).manual_seed(0)
+        Qn, past, H, Hkv = 257, 284, tc.num_attention_heads, tc.num_key_value_heads
+        q = torch.randn(1, Qn, H, D, device=dev, dtype=torch.bfloat16, generator=g_).transpose(1, 2)
+        k = torch.randn(1, Hkv, Qn + past, D, device=dev, dtype=torch.bfloat16, generator=g_)
+        v = torch.randn(1, Hkv, Qn + past, D, device=dev, dtype=torch.bfloat16, generator=g_)
+        m = (torch.arange(Qn + past, device=dev)[None] <= torch.arange(past, Qn + past, device=dev)[:, None])[None, None]
+        mod = type("M", (), {"num_key_value_groups": H // Hkv, "is_causal": True})()
+        sc = D ** -0.5
+        _SA.repeat_kv = (lambda h, n: _repeat_kv_orig(h, n).contiguous()) if patched else _repeat_kv_orig
+        try:
+            o = _SA.sdpa_attention_forward(mod, q, k, v, m, scaling=sc)[0][:, -1]
+        finally:
+            _SA.repeat_kv = lambda h, n: _repeat_kv_orig(h, n).contiguous()
+        kr, vr = (_repeat_kv_orig(t, H // Hkv).float() for t in (k, v))
+        ref = (torch.softmax(q[:, :, -1:].float() @ kr.transpose(-1, -2) * sc + torch.where(m[..., -1:, :], 0.0, float("-inf")), -1) @ vr)[:, :, 0]
+        out[str(D)] = float((o.float() - ref).abs().max())
+    if patched:
+        assert all(v_ < 0.1 for v_ in out.values()), f"SDPA last-row check failed: {out}"
+    return out
+
+
 for p in model.parameters():
     p.requires_grad_(False)
 n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -136,7 +172,8 @@ meta = {"git": os.environ.get("GIT_COMMIT", "unknown"), "gpu": torch.cuda.get_de
         "sliding_window": getattr(lm.config, "sliding_window", None), "first_kv_shared_layer": FIRST_SHARED, "eos": sorted(EOS),
         "layers": LAYERS, "band_layer": BAND_LAYER,
         "gpu_mem_total_gb": torch.cuda.get_device_properties(0).total_memory / 2**30,
-        "weights_gb": torch.cuda.memory_allocated() / 2**30, "variant": "c1"}
+        "weights_gb": torch.cuda.memory_allocated() / 2**30, "variant": "c1",
+        "sdpa_lastrow_check": {"unpatched": _sdpa_lastrow_check(False), "patched": _sdpa_lastrow_check(True)}}
 print(json.dumps(meta), flush=True)
 
 

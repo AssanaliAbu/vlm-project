@@ -1,0 +1,35 @@
+{
+ "eval_hashes": 1785,
+ "eval_sets": {
+  "lmms-lab/DocVQA:InfographicVQA:validation": {
+   "questions": 2801,
+   "unique_image_hashes": 500
+  },
+  "lmms-lab/DocVQA:DocVQA:validation": {
+   "questions": 5349,
+   "unique_image_hashes": 1285
+  }
+ },
+ "hash": "dHash 256-bit (scripts/06_eval_hashes.py)",
+ "identical_to_P1_calib": "/root/code/ee76f01/scripts/../outputs/results/paper_p1/calib/rows.jsonl",
+ "calib_ref_sha256": "5f9bdb14d3ceff39b9b3d48ce9291512a16f0798f4919eebd296fa9f8c4a18de",
+ "source": "HuggingFaceM4/the_cauldron train, streaming shuffle(seed=0, buffer_size=1000)",
+ "per_source": {
+  "infographic_vqa": {
+   "scanned": 5,
+   "dup_eval": 0,
+   "dup_calib": 0,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 5
+  },
+  "docvqa": {
+   "scanned": 5,
+   "dup_eval": 0,
+   "dup_calib": 0,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 5
+  }
+ }
+}

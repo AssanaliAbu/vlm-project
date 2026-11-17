@@ -1,0 +1,16 @@
+[2026-11-17T19:00:23Z] code at /root/code/ee76f01, commit ee76f01; device a; CPU threads 6 (nproc 6); results /workspace/results_p4; safety stop in 19800s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell
+[2026-11-17T19:00:53Z] start model_dl
+[2026-11-17T19:01:05Z] model_dl exit code 0
+[2026-11-17T19:01:05Z] start smoke_calib
+[2026-11-17T19:01:53Z] smoke_calib exit code 0
+[2026-11-17T19:01:53Z] start smoke_thresholds
+[2026-11-17T19:01:54Z] smoke_thresholds exit code 0
+[2026-11-17T19:01:54Z] start selftest
+[2026-11-17T19:04:09Z] selftest exit code 0
+[2026-11-17T19:04:09Z] start calib
+[2026-11-17T19:11:03Z] calib exit code 0
+[2026-11-17T19:11:03Z] start thresholds
+[2026-11-17T19:11:03Z] thresholds exit code 0
+[2026-11-17T19:11:03Z] THRESHOLDS READY: sha256 3402c5d9ba3c6af24a706655b58e4b24eda84433800adaaf183304011eb8d4ee
+[2026-11-17T19:11:03Z] waiting for /workspace/results_p4/GO

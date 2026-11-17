@@ -1,0 +1,7 @@
+[90mHint: A new version of huggingface_hub (2.4.0) is available! You are using version 1.33.0.
+To update, run: hf update[0m
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:  11%|█         | 1/9 [00:00<00:01,  4.02it/s]Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:01,  5.94it/s]Fetching 9 files:  67%|██████▋   | 6/9 [00:00<00:00, 16.27it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:04<00:00,  1.46it/s]Fetching 9 files: 100%|██████████| 9/9 [00:10<00:00,  1.18s/it]
+[32m✓ Downloaded[0m
+  path: /root/local/hf_cache/hub/models--google--gemma-4-E2B-it/snapshots/4adf15748de9e1a0097b6274cee9c15836c41c37
