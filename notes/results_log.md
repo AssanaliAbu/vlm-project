@@ -1147,3 +1147,34 @@ LLM stage vs prompt tokens (skip stock rows): Stock-280: 296 tokens, 121.7 ms; S
 
 - selftest_a: {"pages": 60, "checks": 120, "band_eq_twopass_live": 120, "logits_equal_cache_vs_nocache_step1": 120, "first_tok_eq": 120, "zoom_c1_cache_eq_nocache": 118, "zoom_c2_cache_eq_nocache": 116, "d_c1_nocache_max": 1.50390625, "d_c2_nocache_max": 4.8125, "c3_answer_text_retokenizes_to_ids": {"c3_text_eq_ids": 120, "c3_n": 120}}
 - selftest_b: {"pages": 60, "checks": 120, "band_eq_twopass_live": 120, "logits_equal_cache_vs_nocache_step1": 120, "first_tok_eq": 120, "zoom_c1_cache_eq_nocache": 118, "zoom_c2_cache_eq_nocache": 117, "d_c1_nocache_max": 1.5625, "d_c2_nocache_max": 1.96875, "c3_answer_text_retokenizes_to_ids": {"c3_text_eq_ids": 120, "c3_n": 120}}
+
+## 2026-11-17: Paper P1 + P2, full-scale single-prefill gated zoom (`outputs/results/paper_p1/`, code 4d34745, summary scripts/59 at e34fc72)
+
+Full validation sets (InfoVQA 2,801 questions / 500 images; DocVQA 5,349 / 1,286 docIds), accuracy on device a (RTX PRO 4500 Blackwell Server Edition); timing 300 + 300 seeded random questions on a and b (RTX A4000). Thresholds from 1,000 + 1,000 Cauldron train questions (`thresholds.json` sha 90b2d899…). CIs: (c) paired cluster bootstrap over images (binding), 2,000 resamples; − stock line with time uncertainty in the weight.
+
+Verdict (c): **CONFIRMED**; (q): **CONFIRMED**. Per device (c): a CONFIRMED; b CONFIRMED
+
+| Point | InfoVQA ANLS | − stock line a (c) | time a | − stock line b (c) | time b | DocVQA ANLS | − stock line a (c) | time a | − stock line b (c) | time b |
+|---|---|---|---|---|---|---|---|---|---|---|
+| g25_p280 | 0.5536 | +0.014 [-0.003, +0.030] | 44.6% | +0.033 [+0.019, +0.047] | 40.4% | 0.8234 | +0.021 [+0.013, +0.029] | 34.7% | +0.026 [+0.019, +0.034] | 31.5% |
+| g50_p280 | 0.5855 | +0.023 [+0.009, +0.038] | 51.4% | +0.040 [+0.025, +0.055] | 46.7% | 0.8482 | +0.017 [+0.007, +0.027] | 41.9% | +0.031 [+0.022, +0.039] | 38.3% |
+| g75_p280 | 0.6026 | +0.032 [+0.019, +0.046] | 58.2% | +0.041 [+0.026, +0.055] | 52.9% | 0.8604 | +0.008 [+0.000, +0.015] | 51.3% | +0.016 [+0.007, +0.025] | 47.0% |
+| g100_p280 | 0.6037 | +0.030 [+0.017, +0.043] | 61.1% | +0.038 [+0.024, +0.052] | 55.6% | 0.8649 | +0.008 [+0.001, +0.016] | 60.1% | +0.011 [+0.004, +0.019] | 55.3% |
+| g25_p560 | 0.6146 | +0.041 [+0.031, +0.051] | 61.0% | +0.042 [+0.032, +0.052] | 61.3% | 0.8706 | +0.018 [+0.013, +0.023] | 51.9% | +0.018 [+0.013, +0.023] | 53.9% |
+| g50_p560 | 0.6305 | +0.049 [+0.037, +0.061] | 67.9% | +0.051 [+0.039, +0.062] | 67.6% | 0.8801 | +0.024 [+0.019, +0.031] | 58.4% | +0.025 [+0.019, +0.031] | 59.9% |
+| g75_p560 | 0.6369 | +0.046 [+0.034, +0.057] | 75.8% | +0.048 [+0.036, +0.060] | 74.7% | 0.8836 | +0.024 [+0.018, +0.030] | 67.2% | +0.024 [+0.018, +0.030] | 68.2% |
+| g100_p560 | 0.6366 | +0.042 [+0.030, +0.053] | 79.0% | +0.044 [+0.032, +0.056] | 77.6% | 0.8850 | +0.022 [+0.015, +0.028] | 76.7% | +0.022 [+0.016, +0.028] | 77.1% |
+| f25Ta_p280 | 0.5664 | +0.019 [+0.003, +0.035] | 46.1% | +0.040 [+0.027, +0.055] | 41.8% | 0.8336 | +0.022 [+0.014, +0.031] | 36.8% | +0.030 [+0.023, +0.038] | 33.5% |
+| f25Tb_p280 | 0.5892 | +0.026 [+0.012, +0.041] | 52.1% | +0.041 [+0.027, +0.056] | 47.4% | 0.8503 | +0.015 [+0.005, +0.026] | 42.8% | +0.030 [+0.022, +0.039] | 39.1% |
+| f25Ta_p560 | 0.5973 | +0.028 [+0.020, +0.037] | 57.1% | +0.029 [+0.021, +0.037] | 57.9% | 0.8639 | +0.012 [+0.009, +0.016] | 48.6% | +0.012 [+0.009, +0.016] | 50.8% |
+| f25Tb_p560 | 0.6211 | +0.046 [+0.034, +0.057] | 62.6% | +0.047 [+0.035, +0.058] | 62.8% | 0.8736 | +0.020 [+0.015, +0.026] | 52.9% | +0.020 [+0.015, +0.026] | 54.9% |
+
+InfographicVQA stock rows (skip path): Stock-280 0.4703, Stock-560 0.5585, Stock-1120 0.6198; always-zoom mt_p280 0.6037, mt_p560 0.6366.
+
+DocVQA stock rows (skip path): Stock-280 0.7837, Stock-560 0.8508, Stock-1120 0.8733; always-zoom mt_p280 0.8649, mt_p560 0.8850.
+
+Timing device a (NVIDIA RTX PRO 4500 Blackwell Server Edition), ms: Info stock280 63.6, stock560 100.9, stock1120 208.7, mt_p280 127.6, mt_p560 164.9, g50r_p280 107.4, g50r_p560 142.1 ; DocV stock280 63.1, stock560 98.4, stock1120 210.6, mt_p280 126.6, mt_p560 161.4, g50r_p280 89.5, g50r_p560 123.4. LLM stage vs prompt tokens: 295 tok 33.1 ms; 565 tok 48.3 ms; 1118 tok 80.2 ms; slope 57.2 ms/1000.
+
+Timing device b (NVIDIA RTX A4000), ms: Info stock280 152.2, stock560 278.0, stock1120 555.4, mt_p280 309.0, mt_p560 431.0, g50r_p280 261.5, g50r_p560 376.4 ; DocV stock280 149.8, stock560 271.3, stock1120 552.4, mt_p280 305.6, mt_p560 425.7, g50r_p280 214.6, g50r_p560 332.9. LLM stage vs prompt tokens: 295 tok 72.8 ms; 565 tok 123.8 ms; 1118 tok 208.4 ms; slope 163.0 ms/1000.
+
+Full tables (both schemes, sub-set U, cascade, random gate, sweep): `outputs/results/paper_p1/summary.md`, `sweep.csv`.

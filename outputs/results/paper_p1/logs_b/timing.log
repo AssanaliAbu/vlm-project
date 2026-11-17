@@ -30,3 +30,54 @@ warm-up done on 5 questions
 220 questions timed, 1609s, peak 14.5 GB
 230 questions timed, 1682s, peak 14.5 GB
 240 questions timed, 1752s, peak 14.5 GB
+250 questions timed, 1823s, peak 14.5 GB
+260 questions timed, 1892s, peak 14.5 GB
+270 questions timed, 1971s, peak 14.5 GB
+280 questions timed, 2046s, peak 14.5 GB
+290 questions timed, 2118s, peak 14.5 GB
+300 questions timed, 2188s, peak 14.5 GB
+310 questions timed, 2259s, peak 14.5 GB
+320 questions timed, 2329s, peak 14.5 GB
+330 questions timed, 2404s, peak 14.5 GB
+340 questions timed, 2475s, peak 14.5 GB
+350 questions timed, 2547s, peak 14.5 GB
+360 questions timed, 2619s, peak 14.5 GB
+370 questions timed, 2691s, peak 14.5 GB
+380 questions timed, 2759s, peak 14.5 GB
+390 questions timed, 2829s, peak 14.5 GB
+400 questions timed, 2901s, peak 14.5 GB
+410 questions timed, 2972s, peak 14.5 GB
+420 questions timed, 3048s, peak 14.5 GB
+430 questions timed, 3121s, peak 14.5 GB
+440 questions timed, 3192s, peak 14.5 GB
+450 questions timed, 3265s, peak 14.5 GB
+460 questions timed, 3340s, peak 14.5 GB
+470 questions timed, 3415s, peak 14.5 GB
+480 questions timed, 3489s, peak 14.5 GB
+490 questions timed, 3558s, peak 14.5 GB
+500 questions timed, 3628s, peak 14.5 GB
+510 questions timed, 3703s, peak 14.5 GB
+520 questions timed, 3775s, peak 14.5 GB
+530 questions timed, 3849s, peak 14.5 GB
+540 questions timed, 3922s, peak 14.5 GB
+550 questions timed, 3994s, peak 14.5 GB
+560 questions timed, 4070s, peak 14.5 GB
+570 questions timed, 4143s, peak 14.5 GB
+580 questions timed, 4215s, peak 14.5 GB
+590 questions timed, 4288s, peak 14.5 GB
+600 questions timed, 4361s, peak 14.5 GB
+InfographicVQA stock280: total 152.2 ms (n=300)
+InfographicVQA stock560: total 278.0 ms (n=300)
+InfographicVQA stock1120: total 555.4 ms (n=300)
+InfographicVQA mt_p280: total 309.0 ms (n=300)
+InfographicVQA mt_p560: total 431.0 ms (n=300)
+InfographicVQA g50r_p280: total 261.5 ms (n=300)
+InfographicVQA g50r_p560: total 376.4 ms (n=300)
+DocVQA stock280: total 149.8 ms (n=300)
+DocVQA stock560: total 271.3 ms (n=300)
+DocVQA stock1120: total 552.4 ms (n=300)
+DocVQA mt_p280: total 305.6 ms (n=300)
+DocVQA mt_p560: total 425.7 ms (n=300)
+DocVQA g50r_p280: total 214.6 ms (n=300)
+DocVQA g50r_p560: total 332.9 ms (n=300)
+DONE

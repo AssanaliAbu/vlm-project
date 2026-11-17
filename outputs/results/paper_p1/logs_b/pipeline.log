@@ -10,3 +10,6 @@ torch 2.8.0+cu126 torchvision 0.23.0+cu126 transformers 5.15.0 datasets 5.2.0 NV
 [2026-11-17T16:40:19Z] smoke_timing exit code 0
 [2026-11-17T16:40:19Z] SMOKE PASSED
 [2026-11-17T16:40:19Z] start timing
+[2026-11-17T17:53:17Z] timing exit code 0
+[2026-11-17T17:53:17Z] PAPERP1 DONE
+[2026-11-17T17:53:17Z] paper-p1 pipeline exit code 0; stopping pod in 300s unless /workspace/results_p1/NOSTOP appears
