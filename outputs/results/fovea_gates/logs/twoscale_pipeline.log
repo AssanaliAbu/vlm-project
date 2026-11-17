@@ -1,1 +1,5 @@
 [2026-11-16T19:19:18Z] waiting for the un-pooling run (/workspace/results_fovea/logs/unpool_pipeline.log)
+[2026-11-16T20:53:02Z] un-pooling done; its shell pid(s): 2013
+[2026-11-16T20:53:04Z] un-pooling shell gone (its stop is cancelled; this pipeline stops the pod)
+[2026-11-16T20:53:04Z] code at /root/code/15e73f0, commit 15e73f0; results /workspace/results_fovea/twoscale; fractions 0.25 0.5
+[2026-11-16T21:22:25Z] eval exit code 0

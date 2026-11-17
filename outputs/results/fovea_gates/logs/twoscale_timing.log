@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  21%|██        | 427/2076 [00:00<00:00, 4262.36it/s]Loading weights:  41%|████      | 854/2076 [00:00<00:01, 777.16it/s] Loading weights:  51%|█████     | 1059/2076 [00:01<00:01, 711.65it/s]Loading weights:  58%|█████▊    | 1198/2076 [00:01<00:01, 683.12it/s]Loading weights:  63%|██████▎   | 1306/2076 [00:01<00:01, 661.67it/s]Loading weights:  67%|██████▋   | 1396/2076 [00:01<00:01, 631.80it/s]Loading weights:  82%|████████▏ | 1694/2076 [00:01<00:00, 1004.49it/s]Loading weights: 100%|██████████| 2076/2076 [00:02<00:00, 993.80it/s] 
+trainable parameters: 0 (Gemma frozen, nothing trained)
+{"git": "15e73f0", "gpu": "NVIDIA L40S", "torch": "2.8.0+cu128", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_fovea/twoscale/timing", "gate1": "/workspace/results_fovea/gate1", "n": 500, "stride": [5, 10], "pages": [280, 560], "fracs": [0.25, 0.5], "timing_n": 60, "reps": 3, "warmup": 5, "max_new": 32}}
+gate 1 rows: 1000
+text_fast == processor text (checked)
+120 pages
+20/120 pages, 129s, peak 15.1 GB
+40/120 pages, 240s, peak 15.1 GB
+60/120 pages, 357s, peak 15.1 GB

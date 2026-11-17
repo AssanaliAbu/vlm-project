@@ -3,3 +3,8 @@
 [2026-11-16T19:12:59Z] gate 1 shell gone (its stop is cancelled; this pipeline stops the pod)
 [2026-11-16T19:12:59Z] code at /root/code/7de1e30, commit 7de1e30; results /workspace/results_fovea/unpool
 [2026-11-16T19:13:50Z] selftest exit code 0
+[2026-11-16T20:33:55Z] eval exit code 0
+[2026-11-16T20:52:51Z] timing exit code 0
+[2026-11-16T20:52:59Z] summary exit code 0
+[2026-11-16T20:52:59Z] UNPOOL DONE
+[2026-11-16T20:52:59Z] unpool pipeline exit code 0; stopping pod in 600s
