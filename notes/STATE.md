@@ -4,7 +4,7 @@ Single entry point for anyone (human or AI) picking the project up with no memor
 sessions. Update it whenever a result lands, a decision is made, or the plan changes.
 Details live in the files linked from each section; this file must stay true on its own.
 
-**Last updated:** 2026-11-17 02:30 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All pods EXITED: `yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e` (stopped disks still bill). Spend about $41.3 of $50. No job running. Block 0a below predates this.)
+**Last updated:** 2026-11-17 02:30 UTC (F20 fovea gate 1 = KILL; F21 un-pooling = dead; F22/F24 two-scale control = PASS with an oracle band after the crop-first fix, selector still costs an LLM pass; F23 refiner run 2 = gain small, rule not met. All four pods (`yw16ly2lgp3lr1`, `2s7fjbi5ds1d30`, `h4531rakh9mgq0`, `o77tnqm65zpn7e`) were terminated on 2026-11-17 at the user's request; nothing bills now. Lost with them: the large refiner mix on `2s7fjbi5ds1d30` (rebuild with `scripts/43`, about 20 min CPU, expected sha256 `6fcbeda2…` in `notes/decisions.md`) and the unverified full two-scale timing file on `yw16ly2lgp3lr1` (superseded by F24). Any new run needs a new pod and a fresh setup. Spend about $41.3 of $50. No job running. Block 0a below predates this.)
 
 ## 0a. Status after the 2026-11-14 refiner + strict timing run (read this block first)
 
