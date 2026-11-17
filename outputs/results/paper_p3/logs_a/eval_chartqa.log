@@ -1,0 +1,109 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 1160/2076 [00:00<00:00, 11598.05it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 11497.37it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "9e2bd4e", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "device_tag": "a", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "eval", "args": {"mode": "eval", "out": "/workspace/results_p3/eval", "sets": ["ChartQA"], "n": null, "pages": [280, 560], "sample": "/workspace/code/9e2bd4e/scripts/../outputs/results/paper_p3/timing_sample.json", "sample_n": 300, "pope_cut": false, "thresholds": null, "thresholds_sha": null, "reps": 3, "warmup": 5, "max_new": 32, "threads": 13, "device_tag": "a"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1", "datasets": {"ChartQA": ["lmms-lab-encoder/ChartQA", null, "test", "9e63b7df1592a1c2158e735cc1725454aef0d6d9", 2500], "TextVQA": ["lmms-lab-encoder/textvqa", null, "validation", "9c0699cd19768ac5ab97568f6b3cbac4c0062884", 5000], "POPE": ["lmms-lab-encoder/POPE", "Full", "adversarial", "4db1276663dfa5eb8ad16a52d24c31a09e470896", 3000]}, "lmms_eval_commit": "c26b6b2713c3ec155962ff990f956bf78e0efe45", "prompts": {"ChartQA": {"pre_prompt": "", "post_prompt": "\nAnswer the question with a single word."}, "TextVQA": {"pre_prompt": "", "post_prompt": "\nAnswer the question using a single word or phrase.", "ocr": false}, "POPE": {"pre_prompt": "", "post_prompt": "\nAnswer the question using a single word or phrase."}}, "metrics_module_sha256": "ed6d6236a344ae97c39e48f78a623b656f93f59ad44ae5f250a07b47b363c9f8"}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+[25] ChartQA j=24 20s (0.815 s/question, peak 14.6 GB) | stock280_skip 0.400; mt_p280 0.480; stock560_skip 0.440; mt_p560 0.480; stock1120_skip 0.520
+[50] ChartQA j=49 38s (0.758 s/question, peak 14.6 GB) | stock280_skip 0.440; mt_p280 0.560; stock560_skip 0.500; mt_p560 0.540; stock1120_skip 0.500
+[75] ChartQA j=74 57s (0.765 s/question, peak 14.6 GB) | stock280_skip 0.440; mt_p280 0.520; stock560_skip 0.480; mt_p560 0.520; stock1120_skip 0.480
+[100] ChartQA j=99 77s (0.771 s/question, peak 14.6 GB) | stock280_skip 0.420; mt_p280 0.500; stock560_skip 0.470; mt_p560 0.500; stock1120_skip 0.480
+[125] ChartQA j=124 94s (0.754 s/question, peak 14.6 GB) | stock280_skip 0.408; mt_p280 0.496; stock560_skip 0.448; mt_p560 0.488; stock1120_skip 0.456
+[150] ChartQA j=149 121s (0.806 s/question, peak 14.6 GB) | stock280_skip 0.420; mt_p280 0.500; stock560_skip 0.453; mt_p560 0.480; stock1120_skip 0.453
+[175] ChartQA j=174 140s (0.802 s/question, peak 14.6 GB) | stock280_skip 0.440; mt_p280 0.514; stock560_skip 0.469; mt_p560 0.486; stock1120_skip 0.469
+[200] ChartQA j=199 157s (0.787 s/question, peak 14.6 GB) | stock280_skip 0.435; mt_p280 0.500; stock560_skip 0.460; mt_p560 0.480; stock1120_skip 0.450
+[225] ChartQA j=224 175s (0.777 s/question, peak 14.6 GB) | stock280_skip 0.422; mt_p280 0.489; stock560_skip 0.440; mt_p560 0.476; stock1120_skip 0.436
+[250] ChartQA j=249 197s (0.788 s/question, peak 14.6 GB) | stock280_skip 0.428; mt_p280 0.488; stock560_skip 0.440; mt_p560 0.476; stock1120_skip 0.436
+[275] ChartQA j=274 215s (0.781 s/question, peak 14.6 GB) | stock280_skip 0.425; mt_p280 0.480; stock560_skip 0.433; mt_p560 0.462; stock1120_skip 0.429
+[300] ChartQA j=299 235s (0.783 s/question, peak 14.6 GB) | stock280_skip 0.430; mt_p280 0.487; stock560_skip 0.443; mt_p560 0.467; stock1120_skip 0.440
+[325] ChartQA j=324 256s (0.789 s/question, peak 14.6 GB) | stock280_skip 0.415; mt_p280 0.474; stock560_skip 0.428; mt_p560 0.452; stock1120_skip 0.425
+[350] ChartQA j=349 278s (0.793 s/question, peak 14.6 GB) | stock280_skip 0.429; mt_p280 0.483; stock560_skip 0.443; mt_p560 0.466; stock1120_skip 0.440
+[375] ChartQA j=374 297s (0.791 s/question, peak 14.6 GB) | stock280_skip 0.435; mt_p280 0.488; stock560_skip 0.451; mt_p560 0.472; stock1120_skip 0.448
+[400] ChartQA j=399 317s (0.792 s/question, peak 14.6 GB) | stock280_skip 0.435; mt_p280 0.482; stock560_skip 0.448; mt_p560 0.468; stock1120_skip 0.445
+[425] ChartQA j=424 336s (0.790 s/question, peak 14.6 GB) | stock280_skip 0.442; mt_p280 0.487; stock560_skip 0.454; mt_p560 0.473; stock1120_skip 0.454
+[450] ChartQA j=449 356s (0.791 s/question, peak 14.6 GB) | stock280_skip 0.442; mt_p280 0.491; stock560_skip 0.453; mt_p560 0.476; stock1120_skip 0.453
+[475] ChartQA j=474 373s (0.785 s/question, peak 14.6 GB) | stock280_skip 0.438; mt_p280 0.491; stock560_skip 0.453; mt_p560 0.476; stock1120_skip 0.451
+[500] ChartQA j=499 397s (0.794 s/question, peak 14.6 GB) | stock280_skip 0.430; mt_p280 0.472; stock560_skip 0.446; mt_p560 0.464; stock1120_skip 0.442
+[525] ChartQA j=524 415s (0.791 s/question, peak 14.6 GB) | stock280_skip 0.429; mt_p280 0.469; stock560_skip 0.446; mt_p560 0.461; stock1120_skip 0.444
+[550] ChartQA j=549 433s (0.787 s/question, peak 14.6 GB) | stock280_skip 0.438; mt_p280 0.476; stock560_skip 0.453; mt_p560 0.471; stock1120_skip 0.451
+[575] ChartQA j=574 453s (0.787 s/question, peak 14.6 GB) | stock280_skip 0.440; mt_p280 0.475; stock560_skip 0.454; mt_p560 0.470; stock1120_skip 0.452
+[600] ChartQA j=599 470s (0.784 s/question, peak 14.6 GB) | stock280_skip 0.438; mt_p280 0.472; stock560_skip 0.450; mt_p560 0.465; stock1120_skip 0.448
+[625] ChartQA j=624 491s (0.786 s/question, peak 14.6 GB) | stock280_skip 0.438; mt_p280 0.470; stock560_skip 0.450; mt_p560 0.464; stock1120_skip 0.446
+[650] ChartQA j=649 511s (0.786 s/question, peak 14.6 GB) | stock280_skip 0.437; mt_p280 0.468; stock560_skip 0.446; mt_p560 0.463; stock1120_skip 0.443
+[675] ChartQA j=674 533s (0.790 s/question, peak 14.6 GB) | stock280_skip 0.436; mt_p280 0.464; stock560_skip 0.446; mt_p560 0.459; stock1120_skip 0.441
+[700] ChartQA j=699 555s (0.793 s/question, peak 14.6 GB) | stock280_skip 0.433; mt_p280 0.457; stock560_skip 0.444; mt_p560 0.456; stock1120_skip 0.439
+[725] ChartQA j=724 579s (0.798 s/question, peak 14.6 GB) | stock280_skip 0.429; mt_p280 0.455; stock560_skip 0.440; mt_p560 0.451; stock1120_skip 0.433
+[750] ChartQA j=749 615s (0.820 s/question, peak 14.6 GB) | stock280_skip 0.424; mt_p280 0.448; stock560_skip 0.433; mt_p560 0.443; stock1120_skip 0.427
+[775] ChartQA j=774 640s (0.826 s/question, peak 14.6 GB) | stock280_skip 0.425; mt_p280 0.450; stock560_skip 0.435; mt_p560 0.444; stock1120_skip 0.428
+[800] ChartQA j=799 661s (0.826 s/question, peak 14.6 GB) | stock280_skip 0.421; mt_p280 0.448; stock560_skip 0.432; mt_p560 0.441; stock1120_skip 0.426
+[825] ChartQA j=824 688s (0.835 s/question, peak 14.6 GB) | stock280_skip 0.416; mt_p280 0.444; stock560_skip 0.428; mt_p560 0.439; stock1120_skip 0.422
+[850] ChartQA j=849 710s (0.836 s/question, peak 14.6 GB) | stock280_skip 0.415; mt_p280 0.441; stock560_skip 0.426; mt_p560 0.438; stock1120_skip 0.419
+[875] ChartQA j=874 737s (0.842 s/question, peak 14.6 GB) | stock280_skip 0.411; mt_p280 0.439; stock560_skip 0.422; mt_p560 0.435; stock1120_skip 0.417
+[900] ChartQA j=899 760s (0.845 s/question, peak 14.6 GB) | stock280_skip 0.410; mt_p280 0.438; stock560_skip 0.424; mt_p560 0.439; stock1120_skip 0.420
+[925] ChartQA j=924 784s (0.847 s/question, peak 14.6 GB) | stock280_skip 0.405; mt_p280 0.432; stock560_skip 0.422; mt_p560 0.435; stock1120_skip 0.417
+[950] ChartQA j=949 808s (0.851 s/question, peak 14.6 GB) | stock280_skip 0.404; mt_p280 0.432; stock560_skip 0.419; mt_p560 0.435; stock1120_skip 0.416
+[975] ChartQA j=974 833s (0.855 s/question, peak 14.6 GB) | stock280_skip 0.401; mt_p280 0.430; stock560_skip 0.417; mt_p560 0.433; stock1120_skip 0.413
+[1000] ChartQA j=999 856s (0.856 s/question, peak 14.6 GB) | stock280_skip 0.399; mt_p280 0.427; stock560_skip 0.415; mt_p560 0.431; stock1120_skip 0.409
+[1025] ChartQA j=1024 879s (0.858 s/question, peak 14.6 GB) | stock280_skip 0.394; mt_p280 0.422; stock560_skip 0.411; mt_p560 0.426; stock1120_skip 0.405
+[1050] ChartQA j=1049 904s (0.861 s/question, peak 14.6 GB) | stock280_skip 0.391; mt_p280 0.419; stock560_skip 0.406; mt_p560 0.424; stock1120_skip 0.401
+[1075] ChartQA j=1074 932s (0.867 s/question, peak 14.6 GB) | stock280_skip 0.389; mt_p280 0.415; stock560_skip 0.402; mt_p560 0.422; stock1120_skip 0.397
+[1100] ChartQA j=1099 965s (0.877 s/question, peak 14.6 GB) | stock280_skip 0.388; mt_p280 0.412; stock560_skip 0.401; mt_p560 0.420; stock1120_skip 0.395
+[1125] ChartQA j=1124 991s (0.881 s/question, peak 14.6 GB) | stock280_skip 0.386; mt_p280 0.409; stock560_skip 0.398; mt_p560 0.419; stock1120_skip 0.393
+[1150] ChartQA j=1149 1018s (0.885 s/question, peak 14.6 GB) | stock280_skip 0.383; mt_p280 0.405; stock560_skip 0.395; mt_p560 0.416; stock1120_skip 0.390
+[1175] ChartQA j=1174 1040s (0.885 s/question, peak 14.6 GB) | stock280_skip 0.383; mt_p280 0.406; stock560_skip 0.393; mt_p560 0.414; stock1120_skip 0.388
+[1200] ChartQA j=1199 1073s (0.894 s/question, peak 14.6 GB) | stock280_skip 0.379; mt_p280 0.403; stock560_skip 0.388; mt_p560 0.409; stock1120_skip 0.385
+[1225] ChartQA j=1224 1102s (0.900 s/question, peak 14.6 GB) | stock280_skip 0.377; mt_p280 0.400; stock560_skip 0.386; mt_p560 0.406; stock1120_skip 0.383
+[1250] ChartQA j=1249 1127s (0.902 s/question, peak 14.6 GB) | stock280_skip 0.375; mt_p280 0.398; stock560_skip 0.384; mt_p560 0.403; stock1120_skip 0.381
+[1275] ChartQA j=1274 1159s (0.909 s/question, peak 14.6 GB) | stock280_skip 0.378; mt_p280 0.401; stock560_skip 0.387; mt_p560 0.407; stock1120_skip 0.384
+[1300] ChartQA j=1299 1186s (0.912 s/question, peak 14.6 GB) | stock280_skip 0.386; mt_p280 0.409; stock560_skip 0.395; mt_p560 0.415; stock1120_skip 0.392
+[1325] ChartQA j=1324 1214s (0.917 s/question, peak 14.6 GB) | stock280_skip 0.390; mt_p280 0.414; stock560_skip 0.401; mt_p560 0.420; stock1120_skip 0.396
+[1350] ChartQA j=1349 1247s (0.923 s/question, peak 14.6 GB) | stock280_skip 0.391; mt_p280 0.415; stock560_skip 0.401; mt_p560 0.420; stock1120_skip 0.397
+[1375] ChartQA j=1374 1283s (0.933 s/question, peak 14.6 GB) | stock280_skip 0.394; mt_p280 0.418; stock560_skip 0.407; mt_p560 0.425; stock1120_skip 0.401
+[1400] ChartQA j=1399 1310s (0.936 s/question, peak 14.6 GB) | stock280_skip 0.398; mt_p280 0.421; stock560_skip 0.410; mt_p560 0.428; stock1120_skip 0.405
+[1425] ChartQA j=1424 1341s (0.941 s/question, peak 14.6 GB) | stock280_skip 0.404; mt_p280 0.428; stock560_skip 0.415; mt_p560 0.435; stock1120_skip 0.410
+[1450] ChartQA j=1449 1378s (0.950 s/question, peak 14.6 GB) | stock280_skip 0.409; mt_p280 0.434; stock560_skip 0.421; mt_p560 0.442; stock1120_skip 0.415
+[1475] ChartQA j=1474 1413s (0.958 s/question, peak 14.6 GB) | stock280_skip 0.409; mt_p280 0.435; stock560_skip 0.420; mt_p560 0.442; stock1120_skip 0.416
+[1500] ChartQA j=1499 1447s (0.965 s/question, peak 14.6 GB) | stock280_skip 0.414; mt_p280 0.439; stock560_skip 0.425; mt_p560 0.447; stock1120_skip 0.421
+[1525] ChartQA j=1524 1480s (0.970 s/question, peak 14.6 GB) | stock280_skip 0.419; mt_p280 0.445; stock560_skip 0.430; mt_p560 0.452; stock1120_skip 0.426
+[1550] ChartQA j=1549 1519s (0.980 s/question, peak 14.6 GB) | stock280_skip 0.423; mt_p280 0.449; stock560_skip 0.433; mt_p560 0.455; stock1120_skip 0.430
+[1575] ChartQA j=1574 1548s (0.983 s/question, peak 14.6 GB) | stock280_skip 0.429; mt_p280 0.454; stock560_skip 0.439; mt_p560 0.460; stock1120_skip 0.435
+[1600] ChartQA j=1599 1577s (0.986 s/question, peak 14.6 GB) | stock280_skip 0.432; mt_p280 0.459; stock560_skip 0.444; mt_p560 0.465; stock1120_skip 0.440
+[1625] ChartQA j=1624 1621s (0.998 s/question, peak 14.6 GB) | stock280_skip 0.436; mt_p280 0.463; stock560_skip 0.448; mt_p560 0.470; stock1120_skip 0.445
+[1650] ChartQA j=1649 1655s (1.003 s/question, peak 14.6 GB) | stock280_skip 0.439; mt_p280 0.465; stock560_skip 0.450; mt_p560 0.472; stock1120_skip 0.448
+[1675] ChartQA j=1674 1686s (1.007 s/question, peak 14.6 GB) | stock280_skip 0.442; mt_p280 0.469; stock560_skip 0.454; mt_p560 0.475; stock1120_skip 0.452
+[1700] ChartQA j=1699 1726s (1.015 s/question, peak 14.6 GB) | stock280_skip 0.446; mt_p280 0.473; stock560_skip 0.458; mt_p560 0.479; stock1120_skip 0.458
+[1725] ChartQA j=1724 1764s (1.022 s/question, peak 14.6 GB) | stock280_skip 0.451; mt_p280 0.477; stock560_skip 0.463; mt_p560 0.483; stock1120_skip 0.462
+[1750] ChartQA j=1749 1802s (1.030 s/question, peak 14.6 GB) | stock280_skip 0.453; mt_p280 0.479; stock560_skip 0.465; mt_p560 0.485; stock1120_skip 0.464
+[1775] ChartQA j=1774 1843s (1.038 s/question, peak 14.6 GB) | stock280_skip 0.455; mt_p280 0.482; stock560_skip 0.467; mt_p560 0.486; stock1120_skip 0.466
+[1800] ChartQA j=1799 1892s (1.051 s/question, peak 14.6 GB) | stock280_skip 0.456; mt_p280 0.482; stock560_skip 0.468; mt_p560 0.487; stock1120_skip 0.468
+[1825] ChartQA j=1824 1928s (1.056 s/question, peak 14.6 GB) | stock280_skip 0.460; mt_p280 0.487; stock560_skip 0.472; mt_p560 0.490; stock1120_skip 0.472
+[1850] ChartQA j=1849 1961s (1.060 s/question, peak 14.6 GB) | stock280_skip 0.463; mt_p280 0.489; stock560_skip 0.475; mt_p560 0.493; stock1120_skip 0.475
+[1875] ChartQA j=1874 2003s (1.068 s/question, peak 14.6 GB) | stock280_skip 0.468; mt_p280 0.493; stock560_skip 0.480; mt_p560 0.497; stock1120_skip 0.479
+[1900] ChartQA j=1899 2050s (1.079 s/question, peak 14.6 GB) | stock280_skip 0.471; mt_p280 0.496; stock560_skip 0.483; mt_p560 0.501; stock1120_skip 0.482
+[1925] ChartQA j=1924 2089s (1.085 s/question, peak 14.6 GB) | stock280_skip 0.473; mt_p280 0.498; stock560_skip 0.484; mt_p560 0.502; stock1120_skip 0.484
+[1950] ChartQA j=1949 2134s (1.094 s/question, peak 14.6 GB) | stock280_skip 0.473; mt_p280 0.497; stock560_skip 0.484; mt_p560 0.502; stock1120_skip 0.484
+[1975] ChartQA j=1974 2168s (1.098 s/question, peak 14.6 GB) | stock280_skip 0.476; mt_p280 0.500; stock560_skip 0.487; mt_p560 0.504; stock1120_skip 0.486
+[2000] ChartQA j=1999 2212s (1.106 s/question, peak 14.6 GB) | stock280_skip 0.479; mt_p280 0.503; stock560_skip 0.489; mt_p560 0.507; stock1120_skip 0.489
+[2025] ChartQA j=2024 2252s (1.112 s/question, peak 14.6 GB) | stock280_skip 0.482; mt_p280 0.506; stock560_skip 0.492; mt_p560 0.510; stock1120_skip 0.492
+[2050] ChartQA j=2049 2290s (1.117 s/question, peak 14.6 GB) | stock280_skip 0.484; mt_p280 0.508; stock560_skip 0.494; mt_p560 0.512; stock1120_skip 0.494
+[2075] ChartQA j=2074 2325s (1.120 s/question, peak 14.6 GB) | stock280_skip 0.486; mt_p280 0.510; stock560_skip 0.496; mt_p560 0.514; stock1120_skip 0.496
+[2100] ChartQA j=2099 2361s (1.124 s/question, peak 14.6 GB) | stock280_skip 0.489; mt_p280 0.512; stock560_skip 0.498; mt_p560 0.516; stock1120_skip 0.498
+[2125] ChartQA j=2124 2395s (1.127 s/question, peak 14.6 GB) | stock280_skip 0.491; mt_p280 0.515; stock560_skip 0.500; mt_p560 0.518; stock1120_skip 0.501
+[2150] ChartQA j=2149 2437s (1.133 s/question, peak 14.6 GB) | stock280_skip 0.494; mt_p280 0.519; stock560_skip 0.504; mt_p560 0.521; stock1120_skip 0.504
+[2175] ChartQA j=2174 2475s (1.138 s/question, peak 14.6 GB) | stock280_skip 0.495; mt_p280 0.520; stock560_skip 0.506; mt_p560 0.523; stock1120_skip 0.506
+[2200] ChartQA j=2199 2513s (1.142 s/question, peak 14.6 GB) | stock280_skip 0.498; mt_p280 0.524; stock560_skip 0.510; mt_p560 0.527; stock1120_skip 0.510
+[2225] ChartQA j=2224 2552s (1.147 s/question, peak 14.6 GB) | stock280_skip 0.500; mt_p280 0.525; stock560_skip 0.511; mt_p560 0.529; stock1120_skip 0.510
+[2250] ChartQA j=2249 2581s (1.147 s/question, peak 14.6 GB) | stock280_skip 0.503; mt_p280 0.528; stock560_skip 0.513; mt_p560 0.530; stock1120_skip 0.513
+[2275] ChartQA j=2274 2610s (1.147 s/question, peak 14.6 GB) | stock280_skip 0.504; mt_p280 0.529; stock560_skip 0.515; mt_p560 0.531; stock1120_skip 0.514
+[2300] ChartQA j=2299 2642s (1.149 s/question, peak 14.6 GB) | stock280_skip 0.507; mt_p280 0.532; stock560_skip 0.518; mt_p560 0.534; stock1120_skip 0.517
+[2325] ChartQA j=2324 2675s (1.150 s/question, peak 14.6 GB) | stock280_skip 0.508; mt_p280 0.534; stock560_skip 0.520; mt_p560 0.537; stock1120_skip 0.520
+[2350] ChartQA j=2349 2716s (1.156 s/question, peak 14.6 GB) | stock280_skip 0.511; mt_p280 0.536; stock560_skip 0.523; mt_p560 0.539; stock1120_skip 0.523
+[2375] ChartQA j=2374 2749s (1.158 s/question, peak 14.6 GB) | stock280_skip 0.513; mt_p280 0.539; stock560_skip 0.525; mt_p560 0.541; stock1120_skip 0.525
+[2400] ChartQA j=2399 2782s (1.159 s/question, peak 14.6 GB) | stock280_skip 0.516; mt_p280 0.542; stock560_skip 0.529; mt_p560 0.544; stock1120_skip 0.529
+[2425] ChartQA j=2424 2814s (1.161 s/question, peak 14.6 GB) | stock280_skip 0.518; mt_p280 0.544; stock560_skip 0.531; mt_p560 0.546; stock1120_skip 0.532
+[2450] ChartQA j=2449 2849s (1.163 s/question, peak 14.6 GB) | stock280_skip 0.520; mt_p280 0.547; stock560_skip 0.533; mt_p560 0.549; stock1120_skip 0.534
+[2475] ChartQA j=2474 2879s (1.163 s/question, peak 14.6 GB) | stock280_skip 0.523; mt_p280 0.550; stock560_skip 0.536; mt_p560 0.552; stock1120_skip 0.537
+[2500] ChartQA j=2499 2916s (1.166 s/question, peak 14.6 GB) | stock280_skip 0.522; mt_p280 0.550; stock560_skip 0.536; mt_p560 0.552; stock1120_skip 0.537
+FINAL ChartQA/stock280_skip 0.522 (n=2500); ChartQA/mt_p280 0.550 (n=2500); ChartQA/stock560_skip 0.536 (n=2500); ChartQA/mt_p560 0.552 (n=2500); ChartQA/stock1120_skip 0.537 (n=2500)
+EVAL s/question 1.166 over 2500
+DONE

@@ -1,0 +1,31 @@
+[2026-11-17T18:13:49Z] code at /workspace/code/9e2bd4e, commit 9e2bd4e; device a; CPU threads 13 (nproc 13); results /workspace/results_p3; safety stop in 18000s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-17T18:14:10Z] start model_dl
+[2026-11-17T18:15:07Z] model_dl exit code 0
+[2026-11-17T18:15:07Z] start selftest
+[2026-11-17T18:16:59Z] selftest exit code 0
+[2026-11-17T18:16:59Z] start smoke_eval
+[2026-11-17T18:17:19Z] smoke_eval exit code 0
+[2026-11-17T18:17:19Z] start smoke_timing
+[2026-11-17T18:17:50Z] smoke_timing exit code 0
+[2026-11-17T18:17:50Z] SMOKE PASSED
+[2026-11-17T18:17:50Z] waiting for /workspace/results_p3/GO
+[2026-11-17T18:18:50Z] GO: GO P3 full run, projection committed 18:20 UTC, no drop 
+[2026-11-17T18:18:50Z] start eval_chartqa
+[2026-11-17T19:00:46Z] pipeline bash (pid 140) and its safety timer killed by the assistant for the 19:20 UTC P3 amendment (POPE all splits); ChartQA eval pid 613 left running; a new pipeline from a new commit continues
+[2026-11-17T19:02:50Z] code at /workspace/code/e624cab, commit e624cab; device a; CPU threads 13 (nproc 13); results /workspace/results_p3; safety stop in 19800s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-17T19:02:56Z] start model_dl
+[2026-11-17T19:02:57Z] model_dl exit code 0
+[2026-11-17T19:02:57Z] RESUME: waiting for running eval processes of the earlier pipeline
+[2026-11-17T19:07:57Z] RESUME: no eval process running
+[2026-11-17T19:07:57Z] start eval_chartqa_r2
+[2026-11-17T19:08:09Z] eval_chartqa_r2 exit code 0
+[2026-11-17T19:08:09Z] start eval_textvqa_r2
+[2026-11-17T20:34:27Z] eval_textvqa_r2 exit code 0
+[2026-11-17T20:34:27Z] start eval_pope_r2
+[2026-11-17T22:08:35Z] eval_pope_r2 exit code 0
+[2026-11-17T22:08:35Z] start timing_r2
+[2026-11-17T22:51:58Z] timing_r2 exit code 0
+[2026-11-17T22:51:58Z] PAPERP3 DONE
+[2026-11-17T22:51:58Z] paper-p3 pipeline exit code 0; stopping pod in 300s unless /workspace/results_p3/NOSTOP appears

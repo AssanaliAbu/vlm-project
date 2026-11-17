@@ -1,0 +1,120 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  54%|█████▎    | 1112/2076 [00:00<00:00, 11118.31it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 15274.94it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+{"git": "e624cab", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "device_tag": "a", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "timing", "args": {"mode": "timing", "out": "/workspace/results_p3/timing_a", "sets": ["ChartQA", "TextVQA", "POPE"], "n": null, "pages": [280, 560], "sample": "/workspace/code/e624cab/scripts/../outputs/results/paper_p3/timing_sample.json", "sample_n": 300, "pope_cut": false, "thresholds": "outputs/results/paper_p1/thresholds.json", "thresholds_sha": "90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521", "reps": 3, "warmup": 5, "max_new": 32, "threads": 13, "device_tag": "a"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "sliding_window": 512, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1", "datasets": {"ChartQA": ["lmms-lab-encoder/ChartQA", null, "test", "9e63b7df1592a1c2158e735cc1725454aef0d6d9", 2500], "TextVQA": ["lmms-lab-encoder/textvqa", null, "validation", "9c0699cd19768ac5ab97568f6b3cbac4c0062884", 5000], "POPE": ["lmms-lab-encoder/POPE", "Full", ["adversarial", "popular", "random"], "4db1276663dfa5eb8ad16a52d24c31a09e470896", 9000]}, "lmms_eval_commit": "c26b6b2713c3ec155962ff990f956bf78e0efe45", "prompts": {"ChartQA": {"pre_prompt": "", "post_prompt": "\nAnswer the question with a single word."}, "TextVQA": {"pre_prompt": "", "post_prompt": "\nAnswer the question using a single word or phrase.", "ocr": false}, "POPE": {"pre_prompt": "", "post_prompt": "\nAnswer the question using a single word or phrase."}}, "metrics_module_sha256": "ed6d6236a344ae97c39e48f78a623b656f93f59ad44ae5f250a07b47b363c9f8"}
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+timing: sample /workspace/code/e624cab/scripts/../outputs/results/paper_p3/timing_sample.json (sha 8a5d025f1276), 300 per set, pope_cut False; settings stock280, stock560, stock1120, mt_p280, mt_p560, g50r_p280, g50r_p560
+warm-up done on 5 questions
+10 questions timed, 34s, peak 14.5 GB
+20 questions timed, 62s, peak 14.5 GB
+30 questions timed, 89s, peak 14.5 GB
+40 questions timed, 115s, peak 14.5 GB
+50 questions timed, 143s, peak 14.5 GB
+60 questions timed, 171s, peak 14.5 GB
+70 questions timed, 198s, peak 14.5 GB
+80 questions timed, 224s, peak 14.5 GB
+90 questions timed, 252s, peak 14.5 GB
+100 questions timed, 279s, peak 14.5 GB
+110 questions timed, 306s, peak 14.5 GB
+120 questions timed, 333s, peak 14.5 GB
+130 questions timed, 362s, peak 14.5 GB
+140 questions timed, 390s, peak 14.5 GB
+150 questions timed, 420s, peak 14.5 GB
+160 questions timed, 449s, peak 14.5 GB
+170 questions timed, 478s, peak 14.5 GB
+180 questions timed, 507s, peak 14.5 GB
+190 questions timed, 535s, peak 14.5 GB
+200 questions timed, 565s, peak 14.5 GB
+210 questions timed, 592s, peak 14.5 GB
+220 questions timed, 619s, peak 14.5 GB
+230 questions timed, 647s, peak 14.5 GB
+240 questions timed, 675s, peak 14.5 GB
+250 questions timed, 703s, peak 14.5 GB
+260 questions timed, 732s, peak 14.5 GB
+270 questions timed, 760s, peak 14.5 GB
+280 questions timed, 789s, peak 14.5 GB
+290 questions timed, 816s, peak 14.5 GB
+300 questions timed, 845s, peak 14.5 GB
+310 questions timed, 879s, peak 14.5 GB
+320 questions timed, 909s, peak 14.5 GB
+330 questions timed, 940s, peak 14.5 GB
+340 questions timed, 970s, peak 14.5 GB
+350 questions timed, 1000s, peak 14.5 GB
+360 questions timed, 1030s, peak 14.5 GB
+370 questions timed, 1060s, peak 14.5 GB
+380 questions timed, 1089s, peak 14.5 GB
+390 questions timed, 1119s, peak 14.5 GB
+400 questions timed, 1147s, peak 14.5 GB
+410 questions timed, 1178s, peak 14.5 GB
+420 questions timed, 1207s, peak 14.5 GB
+430 questions timed, 1237s, peak 14.5 GB
+440 questions timed, 1266s, peak 14.5 GB
+450 questions timed, 1295s, peak 14.5 GB
+460 questions timed, 1325s, peak 14.5 GB
+470 questions timed, 1355s, peak 14.5 GB
+480 questions timed, 1385s, peak 14.5 GB
+490 questions timed, 1415s, peak 14.5 GB
+500 questions timed, 1447s, peak 14.5 GB
+510 questions timed, 1477s, peak 14.5 GB
+520 questions timed, 1508s, peak 14.5 GB
+530 questions timed, 1537s, peak 14.5 GB
+540 questions timed, 1566s, peak 14.5 GB
+550 questions timed, 1596s, peak 14.5 GB
+560 questions timed, 1625s, peak 14.5 GB
+570 questions timed, 1653s, peak 14.5 GB
+580 questions timed, 1683s, peak 14.5 GB
+590 questions timed, 1714s, peak 14.5 GB
+600 questions timed, 1743s, peak 14.5 GB
+610 questions timed, 1774s, peak 14.5 GB
+620 questions timed, 1801s, peak 14.5 GB
+630 questions timed, 1829s, peak 14.5 GB
+640 questions timed, 1857s, peak 14.5 GB
+650 questions timed, 1885s, peak 14.5 GB
+660 questions timed, 1913s, peak 14.5 GB
+670 questions timed, 1941s, peak 14.5 GB
+680 questions timed, 1969s, peak 14.5 GB
+690 questions timed, 1999s, peak 14.5 GB
+700 questions timed, 2027s, peak 14.5 GB
+710 questions timed, 2055s, peak 14.5 GB
+720 questions timed, 2084s, peak 14.5 GB
+730 questions timed, 2113s, peak 14.5 GB
+740 questions timed, 2141s, peak 14.5 GB
+750 questions timed, 2169s, peak 14.5 GB
+760 questions timed, 2197s, peak 14.5 GB
+770 questions timed, 2225s, peak 14.5 GB
+780 questions timed, 2253s, peak 14.5 GB
+790 questions timed, 2281s, peak 14.5 GB
+800 questions timed, 2311s, peak 14.5 GB
+810 questions timed, 2340s, peak 14.5 GB
+820 questions timed, 2368s, peak 14.5 GB
+830 questions timed, 2397s, peak 14.5 GB
+840 questions timed, 2425s, peak 14.5 GB
+850 questions timed, 2453s, peak 14.5 GB
+860 questions timed, 2481s, peak 14.5 GB
+870 questions timed, 2509s, peak 14.5 GB
+880 questions timed, 2537s, peak 14.5 GB
+890 questions timed, 2565s, peak 14.5 GB
+900 questions timed, 2593s, peak 14.5 GB
+ChartQA stock280: total 65.3 ms (n=300)
+ChartQA stock560: total 101.8 ms (n=300)
+ChartQA stock1120: total 208.5 ms (n=300)
+ChartQA mt_p280: total 138.3 ms (n=300)
+ChartQA mt_p560: total 173.7 ms (n=300)
+ChartQA g50r_p280: total 99.8 ms (n=300)
+ChartQA g50r_p560: total 135.5 ms (n=300)
+TextVQA stock280: total 71.2 ms (n=300)
+TextVQA stock560: total 107.7 ms (n=300)
+TextVQA stock1120: total 208.0 ms (n=300)
+TextVQA mt_p280: total 150.0 ms (n=300)
+TextVQA mt_p560: total 184.9 ms (n=300)
+TextVQA g50r_p280: total 109.2 ms (n=300)
+TextVQA g50r_p560: total 148.6 ms (n=300)
+POPE stock280: total 70.1 ms (n=300)
+POPE stock560: total 108.2 ms (n=300)
+POPE stock1120: total 203.9 ms (n=300)
+POPE mt_p280: total 149.3 ms (n=300)
+POPE mt_p560: total 185.0 ms (n=300)
+POPE g50r_p280: total 83.3 ms (n=300)
+POPE g50r_p560: total 132.7 ms (n=300)
+DONE

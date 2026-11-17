@@ -1,0 +1,15 @@
+[2026-11-17T18:52:07Z] code at /workspace/code/9e2bd4e, commit 9e2bd4e; device b; CPU threads 11 (nproc 11); results /workspace/results_p3; safety stop in 12600s
+torch 2.8.0+cu126 torchvision 0.23.0+cu126 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX A4000
+[2026-11-17T18:53:57Z] start model_dl
+[2026-11-17T18:54:20Z] model_dl exit code 0
+[2026-11-17T18:54:20Z] start selftest
+[2026-11-17T18:58:56Z] selftest exit code 0
+[2026-11-17T18:58:56Z] waiting for /workspace/results_p3/GO
+[2026-11-17T18:58:56Z] GO: GO P3 device b timing, projection committed (budget.md 18:20 / 18:27 UTC), no drop 
+[2026-11-17T18:58:56Z] start smoke_timing
+[2026-11-17T19:00:01Z] smoke_timing exit code 0
+[2026-11-17T19:00:01Z] SMOKE PASSED
+[2026-11-17T19:00:01Z] start timing
+[2026-11-17T20:41:09Z] timing exit code 0
+[2026-11-17T20:41:09Z] PAPERP3 DONE
+[2026-11-17T20:41:09Z] paper-p3 pipeline exit code 0; stopping pod in 300s unless /workspace/results_p3/NOSTOP appears

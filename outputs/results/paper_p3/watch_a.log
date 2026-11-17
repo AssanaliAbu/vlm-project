@@ -1,0 +1,337 @@
+[18:14:00] copied
+[18:15:04] copied
+[18:16:06] copied
+[18:17:09] copied
+[18:18:11] copied
+[18:19:14] copied
+[18:20:18] copied
+[18:21:21] copied
+[18:22:24] copied
+[18:23:28] copied
+[18:24:31] copied
+[18:25:34] copied
+[18:26:37] copied
+[18:27:40] copied
+[18:28:43] copied
+[18:29:47] copied
+[18:30:52] copied
+[18:31:55] copied
+[18:33:00] copied
+[18:34:03] copied
+[18:35:08] copied
+[18:36:11] copied
+[18:37:15] copied
+[18:38:19] copied
+[18:39:23] copied
+[18:40:28] copied
+[18:41:31] copied
+[18:42:35] copied
+[18:43:39] copied
+[18:44:44] copied
+[18:45:48] copied
+[18:46:51] copied
+[18:47:55] copied
+[18:49:00] copied
+[18:50:03] copied
+[18:51:07] copied
+[18:52:11] copied
+[18:53:16] copied
+[18:54:20] copied
+[18:55:24] copied
+[18:56:28] copied
+[18:57:32] copied
+[18:58:36] copied
+[18:59:43] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:00:47] copied
+[19:01:51] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:02:55] copied
+[19:03:58] copied
+[19:05:02] copied
+[19:06:05] copied
+[19:07:10] copied
+[19:08:17] copied
+[19:09:21] copied
+[19:10:25] copied
+[19:11:29] copied
+[19:12:34] copied
+[19:13:37] copied
+[19:14:41] copied
+[19:15:44] copied
+[19:16:48] copied
+[19:17:51] copied
+[19:18:54] copied
+[19:19:58] copied
+[19:21:03] copied
+[19:22:06] copied
+[19:23:10] copied
+[19:24:13] copied
+[19:25:17] copied
+[19:26:22] copied
+Timeout, server 216.81.151.70 not responding.
+
+gzip: stdin: unexpected end of file
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+[19:29:24] copy failed (1)
+[19:30:28] copied
+[19:31:32] copied
+[19:32:37] copied
+[19:33:40] copied
+[19:34:45] copied
+[19:35:49] copied
+[19:36:53] copied
+[19:37:57] copied
+[19:39:01] copied
+[19:40:05] copied
+[19:41:08] copied
+[19:42:12] copied
+[19:43:16] copied
+[19:44:20] copied
+[19:45:24] copied
+[19:46:29] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:47:32] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:48:36] copied
+[19:49:40] copied
+[19:50:44] copied
+[19:51:49] copied
+[19:52:52] copied
+[19:53:57] copied
+[19:55:02] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[19:56:06] copied
+[19:57:10] copied
+[19:58:14] copied
+[19:59:18] copied
+[20:00:23] copied
+[20:01:27] copied
+[20:02:33] copied
+[20:03:36] copied
+[20:04:41] copied
+[20:05:44] copied
+[20:06:48] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:07:52] copied
+[20:08:56] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:10:01] copied
+[20:11:06] copied
+[20:12:09] copied
+[20:13:13] copied
+[20:14:16] copied
+[20:15:25] copied
+[20:16:30] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:17:33] copied
+[20:18:38] copied
+[20:19:43] copied
+[20:20:47] copied
+[20:21:50] copied
+[20:22:54] copied
+[20:23:58] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:25:02] copied
+[20:26:06] copied
+[20:27:11] copied
+[20:28:14] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:29:19] copied
+[20:30:23] copied
+[20:31:27] copied
+[20:32:32] copied
+[20:33:36] copied
+[20:34:41] copied
+[20:35:46] copied
+[20:36:50] copied
+[20:37:54] copied
+[20:38:58] copied
+[20:40:02] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:41:06] copied
+[20:42:09] copied
+[20:43:13] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:44:18] copied
+[20:45:22] copied
+[20:46:26] copied
+[20:47:31] copied
+[20:48:35] copied
+[20:49:40] copied
+[20:50:44] copied
+[20:51:49] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:52:54] copied
+[20:54:00] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:55:03] copied
+[20:56:07] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:57:13] copied
+[20:58:16] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[20:59:21] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:00:25] copied
+[21:01:30] copied
+[21:02:34] copied
+[21:03:39] copied
+[21:04:43] copied
+[21:05:47] copied
+[21:06:52] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:07:57] copied
+[21:09:02] copied
+[21:10:05] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:11:09] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:12:14] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:13:18] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:14:22] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:15:26] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:16:30] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:17:34] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:18:39] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:19:43] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:20:48] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:21:52] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:22:55] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:23:59] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:25:04] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:26:09] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:27:14] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:28:19] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:29:24] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:30:29] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:31:34] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:32:38] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:33:42] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:34:47] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:35:52] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:36:56] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:38:00] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:39:05] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:40:10] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:41:13] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:42:17] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:43:22] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:44:26] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:45:31] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:46:36] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:47:41] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:48:45] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:49:49] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:50:54] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:51:57] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:53:02] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:54:07] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:55:12] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:56:17] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:57:22] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:58:27] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[21:59:32] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:00:35] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:01:40] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:02:44] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:03:49] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:04:53] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:05:58] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:07:01] copied
+tar: ./eval/preds.jsonl: file changed as we read it
+[22:08:05] copied
+[22:09:09] copied
+[22:10:14] copied
+[22:11:19] copied
+[22:12:24] copied
+[22:13:28] copied
+[22:14:32] copied
+[22:15:35] copied
+[22:16:39] copied
+[22:17:43] copied
+[22:18:48] copied
+[22:19:52] copied
+[22:20:57] copied
+[22:22:02] copied
+[22:23:07] copied
+[22:24:12] copied
+[22:25:16] copied
+[22:26:20] copied
+[22:27:25] copied
+[22:28:30] copied
+[22:29:34] copied
+[22:30:38] copied
+[22:31:43] copied
+[22:32:47] copied
+[22:33:51] copied
+[22:34:56] copied
+[22:36:00] copied
+[22:37:05] copied
+[22:38:10] copied
+[22:39:15] copied
+[22:40:19] copied
+[22:41:23] copied
+[22:42:27] copied
+[22:43:32] copied
+[22:44:40] copied
+[22:45:46] copied
+[22:46:50] copied
+[22:47:54] copied
+[22:48:58] copied
+[22:50:02] copied
+[22:51:07] copied
+[22:52:12] copied
+paper p3 a done
