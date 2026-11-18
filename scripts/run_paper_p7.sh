@@ -4,7 +4,7 @@
 # ONE pipeline on one pod, resume-safe (re-run with the same command after a container restart):
 #   setup -> selftest (gates vs P1 / P0; stop if the hard gates fail) -> smoke (first 64 questions, the three rows)
 #   -> WAIT for $RES/GO (written after the cost projection is in notes/budget.md and committed; the file is sourced and
-#      may set ROWS="zt_p1120 zt_p560" (drop t560) and BS=<n>)
+#      may set ROWS="zt_p1120 zt_p560" (drop t560), BS=<n> and BS1120=<n> (batch of the page-1120 zoom row))
 #   -> eval (full InfographicVQA validation, sorted batches, append-only) -> summary (scripts/83) -> PAPERP7 DONE
 # Exit trap: stop the pod STOP_GRACE s after success, FAIL_GRACE s after a failure, unless $RES/NOSTOP appears.
 # Safety stop SAFETY s after the (re)start, whatever happens.
@@ -58,12 +58,12 @@ ts "SMOKE PASSED"
 ts "waiting for $RES/GO"
 for _ in $(seq 1 $(( ${GO_WAIT:-3600} / 15 ))); do [ -f "$RES/GO" ] && break; sleep 15; done
 [ -f "$RES/GO" ] || fail "no GO within ${GO_WAIT:-3600}s"
-ROWS="zt_p1120 zt_p560 t560"; BS=64
+ROWS="zt_p1120 zt_p560 t560"; BS=64; BS1120=32
 source "$RES/GO"
-ts "GO: ROWS='$ROWS' BS=$BS"
+ts "GO: ROWS='$ROWS' BS=$BS BS1120=$BS1120"
 if ! grep -q "^DONE" "$L/eval.log" 2>/dev/null; then
     # shellcheck disable=SC2086
-    step eval $P --mode eval --rows $ROWS --bs "$BS" --out "$RES/eval" || fail "eval"
+    step eval $P --mode eval --rows $ROWS --bs "$BS" --bs-1120 "$BS1120" --out "$RES/eval" || fail "eval"
 fi
 step summary python scripts/83_paper_p7_summary.py --dir "$RES" || fail "summary"
 ts "PAPERP7 DONE"

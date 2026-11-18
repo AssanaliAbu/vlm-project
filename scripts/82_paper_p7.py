@@ -23,7 +23,7 @@ Modes:  selftest  gate rows on the first 50 questions (thinking off: c1 at page 
         eval      the full set, --rows, sorted batches.
 Usage:  python scripts/82_paper_p7.py --mode eval --out DIR [--rows zt_p1120 zt_p560 t560] [--bs 64]
 """
-import argparse, copy, hashlib, io, json, math, os, random, statistics, sys, time
+import argparse, copy, gc, hashlib, io, json, math, os, random, statistics, sys, time
 
 import torch
 from datasets import Image as DImage, load_dataset
@@ -47,6 +47,8 @@ ap.add_argument("--n", type=int, default=64, help="smoke: first N questions")
 ap.add_argument("--n-gate-n", type=int, default=50, help="selftest: questions for the thinking-off gate")
 ap.add_argument("--n-gate-t", type=int, default=20, help="selftest: questions for the thinking-on stock check")
 ap.add_argument("--bs", type=int, default=64, help="questions per generate call")
+ap.add_argument("--bs-1120", type=int, default=32, help="questions per generate call for the page-1120 zoom row (prompt ~1,450 tokens: "
+                "batch 64 does not fit 32 GB in the prefill)")
 ap.add_argument("--max-new", type=int, default=32, help="thinking-off rows (P1)")
 ap.add_argument("--max-new-t", type=int, default=2048, help="thinking rows (P0)")
 ap.add_argument("--vchunk", type=int, default=8, help="images per vision-tower call on P0's path")
@@ -562,16 +564,19 @@ def gen(items, row):
 
 
 def gen_safe(items, row):
-    """gen with OOM fallback: halve the batch and retry (logged), as scripts/60."""
+    """gen with OOM fallback: halve the batch and retry (logged), as scripts/60. The retry runs AFTER the except block,
+    so the failed attempt's frames (and their activations) are released first (the in-handler retry of the first P7 smoke
+    kept them alive and failed down to batch 1)."""
     try:
         return gen(items, row)
     except torch.OutOfMemoryError:
-        inj.feats = None
-        torch.cuda.empty_cache()
-        assert len(items) > 1, "OOM at batch 1"
-        h = len(items) // 2
-        print(f"OOM at batch {len(items)} (row {row}); splitting into {h} + {len(items) - h}", flush=True)
-        return gen_safe(items[:h], row) + gen_safe(items[h:], row)
+        pass
+    inj.feats = None
+    gc.collect(); torch.cuda.empty_cache()
+    assert len(items) > 1, "OOM at batch 1"
+    h = len(items) // 2
+    print(f"OOM at batch {len(items)} (row {row}); splitting into {h} + {len(items) - h}", flush=True)
+    return gen_safe(items[:h], row) + gen_safe(items[h:], row)
 
 
 # ------------------------------------------------------------------ data and stored rows
@@ -656,10 +661,17 @@ def record(it, row, r, info):
     return rec
 
 
+ROW_BS = {"zt_p1120": args.bs_1120}
+
+
 def run_rows(items, rows, fout, agg, t0):
     for row in rows:
-        prepare(items, row)
-        for it, (r, info) in zip(items, gen_safe(items, row)):
+        b = ROW_BS.get(row, args.bs)
+        res = []
+        for i in range(0, len(items), b):
+            prepare(items[i:i + b], row)
+            res += gen_safe(items[i:i + b], row)
+        for it, (r, info) in zip(items, res):
             rec = record(it, row, r, info)
             fout.write(json.dumps(rec) + "\n")
             a = agg.setdefault(row, {"n": 0, "anls": 0.0, "t": 0.0, "unf": 0, "tok": 0, "nothink": 0})
@@ -796,8 +808,9 @@ agg, t0 = {}, time.time()
 for row in args.rows:
     pend = [j for j in order if (j, row) not in done]
     print(f"row {row}: {len(pend)} pending of {len(order)}", flush=True)
-    for i in range(0, len(pend), args.bs):
-        items = [make_item(QJ[j], IM) for j in pend[i:i + args.bs]]
+    b = ROW_BS.get(row, args.bs)
+    for i in range(0, len(pend), b):
+        items = [make_item(QJ[j], IM) for j in pend[i:i + b]]
         run_rows(items, [row], fout, agg, t0)
         del items
 fout.close()
