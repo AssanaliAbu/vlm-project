@@ -215,7 +215,9 @@ InfographicVQA validation at 280 / 1120 against Google's 54.8 / 70.0; with think
 all our comparisons, 47.0 / 62.0), P3 more datasets (done, F32: helps on ChartQA and TextVQA by 1–2 points, hurts on POPE), P4 Gemma 4 E2B (done, F33: PARTIAL on one device; two page-560 points pass, page-280 zoom is
 below stock), P5 one ablation
 table (done, F31: the band must come from attention and be at 1120 density; layer and gate
-signal do not matter; on a workstation RTX PRO 4500 the method is not faster than Stock-1120), and a test-server submission of the final method. P1 and P2 are done (F29).
+signal do not matter; on a workstation RTX PRO 4500 the method is not faster than Stock-1120), and a test-server submission of the final method (F35: on the hidden test sets the 50% gate beats stock at
+equal measured time by +0.012 on DocVQA and +0.050 on InfographicVQA, CIs exclude 0; six of fourteen
+files scored). A zoom-plus-thinking test (F36) found no gain over thinking alone. P1 and P2 are done (F29).
 
 ## 8. What is still missing
 
