@@ -23,6 +23,7 @@ We retrofit a tiny trainable merger onto a **frozen** Gemma 4 E4B (`google/gemma
    - recompute the cost and write it to `notes/budget.md`,
    - stop and ask the human before launching anything over ~$5.
    - *Amendment (2026-11-17, user decision):* cap raised to about $65 for the paper experiment set P1–P5 (`notes/decisions.md`). The dry-run, estimate and ask-above-$5 steps still apply to anything outside that set.
+   - *Amendment (2026-11-18, user decision):* "budget is bendable if money can be used on a real novelty check." Runs that directly test a candidate novelty are not blocked by the cap; the rule-before-results, dry-run and cost-estimate steps still apply, and every cost goes to `notes/budget.md`.
 8. **Checkpoint every 15–30 minutes** on paid GPUs (Community Cloud has no SLA). Merger checkpoints are tiny (~2 MB); save them off-pod (HF Hub or download).
 9. **Never state an architecture fact as verified unless you checked it in code or config.** Record verified facts in `notes/gemma4_internals.md` with file path and line numbers.
 
