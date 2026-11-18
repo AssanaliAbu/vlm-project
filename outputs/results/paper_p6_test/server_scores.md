@@ -18,4 +18,10 @@ Stock line at the g50 point's measured test time (weight on Stock-1120 = 0.255, 
 
 ## Task 3, Infographics VQA (InfographicVQA test, 3,288 questions), ANLS
 
-(no upload yet)
+Columns as on the server: answer type (image span, question span, multiple spans, non span), evidence (table/list, textual, visual object, figure, map), operation (comparison, arithmetic, counting).
+
+| File | Read on | Score | Image span | Question span | Multiple spans | Non span | Table/List | Textual | Visual object | Figure | Map | Comparison | Arithmetic | Counting |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `infovqa_stock1120_skip.json` | 2026-11-18 | 0.6365 | 0.7414 | 0.6663 | 0.4490 | 0.2494 | 0.6243 | 0.7796 | 0.5240 | 0.6058 | 0.5230 | 0.5539 | 0.4369 | 0.0825 |
+
+Validation reference (F29, 2,801 questions): stock560 0.559, stock1120 0.620, g50_p560 0.630, g100_p560 0.637. Stock-line weights on Stock-1120 from the measured test timing: g25 0.257, g50 0.430, g75 0.571, g100 0.634.
