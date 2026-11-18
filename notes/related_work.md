@@ -749,7 +749,7 @@ Not searched/checked: OpenReview ICLR 2027 / NeurIPS 2026 listings directly (no 
 #### Pages not opened / snippet only
 2308.00255, 2106.15183, 2602.11858 (abs not opened), 2503.11187, InfoQ Gemma 3n article, Raschka KV-sharing page, 2512.12977 (VLCache), 2609.05821 (CONDUIT), 2602.01901 (Q Cache). No page failed to open except the URL-format errors on my first attempts (retried with https).
 
-## 30. Prior-art check for "think longer or look closer" (2026-11-18; web search by a sub-agent, abstract pages and snippets only, NO full texts read; arXiv ids marked "unverified" come from search results)
+## 31. Prior-art check for "think longer or look closer" (2026-11-18; web search by a sub-agent, abstract pages and snippets only, NO full texts read; arXiv ids marked "unverified" come from search results)
 
 **Idea checked:** on a frozen VLM with a native thinking mode, treat attention-guided zoom ("look closer") and thinking mode ("think longer") as alternative ways to spend extra test-time compute, choose per question from a first-look confidence signal, and compare against the model's own resolution × thinking grid at measured time.
 
