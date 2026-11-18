@@ -1,0 +1,17 @@
+[2026-11-18T06:24:28Z] code at /workspace/code/92ed847, commit 92ed847; CPU threads 13 (nproc 13); results /workspace/results_p6; safety stop in 13800s
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-18T06:24:57Z] start model_dl
+[2026-11-18T06:25:59Z] model_dl exit code 0
+[2026-11-18T06:26:01Z] GPU 'NVIDIA RTX PRO 4500 Blackwell Server Edition'; P1 card type (test timing allowed): 1
+[2026-11-18T06:26:01Z] start ids
+[2026-11-18T06:26:55Z] ids exit code 0
+[2026-11-18T06:26:55Z] start smoke
+[2026-11-18T06:28:41Z] smoke exit code 0
+[2026-11-18T06:28:41Z] start smoke_timing
+[2026-11-18T06:31:33Z] smoke_timing exit code 0
+[2026-11-18T06:31:33Z] SMOKE PASSED
+[2026-11-18T06:31:33Z] waiting for /workspace/results_p6/GO
+[2026-11-18T06:32:48Z] GO: NOTIMING=0 NO280=0
+[2026-11-18T06:32:48Z] start eval
+[2026-11-18T08:53:27Z] eval exit code 0
+[2026-11-18T08:53:27Z] start timing
