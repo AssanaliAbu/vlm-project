@@ -748,3 +748,19 @@ Not searched/checked: OpenReview ICLR 2027 / NeurIPS 2026 listings directly (no 
 
 #### Pages not opened / snippet only
 2308.00255, 2106.15183, 2602.11858 (abs not opened), 2503.11187, InfoQ Gemma 3n article, Raschka KV-sharing page, 2512.12977 (VLCache), 2609.05821 (CONDUIT), 2602.01901 (Q Cache). No page failed to open except the URL-format errors on my first attempts (retried with https).
+
+## 30. Prior-art check for "think longer or look closer" (2026-11-18; web search by a sub-agent, abstract pages and snippets only, NO full texts read; arXiv ids marked "unverified" come from search results)
+
+**Idea checked:** on a frozen VLM with a native thinking mode, treat attention-guided zoom ("look closer") and thinking mode ("think longer") as alternative ways to spend extra test-time compute, choose per question from a first-look confidence signal, and compare against the model's own resolution × thinking grid at measured time.
+
+| Claim | Verdict | Closest work |
+|---|---|---|
+| A. Per-question choice among direct / zoom / think / both, training-free | PARTLY: the two gates exist separately, no 4-way choice found | Uncertainty-gated attention zoom, training-free: Edge-to-Server (2512.16349, read earlier), LookWise (2603.00171). Entropy-gated selective thinking, training-free: SDR-MCoT (AAAI 2026, unverified). Two-way routers: LazyMCoT (2606.16158, unverified), GPRO (2601.04442, ACL 2026, trained, three-way per step, unverified). Learned think / no-think: TON (2505.16854), R-4B, Omni-AutoThink (unverified). |
+| B(i). At low visual budgets, zoom without thinking beats thinking without zoom at far fewer tokens | PARTLY | SPARC (2602.06566, ICML 2026): search-then-reason beats "thinking with images" with about 200× fewer tokens (different comparison, may be trained). "When to Think and When to Look" (2511.15613, CVPR 2026): thinking can underperform instruct mode. No controlled zoom-no-think vs think-no-zoom comparison found. |
+| B(ii). Zoom and thinking fix different questions | NOT FOUND directly | Indirect: 2509.25848 ("More Thought, Less Accuracy?") and 2605.20177 (unverified) report mostly perceptual failures that reasoning does not fix. |
+| B(iii). Confidence-gated thinking keeps most of the gain at a fraction of the tokens | PUBLISHED (text: 2510.21007, unverified; multimodal: SDR-MCoT) | Ours would be a replication on a new model. |
+| B(iv). Zoom + thinking beats the model's best stock setting (max resolution + thinking) | NOT FOUND for a training-free frozen model | Trained "thinking with images" systems (DeepEyes and similar) are close in spirit. |
+
+- **Most dangerous for a novelty claim:** Edge-to-Server and LookWise for the gated-zoom mechanism; SDR-MCoT and 2511.15613 for the thinking side. Whoever joins the two gates is one step from claim A.
+- **Defensible statement, if our runs hold:** the first training-free, frozen-model study that treats attention-guided zoom and native thinking as alternatives (and their combination), allocated per question from a first-pass confidence signal, evaluated as accuracy against measured time on the model's own resolution × thinking grid for document, infographic and chart questions. No novelty claim for gated zoom or for gated thinking on their own.
+- **Not checked:** OpenReview / ICLR 2027 submissions (no public hits); full texts of every paper above, in particular any equal-time comparisons in Edge-to-Server, LookWise, SPARC, LazyMCoT; DeepEyes, Pixel Reasoner, VLM-R3, ZoomEye, ERGO in this framing; any independent study of Gemma 3n / 4 thinking on vision tasks. **To do before any claim:** read SDR-MCoT, LookWise, SPARC, GPRO and 2511.15613 in full.
