@@ -15,3 +15,8 @@ torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NV
 [2026-11-18T06:32:48Z] start eval
 [2026-11-18T08:53:27Z] eval exit code 0
 [2026-11-18T08:53:27Z] start timing
+[2026-11-18T09:18:11Z] timing exit code 0
+[2026-11-18T09:18:11Z] start summary
+[2026-11-18T09:18:13Z] summary exit code 0
+[2026-11-18T09:18:13Z] PAPERP6 DONE
+[2026-11-18T09:18:13Z] paper-p6 pipeline exit code 0; stopping pod in 300s unless /workspace/results_p6/NOSTOP appears
