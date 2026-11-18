@@ -1,0 +1,88 @@
+{
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "p1_card": true,
+ "n_per_set": 50,
+ "per_set": {
+  "InfographicVQA": {
+   "n": 50,
+   "stock280_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "band_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "stock560_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "band_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "mt_p560": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "band_eq": 50,
+    "mismatches": []
+   },
+   "stock1120_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "gate560_eq": {
+    "g25": 50,
+    "g50": 50,
+    "g75": 50
+   }
+  },
+  "DocVQA": {
+   "n": 50,
+   "stock280_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "band_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "stock560_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "band_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "mt_p560": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "band_eq": 50,
+    "mismatches": []
+   },
+   "stock1120_skip": {
+    "pred_eq": 50,
+    "first_tok_eq": 50,
+    "entropy_eq": 50,
+    "entropy_absdiff_max": 0.0,
+    "mismatches": []
+   },
+   "gate560_eq": {
+    "g25": 50,
+    "g50": 50,
+    "g75": 50
+   }
+  }
+ },
+ "s_per_question_rows": 0.893596135129992,
+ "rows_seconds": 89.3596135129992,
+ "questions": 100,
+ "s_per_question_wall": 0.9521529340744018,
+ "criterion": "P1's card type: every answer of the four rows and every B = 560 entropy equal to P1",
+ "exact": true,
+ "passed": true
+}

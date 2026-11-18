@@ -1,0 +1,42 @@
+{
+ "repo": "lmms-lab/DocVQA",
+ "revision": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+ "example_file": "/workspace/code/92ed847/scripts/../notes/samples/docvqa_task1_example.json",
+ "example_sha256": "95bc1e02dfe6f38f77f977336b9004e87a25041b3fd518ca3de95a286074b932",
+ "example_n": 5188,
+ "example_distinct": 5188,
+ "sets": {
+  "InfographicVQA": {
+   "questions": 3288,
+   "distinct_qids": 3288,
+   "qid_int_exact": true,
+   "images_md5": 579,
+   "images_key": 579,
+   "answers_field": {
+    "NoneType": 3288
+   },
+   "qid_min": 69372,
+   "qid_max": 98488,
+   "count_ok": true,
+   "pass": true
+  },
+  "DocVQA": {
+   "questions": 5188,
+   "distinct_qids": 5188,
+   "qid_int_exact": true,
+   "images_md5": 1287,
+   "images_key": 1287,
+   "answers_field": {
+    "NoneType": 5188
+   },
+   "qid_min": 206,
+   "qid_max": 65457,
+   "count_ok": true,
+   "equal_to_example_id_set": true,
+   "only_in_test": 0,
+   "only_in_example": 0,
+   "pass": true
+  }
+ },
+ "passed": true
+}
