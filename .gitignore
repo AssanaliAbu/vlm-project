@@ -19,3 +19,6 @@ outputs/**/feat_*.npz
 
 # run-2 checkpoint folder (weights and copies of the training summaries, kept locally)
 /outputs/ckpt_refiner2/
+
+# RRC server downloads: the DocVQA per-sample files contain hidden test ground truth; keep them out of git
+outputs/results/paper_p6_test/results/
