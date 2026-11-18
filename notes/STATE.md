@@ -862,6 +862,20 @@ What these establish:
   - Consequence: the "think longer or look closer" idea has no accuracy win over the model's best stock setting in this form. Prior-art check: `notes/related_work.md` section 31.
   - Cost ≈ $2.45 (from uptime). Pod `m5v2pf5b400lz7` EXITED (stopped by RunPod), not terminated.
 
+- **F37. Exploratory, stored rows only (2026-11-18): more visual detail goes with less thinking.** No rule beforehand; InfographicVQA validation, 2,801 questions, P0 thinking rows (same single-turn prompt at both budgets), P7 zoom rows, P1 non-thinking rows. Hypothesis-forming only.
+
+    | Row | ANLS | Thinking tokens per question | Thought channel skipped |
+    |---|---|---|---|
+    | Stock 280 + thinking | 0.583 | 357 | 8.0% |
+    | Stock 1120 + thinking | 0.713 | 285 | 13.6% |
+    | Page 560 + band + thinking (second turn) | 0.704 | 195 | 52.5% |
+    | Page 1120 + band + thinking (second turn) | 0.715 | 189 | 52.9% |
+
+  - Unconfounded part (same prompt form): going from budget 280 to 1120 cuts thinking by 72 tokens per question [63, 80] (paired, question-level bootstrap) while accuracy rises 13 points. On the 516 questions that are wrong at 280 and right at 1120 without thinking ("perception-limited"): 404 → 276 thinking tokens; right at both (1,290): 263 → 206; wrong at both (877): 459 → 398.
+  - Thinking length tracks the non-thinking confidence: by quartile of the non-thinking first-token entropy at 1120, 161 / 246 / 304 / 427 thinking tokens and skip rates 34% / 14% / 5% / 1%. The model's own thinking length predicts a wrong non-thinking answer with AUROC 0.725 (entropy: 0.822).
+  - Confounded part: the zoom rows skip thinking on 53% of questions, but page 560 and page 1120 give the same thinking length there (difference 5.9 tokens [−0.9, +13.3]); so in those rows the page budget does not matter, and the second-turn prompt form or the band does. Not separated (P8's control would do it).
+  - Reading to be tested, not established: under thinking mode visual tokens and thinking tokens are substitutes, and since a thinking token costs a decode step while a visual token costs a fraction of a prefill, the low visual budget may be the SLOWEST setting end to end. Decode time per token and batch-1 time to the final answer are not measured.
+
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
 
