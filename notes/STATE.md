@@ -824,6 +824,13 @@ What these establish:
   - Cost ≈ $2.95 (from uptime; cap $3). Pod `z60a6ye7gz2n9v` EXITED, not terminated.
   - Note for F31: P5's pod (same card type, another host) showed Stock-280 E4B at 105 ms; whether that fixed cost belongs to the card type or to that host is not established. Treat F31's time result as "that pod", not "that card".
 
+- **F34. Exploratory, no new run (2026-11-18): do zoom and thinking mode fix the same questions? Computed from stored rows only (P1 `paper_p1/eval/preds.jsonl` and P0 `paper_p0_thinking/eval/preds.jsonl`), InfographicVQA validation, 2,801 questions. No rule was written beforehand; thresholds are in-sample quantiles; treat as hypothesis-forming only.**
+  - ANLS: stock 280 / 560 / 1120 = 0.470 / 0.559 / 0.620; always zoom page 280 / 560 = 0.604 / 0.637; thinking at 280 / 1120 = 0.583 / 0.713.
+  - At page 280, zoom without thinking (0.604) is above thinking without zoom (0.583), at a small fraction of the generated tokens (thinking: 361 tokens per question).
+  - Complementarity (right = ANLS ≥ 0.5). Page 280: only zoom right 12.3%, only thinking right 11.0%, neither 26.4%; best-of-two oracle 0.711. Zoom-560 against thinking-1120: only zoom 5.5%, only thinking 13.0%, neither 21.1%; oracle 0.770. But stock-1120 against thinking-1120 already gives oracle 0.763 (thinking turns 4.9% of right answers wrong), so most of that headroom is "do not think when it hurts", not zoom. Oracles of two noisy answers overstate what a gate can reach.
+  - Entropy-gated thinking at 1120 (think iff first-answer-token entropy is high): think on 25 / 50 / 75% of questions → 0.672 / 0.701 / 0.710 against 0.713 for always (random gate 0.645 / 0.669 / 0.692), with 108 / 185 / 248 thinking tokens per question against 289. Zoom-560 answer, thinking-1120 only when the 560 first look is unsure: 0.674 / 0.703 / 0.714.
+  - Not measured: zoom and thinking together on the same question; batch-1 time of thinking; DocVQA (no thinking rows); any of this on held-out thresholds.
+
 Verified Gemma 4 internals (with file:line references): `notes/gemma4_internals.md`.
 Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip).
 
