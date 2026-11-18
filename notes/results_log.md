@@ -1368,3 +1368,5 @@ Stock (skip path) ANLS InfoVQA / DocVQA: 280 0.3713 / 0.7330; 560 0.4740 / 0.815
 | g100_p560 | 0.547 / 0.843 | +0.018 [+0.004, +0.032] | -0.001 [-0.009, +0.006] | 91.3 / 85.6% | 1.000 / 1.000 | +0.005 [-0.010, +0.020] / -0.013 [-0.021, -0.004] | – / – | +0.005 [-0.010, +0.020] / -0.013 [-0.021, -0.004] |
 
 LLM stage vs prompt tokens (stock rows, device a): 295 tokens 32.1 ms; 565 tokens 34.9 ms; 1118 tokens 35.2 ms; slope 3.2 ms / 1000 tokens.
+
+| 2026-11-18 | P6 hidden-test submission files (DocVQA Task 1, InfoVQA Task 3) | code `92ed847`, pod `8lzprww4d7kdwg` (RTX PRO 4500 Blackwell Server Edition) | id checks passed (DocVQA test = RRC example id set, 5,188; InfoVQA 3,288 / 579 images); smoke gate exact vs P1 (50 + 50, every row, entropy, band, gate); test zoom rates g25 / g50 / g75 InfoVQA 0.405 / 0.678 / 0.900, DocVQA 0.184 / 0.425 / 0.703; 14 files in `outputs/results/paper_p6_test/submit/`, all validated; scores pending (user uploads); test timing running at hand-back |
