@@ -23,5 +23,6 @@ Columns as on the server: answer type (image span, question span, multiple spans
 | File | Read on | Score | Image span | Question span | Multiple spans | Non span | Table/List | Textual | Visual object | Figure | Map | Comparison | Arithmetic | Counting |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `infovqa_stock1120_skip.json` | 2026-11-18 | 0.6365 | 0.7414 | 0.6663 | 0.4490 | 0.2494 | 0.6243 | 0.7796 | 0.5240 | 0.6058 | 0.5230 | 0.5539 | 0.4369 | 0.0825 |
+| `infovqa_g50_p560.json` (entered on the server under the title "Gemma4-E4b zoom p50") | 2026-11-18 | 0.6574 | 0.7574 | 0.7203 | 0.4608 | 0.2811 | 0.6247 | 0.7929 | 0.5658 | 0.6384 | 0.5821 | 0.5724 | 0.4948 | 0.0758 |
 
 Validation reference (F29, 2,801 questions): stock560 0.559, stock1120 0.620, g50_p560 0.630, g100_p560 0.637. Stock-line weights on Stock-1120 from the measured test timing: g25 0.257, g50 0.430, g75 0.571, g100 0.634.
