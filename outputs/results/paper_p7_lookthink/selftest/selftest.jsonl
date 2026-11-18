@@ -1,0 +1,191 @@
+{"meta": {"git": "f4c3c92", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "selftest", "args": {"mode": "selftest", "out": "/workspace/results_p7/selftest", "rows": ["zt_p1120", "zt_p560", "t560"], "n": 64, "n_gate_n": 50, "n_gate_t": 20, "bs": 50, "max_new": 32, "max_new_t": 2048, "vchunk": 8, "limit": null, "threads": 13, "p1": "/workspace/code/f4c3c92/scripts/../outputs/results/paper_p1/eval/preds.jsonl", "p0": "/workspace/code/f4c3c92/scripts/../outputs/results/paper_p0_thinking/eval/preds.jsonl"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "soc": 100, "eoc": 101, "think_tok": 98, "thinking": "ON for zt_p1120 / zt_p560 / t560 (user decision, P7 only)", "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1 + thinking system turn", "torchvision_backend": true, "c1_template_example": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "thinking_system_prefix": "<bos><|turn>system\n<|think|>\n<turn|>\n", "zt_template_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "prompt_t_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "p1_sha256": "881aa01c3b776af838472e6653ef7bb122881aa315c289055c21f0052b3676b6", "p0_sha256": "88fff4f5dbd732975f56873e89635c3aa5111ac10333a5c0b10ccc36525e8bad"}}
+{"check": "tokens_band", "j": 0, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [2, 6], "band560_p1": [2, 6], "d_entropy560": 0.0, "band1120": [2, 6], "band560_stored": [2, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 1, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [4, 6], "band560_p1": [4, 6], "d_entropy560": 0.0, "band1120": [4, 6], "band560_stored": [4, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 2, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [5, 6], "band560_p1": [5, 6], "d_entropy560": 0.0, "band1120": [7, 6], "band560_stored": [5, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 3, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [9, 6], "band560_p1": [9, 6], "d_entropy560": 0.0, "band1120": [9, 6], "band560_stored": [9, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 4, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [2, 6], "band560_p1": [2, 6], "d_entropy560": 0.0, "band1120": [3, 6], "band560_stored": [2, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 5, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [12, 6], "band560_p1": [12, 6], "d_entropy560": 0.0, "band1120": [12, 6], "band560_stored": [12, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 6, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [8, 10], "band560_p1": [8, 10], "d_entropy560": 0.0, "band1120": [10, 10], "band560_stored": [8, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 7, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [12, 6], "band560_p1": [12, 6], "d_entropy560": 0.0, "band1120": [10, 6], "band560_stored": [12, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 8, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [13, 10], "band560_p1": [13, 10], "d_entropy560": 0.0, "band1120": [18, 10], "band560_stored": [13, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 9, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [19, 10], "band560_p1": [19, 10], "d_entropy560": 0.0, "band1120": [19, 10], "band560_stored": [19, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 10, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [26, 10], "band560_p1": [26, 10], "d_entropy560": 0.0, "band1120": [25, 10], "band560_stored": [26, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 11, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [9, 10], "band560_p1": [9, 10], "d_entropy560": 0.0, "band1120": [9, 10], "band560_stored": [9, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 12, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [10, 6], "band560_p1": [10, 6], "d_entropy560": 0.0, "band1120": [12, 6], "band560_stored": [10, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 13, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [3, 6], "band560_p1": [3, 6], "d_entropy560": 0.0, "band1120": [3, 6], "band560_stored": [3, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 14, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [19, 6], "band560_p1": [19, 6], "d_entropy560": 0.0, "band1120": [18, 6], "band560_stored": [19, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 15, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [9, 6], "band560_p1": [9, 6], "d_entropy560": 0.0, "band1120": [9, 6], "band560_stored": [9, 6], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 16, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [24, 10], "band560_p1": [24, 10], "d_entropy560": 0.0, "band1120": [24, 10], "band560_stored": [24, 10], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 17, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [4, 13], "band560_p1": [4, 13], "d_entropy560": 0.0, "band1120": [4, 13], "band560_stored": [4, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 18, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [2, 13], "band560_p1": [2, 13], "d_entropy560": 0.0, "band1120": [2, 13], "band560_stored": [2, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 19, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [0, 13], "band560_p1": [0, 13], "d_entropy560": 0.0, "band1120": [0, 13], "band560_stored": [0, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 20, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [0, 13], "band560_p1": [0, 13], "d_entropy560": 0.0, "band1120": [0, 13], "band560_stored": [0, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 21, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [0, 13], "band560_p1": [0, 13], "d_entropy560": 0.0, "band1120": [0, 13], "band560_stored": [0, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 22, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [0, 13], "band560_p1": [0, 13], "d_entropy560": 0.0, "band1120": [0, 13], "band560_stored": [0, 13], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 23, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [20, 7], "band560_p1": [20, 7], "d_entropy560": 0.0, "band1120": [20, 7], "band560_stored": [20, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 24, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 7], "band560_p1": [7, 7], "d_entropy560": 0.0, "band1120": [6, 7], "band560_stored": [7, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 25, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 7], "band560_p1": [7, 7], "d_entropy560": 0.0, "band1120": [6, 7], "band560_stored": [7, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 26, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [2, 7], "band560_p1": [2, 7], "d_entropy560": 0.0, "band1120": [2, 7], "band560_stored": [2, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 27, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 7], "band560_p1": [7, 7], "d_entropy560": 0.0, "band1120": [10, 7], "band560_stored": [7, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 28, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 7], "band560_p1": [7, 7], "d_entropy560": 0.0, "band1120": [10, 7], "band560_stored": [7, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 29, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [17, 7], "band560_p1": [17, 7], "d_entropy560": 0.0, "band1120": [15, 7], "band560_stored": [17, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 30, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [17, 7], "band560_p1": [17, 7], "d_entropy560": 0.0, "band1120": [15, 7], "band560_stored": [17, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 31, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [20, 7], "band560_p1": [20, 7], "d_entropy560": 0.0, "band1120": [18, 7], "band560_stored": [20, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 32, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [19, 7], "band560_p1": [19, 7], "d_entropy560": 0.0, "band1120": [18, 7], "band560_stored": [19, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 33, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 5], "band560_p1": [7, 5], "d_entropy560": 0.0, "band1120": [7, 5], "band560_stored": [7, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 34, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 5], "band560_p1": [7, 5], "d_entropy560": 0.0, "band1120": [7, 5], "band560_stored": [7, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 35, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [19, 7], "band560_p1": [19, 7], "d_entropy560": 0.0, "band1120": [18, 7], "band560_stored": [19, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 36, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [4, 7], "band560_p1": [4, 7], "d_entropy560": 0.0, "band1120": [4, 7], "band560_stored": [4, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 37, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [6, 7], "band560_p1": [6, 7], "d_entropy560": 0.0, "band1120": [6, 7], "band560_stored": [6, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 38, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [6, 7], "band560_p1": [6, 7], "d_entropy560": 0.0, "band1120": [6, 7], "band560_stored": [6, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 39, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [12, 7], "band560_p1": [12, 7], "d_entropy560": 0.0, "band1120": [12, 7], "band560_stored": [12, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 40, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [19, 7], "band560_p1": [19, 7], "d_entropy560": 0.0, "band1120": [20, 7], "band560_stored": [19, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 41, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [6, 5], "band560_p1": [6, 5], "d_entropy560": 0.0, "band1120": [7, 5], "band560_stored": [6, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 42, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 5], "band560_p1": [7, 5], "d_entropy560": 0.0, "band1120": [7, 5], "band560_stored": [7, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 43, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [17, 7], "band560_p1": [17, 7], "d_entropy560": 0.0, "band1120": [16, 7], "band560_stored": [17, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 44, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 5], "band560_p1": [7, 5], "d_entropy560": 0.0, "band1120": [7, 5], "band560_stored": [7, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 45, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [8, 7], "band560_p1": [8, 7], "d_entropy560": 0.0, "band1120": [8, 7], "band560_stored": [8, 7], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 46, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [7, 5], "band560_p1": [7, 5], "d_entropy560": 0.0, "band1120": [4, 5], "band560_stored": [7, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 47, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [12, 5], "band560_p1": [12, 5], "d_entropy560": 0.0, "band1120": [12, 5], "band560_stored": [12, 5], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 48, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [15, 11], "band560_p1": [15, 11], "d_entropy560": 0.0, "band1120": [15, 11], "band560_stored": [15, 11], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "tokens_band", "j": 49, "tokens_ok": true, "tokens_page_ok": true, "sys_prefix_tokens": 7, "band560": [24, 11], "band560_p1": [24, 11], "d_entropy560": 0.0, "band1120": [25, 11], "band560_stored": [24, 11], "first_tok_eq_p1": true, "d_entropy_p1": 0.0}
+{"check": "n_mt_p560", "j": 0, "answer": "Pinterest", "p1_pred": "Pinterest", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 1, "answer": "Restaurants, Interior design, Wedding venues", "p1_pred": "Restaurants, Interior design, Wedding venues", "eq": true, "n_gen": 8, "batch_size": 50}
+{"check": "n_mt_p560", "j": 2, "answer": "LinkedIn and Facebook", "p1_pred": "LinkedIn and Facebook", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 3, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 4, "answer": "Twitter", "p1_pred": "Twitter", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 5, "answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "p1_pred": "Bakeries & Coffee Shops, Travel agencies, Art museums", "eq": true, "n_gen": 12, "batch_size": 50}
+{"check": "n_mt_p560", "j": 6, "answer": "Friendster", "p1_pred": "Friendster", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 7, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 8, "answer": "2004", "p1_pred": "2004", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_mt_p560", "j": 9, "answer": "Facebook", "p1_pred": "Facebook", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 10, "answer": "Picaboo", "p1_pred": "Picaboo", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 11, "answer": "2003", "p1_pred": "2003", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_mt_p560", "j": 12, "answer": "Medium", "p1_pred": "Medium", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 13, "answer": "High", "p1_pred": "High", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 14, "answer": "Facebook", "p1_pred": "Facebook", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 15, "answer": "Instagram", "p1_pred": "Instagram", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 16, "answer": "2006", "p1_pred": "2006", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_mt_p560", "j": 17, "answer": "The provided text does not contain the answer to the question \"How many Scribd passwords have stolen?\".", "p1_pred": "The provided text does not contain the answer to the question \"How many Scribd passwords have stolen?\".", "eq": true, "n_gen": 21, "batch_size": 50}
+{"check": "n_mt_p560", "j": 18, "answer": "100", "p1_pred": "100", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 19, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 20, "answer": "Twitter", "p1_pred": "Twitter", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 21, "answer": "Red", "p1_pred": "Red", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 22, "answer": "Instagram", "p1_pred": "Instagram", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 23, "answer": "True energy and lasting impression", "p1_pred": "True energy and lasting impression", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_mt_p560", "j": 24, "answer": "Benefits, Features, Elevator Pitch", "p1_pred": "Benefits, Features, Elevator Pitch", "eq": true, "n_gen": 7, "batch_size": 50}
+{"check": "n_mt_p560", "j": 25, "answer": "Core Values", "p1_pred": "Core Values", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 26, "answer": "Four out of ten", "p1_pred": "Four out of ten", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_mt_p560", "j": 27, "answer": "The U.S.", "p1_pred": "The U.S.", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_mt_p560", "j": 28, "answer": "The U.K.", "p1_pred": "The U.K.", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_mt_p560", "j": 29, "answer": "90%", "p1_pred": "90%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 30, "answer": "Facebook", "p1_pred": "Facebook", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 31, "answer": "New Jersey", "p1_pred": "New Jersey", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 32, "answer": "North Dakota", "p1_pred": "North Dakota", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 33, "answer": "Europe", "p1_pred": "Europe", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 34, "answer": "40%", "p1_pred": "40%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 35, "answer": "Iowa", "p1_pred": "North Dakota", "eq": false, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 36, "answer": "21 million people", "p1_pred": "21 million people", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_mt_p560", "j": 37, "answer": "45 million", "p1_pred": "45 million", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 38, "answer": "54%", "p1_pred": "54%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 39, "answer": "87.9%", "p1_pred": "87.9%", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_mt_p560", "j": 40, "answer": "Five", "p1_pred": "Five", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 41, "answer": "53%", "p1_pred": "53%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 42, "answer": "49%", "p1_pred": "49%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_mt_p560", "j": 43, "answer": "1,646,212", "p1_pred": "1,646,212", "eq": true, "n_gen": 10, "batch_size": 50}
+{"check": "n_mt_p560", "j": 44, "answer": "Men", "p1_pred": "Men", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 45, "answer": "46.1%", "p1_pred": "46.1%", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_mt_p560", "j": 46, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_mt_p560", "j": 47, "answer": "Unhappy", "p1_pred": "Unhappy", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 48, "answer": "Ballparking", "p1_pred": "Ballparking", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_mt_p560", "j": 49, "answer": "Calculate the cost of your efforts", "p1_pred": "Calculate the Cost of Your Efforts", "eq": false, "n_gen": 7, "batch_size": 50}
+{"check": "n_s560", "j": 0, "answer": "Pinterest", "p1_pred": "Pinterest", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 1, "answer": "Restaurants, Interior design, Wedding venues", "p1_pred": "Restaurants, Interior design, Wedding venues", "eq": true, "n_gen": 8, "batch_size": 50}
+{"check": "n_s560", "j": 2, "answer": "LinkedIn and Facebook", "p1_pred": "LinkedIn and Facebook", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 3, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 4, "answer": "Twitter, Facebook", "p1_pred": "Twitter, Facebook", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 5, "answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "p1_pred": "Bakeries & Coffee Shops, Travel agencies, Art museums", "eq": true, "n_gen": 12, "batch_size": 50}
+{"check": "n_s560", "j": 6, "answer": "Mindster", "p1_pred": "Mindster", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 7, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 8, "answer": "2004", "p1_pred": "2004", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 9, "answer": "MySpace", "p1_pred": "MySpace", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 10, "answer": "Snapchat", "p1_pred": "Snapchat", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 11, "answer": "2002", "p1_pred": "2002", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 12, "answer": "Medium", "p1_pred": "Medium", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 13, "answer": "High", "p1_pred": "High", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 14, "answer": "Facebook", "p1_pred": "Facebook", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 15, "answer": "Instagram", "p1_pred": "Instagram", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 16, "answer": "2006", "p1_pred": "2006", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 17, "answer": "500 Thousand", "p1_pred": "500 Thousand", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 18, "answer": "100 Thousand", "p1_pred": "100 Thousand", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 19, "answer": "Twitter", "p1_pred": "Twitter", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 20, "answer": "Twitter", "p1_pred": "Twitter", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 21, "answer": "Red", "p1_pred": "Red", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 22, "answer": "Instagram", "p1_pred": "Instagram", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 23, "answer": "True energy of your brand", "p1_pred": "True energy of your brand", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_s560", "j": 24, "answer": "Features", "p1_pred": "Features", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 25, "answer": "Core Values", "p1_pred": "Core Values", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 26, "answer": "Four out of ten", "p1_pred": "Four out of ten", "eq": true, "n_gen": 5, "batch_size": 50}
+{"check": "n_s560", "j": 27, "answer": "The U.K.", "p1_pred": "The U.K.", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_s560", "j": 28, "answer": "The U.K.", "p1_pred": "The U.K.", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_s560", "j": 29, "answer": "9 out of 10", "p1_pred": "9 out of 10", "eq": true, "n_gen": 7, "batch_size": 50}
+{"check": "n_s560", "j": 30, "answer": "Facebook", "p1_pred": "Facebook", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 31, "answer": "New Jersey", "p1_pred": "New Jersey", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 32, "answer": "North Dakota", "p1_pred": "North Dakota", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 33, "answer": "Europe", "p1_pred": "Europe", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 34, "answer": "40%", "p1_pred": "40%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 35, "answer": "Idaho", "p1_pred": "Idaho", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 36, "answer": "21 million", "p1_pred": "21 million", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 37, "answer": "45 million", "p1_pred": "45 million", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 38, "answer": "54%", "p1_pred": "54%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 39, "answer": "87.9%", "p1_pred": "87.9%", "eq": true, "n_gen": 6, "batch_size": 50}
+{"check": "n_s560", "j": 40, "answer": "Five", "p1_pred": "Five", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 41, "answer": "53%", "p1_pred": "53%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 42, "answer": "49%", "p1_pred": "49%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 43, "answer": "#3", "p1_pred": "#3", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 44, "answer": "Men", "p1_pred": "Men", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 45, "answer": "46%", "p1_pred": "46%", "eq": true, "n_gen": 4, "batch_size": 50}
+{"check": "n_s560", "j": 46, "answer": "LinkedIn", "p1_pred": "LinkedIn", "eq": true, "n_gen": 2, "batch_size": 50}
+{"check": "n_s560", "j": 47, "answer": "Unhappy", "p1_pred": "Unhappy", "eq": true, "n_gen": 3, "batch_size": 50}
+{"check": "n_s560", "j": 48, "answer": "Assign a value to each action", "p1_pred": "Assign a value to each action", "eq": true, "n_gen": 7, "batch_size": 50}
+{"check": "n_s560", "j": 49, "answer": "Calculate the cost of your efforts", "p1_pred": "Calculate the cost of your efforts", "eq": true, "n_gen": 7, "batch_size": 50}
+{"check": "t1120_proc", "j": 0, "answer": "Pinterest", "p0_answer": "Pinterest", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 1, "answer": "Restaurants, Interior design, Wedding venues", "p0_answer": "Restaurants, Interior design, Wedding venues", "eq": true, "raw_eq": false, "n_gen": 184, "p0_n_gen": 183, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 2, "answer": "LinkedIn and Facebook", "p0_answer": "LinkedIn and Facebook", "eq": true, "raw_eq": true, "n_gen": 274, "p0_n_gen": 274, "anls": 0.8095238095238095, "p0_anls": 0.8095238095238095, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 3, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": true, "n_gen": 280, "p0_n_gen": 280, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 4, "answer": "Twitter and Facebook", "p0_answer": "Twitter and Facebook", "eq": true, "raw_eq": true, "n_gen": 184, "p0_n_gen": 184, "anls": 0.8, "p0_anls": 0.8, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 5, "answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "p0_answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "eq": true, "raw_eq": false, "n_gen": 360, "p0_n_gen": 366, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 6, "answer": "Friendster", "p0_answer": "Friendster", "eq": true, "raw_eq": true, "n_gen": 3, "p0_n_gen": 3, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 7, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": true, "n_gen": 231, "p0_n_gen": 231, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 8, "answer": "2004", "p0_answer": "2004", "eq": true, "raw_eq": false, "n_gen": 166, "p0_n_gen": 166, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 9, "answer": "YouTube", "p0_answer": "YouTube", "eq": true, "raw_eq": false, "n_gen": 192, "p0_n_gen": 234, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 10, "answer": "Picaboo", "p0_answer": "Picaboo", "eq": true, "raw_eq": false, "n_gen": 264, "p0_n_gen": 283, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 11, "answer": "2003", "p0_answer": "2003", "eq": true, "raw_eq": true, "n_gen": 5, "p0_n_gen": 5, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 12, "answer": "Medium", "p0_answer": "Medium", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 13, "answer": "High", "p0_answer": "High", "eq": true, "raw_eq": false, "n_gen": 150, "p0_n_gen": 151, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 14, "answer": "Facebook", "p0_answer": "Facebook", "eq": true, "raw_eq": false, "n_gen": 278, "p0_n_gen": 277, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 15, "answer": "Instagram", "p0_answer": "Instagram", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 16, "answer": "2006", "p0_answer": "2006", "eq": true, "raw_eq": true, "n_gen": 155, "p0_n_gen": 155, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 17, "answer": "500 Thousand", "p0_answer": "500 Thousand", "eq": true, "raw_eq": false, "n_gen": 199, "p0_n_gen": 224, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 18, "answer": "100", "p0_answer": "New LinkedIn Accounts", "eq": false, "raw_eq": false, "n_gen": 231, "p0_n_gen": 401, "anls": 1.0, "p0_anls": 0.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_proc", "j": 19, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": true, "n_gen": 348, "p0_n_gen": 348, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 24.30663789499522}
+{"check": "t1120_inj", "j": 0, "answer": "Pinterest", "p0_answer": "Pinterest", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 1, "answer": "Restaurants, Interior design, Wedding venues", "p0_answer": "Restaurants, Interior design, Wedding venues", "eq": true, "raw_eq": false, "n_gen": 204, "p0_n_gen": 183, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 2, "answer": "LinkedIn and Facebook", "p0_answer": "LinkedIn and Facebook", "eq": true, "raw_eq": true, "n_gen": 274, "p0_n_gen": 274, "anls": 0.8095238095238095, "p0_anls": 0.8095238095238095, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 3, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": true, "n_gen": 280, "p0_n_gen": 280, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 4, "answer": "Twitter and Facebook", "p0_answer": "Twitter and Facebook", "eq": true, "raw_eq": true, "n_gen": 184, "p0_n_gen": 184, "anls": 0.8, "p0_anls": 0.8, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 5, "answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "p0_answer": "Bakeries & Coffee Shops, Travel agencies, Art museums", "eq": true, "raw_eq": false, "n_gen": 285, "p0_n_gen": 366, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 6, "answer": "Friendster", "p0_answer": "Friendster", "eq": true, "raw_eq": true, "n_gen": 3, "p0_n_gen": 3, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 7, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": false, "n_gen": 238, "p0_n_gen": 231, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 8, "answer": "2004", "p0_answer": "2004", "eq": true, "raw_eq": false, "n_gen": 166, "p0_n_gen": 166, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 9, "answer": "YouTube", "p0_answer": "YouTube", "eq": true, "raw_eq": true, "n_gen": 234, "p0_n_gen": 234, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 10, "answer": "Picaboo", "p0_answer": "Picaboo", "eq": true, "raw_eq": false, "n_gen": 264, "p0_n_gen": 283, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 11, "answer": "2003", "p0_answer": "2003", "eq": true, "raw_eq": true, "n_gen": 5, "p0_n_gen": 5, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 12, "answer": "Medium", "p0_answer": "Medium", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 13, "answer": "High", "p0_answer": "High", "eq": true, "raw_eq": false, "n_gen": 167, "p0_n_gen": 151, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 14, "answer": "Facebook", "p0_answer": "Facebook", "eq": true, "raw_eq": true, "n_gen": 277, "p0_n_gen": 277, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 15, "answer": "Instagram", "p0_answer": "Instagram", "eq": true, "raw_eq": true, "n_gen": 2, "p0_n_gen": 2, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 16, "answer": "2006", "p0_answer": "2006", "eq": true, "raw_eq": false, "n_gen": 372, "p0_n_gen": 155, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 17, "answer": "500 Thousand", "p0_answer": "500 Thousand", "eq": true, "raw_eq": false, "n_gen": 199, "p0_n_gen": 224, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 18, "answer": "New LinkedIn Accounts", "p0_answer": "New LinkedIn Accounts", "eq": true, "raw_eq": false, "n_gen": 484, "p0_n_gen": 401, "anls": 0.0, "p0_anls": 0.0, "batch_wall_s": 25.845066963993304}
+{"check": "t1120_inj", "j": 19, "answer": "LinkedIn", "p0_answer": "LinkedIn", "eq": true, "raw_eq": true, "n_gen": 348, "p0_n_gen": 348, "anls": 1.0, "p0_anls": 1.0, "batch_wall_s": 25.845066963993304}

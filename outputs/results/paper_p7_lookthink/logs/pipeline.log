@@ -1,0 +1,24 @@
+[2026-11-18T08:17:30Z] code at /workspace/code/f4c3c92, commit f4c3c92; CPU threads 13 (nproc 13); results /workspace/results_p7; safety stop in 45000s
+[2026-11-18T08:17:30Z] THINKING MODE ON for zt_p1120 / zt_p560 / t560 by the user's decision for P7 only (hard rule 5 waived for this run)
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-18T08:17:58Z] start model_dl
+[2026-11-18T08:18:55Z] model_dl exit code 0
+[2026-11-18T08:18:55Z] start selftest
+[2026-11-18T08:20:31Z] selftest exit code 0
+[2026-11-18T08:20:31Z] start smoke
+[2026-11-18T08:21:20Z] smoke exit code 1
+[2026-11-18T08:21:20Z] FAILED: smoke (see /workspace/results_p7/logs/smoke.log)
+[2026-11-18T08:21:20Z] PAPERP7 DONE
+[2026-11-18T08:21:20Z] paper-p7 pipeline exit code 2; stopping pod in 900s unless /workspace/results_p7/NOSTOP appears
+[2026-11-18T08:22:20Z] NOSTOP found: not stopping
+[2026-11-18T08:23:14Z] code at /workspace/code/d4c3fb6, commit d4c3fb6; CPU threads 13 (nproc 13); results /workspace/results_p7; safety stop in 45000s
+[2026-11-18T08:23:14Z] THINKING MODE ON for zt_p1120 / zt_p560 / t560 by the user's decision for P7 only (hard rule 5 waived for this run)
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-18T08:23:23Z] start model_dl
+[2026-11-18T08:23:24Z] model_dl exit code 0
+[2026-11-18T08:23:24Z] start smoke
+[2026-11-18T08:30:15Z] smoke exit code 0
+[2026-11-18T08:30:15Z] SMOKE PASSED
+[2026-11-18T08:30:15Z] waiting for /workspace/results_p7/GO
+[2026-11-18T08:32:30Z] GO: ROWS='zt_p1120 zt_p560 t560' BS=64 BS1120=32
+[2026-11-18T08:32:31Z] start eval

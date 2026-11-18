@@ -1,0 +1,149 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 23043.13it/s]
+trainable parameters: 0 (Gemma frozen, nothing trained); audio tower removed (304824608 params)
+THINKING MODE ON for rows zt_p1120 / zt_p560 / t560 by the user's decision for P7 only (hard rule 5 waived for this run)
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+{"git": "d4c3fb6", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "torch": "2.8.0+cu128", "transformers": "5.15.0", "mode": "eval", "args": {"mode": "eval", "out": "/workspace/results_p7/eval", "rows": ["zt_p1120", "zt_p560", "t560"], "n": 64, "n_gate_n": 50, "n_gate_t": 20, "bs": 64, "bs_1120": 32, "max_new": 32, "max_new_t": 2048, "vchunk": 8, "limit": null, "threads": 13, "p1": "/workspace/code/d4c3fb6/scripts/../outputs/results/paper_p1/eval/preds.jsonl", "p0": "/workspace/code/d4c3fb6/scripts/../outputs/results/paper_p0_thinking/eval/preds.jsonl"}, "torch_threads": 13, "cpu_count": 128, "trainable_params": 0, "audio_params_removed": 304824608, "first_kv_shared_layer": 24, "eos": [1, 50, 106], "soc": 100, "eoc": 101, "think_tok": 98, "thinking": "ON for zt_p1120 / zt_p560 / t560 (user decision, P7 only)", "gpu_mem_total_gb": 31.3760986328125, "weights_gb": 14.216598510742188, "variant": "c1 + thinking system turn", "torchvision_backend": true, "c1_template_example": "<bos><|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "thinking_system_prefix": "<bos><|turn>system\n<|think|>\n<turn|>\n", "zt_template_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n", "prompt_t_example": "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n<|image|>What is the total?\nAnswer the question using a single word or phrase.<turn|>\n<|turn>model\n"}
+loaded 2801 questions, 500 distinct images (196 MB)
+row zt_p1120: 2801 pending of 2801
+[182s] peak 23.3 GB | zt_p1120: n=32 anls 0.273 5.41 s/q 922 tok unf 2 nothink 1
+[330s] peak 23.6 GB | zt_p1120: n=64 anls 0.379 4.90 s/q 732 tok unf 2 nothink 9
+[458s] peak 23.6 GB | zt_p1120: n=96 anls 0.334 4.51 s/q 646 tok unf 2 nothink 17
+[572s] peak 23.6 GB | zt_p1120: n=128 anls 0.396 4.21 s/q 605 tok unf 2 nothink 21
+[693s] peak 23.6 GB | zt_p1120: n=160 anls 0.386 4.07 s/q 593 tok unf 2 nothink 25
+[787s] peak 23.6 GB | zt_p1120: n=192 anls 0.406 3.84 s/q 565 tok unf 2 nothink 33
+[898s] peak 23.6 GB | zt_p1120: n=224 anls 0.409 3.75 s/q 546 tok unf 2 nothink 38
+[993s] peak 23.6 GB | zt_p1120: n=256 anls 0.407 3.62 s/q 530 tok unf 2 nothink 44
+[1081s] peak 23.6 GB | zt_p1120: n=288 anls 0.417 3.49 s/q 524 tok unf 2 nothink 48
+[1160s] peak 23.6 GB | zt_p1120: n=320 anls 0.419 3.36 s/q 514 tok unf 2 nothink 55
+[1254s] peak 23.6 GB | zt_p1120: n=352 anls 0.428 3.30 s/q 502 tok unf 2 nothink 66
+[1355s] peak 23.6 GB | zt_p1120: n=384 anls 0.428 3.27 s/q 492 tok unf 2 nothink 73
+[1454s] peak 23.6 GB | zt_p1120: n=416 anls 0.438 3.24 s/q 483 tok unf 2 nothink 78
+[1571s] peak 23.6 GB | zt_p1120: n=448 anls 0.446 3.25 s/q 473 tok unf 2 nothink 84
+[1662s] peak 23.7 GB | zt_p1120: n=480 anls 0.450 3.20 s/q 465 tok unf 2 nothink 92
+[1760s] peak 23.7 GB | zt_p1120: n=512 anls 0.454 3.18 s/q 455 tok unf 2 nothink 101
+[1826s] peak 23.7 GB | zt_p1120: n=544 anls 0.462 3.10 s/q 448 tok unf 2 nothink 106
+[1926s] peak 23.7 GB | zt_p1120: n=576 anls 0.474 3.08 s/q 440 tok unf 2 nothink 117
+[2016s] peak 23.7 GB | zt_p1120: n=608 anls 0.475 3.06 s/q 434 tok unf 2 nothink 125
+[2083s] peak 23.7 GB | zt_p1120: n=640 anls 0.478 3.00 s/q 427 tok unf 2 nothink 135
+[2155s] peak 23.7 GB | zt_p1120: n=672 anls 0.485 2.95 s/q 420 tok unf 2 nothink 146
+[2295s] peak 23.7 GB | zt_p1120: n=704 anls 0.488 3.00 s/q 416 tok unf 2 nothink 153
+[2353s] peak 23.7 GB | zt_p1120: n=736 anls 0.491 2.94 s/q 411 tok unf 2 nothink 160
+[2449s] peak 23.7 GB | zt_p1120: n=768 anls 0.495 2.93 s/q 408 tok unf 2 nothink 168
+[2516s] peak 23.7 GB | zt_p1120: n=800 anls 0.501 2.89 s/q 402 tok unf 2 nothink 180
+[2569s] peak 23.7 GB | zt_p1120: n=832 anls 0.506 2.83 s/q 396 tok unf 2 nothink 190
+[2630s] peak 23.7 GB | zt_p1120: n=864 anls 0.513 2.79 s/q 391 tok unf 2 nothink 197
+[2697s] peak 23.7 GB | zt_p1120: n=896 anls 0.521 2.75 s/q 386 tok unf 2 nothink 207
+[2768s] peak 23.7 GB | zt_p1120: n=928 anls 0.532 2.72 s/q 381 tok unf 2 nothink 218
+[2840s] peak 23.7 GB | zt_p1120: n=960 anls 0.538 2.70 s/q 376 tok unf 2 nothink 225
+[2987s] peak 23.7 GB | zt_p1120: n=992 anls 0.544 2.75 s/q 372 tok unf 2 nothink 238
+[3033s] peak 23.7 GB | zt_p1120: n=1024 anls 0.550 2.70 s/q 366 tok unf 2 nothink 252
+[3083s] peak 23.7 GB | zt_p1120: n=1056 anls 0.553 2.66 s/q 364 tok unf 2 nothink 257
+[3132s] peak 23.7 GB | zt_p1120: n=1088 anls 0.560 2.62 s/q 359 tok unf 2 nothink 270
+[3195s] peak 23.7 GB | zt_p1120: n=1120 anls 0.563 2.59 s/q 354 tok unf 2 nothink 282
+[3258s] peak 23.7 GB | zt_p1120: n=1152 anls 0.566 2.57 s/q 351 tok unf 2 nothink 294
+[3325s] peak 23.7 GB | zt_p1120: n=1184 anls 0.570 2.55 s/q 347 tok unf 2 nothink 309
+[3391s] peak 23.7 GB | zt_p1120: n=1216 anls 0.572 2.53 s/q 344 tok unf 2 nothink 320
+[3447s] peak 23.7 GB | zt_p1120: n=1248 anls 0.577 2.50 s/q 338 tok unf 2 nothink 339
+[3493s] peak 23.7 GB | zt_p1120: n=1280 anls 0.582 2.47 s/q 334 tok unf 2 nothink 354
+[3635s] peak 23.7 GB | zt_p1120: n=1312 anls 0.587 2.51 s/q 329 tok unf 2 nothink 375
+[3678s] peak 23.7 GB | zt_p1120: n=1344 anls 0.588 2.48 s/q 325 tok unf 2 nothink 392
+[3732s] peak 23.7 GB | zt_p1120: n=1376 anls 0.588 2.45 s/q 320 tok unf 2 nothink 411
+[3777s] peak 23.7 GB | zt_p1120: n=1408 anls 0.590 2.43 s/q 316 tok unf 2 nothink 428
+[3822s] peak 23.7 GB | zt_p1120: n=1440 anls 0.594 2.40 s/q 311 tok unf 2 nothink 448
+[3862s] peak 23.7 GB | zt_p1120: n=1472 anls 0.596 2.37 s/q 307 tok unf 2 nothink 468
+[3917s] peak 23.7 GB | zt_p1120: n=1504 anls 0.600 2.35 s/q 302 tok unf 2 nothink 490
+[3985s] peak 23.7 GB | zt_p1120: n=1536 anls 0.604 2.34 s/q 299 tok unf 2 nothink 506
+[4068s] peak 23.7 GB | zt_p1120: n=1568 anls 0.608 2.34 s/q 296 tok unf 2 nothink 525
+[4135s] peak 23.7 GB | zt_p1120: n=1600 anls 0.613 2.33 s/q 293 tok unf 2 nothink 544
+[4175s] peak 23.7 GB | zt_p1120: n=1632 anls 0.618 2.30 s/q 289 tok unf 2 nothink 562
+[4223s] peak 23.7 GB | zt_p1120: n=1664 anls 0.622 2.28 s/q 286 tok unf 2 nothink 580
+[4266s] peak 23.7 GB | zt_p1120: n=1696 anls 0.626 2.26 s/q 283 tok unf 2 nothink 598
+[4315s] peak 23.7 GB | zt_p1120: n=1728 anls 0.630 2.24 s/q 280 tok unf 2 nothink 616
+[4354s] peak 23.7 GB | zt_p1120: n=1760 anls 0.634 2.22 s/q 277 tok unf 2 nothink 637
+[4469s] peak 23.7 GB | zt_p1120: n=1792 anls 0.637 2.24 s/q 274 tok unf 2 nothink 658
+[4508s] peak 23.7 GB | zt_p1120: n=1824 anls 0.641 2.21 s/q 271 tok unf 2 nothink 680
+[4552s] peak 23.7 GB | zt_p1120: n=1856 anls 0.644 2.20 s/q 267 tok unf 2 nothink 703
+[4597s] peak 23.7 GB | zt_p1120: n=1888 anls 0.647 2.18 s/q 264 tok unf 2 nothink 723
+[4638s] peak 23.7 GB | zt_p1120: n=1920 anls 0.649 2.16 s/q 262 tok unf 2 nothink 741
+[4692s] peak 23.7 GB | zt_p1120: n=1952 anls 0.652 2.15 s/q 259 tok unf 2 nothink 766
+[4726s] peak 23.7 GB | zt_p1120: n=1984 anls 0.654 2.13 s/q 256 tok unf 2 nothink 788
+[4765s] peak 23.7 GB | zt_p1120: n=2016 anls 0.657 2.11 s/q 253 tok unf 2 nothink 809
+[4819s] peak 23.7 GB | zt_p1120: n=2048 anls 0.657 2.10 s/q 250 tok unf 2 nothink 831
+[4851s] peak 23.7 GB | zt_p1120: n=2080 anls 0.661 2.08 s/q 247 tok unf 2 nothink 857
+[4884s] peak 23.7 GB | zt_p1120: n=2112 anls 0.665 2.06 s/q 244 tok unf 2 nothink 879
+[4916s] peak 23.7 GB | zt_p1120: n=2144 anls 0.665 2.04 s/q 242 tok unf 2 nothink 900
+[4946s] peak 23.7 GB | zt_p1120: n=2176 anls 0.667 2.02 s/q 239 tok unf 2 nothink 929
+[5117s] peak 23.7 GB | zt_p1120: n=2208 anls 0.670 2.06 s/q 237 tok unf 2 nothink 955
+[5162s] peak 23.7 GB | zt_p1120: n=2240 anls 0.670 2.05 s/q 234 tok unf 2 nothink 976
+[5200s] peak 23.7 GB | zt_p1120: n=2272 anls 0.672 2.03 s/q 232 tok unf 2 nothink 1001
+[5236s] peak 23.7 GB | zt_p1120: n=2304 anls 0.674 2.02 s/q 229 tok unf 2 nothink 1024
+[5266s] peak 23.7 GB | zt_p1120: n=2336 anls 0.676 2.00 s/q 227 tok unf 2 nothink 1051
+[5302s] peak 23.7 GB | zt_p1120: n=2368 anls 0.678 1.99 s/q 225 tok unf 2 nothink 1072
+[5338s] peak 23.7 GB | zt_p1120: n=2400 anls 0.680 1.97 s/q 222 tok unf 2 nothink 1097
+[5400s] peak 23.7 GB | zt_p1120: n=2432 anls 0.682 1.97 s/q 220 tok unf 2 nothink 1124
+[5414s] peak 23.7 GB | zt_p1120: n=2464 anls 0.685 1.94 s/q 217 tok unf 2 nothink 1156
+[5453s] peak 23.7 GB | zt_p1120: n=2496 anls 0.689 1.93 s/q 215 tok unf 2 nothink 1187
+[5487s] peak 23.7 GB | zt_p1120: n=2528 anls 0.692 1.92 s/q 212 tok unf 2 nothink 1217
+[5521s] peak 23.7 GB | zt_p1120: n=2560 anls 0.694 1.90 s/q 210 tok unf 2 nothink 1248
+[5535s] peak 23.7 GB | zt_p1120: n=2592 anls 0.698 1.88 s/q 207 tok unf 2 nothink 1280
+[5565s] peak 23.7 GB | zt_p1120: n=2624 anls 0.700 1.87 s/q 205 tok unf 2 nothink 1311
+[5591s] peak 23.7 GB | zt_p1120: n=2656 anls 0.704 1.85 s/q 203 tok unf 2 nothink 1342
+[5605s] peak 23.7 GB | zt_p1120: n=2688 anls 0.707 1.83 s/q 200 tok unf 2 nothink 1374
+[5663s] peak 23.7 GB | zt_p1120: n=2720 anls 0.709 1.83 s/q 198 tok unf 2 nothink 1404
+[5728s] peak 23.7 GB | zt_p1120: n=2752 anls 0.711 1.83 s/q 196 tok unf 2 nothink 1435
+[5804s] peak 23.7 GB | zt_p1120: n=2784 anls 0.713 1.83 s/q 194 tok unf 2 nothink 1466
+[5812s] peak 23.7 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483
+row zt_p560: 2801 pending of 2801
+[6049s] peak 25.6 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=64 anls 0.310 3.63 s/q 738 tok unf 0 nothink 7
+[6221s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=128 anls 0.363 3.11 s/q 613 tok unf 0 nothink 21
+[6395s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=192 anls 0.380 2.95 s/q 579 tok unf 0 nothink 30
+[6599s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=256 anls 0.397 2.99 s/q 562 tok unf 0 nothink 39
+[6746s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=320 anls 0.408 2.83 s/q 535 tok unf 0 nothink 53
+[6886s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=384 anls 0.414 2.71 s/q 514 tok unf 0 nothink 69
+[7032s] peak 25.8 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=448 anls 0.421 2.64 s/q 494 tok unf 0 nothink 81
+[7147s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=512 anls 0.429 2.52 s/q 472 tok unf 0 nothink 98
+[7241s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=576 anls 0.456 2.39 s/q 457 tok unf 0 nothink 111
+[7375s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=640 anls 0.455 2.36 s/q 442 tok unf 0 nothink 130
+[7489s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=704 anls 0.466 2.29 s/q 431 tok unf 0 nothink 147
+[7625s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=768 anls 0.479 2.27 s/q 421 tok unf 0 nothink 166
+[7744s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=832 anls 0.490 2.23 s/q 407 tok unf 0 nothink 192
+[7842s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=896 anls 0.507 2.18 s/q 398 tok unf 0 nothink 210
+[7923s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=960 anls 0.521 2.11 s/q 386 tok unf 0 nothink 234
+[8064s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1024 anls 0.533 2.11 s/q 376 tok unf 0 nothink 259
+[8166s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1088 anls 0.537 2.08 s/q 369 tok unf 0 nothink 280
+[8264s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1152 anls 0.544 2.04 s/q 362 tok unf 0 nothink 300
+[8389s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1216 anls 0.555 2.03 s/q 353 tok unf 0 nothink 330
+[8452s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1280 anls 0.567 1.98 s/q 343 tok unf 0 nothink 357
+[8553s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1344 anls 0.571 1.95 s/q 333 tok unf 0 nothink 397
+[8613s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1408 anls 0.577 1.90 s/q 324 tok unf 0 nothink 432
+[8694s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1472 anls 0.586 1.87 s/q 316 tok unf 0 nothink 471
+[8928s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1536 anls 0.595 1.94 s/q 310 tok unf 0 nothink 502
+[8999s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1600 anls 0.604 1.91 s/q 303 tok unf 0 nothink 539
+[9071s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1664 anls 0.612 1.87 s/q 296 tok unf 0 nothink 575
+[9183s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1728 anls 0.621 1.86 s/q 290 tok unf 0 nothink 611
+[9256s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1792 anls 0.626 1.84 s/q 284 tok unf 0 nothink 649
+[9311s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1856 anls 0.634 1.80 s/q 277 tok unf 0 nothink 691
+[9404s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1920 anls 0.639 1.78 s/q 272 tok unf 0 nothink 728
+[9456s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=1984 anls 0.643 1.75 s/q 266 tok unf 0 nothink 774
+[9509s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2048 anls 0.648 1.72 s/q 260 tok unf 0 nothink 818
+[9549s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2112 anls 0.654 1.68 s/q 254 tok unf 0 nothink 863
+[9590s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2176 anls 0.657 1.65 s/q 248 tok unf 0 nothink 914
+[9635s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2240 anls 0.659 1.62 s/q 243 tok unf 0 nothink 961
+[9680s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2304 anls 0.663 1.59 s/q 237 tok unf 0 nothink 1011
+[9734s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2368 anls 0.668 1.57 s/q 232 tok unf 0 nothink 1055
+[9782s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2432 anls 0.671 1.55 s/q 227 tok unf 0 nothink 1110
+[9837s] peak 25.9 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2496 anls 0.676 1.53 s/q 222 tok unf 0 nothink 1172
+[9873s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2560 anls 0.681 1.50 s/q 217 tok unf 0 nothink 1235
+[9886s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2624 anls 0.688 1.47 s/q 211 tok unf 0 nothink 1299
+[9986s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2688 anls 0.695 1.47 s/q 207 tok unf 0 nothink 1362
+[10062s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2752 anls 0.700 1.46 s/q 203 tok unf 0 nothink 1421
+[10072s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470
+row t560: 2801 pending of 2801
+[10322s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=64 anls 0.273 3.88 s/q 853 tok unf 1 nothink 1
+[10472s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=128 anls 0.283 3.10 s/q 726 tok unf 1 nothink 1
+[10675s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=192 anls 0.310 3.12 s/q 685 tok unf 1 nothink 1
+[10886s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=256 anls 0.347 3.15 s/q 647 tok unf 1 nothink 1
+[11019s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=320 anls 0.362 2.93 s/q 621 tok unf 1 nothink 2
+[11224s] peak 26.0 GB | zt_p1120: n=2801 anls 0.715 1.82 s/q 193 tok unf 2 nothink 1483; zt_p560: n=2801 anls 0.704 1.44 s/q 199 tok unf 0 nothink 1470; t560: n=384 anls 0.368 2.98 s/q 607 tok unf 1 nothink 2
