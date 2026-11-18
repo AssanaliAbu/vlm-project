@@ -23,7 +23,7 @@ while true; do
     else
         fail=$((fail + 1)); echo "[$(date -u +%T)] copy failed ($fail)"
     fi
-    if grep -q "PAPERP7 DONE" "$R/logs/pipeline.log" 2>/dev/null; then echo "paper p7 done"; exit 0; fi
+    if tail -n 4 "$R/logs/pipeline.log" 2>/dev/null | grep -q "PAPERP7 DONE"; then echo "paper p7 done"; exit 0; fi
     [ $fail -ge "$MAX_FAIL" ] && { echo "pod unreachable, stopping watcher"; exit 0; }
     sleep "$INTERVAL"
 done
