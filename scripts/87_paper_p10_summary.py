@@ -19,7 +19,9 @@ Per dataset (InfographicVQA validation full; DocVQA validation and ChartQA test 
              non-thinking, 25 / 50 / 75%, 100% = t1120) sorted by time, linear between neighbours, flat outside.
   CIs        paired cluster bootstrap over images, 2,000 resamples, seed 0 (scripts/59 Boot): scores over the set's questions,
              times over the timed questions. Comparisons with a line: d_i = a_i - ((1 - w) a_lo,i + w a_hi,i), w from mean times.
-Rules: MATCH / HULL / GATE per dataset; overall WIN / PARTIAL / NO for G-ent and for G-trn; TRAINED GATE HELPS; INVERSION.
+Rules: MATCH / HULL / GATE per dataset; overall WIN / PARTIAL / NO for G-ent and for G-trn, STRICT reading (coordinator's ruling of
+2026-11-18: WIN = >= 2 datasets on each of which MATCH and GATE both hold; else PARTIAL if MATCH on >= 2; else NO; the looser reading
+is printed as information only); TRAINED GATE HELPS; INVERSION. Gate inputs incl. H (eval/hidden_*.f16, 2026-11-20 amendment).
 Usage: python scripts/87_paper_p10_summary.py --dir outputs/results/paper_p10 --gate-sha <sha256 of gate/gate.json>
 """
 import argparse, glob, hashlib, json, os, sys
@@ -131,15 +133,22 @@ for arm, a in GATE["arms"].items():
         m.load_state_dict(load_file(os.path.join(D, "gate", sd["file"]))); m.eval()
         NETS[(arm, s)] = m
 MEAN, STD = np.array(GATE["scaler"]["mean"], np.float32), np.array(GATE["scaler"]["std"], np.float32)
+_hs = load_file(os.path.join(D, "gate", GATE["scaler_h"]["file"]))
+HMEAN, HSTD = _hs["mean"].numpy(), _hs["std"].numpy()
 
 
 def gate_scores(feats):
     S = torch.tensor((np.array([G10.scalar_vec(f) for f in feats], np.float32) - MEAN) / STD)
     MI = torch.tensor(G10.map_input(np.stack([np.stack([G10.dec16(f["map1"]), G10.dec16(f["map2"])]) for f in feats]).astype(np.float32)))
+    H = np.zeros((len(feats), 2, G10.HDIM), np.float32)
+    for hf in sorted({f["h_file"] for f in feats}):
+        ix = [i for i, f in enumerate(feats) if f["h_file"] == hf]
+        H[ix] = G10.read_h(os.path.join(D, "eval", hf), [feats[i]["h_off"] for i in ix])
+    Ht = torch.tensor((H - HMEAN) / HSTD)
     out = {}
     with torch.no_grad():
         for k, m in NETS.items():
-            out[k] = torch.sigmoid(m(S, MI)).numpy().astype(np.float64)
+            out[k] = torch.sigmoid(m(S, MI, Ht)).numpy().astype(np.float64)
     return out
 
 
@@ -321,7 +330,8 @@ for ds in SETS:
         R["trained"][p] = {"gtrn_minus_gent": ci(bc, d), "pass": bool(ci(bc, d)[1] > 0)}
     R["trained"]["rates_passing"] = sum(R["trained"][p]["pass"] for p in PTS)
     R["arm_pairs"] = {}
-    for a_, b_ in (("cnn", "tf"), ("cnn", "mlp"), ("tf", "mlp"), ("mlp", "lr")):
+    for a_, b_ in (("cnn", "tf"), ("cnn", "mlp"), ("tf", "mlp"), ("mlp", "lr"), ("cnn_h", "tf_h"), ("cnn_h", "mlp_h"), ("tf_h", "mlp_h"),
+                   ("mlp_h", "mlp"), ("cnn_h", "cnn"), ("tf_h", "tf"), ("probe", "lr")):
         for p in PTS:
             d = PT[f"{p}_{a_}"][0] - PT[f"{p}_{b_}"][0]
             per = [float((x - y).mean()) for x, y in zip(PT[f"{p}_{a_}"][5], PT[f"{p}_{b_}"][5])]
@@ -405,9 +415,12 @@ for tag in ("gent", "gtrn"):
     m = sum(res["sets"][ds]["verdict"][tag]["MATCH"] for ds in done)
     gg = sum(res["sets"][ds]["verdict"][tag]["GATE"] for ds in done)
     both = sum(res["sets"][ds]["verdict"][tag]["MATCH"] and res["sets"][ds]["verdict"][tag]["GATE"] for ds in done)
-    v = "WIN" if (m >= 2 and gg >= 2) else ("PARTIAL" if m >= 2 else "NO")
+    # STRICT reading binds (coordinator's ruling, 2026-11-18): WIN = >= 2 datasets on each of which MATCH and GATE both hold;
+    # PARTIAL = MATCH on >= 2 datasets otherwise; NO = MATCH on < 2. The looser reading is printed as information only.
+    v = "WIN" if both >= 2 else ("PARTIAL" if m >= 2 else "NO")
+    vl = "WIN" if (m >= 2 and gg >= 2) else ("PARTIAL" if m >= 2 else "NO")
     res[f"overall_{tag}"] = {"verdict": v if len(done) == 3 else f"INCOMPLETE ({v} on {len(done)} sets)", "MATCH_sets": m, "GATE_sets": gg,
-                             "MATCH_and_GATE_same_set": both, "readings_agree": (both >= 2) == (m >= 2 and gg >= 2)}
+                             "MATCH_and_GATE_same_set": both, "loose_reading_info_only": vl, "readings_agree": v == vl}
 helps = sum(res["sets"][ds]["trained"]["rates_passing"] >= 2 for ds in done)
 res["trained_gate"] = "TRAINED GATE HELPS" if helps >= 2 else "DOES NOT HELP"
 sub = sum(res["sets"][ds]["inversion"]["SUBSTITUTION"] for ds in done)
@@ -421,9 +434,10 @@ L = ["# Paper P10 phase 1: think longer or look closer (validation)", "",
      f"Gate file sha256 `{args.gate_sha}` (committed before this summary). Binding CIs: paired image-cluster bootstrap, {args.boot} resamples. "
      "Time = PIL image to the last answer token, batch 1, composed per timed question from the stages it ran.", "",
      "## Verdicts (mechanical)", "",
-     f"- **Overall, G-ent: {res['overall_gent']['verdict']}** (MATCH on {res['overall_gent']['MATCH_sets']}, GATE on {res['overall_gent']['GATE_sets']} datasets; "
-     f"MATCH and GATE on the same dataset: {res['overall_gent']['MATCH_and_GATE_same_set']})",
-     f"- **Overall, G-trn ({SEL}, seed-averaged): {res['overall_gtrn']['verdict']}** (MATCH {res['overall_gtrn']['MATCH_sets']}, GATE {res['overall_gtrn']['GATE_sets']}; same set {res['overall_gtrn']['MATCH_and_GATE_same_set']})",
+     f"- **Overall, G-ent: {res['overall_gent']['verdict']}** (strict reading; MATCH and GATE on the same dataset: {res['overall_gent']['MATCH_and_GATE_same_set']}; "
+     f"MATCH on {res['overall_gent']['MATCH_sets']}, GATE on {res['overall_gent']['GATE_sets']} datasets; looser reading, information only: {res['overall_gent']['loose_reading_info_only']})",
+     f"- **Overall, G-trn ({SEL}, seed-averaged): {res['overall_gtrn']['verdict']}** (strict; same set {res['overall_gtrn']['MATCH_and_GATE_same_set']}; MATCH {res['overall_gtrn']['MATCH_sets']}, "
+     f"GATE {res['overall_gtrn']['GATE_sets']}; looser reading, information only: {res['overall_gtrn']['loose_reading_info_only']})",
      f"- **{res['trained_gate']}** (datasets with >= 2 rates passing: {helps})",
      f"- **Timing inversion: {res['inversion_verdict']}** (SUBSTITUTION on {sub}, INVERSION on {inv} datasets)", "",
      "| Dataset | G-ent MATCH | G-ent HULL | G-ent GATE | G-trn MATCH | G-trn HULL | G-trn GATE | SUBSTITUTION | INVERSION |", "|---|---|---|---|---|---|---|---|---|"]
@@ -467,6 +481,24 @@ for ds in done:
     L += ["", "Stage 2 settles (G-ent): " + json.dumps(R["stage2_settles"]), "", "Real lbt50 G-ent execution: " + json.dumps(R.get("real_lbt50_gent")), "",
           "Stage-1/2 features vs stored rows (equal of n): " + json.dumps(R["feat_vs_stored"]) + "; timed batch-1 answers equal to the accuracy rows: " + json.dumps(R["timed_answer_agreement"]), "",
           "Generation stats: " + json.dumps(R["gen_stats"])]
+L += ["", "## Gate arms (fitting set, 20% model-selection split, stage-2 questions; 100% models)", "",
+      "| Arm | Features | Parameters | AUROC sel. (mean ± sd over seeds) | best val loss (mean) |", "|---|---|---|---|---|"]
+for a_, v_ in GATE["arms"].items():
+    lc_ = GATE["learning_curve"][a_]["1.0"]
+    L.append(f"| {a_}{' (selected)' if a_ == SEL else ''} | {v_['features']} | {v_['params']:,} | {lc_['auroc_mean']:.3f} ± {lc_['auroc_sd']:.3f} | {lc_['val_loss_mean']:.4f} |")
+L += ["", f"G-ent (e2) AUROC on the same questions: {GATE['auroc_selection_stage2_gent_e2']:.3f}", "",
+      "## Learning curve (reported): held-out AUROC / loss against the fitting-split fraction", "",
+      "| Arm | " + " | ".join(f"{int(100 * f)}% (n = {GATE['learning_curve'][next(iter(GATE['learning_curve']))][str(f)]['n_train']})" for f in GATE["fracs"]) + " |",
+      "|---|" + "---|" * len(GATE["fracs"])]
+for a_ in GATE["arms"]:
+    L.append(f"| {a_} | " + " | ".join(f"{GATE['learning_curve'][a_][str(f)]['auroc_mean']:.3f} ± {GATE['learning_curve'][a_][str(f)]['auroc_sd']:.3f} / "
+                                       f"{GATE['learning_curve'][a_][str(f)]['val_loss_mean']:.4f}" for f in GATE["fracs"]) + " |")
+for ds in done:
+    L += ["", f"### All gate arms as cascades, {ds} (seed-averaged; MATCH / HULL / GATE per arm)", "", "| Arm | lbt25 | lbt50 | lbt75 | MATCH | HULL | GATE |", "|---|---|---|---|---|---|---|"]
+    for a_ in ["gent"] + list(GATE["arms"]):
+        V_ = res["sets"][ds]["verdict"]["gent" if a_ == "gent" else ("gtrn" if a_ == SEL else f"arm_{a_}")]
+        L.append(f"| {a_} | " + " | ".join(f"{V_['points'][p]['score']:.4f} ({V_['points'][p]['time_pct_t1120']:.0f}%)" for p in PTS) +
+                 f" | {V_['MATCH']} | {V_['HULL']} | {V_['GATE']} |")
 L += ["", "## Thinking-skip control (InfographicVQA, 700 questions; reported, no verdict)", "", "| Row | Thought channel | Think tokens | Score |", "|---|---|---|---|"]
 for w, c in ctl.items():
     L.append(f"| {w} | {100 * c['thought_channel_share']:.1f}% | {c['think_tokens']:.0f} | {c['score']:.4f} |" if "n" in c else f"| {w} | missing {c['missing']} | | |")

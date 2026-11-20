@@ -1,14 +1,20 @@
-"""P10 trained gate (stage 2 -> 3 of the "look closer or think" cascade): features and the three matched arms.
+"""P10 trained gate (stage 2 -> 3 of the "look closer or think" cascade): features and the matched arms.
 
 Target: y = 1 iff the thinking answer a3 (`zt_p1120`) scores strictly higher than the zoom answer a2.
-Inputs (fixed in notes/decisions.md, P10 implementation entry, before any fitting row):
-  scalars (7): e1, e2 (first-answer-token entropies before / after the zoom), maxp1, maxp2, margin1, margin2,
-               same = float(a1 == a2); standardised with the mean / std of the 80% fitting split.
-  maps (2 x 16 x 16): layer-29 attention of the last prompt position, head mean, (1) first look over the page tokens
-               (ph x pw), (2) band turn over the band tokens (2k x Wp/3); each resized with adaptive average pooling
-               to 16 x 16, renormalised to sum 1, then log1p(256 * m).
-Arms (about 0.2M parameters each, matched; counts printed by scripts/86): `mlp` (scalars), `cnn` (maps + scalars),
-`tf` (one Transformer layer over 4 x 4 map patches + a scalar token + CLS), and `lr` (logistic regression, scalars).
+Feature groups (fixed in notes/decisions.md before any fitting row; group H added by the 2026-11-20 amendment):
+  S (7 scalars): e1, e2 (first-answer-token entropies before / after the zoom), maxp1, maxp2, margin1, margin2,
+         same = float(a1 == a2); standardised with the mean / std of the fitting split.
+  A (2 x 16 x 16 maps): layer-29 attention of the last prompt position, head mean, (1) first look over the page tokens
+         (ph x pw), (2) band turn over the band tokens (2k x Wp/3); each resized with adaptive average pooling to 16 x 16,
+         renormalised to sum 1, then log1p(256 * m).
+  H (2 x 2560): the LLM's last-position hidden state at the output of decoder layer 29 at the stage-1 prompt and at the
+         stage-2 (band) prompt (float16 on disk), standardised per dimension with the fitting split's mean / std.
+Arms (forward(s, m, h) for all; unused inputs ignored):
+  lr     logistic regression on S                                       (reference)
+  probe  linear probe on H alone (Linear(5120, 1))                      (reference)
+  mlp    S;         cnn  S + A;      tf  S + A           about 0.2M parameters each
+  mlp_h, cnn_h, tf_h: the same readers + H through per-stage linear projections, about 1.0M parameters each
+         (`cnn_h` and `tf_h` differ only in how they read the maps).
 """
 import base64
 
@@ -18,7 +24,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 GRID = 16
+HDIM = 2560
 SCALARS = ["e1", "e2", "maxp1", "maxp2", "margin1", "margin2", "same"]
+NS = len(SCALARS)
 
 
 def map16(att_map):
@@ -41,65 +49,105 @@ def map_input(m):
     return np.log1p(256.0 * m) if isinstance(m, np.ndarray) else torch.log1p(256.0 * m)
 
 
-class MLPGate(nn.Module):
-    def __init__(self, h=448, p=0.1):
+class HProj(nn.Module):
+    """Per-stage linear projections of the two standardised hidden states -> [B, 2, d]."""
+
+    def __init__(self, d):
         super().__init__()
-        self.net = nn.Sequential(nn.Linear(len(SCALARS), h), nn.GELU(), nn.Dropout(p), nn.Linear(h, h), nn.GELU(), nn.Dropout(p), nn.Linear(h, 1))
+        self.p1, self.p2 = nn.Linear(HDIM, d), nn.Linear(HDIM, d)
 
-    def forward(self, s, m=None):
-        return self.net(s)[:, 0]
-
-
-class CNNGate(nn.Module):
-    def __init__(self, p=0.1):
-        super().__init__()
-        self.conv = nn.Sequential(nn.Conv2d(2, 32, 3, padding=1), nn.GELU(), nn.Conv2d(32, 64, 3, padding=1), nn.GELU(), nn.MaxPool2d(2),
-                                  nn.Conv2d(64, 96, 3, padding=1), nn.GELU(), nn.MaxPool2d(2), nn.Conv2d(96, 128, 3, padding=1), nn.GELU(),
-                                  nn.AdaptiveAvgPool2d(1), nn.Flatten())
-        self.sp = nn.Sequential(nn.Linear(len(SCALARS), 64), nn.GELU())
-        self.head = nn.Sequential(nn.Dropout(p), nn.Linear(192, 64), nn.GELU(), nn.Linear(64, 1))
-
-    def forward(self, s, m):
-        return self.head(torch.cat([self.conv(m), self.sp(s)], 1))[:, 0]
-
-
-class TFGate(nn.Module):
-    """4 x 4 patches of each 16 x 16 map (2 x 16 tokens) + one scalar token + CLS, one pre-norm Transformer layer."""
-
-    def __init__(self, d=128, heads=4, p=0.1):
-        super().__init__()
-        self.patch = nn.Linear(16, d)
-        self.scal = nn.Linear(len(SCALARS), d)
-        self.cls = nn.Parameter(torch.zeros(1, 1, d))
-        self.pos = nn.Parameter(torch.zeros(1, 34, d))
-        nn.init.normal_(self.pos, std=0.02); nn.init.normal_(self.cls, std=0.02)
-        self.layer = nn.TransformerEncoderLayer(d, heads, 4 * d, p, activation="gelu", batch_first=True, norm_first=True)
-        self.norm = nn.LayerNorm(d)
-        self.out = nn.Linear(d, 1)
-
-    def forward(self, s, m):
-        B = m.shape[0]
-        x = m.reshape(B, 2, 4, 4, 4, 4).permute(0, 1, 2, 4, 3, 5).reshape(B, 32, 16)  # (map, row block, col block) x 16 pixels
-        t = torch.cat([self.cls.expand(B, -1, -1), self.scal(s)[:, None], self.patch(x)], 1) + self.pos
-        return self.out(self.norm(self.layer(t)[:, 0]))[:, 0]
+    def forward(self, h):
+        return torch.stack([self.p1(h[:, 0]), self.p2(h[:, 1])], 1)
 
 
 class LRGate(nn.Module):
     def __init__(self):
         super().__init__()
-        self.lin = nn.Linear(len(SCALARS), 1)
+        self.lin = nn.Linear(NS, 1)
 
-    def forward(self, s, m=None):
+    def forward(self, s, m=None, h=None):
         return self.lin(s)[:, 0]
 
 
-ARMS = {"mlp": MLPGate, "cnn": CNNGate, "tf": TFGate, "lr": LRGate}
-USES_MAPS = {"mlp": False, "cnn": True, "tf": True, "lr": False}
-# training settings (fixed before any fitting row)
-TRAIN = {"mlp": {"lr": 1e-3, "wd": 1e-2, "epochs": 40}, "cnn": {"lr": 1e-3, "wd": 1e-2, "epochs": 40},
-         "tf": {"lr": 1e-3, "wd": 1e-2, "epochs": 40}, "lr": {"lr": 1e-2, "wd": 0.0, "epochs": 100}}
+class ProbeGate(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.lin = nn.Linear(2 * HDIM, 1)
+
+    def forward(self, s, m=None, h=None):
+        return self.lin(h.reshape(h.shape[0], -1))[:, 0]
+
+
+class MLPGate(nn.Module):
+    """S only (0.2M) or, with hd > 0, S + flattened maps + projected H (1.0M)."""
+
+    def __init__(self, h=448, hd=0, p=0.1):
+        super().__init__()
+        self.hd = hd
+        self.hp = HProj(hd) if hd else None
+        n_in = NS + (2 * GRID * GRID + 2 * hd if hd else 0)
+        self.net = nn.Sequential(nn.Linear(n_in, h), nn.GELU(), nn.Dropout(p), nn.Linear(h, h), nn.GELU(), nn.Dropout(p), nn.Linear(h, 1))
+
+    def forward(self, s, m=None, h=None):
+        x = s if not self.hd else torch.cat([s, m.reshape(m.shape[0], -1), self.hp(h).reshape(h.shape[0], -1)], 1)
+        return self.net(x)[:, 0]
+
+
+class CNNGate(nn.Module):
+    def __init__(self, hd=0, head=64, p=0.1):
+        super().__init__()
+        self.conv = nn.Sequential(nn.Conv2d(2, 32, 3, padding=1), nn.GELU(), nn.Conv2d(32, 64, 3, padding=1), nn.GELU(), nn.MaxPool2d(2),
+                                  nn.Conv2d(64, 96, 3, padding=1), nn.GELU(), nn.MaxPool2d(2), nn.Conv2d(96, 128, 3, padding=1), nn.GELU(),
+                                  nn.AdaptiveAvgPool2d(1), nn.Flatten())
+        self.sp = nn.Sequential(nn.Linear(NS, 64), nn.GELU())
+        self.hd = hd
+        self.hp = HProj(hd) if hd else None
+        self.head = nn.Sequential(nn.Dropout(p), nn.Linear(192 + 2 * hd, head), nn.GELU(), nn.Linear(head, 1))
+
+    def forward(self, s, m, h=None):
+        parts = [self.conv(m), self.sp(s)]
+        if self.hd:
+            parts.append(F.gelu(self.hp(h)).reshape(h.shape[0], -1))
+        return self.head(torch.cat(parts, 1))[:, 0]
+
+
+class TFGate(nn.Module):
+    """4 x 4 patches of each 16 x 16 map (2 x 16 tokens) + one scalar token (+ two H tokens) + CLS, one pre-norm layer."""
+
+    def __init__(self, d=128, heads=4, use_h=False, p=0.1):
+        super().__init__()
+        self.use_h = use_h
+        self.patch = nn.Linear(16, d)
+        self.scal = nn.Linear(NS, d)
+        self.hp = HProj(d) if use_h else None
+        self.cls = nn.Parameter(torch.zeros(1, 1, d))
+        self.pos = nn.Parameter(torch.zeros(1, 34 + (2 if use_h else 0), d))
+        nn.init.normal_(self.pos, std=0.02); nn.init.normal_(self.cls, std=0.02)
+        self.layer = nn.TransformerEncoderLayer(d, heads, 4 * d, p, activation="gelu", batch_first=True, norm_first=True)
+        self.norm = nn.LayerNorm(d)
+        self.out = nn.Linear(d, 1)
+
+    def forward(self, s, m, h=None):
+        B = m.shape[0]
+        x = m.reshape(B, 2, 4, 4, 4, 4).permute(0, 1, 2, 4, 3, 5).reshape(B, 32, 16)  # (map, row block, col block) x 16 pixels
+        toks = [self.cls.expand(B, -1, -1), self.scal(s)[:, None]] + ([self.hp(h)] if self.use_h else []) + [self.patch(x)]
+        t = torch.cat(toks, 1) + self.pos
+        return self.out(self.norm(self.layer(t)[:, 0]))[:, 0]
+
+
+ARMS = {"lr": LRGate, "probe": ProbeGate, "mlp": MLPGate, "cnn": CNNGate, "tf": TFGate,
+        "mlp_h": lambda: MLPGate(h=320, hd=128), "cnn_h": lambda: CNNGate(hd=128, head=320), "tf_h": lambda: TFGate(d=144, use_h=True)}
+FEATS = {"lr": "S", "probe": "H", "mlp": "S", "cnn": "S+A", "tf": "S+A", "mlp_h": "S+A+H", "cnn_h": "S+A+H", "tf_h": "S+A+H"}
+USES_MAPS = {a: "A" in f for a, f in FEATS.items()}
+USES_H = {a: "H" in f for a, f in FEATS.items()}
+TRAINED = ["mlp", "cnn", "tf", "mlp_h", "cnn_h", "tf_h"]        # candidates for the headline G-trn row
+# training settings (fixed before any fitting row): loss = BCE with logits, AdamW, batch 64, best epoch by validation loss
+TRAIN = {"lr": {"lr": 1e-2, "wd": 0.0, "epochs": 100}, "probe": {"lr": 1e-3, "wd": 1e-2, "epochs": 60},
+         "mlp": {"lr": 1e-3, "wd": 1e-2, "epochs": 40}, "cnn": {"lr": 1e-3, "wd": 1e-2, "epochs": 40}, "tf": {"lr": 1e-3, "wd": 1e-2, "epochs": 40},
+         "mlp_h": {"lr": 5e-4, "wd": 5e-2, "epochs": 40}, "cnn_h": {"lr": 5e-4, "wd": 5e-2, "epochs": 40}, "tf_h": {"lr": 5e-4, "wd": 5e-2, "epochs": 40}}
 BATCH = 64
 SEEDS = [0, 1, 2]
+FRACS = [0.25, 0.5, 1.0]
 
 
 def n_params(m):
@@ -109,6 +157,12 @@ def n_params(m):
 def scalar_vec(f):
     """f: dict with the stage-1 / stage-2 signals of one question -> 7 raw scalars."""
     return [f["e1"], f["e2"], f["maxp1"], f["maxp2"], f["margin1"], f["margin2"], float(f["a1"] == f["a2"])]
+
+
+def read_h(path, offs):
+    """float16 H records (2 x 2560 per question) at record indices `offs` -> float32 [n, 2, 2560]."""
+    mm = np.memmap(path, dtype=np.float16, mode="r").reshape(-1, 2, HDIM)
+    return np.asarray(mm[np.asarray(offs, int)], np.float32)
 
 
 def auroc(score, y):

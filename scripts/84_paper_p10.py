@@ -10,6 +10,8 @@ implementation entry. Text of the user turn: InfographicVQA / DocVQA (and their 
 (asserted equal to P1's prompt); ChartQA = lmms-eval's ChartQA text (scripts/70_lmms_metrics.doc_text), as P3.
 
 Rows / passes (results keyed, append-only, resume-safe):
+  H        (2026-11-20 amendment) the last-position hidden state at the output of decoder layer 29 at the stage-1 prompt and at the
+           stage-2 (band) prompt, read by a forward hook inside the two stage12 forwards (no extra pass), float16 in hidden_TAG.f16.
   stage12  (non-thinking, single prefill, P1's path) page 560 first look with the layer-29 read-out: a1, e1, maxp1, margin1,
            band, attention map 1 (page tokens); c1 zoom continuation on a copy of the cache with the read-out on: a2, e2,
            maxp2, margin2, attention map 2 (band tokens). Maps stored as 16 x 16 (src/merger/p10gate.map16).
@@ -28,8 +30,9 @@ Modes:
             InfographicVQA questions via P0's path (hard: >= 19 / 20 equal to P0) and the inject path; bit-checks reported for
             P0 t280, P7 zt_p1120 / t560 on 50; zt / ctl token sequences; pool6 token counts and feature-path diff.
   smoke     the first --n questions of a few row types (projection only; rows kept in smoke_TAG/, not reused).
-  fit       gate-fitting set: 1,000 + 1,000 P1 calibration questions (The Cauldron infographic_vqa / docvqa train, re-streamed
-            and matched to P1's stored dHash and question) + 1,000 new The Cauldron chartqa train questions (P1's procedure);
+  fit       gate-fitting set (2026-11-20 amendment: --n-fit 3,000 per source): The Cauldron infographic_vqa / docvqa / chartqa train
+            by P1's calibration procedure (the first 1,000 infographic / docvqa ones are compared with P1's stored calibration rows);
+            a source with fewer usable images than --n-fit (infographic_vqa: 2,118 rows) gets further QAs of the same images;
             every image de-duplicated by dHash against InfographicVQA val, DocVQA val (stored hashes) and ChartQA test
             (computed here); pass A = stage12 + fl1120; pass B = zt_p1120 (thinking) on all.
   feat      stage12 on every listed evaluation question (gate features; agreement with the stored rows reported).
@@ -75,7 +78,7 @@ ap.add_argument("--rows", nargs="+", default=[], choices=TROWS)
 ap.add_argument("--samples", default=os.path.join(ROOT, "outputs/results/paper_p10/samples.json"))
 ap.add_argument("--gate-dir", default=None, help="timing: the gate directory (gate.json + weights) for the gate time and real lbt50")
 ap.add_argument("--n", type=int, default=64, help="smoke: questions per row type")
-ap.add_argument("--n-fit", type=int, default=1000, help="fit: questions per source")
+ap.add_argument("--n-fit", type=int, default=3000, help="fit: questions per source (2026-11-20 amendment: 3,000; cost cut: 2,000)")
 ap.add_argument("--bs", type=int, default=64)
 ap.add_argument("--bs-1120", type=int, default=32, help="batch for the page-1120 inject rows (zt_p1120 / ctl_*), as P7")
 ap.add_argument("--max-new", type=int, default=32)
@@ -467,6 +470,47 @@ def zoom_logits(x, cache, band):
 # P10 additions
 # ---------------------------------------------------------------------------------------------------------------
 BOS = tok.bos_token
+HDIM = lm.config.hidden_size
+
+
+class HCap:
+    """Feature group H (2026-11-20 amendment): the LLM's last-position hidden state at the output of decoder layer 29, read by a
+    forward hook on the original layer module while `.on` (it also fires inside FastPrefill's last-position wrapper). It reads
+    the passes the cascade already runs (stage-1 prompt, stage-2 band prompt): no extra forward."""
+
+    def __init__(self, layer):
+        self.on, self.h = False, None
+        fast.orig[layer].register_forward_hook(self._hook)
+
+    def _hook(self, mod, a, out):
+        if self.on:
+            o = out[0] if isinstance(out, tuple) else out
+            self.h = o[0, -1].detach().clone()
+
+
+hc = HCap(29)
+HREC = 2 * HDIM * 2          # bytes per question: (stage-1 H, stage-2 H) as float16
+
+
+class HStore:
+    """Append-only float16 file of H records (2 x HDIM per question); the row's `h_off` is its record index. A partial record
+    left by a crash is truncated at open; records without a row (crash between the two writes) are never referenced."""
+
+    def __init__(self, path):
+        self.path = path
+        n = os.path.getsize(path) if os.path.exists(path) else 0
+        if n % HREC:
+            with open(path, "r+b") as f: f.truncate(n - n % HREC)
+            n -= n % HREC
+        self.n = n // HREC
+        self.f = open(path, "ab")
+
+    def add(self, h1, h2):
+        self.f.write(torch.stack([h1, h2]).to(torch.float16).cpu().numpy().tobytes()); self.f.flush()
+        self.n += 1
+        return self.n - 1
+
+
 EMPTY = {"role": "assistant", "content": [{"type": "text", "text": ""}]}
 
 
@@ -631,11 +675,12 @@ def stage12(x):
     as gate features. a1 / e1 / band / a2 are computed exactly as scripts/58 (eval mode) computes them."""
     page, pw, ph = x.page(560)
     ti = text_fast(x.q, [pw * ph])
-    ro.on = True
+    ro.on = hc.on = True
     try:
         out = run_fast(ti, page, TRIGGER, use_cache=True)
     finally:
-        ro.on = False
+        ro.on = hc.on = False
+    h1 = hc.h
     lg = out.logits[0, -1]
     band = one_band(cell_row_scores(att_rows(ti, pw, ph), ph, x.ch), x.cw)
     s0, e0 = image_runs(ti["input_ids"][0], img_tok)[0]
@@ -648,11 +693,12 @@ def stage12(x):
     assert S.shape[0] == 2 * band[1] * (x.Wp // 3)
     sfx = cont_inputs(x.q, S.shape[0])
     L1 = ti["input_ids"].shape[1]
-    ro.on = True
+    ro.on = hc.on = True
     try:
         lz = chunk(sfx, S, cache=c0, use_cache=True, mode="fast").logits
     finally:
-        ro.on = False
+        ro.on = hc.on = False
+    h2 = hc.h
     att2 = ro.att[0].float().mean(0)
     assert att2.shape[0] == L1 + sfx["input_ids"].shape[1], "band-turn read-out does not cover the cached prefix"
     b0, b1 = image_runs(sfx["input_ids"][0], img_tok)[0]
@@ -663,7 +709,14 @@ def stage12(x):
             "band_start": band[0], "band_rows": band[1], "a2": a2, "n_new2": len(ids2), "first_tok2": ids2[0], "e2": g2["entropy"],
             "maxp2": g2["maxp"], "margin2": g2["margin"], "map1": G10.enc16(G10.map16(map1)), "map2": G10.enc16(G10.map16(map2)),
             "mass1": float(map1.sum()), "mass2_band": float(map2.sum()), "mass2_page": float(att2[s0:e0].sum()),
-            "page_tokens": pw * ph, "band_tokens": int(S.shape[0])}
+            "page_tokens": pw * ph, "band_tokens": int(S.shape[0]), "_h": (h1, h2)}
+
+
+def put_h(r, store):
+    """Moves stage12's H pair into the float16 store; the row keeps the record index and the file name."""
+    h1, h2 = r.pop("_h")
+    r["h_off"], r["h_file"] = store.add(h1, h2), os.path.basename(store.path)
+    return r
 
 
 @torch.no_grad()
@@ -893,56 +946,90 @@ def fit_items():
     P1C = {(r["src"], r["k"]): r for r in jl(os.path.join(ROOT, "outputs/results/paper_p1/calib/rows.jsonl")) if "src" in r}
     rep = {"eval_hashes": {"InfographicVQA+DocVQA validation (stored, scripts/06)": len(ev_iv), "ChartQA test (computed)": len(ev_c),
                            "union": len(eval_all)}, "hash": "dHash 256-bit (scripts/06_eval_hashes.py); md5 of the image bytes checked as well",
-           "source": "HuggingFaceM4/the_cauldron train, streaming shuffle(seed=0, buffer_size=1000), random.Random(0) per source, one QA per image (P1 calib procedure)",
+           "source": "HuggingFaceM4/the_cauldron train, streaming shuffle(seed=0, buffer_size=1000), random.Random(0) per source, one QA per image (P1 calib procedure); further QAs of the same images (random.Random(pass - 1)) only when a source has fewer usable images than n_fit",
            "per_source": {}}
     items = []
-    for src in ("infographic_vqa", "docvqa", "chartqa"):
-        rng = random.Random(0)
-        st = {"scanned": 0, "dup_eval": 0, "dup_eval_chartqa_test": 0, "dup_within": 0, "multi_image": 0, "bad": 0, "kept": 0,
-              "equal_to_p1_calib": 0, "differs_from_p1_calib": 0}
-        seen = set()
+    try:
+        from datasets import List as DList
+    except ImportError:
+        from datasets import Sequence as DList
+
+    def stream_src(src, st):
+        """(ex, img, bytes, dhash) over the shuffled train stream, single-image rows only (P1's calib order)."""
         d = load_dataset("HuggingFaceM4/the_cauldron", src, split="train", streaming=True)
-        raw_bytes = True
-        try:
-            from datasets import List as DList
-        except ImportError:
-            from datasets import Sequence as DList
+        raw = True
         try:
             d = d.cast_column("images", DList(DImage(decode=False)))
         except Exception as e:                                    # fall back: decoded images, stored losslessly as PNG
-            print(f"cast to raw bytes failed ({e}); storing PNG", flush=True); raw_bytes = False
+            print(f"cast to raw bytes failed ({e}); storing PNG", flush=True); raw = False
         for ex in d.shuffle(seed=0, buffer_size=1000):
-            if st["kept"] >= args.n_fit: break
-            st["scanned"] += 1
+            if st is not None: st["scanned"] += 1
             ims = ex["images"]
-            if len(ims) != 1: st["multi_image"] += 1; continue
-            if raw_bytes:
-                b = ims[0]["bytes"]; img = Image.open(io.BytesIO(b)).convert("RGB")
+            if len(ims) != 1:
+                if st is not None: st["multi_image"] += 1
+                continue
+            if raw:
+                bb = ims[0]["bytes"]; img = Image.open(io.BytesIO(bb)).convert("RGB")
             else:
-                img = ims[0].convert("RGB"); buf = io.BytesIO(); img.save(buf, format="PNG", compress_level=1); b = buf.getvalue()
-            h = dhash(img)
+                img = ims[0].convert("RGB"); buf = io.BytesIO(); img.save(buf, format="PNG", compress_level=1); bb = buf.getvalue()
+            yield ex, img, bb, dhash(img)
+
+    def parse_qa(qa):
+        q = qa["user"].strip()
+        q = q.rsplit("\n", 1)[0].strip() if "\n" in q else q
+        return q, qa["assistant"].strip()
+
+    for src in ("infographic_vqa", "docvqa", "chartqa"):
+        rng = random.Random(0)
+        st = {"scanned": 0, "dup_eval": 0, "dup_eval_chartqa_test": 0, "dup_within": 0, "multi_image": 0, "bad": 0, "kept": 0,
+              "images": 0, "extra_qa_passes": 0, "equal_to_p1_calib": 0, "differs_from_p1_calib": 0}
+        seen, used, order = set(), {}, []
+
+        def keep(src, k, q, a, h, bb, img, qi, pas):
+            md5 = hashlib.md5(bb).hexdigest()
+            cpath = os.path.join(args.cache_dir, md5)
+            if not os.path.exists(cpath):
+                open(cpath + ".tmp", "wb").write(bb); os.replace(cpath + ".tmp", cpath)
+            g = strip_dot(a)
+            items.append({"src": src, "k": k, "question": q, "answer_raw": a, "img_id": h, "qa_index": qi, "qa_pass": pas,
+                          "text": M.doc_text("ChartQA", {"question": q}) if src == "chartqa" else q + SUFFIX,
+                          "gold": {"answer": g, "type": "train"} if src == "chartqa" else [g], "dhash": h, "md5": md5, "size": list(img.size)})
+
+        # pass 1: P1's procedure (one QA per image)
+        for ex, img, bb, h in stream_src(src, st):
+            if st["kept"] >= args.n_fit: break
             if h in eval_all:
                 st["dup_eval"] += 1; st["dup_eval_chartqa_test"] += int(h in ev_c); continue
             if h in seen: st["dup_within"] += 1; continue
             qa = rng.choice(ex["texts"])
-            q = qa["user"].strip()
-            q = q.rsplit("\n", 1)[0].strip() if "\n" in q else q
-            a = qa["assistant"].strip()
+            q, a = parse_qa(qa)
             if not q: st["bad"] += 1; continue
             seen.add(h)
             k = st["kept"]; st["kept"] += 1
-            md5 = hashlib.md5(b).hexdigest()
-            cpath = os.path.join(args.cache_dir, md5)
-            if not os.path.exists(cpath):
-                open(cpath + ".tmp", "wb").write(b); os.replace(cpath + ".tmp", cpath)
+            used[h] = {ex["texts"].index(qa)}; order.append(h)
             p1 = P1C.get((src, k))
-            if src != "chartqa":
+            if src != "chartqa" and k < 1000:
                 eq = bool(p1 and p1["dhash"] == h and p1["question"] == q and p1["answer"] == a)
                 st["equal_to_p1_calib"] += int(eq); st["differs_from_p1_calib"] += int(not eq)
-            g = strip_dot(a)
-            items.append({"src": src, "k": k, "question": q, "answer_raw": a,
-                          "text": M.doc_text("ChartQA", {"question": q}) if src == "chartqa" else q + SUFFIX,
-                          "gold": {"answer": g, "type": "train"} if src == "chartqa" else [g], "dhash": h, "md5": md5, "size": list(img.size)})
+            keep(src, k, q, a, h, bb, img, min(used[h]), 1)
+        st["images"] = len(order)
+        # passes 2, 3, ...: only when the source has fewer usable images than n_fit (The Cauldron infographic_vqa: 2,118 rows):
+        # the same images in the same stream order, one further unused QA each (random.Random(pass - 1)), until n_fit
+        pas = 1
+        while st["kept"] < args.n_fit and pas < 10:
+            pas += 1; st["extra_qa_passes"] += 1
+            r2, before, seen2 = random.Random(pas - 1), st["kept"], set()
+            for ex, img, bb, h in stream_src(src, None):
+                if st["kept"] >= args.n_fit: break
+                if h not in used or h in seen2: continue
+                seen2.add(h)
+                free = [i for i in range(len(ex["texts"])) if i not in used[h] and parse_qa(ex["texts"][i])[0]]
+                if not free: continue
+                qi = r2.choice(free); used[h].add(qi)
+                q, a = parse_qa(ex["texts"][qi])
+                k = st["kept"]; st["kept"] += 1
+                keep(src, k, q, a, h, bb, img, qi, pas)
+            if st["kept"] == before: break
         rep["per_source"][src] = st
         print(src, st, flush=True)
     ov = {"dhash_in_eval": sum(i["dhash"] in eval_all for i in items), "md5_in_eval": sum(i["md5"] in eval_md5 for i in items)}
@@ -995,15 +1082,18 @@ def t_stock(it, B):
 
 
 class GateRT:
-    """The gate arms on the GPU for the timing of their own cost (weights from the gate file, or random init in the smoke)."""
+    """The gate arms on the GPU for the timing of their own cost (seed-0 weights from the gate file, or random init in the
+    smoke); each arm's time = decode a1 / a2 strings + scalars + maps (if used) + H standardisation (if used) + forward."""
 
     def __init__(self, gdir):
-        self.arms, self.mean, self.std = {}, None, None
+        self.arms = {}
         if gdir:
             from safetensors.torch import load_file
             g = json.load(open(os.path.join(gdir, "gate.json")))
             self.g = g
             self.mean = torch.tensor(g["scaler"]["mean"], device=dev); self.std = torch.tensor(g["scaler"]["std"], device=dev)
+            hs = load_file(os.path.join(gdir, g["scaler_h"]["file"]))
+            self.hmean, self.hstd = hs["mean"].to(dev), hs["std"].to(dev)
             for arm, a in g["arms"].items():
                 m = G10.ARMS[arm]().to(dev).eval()
                 m.load_state_dict(load_file(os.path.join(gdir, a["seeds"]["0"]["file"])))
@@ -1011,19 +1101,21 @@ class GateRT:
         else:
             self.g = None
             self.mean, self.std = torch.zeros(7, device=dev), torch.ones(7, device=dev)
+            self.hmean, self.hstd = torch.zeros(2, HDIM, device=dev), torch.ones(2, HDIM, device=dev)
             for arm, c in G10.ARMS.items():
                 torch.manual_seed(0); self.arms[arm] = c().to(dev).eval()
 
     @torch.no_grad()
-    def time_all(self, map1, map2, ids1, ids2, g1, g2):
-        res = {}
+    def time_all(self, map1, map2, ids1, ids2, g1, g2, h1, h2):
+        res, p = {}, None
         for arm, m in self.arms.items():
             t0 = T()
             a1 = proc.decode(ids1, skip_special_tokens=True).strip(); a2 = proc.decode(ids2, skip_special_tokens=True).strip()
             s = torch.tensor([[g1["entropy"], g2["entropy"], g1["maxp"], g2["maxp"], g1["margin"], g2["margin"], float(a1 == a2)]], device=dev)
             s = (s - self.mean) / self.std
             mm = G10.map_input(torch.stack([G10.map16(map1), G10.map16(map2)])[None]) if G10.USES_MAPS[arm] else None
-            p = float(torch.sigmoid(m(s, mm))[0])
+            hh = ((torch.stack([h1, h2]).to(torch.float16).float() - self.hmean) / self.hstd)[None] if G10.USES_H[arm] else None
+            p = float(torch.sigmoid(m(s, mm, hh))[0])
             res[arm] = T() - t0
         return res, p
 
@@ -1039,14 +1131,14 @@ def t_casc(it, gates):
     pw, ph = pWp // 3, pHp // 3
     ti1 = text_fast(q, [pw * ph])
     page = proj(encode_pool3(ppv, ppos, pWp, pHp))[0]
-    ro.on = True
+    ro.on = hc.on = True
     try:
         out = run_fast(ti1, page, TRIGGER, use_cache=True)
     finally:
-        ro.on = False
+        ro.on = hc.on = False
     lg = out.logits[0, -1]
     g1 = signals(lg)
-    att1 = ro.att
+    att1, h1 = ro.att, hc.h
     t1 = T()
     c0 = copy.deepcopy(out.past_key_values)
     t2 = T()
@@ -1058,13 +1150,13 @@ def t_casc(it, gates):
     bpv, bpos = band_crop(img, Wt, Ht, s, k)
     sfx = cont_inputs(q, 2 * k * (Wp // 3))
     S = proj(encode_pool3(bpv, bpos, Wp, 6 * k))[0]
-    ro.on = True
+    ro.on = hc.on = True
     try:
         lz = chunk(sfx, S, cache=c0, use_cache=True, mode="fast").logits
     finally:
-        ro.on = False
+        ro.on = hc.on = False
     g2 = signals(lz[0, -1])
-    att2 = ro.att
+    att2, h2 = ro.att, hc.h
     t4 = T()
     ids2 = decode_loop(c0, lz, args.max_new)
     t5 = T()
@@ -1073,7 +1165,7 @@ def t_casc(it, gates):
     b0, b1 = image_runs(sfx["input_ids"][0], img_tok)[0]
     map1 = att1[0].float().mean(0)[s0:e0].reshape(ph, pw)
     map2 = att2[0].float().mean(0)[L1 + b0:L1 + b1].reshape(2 * k, Wp // 3)
-    gt, _ = gates.time_all(map1, map2, ids1, ids2, g1, g2)
+    gt, _ = gates.time_all(map1, map2, ids1, ids2, g1, g2, h1, h2)
     return ({"s1_ft": t1 - t0, "a1_dec": t3 - t2, "s2_ft": t4 - t3, "a2_dec": t5 - t4, **{f"gate_{a}": v for a, v in gt.items()}},
             {"e1": g1["entropy"], "e2": g2["entropy"], "band": [s, k], "a1": proc.decode(ids1, skip_special_tokens=True).strip(),
              "a2": proc.decode(ids2, skip_special_tokens=True).strip(), "n_new1": len(ids1), "n_new2": len(ids2)})
@@ -1234,6 +1326,9 @@ if args.mode == "selftest":
         for q in Qs:
             it = make_item(q, ds); x = it["x"]
             r = stage12(x)
+            h1, h2 = r.pop("_h")
+            c["h_ok"] = c.get("h_ok", 0) + int(h1.shape == (HDIM,) and h2.shape == (HDIM,) and bool(torch.isfinite(h1).all() and torch.isfinite(h2).all())
+                                               and not torch.equal(h1, h2))
             st = S[q["j"]]["rows"]
             c["a1_eq"] += r["a1"] == st["stock560_skip"]["pred"]; c["e1_eq"] += r["e1"] == st["stock560_skip"]["entropy"]
             c["max_d_e1"] = max(c["max_d_e1"], abs(r["e1"] - st["stock560_skip"]["entropy"]))
@@ -1314,6 +1409,7 @@ if args.mode == "selftest":
     summ["rendered"] = meta["rendered"]
     summ["peak_gb"] = torch.cuda.max_memory_allocated() / 2**30
     hard = {"tokens_zt": all(c["tokens_zt_eq"] == c["n"] for c in summ["sets"].values()),
+            "hidden_h_ok": all(c.get("h_ok", 0) == c["n"] for c in summ["sets"].values()),
             "t1120_p0_path_ge_19": summ["t1120_eq_p0_t1120"] >= 19}
     if strict:
         hard.update({"e1_eq_50": all(c["e1_eq"] == c["n"] for c in summ["sets"].values()),
@@ -1351,6 +1447,7 @@ if args.mode == "smoke":
         ts = time.time()
         for q in Qs:
             r = stage12(make_item(q, ds)["x"])
+            r.pop("_h")
             fout.write(json.dumps({"ds": ds, "j": q["j"], "smoke": "stage12", **r}) + "\n")
         res["stage12"][ds] = (time.time() - ts) / len(Qs)
         ts = time.time()
@@ -1375,13 +1472,14 @@ if args.mode == "fit":
     pa = os.path.join(fdir, "rows.jsonl")
     done = {(r["src"], r["k"]) for r in jl(pa) if "src" in r}
     fout = open(pa, "a"); write_meta(fout)
+    hs = HStore(os.path.join(fdir, f"hidden_{args.tag}.f16"))
     t0, n = time.time(), 0
     for it in items:
         if (it["src"], it["k"]) in done: continue
         x = Q(img_of(it["md5"]), it["text"])
-        r = stage12(x)
+        r = put_h(stage12(x), hs)
         f = fl1120(x)
-        rec = {"src": it["src"], "k": it["k"], **r, **f, "s1": score_of(it["src"], it["gold"], r["a1"]), "s2": score_of(it["src"], it["gold"], r["a2"])}
+        rec = {"src": it["src"], "k": it["k"], "img_id": it["img_id"], **r, **f, "s1": score_of(it["src"], it["gold"], r["a1"]), "s2": score_of(it["src"], it["gold"], r["a2"])}
         fout.write(json.dumps(rec) + "\n"); fout.flush(); n += 1
         if n % 100 == 0:
             print(f"[fit A] {n} rows, {(time.time() - t0) / n:.3f} s/q", flush=True)
@@ -1417,12 +1515,13 @@ if args.mode == "feat":
     path = os.path.join(args.out, "eval", f"feat_{args.tag}.jsonl")
     done = {(r["ds"], r["j"]) for r in jl(path) if "j" in r}
     fout = open(path, "a"); write_meta(fout)
+    hs = HStore(os.path.join(args.out, "eval", f"hidden_{args.tag}.f16"))
     for ds in args.sets:
         S = stored(ds)
         t0, n, eq = time.time(), 0, {"a1": 0, "e1": 0, "band": 0, "a2": 0}
         for q in load_set(ds):
             if (ds, q["j"]) in done: continue
-            r = stage12(Q(img_of(q["md5"]), q["text"]))
+            r = put_h(stage12(Q(img_of(q["md5"]), q["text"])), hs)
             st = S[q["j"]]["rows"]
             c = {"eq_a1": r["a1"] == st["stock560_skip"]["pred"], "eq_e1": r["e1"] == st["stock560_skip"]["entropy"],
                  "eq_band": [r["band_start"], r["band_rows"]] == [st["stock560_skip"]["band_start"], st["stock560_skip"]["band_rows"]],

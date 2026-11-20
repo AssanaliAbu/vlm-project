@@ -22,3 +22,6 @@ outputs/**/feat_*.npz
 
 # RRC server downloads: the DocVQA per-sample files contain hidden test ground truth; keep them out of git
 outputs/results/paper_p6_test/results/
+
+# P10 hidden-state features (float16, ~10 KB per question; sha256 recorded in gate.json / summary.json, kept locally)
+outputs/**/hidden_*.f16

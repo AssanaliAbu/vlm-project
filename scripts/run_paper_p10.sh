@@ -23,7 +23,7 @@ stop_pod() {
     podenv; ts "runpodctl stop pod $RUNPOD_POD_ID"; runpodctl stop pod "$RUNPOD_POD_ID"
 }
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; fi
-SAFETY=${SAFETY:-39600}          # 11 h at $0.72/hr = $7.9 per pod (two pods: about the $16 stop-and-report limit)
+SAFETY=${SAFETY:-46800}          # 13 h at $0.72/hr = $9.4 per pod (two pods: about the $19 stop-and-report limit, 2026-11-20 amendment)
 ( podenv; sleep "$SAFETY"; echo "[$(date -u +%FT%TZ)] SAFETY STOP" >> "$L/safety.log"; runpodctl stop pod "$RUNPOD_POD_ID" ) > /dev/null 2>&1 &
 cd "$(dirname "$0")/.."
 TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)
@@ -58,14 +58,14 @@ ts "SELFTEST/SMOKE PASSED"
 ts "waiting for $RES/GO_$TAG"
 for _ in $(seq 1 $(( ${GO_WAIT:-7200} / 15 ))); do [ -f "$RES/GO_$TAG" ] && break; sleep 15; done
 [ -f "$RES/GO_$TAG" ] || fail "no GO within ${GO_WAIT:-7200}s"
-JOBS=""; BS=64; BS1120=32
+JOBS=""; BS=64; BS1120=32; NFIT=3000            # GO may set NFIT=2000 (the amendment's first cost cut)
 source "$RES/GO_$TAG"
-ts "GO: JOBS='$JOBS' BS=$BS BS1120=$BS1120"
+ts "GO: JOBS='$JOBS' BS=$BS BS1120=$BS1120 NFIT=$NFIT"
 for job in $JOBS; do
     name=$(echo "$job" | tr ':,' '__')
     if grep -q "^DONE" "$L/$name.log" 2>/dev/null; then ts "skip $name (done)"; continue; fi
     case "$job" in
-        fit) step "$name" $P --mode fit --bs-1120 "$BS1120" || fail "$job" ;;
+        fit) step "$name" $P --mode fit --n-fit "${NFIT:-3000}" --bs-1120 "$BS1120" || fail "$job" ;;
         gatefit) step "$name" python scripts/86_paper_p10_gates.py --dir "$RES" || fail "$job" ;;
         timing) step "$name" $P --mode timing --gate-dir "$RES/gate" || fail "$job" ;;
         feat) step "$name" $P --mode feat || fail "$job" ;;
