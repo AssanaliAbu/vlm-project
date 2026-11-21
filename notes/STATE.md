@@ -904,8 +904,21 @@ Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip
     [−1,252, +816] ChartQA (no inversion).
   - *Other rows:* zoom turn then thinking from 1120 (`zt_p1120`): 0.715 / 0.901 / 0.633 at 60% / 38% / 89% of
     t1120's time; the model skips thinking on 53% / 86% / 9% of questions there (replicates F36 on three sets).
+  - *Reported-only rows (final hand-back, 16:45 UTC; no rule uses them):* thinking at 1120 resolution with
+    6×6 pooling (280 tokens), 700 questions per set: score 0.344 / 0.466 / 0.490 against t1120 0.714 / 0.906 /
+    0.603 (−0.370 / −0.439 / −0.113, CIs exclude 0), think tokens +155 / +165 / +36 and time +4.1 s / +5.4 s /
+    +1.9 s over t1120. It is far below plain thinking at 280 (0.583 / 0.841 / 0.612) at the same token count, so
+    untrained 6×6 pooling is out of distribution for the model, and the longer thinking tracks degraded
+    visual input, not the token count as such. Refiner under thinking at 280 (InfographicVQA, 700 questions):
+    refined 0.596 vs stock tokens 0.600 (−0.004 [−0.029, +0.022]); think tokens −17.8 [−34.9, −1.9]; skip rate
+    unchanged. Thinking-skip control: an empty model turn plus a repeated question (`ctl_rep`) cuts the thought
+    channel to 42.7% (zoom turn 45.4%, random band 63.4%, plain t1120 85.7%) at 0.701 / 0.713 / 0.711 / 0.714:
+    the skip comes from the turn structure, not from the zoomed band.
+  - *Checks:* evaluation features equal the stored rows on all 2,801 / 1,502 / 1,500 questions; batch-1 timed
+    thinking answers equal the batched accuracy rows on 75–97 of 100 questions (thinking-mode batch effects);
+    gate cost was timed with randomly initialised gate arms and the real lbt50 execution check was not run.
   - Use: one supporting slide with the rule's NO stated; the headline stays F29 / F35 (gated zoom).
-  - Cost ≈ $14 (pod a stopped 2026-11-21 ~15:00 UTC; pod b finishing reported-only rows).
+  - Cost ≈ $13.99 by uptime (pod a ≈ $6.33, pod b ≈ $7.66); both pods EXITED 2026-11-21, not terminated.
 
 - **F39. Refiner run 3, rung 140 (28k mix, one cosine pass), 2026-11-21: DATA HELPS by the pre-written rule,
   worded as the rule requires "more data and more optimiser steps help" (about 3,400 steps vs 499); the gap
