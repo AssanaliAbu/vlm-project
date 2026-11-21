@@ -51,6 +51,7 @@ from merger.mixed import Injector  # noqa: E402
 from merger.patch_gemma import token_grid  # noqa: E402
 from merger.refiner import build_refiner, needs_patches, parse_arm  # noqa: E402
 from merger.run2 import SuffixLayers  # noqa: E402
+from merger.resume_hash import state_hash  # noqa: E402
 
 MID = "google/gemma-4-E4B-it"
 SUFFIX = "\nAnswer the question using a single word or phrase."
@@ -277,13 +278,14 @@ if args.ref_ckpts:   # T2: exactly 3 CNN + 3 Transformer reference checkpoints o
 
 
 def save_resume():
-    st = {"fingerprint": FINGERPRINT, "n_used": n_used, "step": step, "val_done": val_done, "val_hist": val_hist, "checks": checks,
+    sh = state_hash(arms, n_used, step)   # exact-restore evidence: recomputed from the restored objects on resume
+    st = {"state_sha256": sh, "fingerprint": FINGERPRINT, "n_used": n_used, "step": step, "val_done": val_done, "val_hist": val_hist, "checks": checks,
           "src_count": src_count, "resumed_from": resumed_from, "diverged": diverged, "git": GIT,
           "arms": [{"spec": a["spec"], "state_dict": a["m"].state_dict(), "opt": a["opt"].state_dict(), "n": a["n"]} for a in arms]}
     tmp = RESUME + ".tmp"
     torch.save(st, tmp); os.replace(tmp, RESUME)
     with open(RESUME + ".json.tmp", "w") as f:   # small mirror for the cost projection (scripts/90), written right after resume.pt
-        json.dump({"n_used": n_used, "step": step, "n_sched": n_sched, "val_done": val_done, "restarts": len(resumed_from),
+        json.dump({"n_used": n_used, "step": step, "state_sha256": sh, "n_sched": n_sched, "val_done": val_done, "restarts": len(resumed_from),
                    "time": time.time()}, f)
     os.replace(RESUME + ".json.tmp", os.path.join(out_dir, "resume.json"))
 
@@ -378,6 +380,10 @@ if args.resume and os.path.exists(RESUME):
                 assert ost and "step" in ost and int(float(ost["step"])) == step, \
                     f"{a['spec']}: optimiser state missing or at step {ost.get('step') if ost else None} after resuming at step {step}"
         print(f"[resume] optimiser states checked: every parameter of every arm has state at step {step}", flush=True)
+    got = state_hash(arms, n_used, step)
+    assert got == st["state_sha256"], f"resume state hash mismatch: recorded {st['state_sha256']}, restored {got}"
+    resumed_from[-1]["state_sha256"] = got; resumed_from[-1]["state_hash_ok"] = True
+    print(f"[resume] resume state hash OK ({got[:16]}): parameters, optimiser states, row cursor {n_used} and step {step} restored exactly", flush=True)
     trim_log(os.path.join(out_dir, "train_log.jsonl"), lambda r: r["step"] <= step)
     trim_log(os.path.join(out_dir, "val_log.jsonl"), lambda r: r["step"] in val_done)
     print(f"[resume] from step {step} ({n_used} rows consumed); validation points done {val_done}", flush=True)

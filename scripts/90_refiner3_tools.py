@@ -7,12 +7,14 @@
                 best/best.json, with diverged: true and the first non-finite step for any arm that produced a non-finite
                 training or validation KL. Checks that each copied checkpoint's stored val_kl and step equal the log's.
   resume_check  --a DIR_INTERRUPTED --b DIR_REFERENCE
-                resume self-test: same optimiser steps, once each, with the same rows (idx_first / idx_last, samples) and
-                the same lr; per-step training KL and every validation KL agree within |d| <= 1e-3 + 2e-2 x |value|
-                (GPU kernels are not bitwise deterministic; a repeated or skipped row changes the per-step KL by far more);
-                per arm, ||w_resumed - w_reference||_2 <= 0.5 x ||w_reference - w_init||_2 (w_init = the step-0 checkpoint; the
-                max-element ratio is printed for information). The real guards are the row / step / lr / KL checks and the
-                optimiser-state assertion of scripts/89.
+                resume self-test, independent of GPU run-to-run repeatability (two runs already differ after the first
+                optimiser step: bf16, non-deterministic kernels). FAIL only on: (a) steps / rows (samples, idx_first,
+                idx_last) / lr schedule / validation steps not identical; (b) no "state_hash_ok" for every resume in the
+                resumed run's summary.json (scripts/89 recomputes a sha256 over parameters, optimiser states, row cursor and
+                step right after loading resume.pt and asserts it equals the one recorded when resume.pt was written);
+                (c) per arm ||w_resumed - w_reference||_2 > 0.5 x ||w_reference - w_init||_2; (d) non-finite values.
+                KL differences are information, printed before and after the interruption; soft guard: fail only if the
+                largest difference after the resume is > 5 x the largest before it AND > 0.2.
   project       cost projection against the pipeline's real hard stop (the deadline file), including the pod time
                 already used (from the billed-start estimate) and every remaining job: training + validation passes
                 (with the teacher-cache cap applied), the 4k reference validation pass, main evaluation (all 19 rows,
@@ -95,28 +97,43 @@ elif args.cmd == "resume_check":
     def bad(msg):
         global ok
         ok = False; print("FAIL:", msg)
+    fin = lambda x: isinstance(x, (int, float)) and math.isfinite(x)
     ta, tb = jl(os.path.join(args.a, "train_log.jsonl")), jl(os.path.join(args.b, "train_log.jsonl"))
+    va, vb = jl(os.path.join(args.a, "val_log.jsonl")), jl(os.path.join(args.b, "val_log.jsonl"))
+    # (a) identical steps, rows and lr schedule (deterministic, independent of GPU repeatability)
     key = lambda r: (r["step"], r["samples"], r["idx_first"], r["idx_last"])
     sa, sb = [r["step"] for r in ta], [r["step"] for r in tb]
     print(f"steps: interrupted+resumed {sa}; reference {sb}")
     if sa != list(range(1, len(sa) + 1)) or sa != sb: bad("optimiser steps differ, repeat or skip")
-    if [key(r) for r in ta] != [key(r) for r in tb]: bad("rows per step differ")
-    if any(abs(x["lr"] - y["lr"]) > 1e-12 for x, y in zip(ta, tb)): bad("lr per step differs")
-    dk = max((abs(x["kl"][s] - y["kl"][s]) for x, y in zip(ta, tb) for s in y["kl"]), default=0.0)
-    if not all(close(x["kl"][s], y["kl"][s]) for x, y in zip(ta, tb) for s in y["kl"]): bad("per-step training KL differs beyond tolerance")
-    va, vb = jl(os.path.join(args.a, "val_log.jsonl")), jl(os.path.join(args.b, "val_log.jsonl"))
-    print(f"validation steps: {[r['step'] for r in va]} vs {[r['step'] for r in vb]}")
+    if [key(r) for r in ta] != [key(r) for r in tb]: bad("rows per step (samples / idx_first / idx_last) differ")
+    if len(ta) != len(tb) or any(abs(x["lr"] - y["lr"]) > 1e-12 for x, y in zip(ta, tb)): bad("lr schedule differs")
     if [r["step"] for r in va] != [r["step"] for r in vb]: bad("validation steps differ")
-    dv = max((abs(x["val_kl"][s] - y["val_kl"][s]) for x, y in zip(va, vb) for s in y["val_kl"]), default=0.0)
-    if not all(close(x["val_kl"][s], y["val_kl"][s]) for x, y in zip(va, vb) for s in y["val_kl"]): bad("validation KL differs beyond tolerance")
-    print(f"tolerance |d| <= {TOL_ABS} + {TOL_REL} x |value|: max |d| training KL {dk:.2e}, validation KL {dv:.2e}")
+    # (b) exact-restore evidence written by scripts/89 at resume time
     sm = json.load(open(os.path.join(args.a, "summary.json")))
-    print(f"resumed_from: {sm['resumed_from']}")
-    if not sm["resumed_from"]: bad("run A did not resume")
+    rf = sm.get("resumed_from", [])
+    print(f"resumed_from: {rf}")
+    if not rf: bad("run A did not resume")
+    elif not all(e.get("state_hash_ok") is True for e in rf): bad("no 'resume state hash OK' evidence for every resume")
+    # (d) non-finite values
+    for nm, rows, fld in (("A train", ta, "kl"), ("B train", tb, "kl"), ("A val", va, "val_kl"), ("B val", vb, "val_kl")):
+        if not all(fin(v) for r in rows for v in r[fld].values()): bad(f"non-finite KL in {nm}")
+    # information: KL differences before and after the interruption (two GPU runs are not bitwise repeatable)
+    r0 = rf[0]["step"] if rf else 0
+    dk = [(x["step"], max(abs(x["kl"][s] - y["kl"][s]) for s in y["kl"])) for x, y in zip(ta, tb)]
+    dv = [(x["step"], max(abs(x["val_kl"][s] - y["val_kl"][s]) for s in y["val_kl"])) for x, y in zip(va, vb)]
+    pre = max([d for st_, d in dk if st_ <= r0] + [d for st_, d in dv if st_ <= r0] + [0.0])
+    post = max([d for st_, d in dk if st_ > r0] + [d for st_, d in dv if st_ > r0] + [0.0])
+    print("training KL |A - B| per step: " + ", ".join(f"{st_}{'*' if st_ > r0 else ''} {d:.2e}" for st_, d in dk) + f" (* = after the resume at step {r0})")
+    print("validation KL |A - B| per point: " + ", ".join(f"{st_} {d:.2e}" for st_, d in dv))
+    print(f"largest KL difference before the interruption {pre:.3e}, after it {post:.3e} (information; soft guard: fail only if "
+          f"after > 5 x before AND after > 0.2)")
+    if post > 5 * pre and post > 0.2: bad("KL differences after the resume are far larger than before it (soft guard)")
+    # (c) weights: relative L2 per arm; (d) non-finite weights
     for pa in sorted(glob.glob(os.path.join(args.a, "*_final.pt"))):
         name = os.path.basename(pa)
         pb, p0 = os.path.join(args.b, name), os.path.join(args.b, name.replace("_final.pt", "_step00000.pt"))
         A, B, W0 = (torch.load(p, map_location="cpu", weights_only=False)["state_dict"] for p in (pa, pb, p0))
+        if not all(torch.isfinite(X[k]).all() for X in (A, B) for k in B): bad(f"{name}: non-finite weights"); continue
         l2 = lambda X, Y: math.sqrt(sum(float((X[k].float() - Y[k].float()).pow(2).sum()) for k in B))
         mx = lambda X, Y: max(float((X[k].float() - Y[k].float()).abs().max()) for k in B)
         d, moved = l2(A, B), l2(B, W0)
