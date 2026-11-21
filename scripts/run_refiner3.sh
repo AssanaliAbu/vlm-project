@@ -32,6 +32,15 @@
 #     wait until no python job is left (nvidia-smi); rm $RES/NOSTOP; start the launch command again (same GIT_COMMIT, same tree).
 #     Training continues from resume.pt; the deadline is NOT reset.
 #   * The code tree must be a `git archive` of GIT_COMMIT (scripts/.archive_commit is filled by export-subst and compared).
+#   * Reused pod (another experiment ran on it before): launch with RUN_START_EPOCH=<epoch seconds of the moment this run's
+#     work starts on the pod, i.e. the code copy>. The deadline is then anchored there instead of at the container start; the
+#     money spent before it belongs to the other experiment's budget entry. Validated (not in the future, at most 24 h old),
+#     persisted on the first start like the container anchor; a later launch with another value is ignored (loud line).
+#     Before launching on a reused pod: (1) the other pipeline has finished and no python job of it is left (nvidia-smi);
+#     (2) touch its NOSTOP file(s) (P10: /workspace/results_p10/NOSTOP_<tag>), because SIGTERM runs its exit trap, then
+#     `pkill -f run_paper_p10.sh` (kills its pipeline shell and its safety-timer subshell, which would otherwise stop the pod
+#     when it fires) and check `pgrep -af run_paper_p10` is empty; (3) /workspace/results_r3 and /workspace/ckpt_r3 must not
+#     exist yet (a stale deadline file would be reused); (4) at least ~30 GB free on /root (df -h /root).
 #   GIT_COMMIT=<full or short hash> MODE=full nohup bash scripts/run_refiner3.sh > /workspace/results_r3/logs/pipeline.log 2>&1 < /dev/null &
 set -uo pipefail
 : "${GIT_COMMIT:?}"
@@ -75,12 +84,30 @@ esac
 # ---- hard stop (absolute deadline, survives restarts)
 CAP_USD=${CAP_USD:-13}; PRICE=${PRICE:-0.72}
 CAP_S=$(python3 -c "print(int($CAP_USD / $PRICE * 3600))")
+NOW=$(date +%s)
+if [ -n "${RUN_START_EPOCH:-}" ]; then   # reused pod: anchor at the start of this run's work on it (validated)
+    [[ "$RUN_START_EPOCH" =~ ^[0-9]+$ ]] || { ts "RUN_START_EPOCH '$RUN_START_EPOCH' is not an integer epoch"; exit 2; }
+    [ "$RUN_START_EPOCH" -le "$NOW" ] || { ts "RUN_START_EPOCH $RUN_START_EPOCH is in the future"; exit 2; }
+    [ "$RUN_START_EPOCH" -ge $(( NOW - 86400 )) ] || { ts "RUN_START_EPOCH $RUN_START_EPOCH is more than 24 h in the past"; exit 2; }
+fi
 if [ ! -s "$RES/deadline_epoch" ]; then
-    ET=$(ps -o etimes= -p 1 2>/dev/null | tr -d ' '); ET=${ET:-0}
-    [ "$ET" -gt 0 ] 2>/dev/null || { ET=0; ts "!!!!! WARNING: container start time unreadable (ps -o etimes= -p 1 gave 0 / nothing): the billed start is anchored at NOW - ${PRE_POD_S:-600}s, so pod time before this pipeline is NOT counted !!!!!"; }
-    BS=$(( $(date +%s) - ET - ${PRE_POD_S:-600} ))
-    ts "billed-start anchor: now $(date +%s) - container uptime ${ET}s - PRE_POD_S ${PRE_POD_S:-600}s = $BS ($(date -u -d @"$BS" +%FT%TZ))"
-    echo "$BS" > "$RES/billed_start_epoch"; echo $(( BS + CAP_S - 1800 )) > "$RES/deadline_epoch"
+    if [ -n "${RUN_START_EPOCH:-}" ]; then
+        BS=$RUN_START_EPOCH
+        WHY="RUN_START_EPOCH $BS ($(date -u -d @"$BS" +%FT%TZ)): reused pod, money before it belongs to the other experiment's budget entry"
+    else
+        ET=$(ps -o etimes= -p 1 2>/dev/null | tr -d ' '); ET=${ET:-0}
+        [ "$ET" -gt 0 ] 2>/dev/null || { ET=0; ts "!!!!! WARNING: container start time unreadable (ps -o etimes= -p 1 gave 0 / nothing): the billed start is anchored at NOW - ${PRE_POD_S:-600}s, so pod time before this pipeline is NOT counted !!!!!"; }
+        BS=$(( NOW - ET - ${PRE_POD_S:-600} ))
+        WHY="container start: now $NOW - container uptime ${ET}s - PRE_POD_S ${PRE_POD_S:-600}s (RUN_START_EPOCH not set: fresh pod assumed)"
+    fi
+    echo "$BS" > "$RES/billed_start_epoch"; echo $(( BS + CAP_S - 1800 )) > "$RES/deadline_epoch"; echo "$WHY" > "$RES/anchor_reason.txt"
+    ts "billed-start anchor = $BS ($(date -u -d @"$BS" +%FT%TZ)), chosen now from $WHY"
+else
+    BS=$(cat "$RES/billed_start_epoch")
+    ts "billed-start anchor = $BS ($(date -u -d @"$BS" +%FT%TZ)), persisted on the first start: $(cat "$RES/anchor_reason.txt" 2>/dev/null || echo 'reason not recorded')"
+    if [ -n "${RUN_START_EPOCH:-}" ] && [ "$RUN_START_EPOCH" != "$BS" ]; then
+        ts "!!!!! RUN_START_EPOCH=$RUN_START_EPOCH differs from the persisted anchor $BS: IGNORED, the persisted anchor and deadline are kept !!!!!"
+    fi
 fi
 LEFT=$(( $(cat "$RES/deadline_epoch") - $(date +%s) ))
 [ "$LEFT" -gt 60 ] || { ts "hard-stop deadline already passed"; exit 2; }
