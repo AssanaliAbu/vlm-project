@@ -1,0 +1,41 @@
+{
+ "thresholds_only": true,
+ "note": "fitting pass B incomplete (1184 of 9000): no trained arm",
+ "T1": 0.004685547668486834,
+ "thresholds_sha256": "90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521",
+ "rates": {
+  "lbt25": 0.25,
+  "lbt50": 0.5,
+  "lbt75": 0.75
+ },
+ "neg_inf": -1e+30,
+ "n_fitting_questions": 9000,
+ "stage2_share_fit": 0.7645555555555555,
+ "gent": {
+  "lbt25": 0.4891050067981858,
+  "lbt50": 0.05613354705041308,
+  "lbt75": 0.0008483588709872902
+ },
+ "gent_realised_fit": {
+  "lbt25": 0.25,
+  "lbt50": 0.5,
+  "lbt75": 0.75
+ },
+ "b2": {
+  "lbt25": 0.5178564786911011,
+  "lbt50": 0.06050260365009308,
+  "lbt75": 0.003850020293612033
+ },
+ "b2_realised_fit": {
+  "lbt25": 0.25,
+  "lbt50": 0.5,
+  "lbt75": 0.75
+ },
+ "arms": {},
+ "selected": null,
+ "inputs_sha256": {
+  "items.jsonl": "fa49ee28024b39c2ec026bb4936434fe747638bd33c5a2cc58725fd554db8a66",
+  "rows.jsonl": "7132845ca291731edfa5f6672602883773bef58bb022329bb6c434157cafbaf5",
+  "dedup_report.json": "d13c83adba360796a0b228f146bc847a1aa7b5c104f620797b8cb926e214545b"
+ }
+}

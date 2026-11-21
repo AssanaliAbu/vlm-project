@@ -1,0 +1,55 @@
+{
+ "eval_hashes": {
+  "InfographicVQA+DocVQA validation (stored, scripts/06)": 1785,
+  "ChartQA test (computed)": 1509,
+  "union": 3294
+ },
+ "hash": "dHash 256-bit (scripts/06_eval_hashes.py); md5 of the image bytes checked as well",
+ "source": "HuggingFaceM4/the_cauldron train, streaming shuffle(seed=0, buffer_size=1000), random.Random(0) per source, one QA per image (P1 calib procedure); further QAs of the same images (random.Random(pass - 1)) only when a source has fewer usable images than n_fit",
+ "per_source": {
+  "infographic_vqa": {
+   "scanned": 2118,
+   "dup_eval": 0,
+   "dup_eval_chartqa_test": 0,
+   "dup_within": 0,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 3000,
+   "images": 2118,
+   "extra_qa_passes": 1,
+   "equal_to_p1_calib": 1000,
+   "differs_from_p1_calib": 0
+  },
+  "docvqa": {
+   "scanned": 3012,
+   "dup_eval": 2,
+   "dup_eval_chartqa_test": 0,
+   "dup_within": 9,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 3000,
+   "images": 3000,
+   "extra_qa_passes": 0,
+   "equal_to_p1_calib": 1000,
+   "differs_from_p1_calib": 0
+  },
+  "chartqa": {
+   "scanned": 3004,
+   "dup_eval": 1,
+   "dup_eval_chartqa_test": 1,
+   "dup_within": 2,
+   "multi_image": 0,
+   "bad": 0,
+   "kept": 3000,
+   "images": 3000,
+   "extra_qa_passes": 0,
+   "equal_to_p1_calib": 0,
+   "differs_from_p1_calib": 0
+  }
+ },
+ "final_overlap_with_evaluation_images": {
+  "dhash_in_eval": 0,
+  "md5_in_eval": 0
+ },
+ "n_items": 9000
+}
