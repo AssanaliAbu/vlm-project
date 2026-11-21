@@ -36,6 +36,8 @@ ap.add_argument("--dir", required=True)
 ap.add_argument("--thresholds", default=os.path.join(ROOT, "outputs/results/paper_p1/thresholds.json"))
 ap.add_argument("--thresholds-sha", default="90b2d899")
 ap.add_argument("--quick", action="store_true", help="synthetic test only: 2 epochs per arm")
+ap.add_argument("--thresholds-only", action="store_true", help="fallback (2026-11-21 order change): T1, G-ent and B2 from pass A only; no trained arm "
+                "(used only if the fitting pass B cannot finish; G-trn and TRAINED GATE HELPS are then 'not run')")
 args = ap.parse_args()
 SPLIT_SEED, FRAC_SEED = 20261119, 20261120
 RATES = {"lbt25": 0.25, "lbt50": 0.50, "lbt75": 0.75}
@@ -59,7 +61,25 @@ A = {(r["src"], r["k"]): r for r in jl(os.path.join(fd, "rows.jsonl")) if "src" 
 Bt = {(r["src"], r["k"]): r for r in jl(os.path.join(fd, "think.jsonl")) if "src" in r}
 keys = [(i["src"], i["k"]) for i in items]
 IMGID = {(i["src"], i["k"]): i["img_id"] for i in items}
-assert all(k in A and k in Bt for k in keys), "fitting rows incomplete"
+assert all(k in A for k in keys), "fitting pass A incomplete"
+if args.thresholds_only:
+    th_raw = open(args.thresholds, "rb").read()
+    assert hashlib.sha256(th_raw).hexdigest().startswith(args.thresholds_sha)
+    T1 = json.loads(th_raw)["T"]["560"]["g75"]
+    e1 = np.array([A[k]["e1"] for k in keys]); e2 = np.array([A[k]["e2"] for k in keys]); e1120 = np.array([A[k]["e1120"] for k in keys])
+    st2 = e1 > T1; p2 = st2.mean()
+    gent = {nm: (NEG_INF if r >= p2 else float(np.quantile(e2[st2], 1 - r / p2))) for nm, r in RATES.items()}
+    b2 = {nm: float(np.quantile(e1120, 1 - r)) for nm, r in RATES.items()}
+    res = {"thresholds_only": True, "note": "fitting pass B incomplete (%d of %d): no trained arm" % (sum(k in Bt for k in keys), len(keys)),
+           "T1": T1, "thresholds_sha256": hashlib.sha256(th_raw).hexdigest(), "rates": RATES, "neg_inf": NEG_INF, "n_fitting_questions": len(keys),
+           "stage2_share_fit": float(p2), "gent": gent, "gent_realised_fit": {nm: float((st2 & (e2 > gent[nm])).mean()) for nm in RATES},
+           "b2": b2, "b2_realised_fit": {nm: float((e1120 > b2[nm]).mean()) for nm in RATES}, "arms": {}, "selected": None,
+           "inputs_sha256": {f: sha(os.path.join(fd, f)) for f in ("items.jsonl", "rows.jsonl", "dedup_report.json")}}
+    json.dump(res, open(os.path.join(gd, "gate.json"), "w"), indent=1)
+    print(f"THRESHOLDS ONLY: T1 {T1:.6f} | G-ent {gent} | B2 {b2} | stage-2 share {p2:.3f}", flush=True)
+    print("DONE", flush=True)
+    sys.exit(0)
+assert all(k in Bt for k in keys), "fitting rows incomplete"
 dd = json.load(open(os.path.join(fd, "dedup_report.json")))
 assert dd["final_overlap_with_evaluation_images"] == {"dhash_in_eval": 0, "md5_in_eval": 0}
 th_raw = open(args.thresholds, "rb").read()

@@ -132,12 +132,16 @@ for arm, a in GATE["arms"].items():
         m = G10.ARMS[arm]()
         m.load_state_dict(load_file(os.path.join(D, "gate", sd["file"]))); m.eval()
         NETS[(arm, s)] = m
-MEAN, STD = np.array(GATE["scaler"]["mean"], np.float32), np.array(GATE["scaler"]["std"], np.float32)
-_hs = load_file(os.path.join(D, "gate", GATE["scaler_h"]["file"]))
-HMEAN, HSTD = _hs["mean"].numpy(), _hs["std"].numpy()
+TRN = bool(GATE["arms"])            # False: thresholds-only gate file (86 --thresholds-only; G-trn and TRAINED GATE HELPS "not run")
+if TRN:
+    MEAN, STD = np.array(GATE["scaler"]["mean"], np.float32), np.array(GATE["scaler"]["std"], np.float32)
+    _hs = load_file(os.path.join(D, "gate", GATE["scaler_h"]["file"]))
+    HMEAN, HSTD = _hs["mean"].numpy(), _hs["std"].numpy()
 
 
 def gate_scores(feats):
+    if not TRN:
+        return {}
     S = torch.tensor((np.array([G10.scalar_vec(f) for f in feats], np.float32) - MEAN) / STD)
     MI = torch.tensor(G10.map_input(np.stack([np.stack([G10.dec16(f["map1"]), G10.dec16(f["map2"])]) for f in feats]).astype(np.float32)))
     H = np.zeros((len(feats), 2, G10.HDIM), np.float32)
@@ -152,8 +156,8 @@ def gate_scores(feats):
     return out
 
 
-SEL = GATE["selected"]
-SEEDS = sorted(GATE["arms"][SEL]["seeds"])
+SEL = GATE.get("selected")
+SEEDS = sorted(GATE["arms"][SEL]["seeds"]) if TRN else []
 res = {"gate_sha256": args.gate_sha, "T1": T1, "gent": GATE["gent"], "b2": GATE["b2"], "selected_arm": SEL, "duplicate_new_rows": dup,
        "inputs": {"samples": sha(os.path.join(D, "samples.json")), "timing": sha(os.path.join(D, "timing", "raw.jsonl")) if TIM else None,
                   **{os.path.basename(f): sha(f) for f in sorted(glob.glob(os.path.join(D, "eval", "*.jsonl")))}},
@@ -319,18 +323,20 @@ for ds in SETS:
         return out
 
     R["verdict"]["gent"] = judge("gent")
-    R["verdict"]["gtrn"] = judge(SEL)
+    if TRN:
+        R["verdict"]["gtrn"] = judge(SEL)
     for arm in GATE["arms"]:
         if arm != SEL:
             R["verdict"][f"arm_{arm}"] = judge(arm)
     # ---- trained component
-    R["trained"] = {}
-    for p in PTS:
+    R["trained"] = {"rates_passing": None}
+    R["arm_pairs"] = {}
+    for p in (PTS if TRN else []):
         d = PT[f"{p}_{SEL}"][0] - PT[f"{p}_gent"][0]
         R["trained"][p] = {"gtrn_minus_gent": ci(bc, d), "pass": bool(ci(bc, d)[1] > 0)}
-    R["trained"]["rates_passing"] = sum(R["trained"][p]["pass"] for p in PTS)
-    R["arm_pairs"] = {}
-    for a_, b_ in (("cnn", "tf"), ("cnn", "mlp"), ("tf", "mlp"), ("mlp", "lr"), ("cnn_h", "tf_h"), ("cnn_h", "mlp_h"), ("tf_h", "mlp_h"),
+    if TRN:
+        R["trained"]["rates_passing"] = sum(R["trained"][p]["pass"] for p in PTS)
+    for a_, b_ in () if not TRN else (("cnn", "tf"), ("cnn", "mlp"), ("tf", "mlp"), ("mlp", "lr"), ("cnn_h", "tf_h"), ("cnn_h", "mlp_h"), ("tf_h", "mlp_h"),
                    ("mlp_h", "mlp"), ("cnn_h", "cnn"), ("tf_h", "tf"), ("probe", "lr")):
         for p in PTS:
             d = PT[f"{p}_{a_}"][0] - PT[f"{p}_{b_}"][0]
@@ -428,7 +434,7 @@ res["rendered_prompts"] = next((v.get("rendered") for v in res["selftest"].value
 
 # ---- overall verdicts
 done = [ds for ds in SETS if ds in res["sets"]]
-for tag in ("gent", "gtrn"):
+for tag in (("gent", "gtrn") if TRN else ("gent",)):
     m = sum(res["sets"][ds]["verdict"][tag]["MATCH"] for ds in done)
     gg = sum(res["sets"][ds]["verdict"][tag]["GATE"] for ds in done)
     both = sum(res["sets"][ds]["verdict"][tag]["MATCH"] and res["sets"][ds]["verdict"][tag]["GATE"] for ds in done)
@@ -438,8 +444,13 @@ for tag in ("gent", "gtrn"):
     vl = "WIN" if (m >= 2 and gg >= 2) else ("PARTIAL" if m >= 2 else "NO")
     res[f"overall_{tag}"] = {"verdict": v if len(done) == 3 else f"INCOMPLETE ({v} on {len(done)} sets)", "MATCH_sets": m, "GATE_sets": gg,
                              "MATCH_and_GATE_same_set": both, "loose_reading_info_only": vl, "readings_agree": v == vl}
-helps = sum(res["sets"][ds]["trained"]["rates_passing"] >= 2 for ds in done)
-res["trained_gate"] = "TRAINED GATE HELPS" if helps >= 2 else "DOES NOT HELP"
+if TRN:
+    helps = sum(res["sets"][ds]["trained"]["rates_passing"] >= 2 for ds in done)
+    res["trained_gate"] = "TRAINED GATE HELPS" if helps >= 2 else "DOES NOT HELP"
+else:
+    helps = None
+    res["trained_gate"] = "TRAINED GATE HELPS: NOT RUN (gate fitting did not finish; thresholds-only gate file)"
+    res["overall_gtrn"] = {"verdict": "NOT RUN", "MATCH_sets": None, "GATE_sets": None, "MATCH_and_GATE_same_set": None, "loose_reading_info_only": None}
 sub = sum(res["sets"][ds]["inversion"]["SUBSTITUTION"] for ds in done)
 inv = sum(res["sets"][ds]["inversion"]["INVERSION"] for ds in done)
 res["inversion_verdict"] = "INVERSION CONFIRMED" if inv >= 2 else ("SUBSTITUTION ONLY" if sub >= 2 else "NO")
@@ -461,8 +472,9 @@ L = ["# Paper P10 phase 1: think longer or look closer (validation)", "",
 for ds in done:
     v = res["sets"][ds]["verdict"]; iv = res["sets"][ds]["inversion"]
     yn = lambda b: "yes" if b else "no"
-    L.append(f"| {ds} | {yn(v['gent']['MATCH'])} | {yn(v['gent']['HULL'])} | {yn(v['gent']['GATE'])} | {yn(v['gtrn']['MATCH'])} | {yn(v['gtrn']['HULL'])} | "
-             f"{yn(v['gtrn']['GATE'])} | {yn(iv['SUBSTITUTION'])} | {yn(iv['INVERSION'])} |")
+    g_ = v.get("gtrn")
+    L.append(f"| {ds} | {yn(v['gent']['MATCH'])} | {yn(v['gent']['HULL'])} | {yn(v['gent']['GATE'])} | {yn(g_['MATCH']) if g_ else 'not run'} | {yn(g_['HULL']) if g_ else 'not run'} | "
+             f"{yn(g_['GATE']) if g_ else 'not run'} | {yn(iv['SUBSTITUTION'])} | {yn(iv['INVERSION'])} |")
 for ds in done:
     R = res["sets"][ds]
     t11 = R["rows"]["t1120"]["time_ms"]
@@ -472,7 +484,7 @@ for ds in done:
         L.append(f"| {nm} | {r['score']:.4f} | [{r['score_ci_c'][0]:.3f}, {r['score_ci_c'][1]:.3f}] | {100 * r['think_rate']:.1f}% | {r['gen_tokens']:.1f} | "
                  f"{r['time_ms']:.0f} | {100 * r['time_ms'] / t11:.0f}% |")
     L += ["", f"B1 frontier vertices: {[(v[0], round(v[1]), round(v[2], 4)) for v in R['hull_vertices']]}; B2 line: {[(v[0], round(v[1]), round(v[2], 4)) for v in R['b2_line']]}", ""]
-    for tag, lab in (("gent", "G-ent"), ("gtrn", f"G-trn ({SEL})")):
+    for tag, lab in ((("gent", "G-ent"), ("gtrn", f"G-trn ({SEL})")) if TRN else (("gent", "G-ent"),)):
         V = R["verdict"][tag]
         L += [f"**{lab}**: MATCH {V['MATCH']} (point {V['match_point']}, time ratio {V['match_time_ratio'] if V['match_time_ratio'] is None else round(V['match_time_ratio'], 3)}), HULL {V['HULL']}, GATE {V['GATE']}", "",
               "| Point | Score | − t1120 [CI] | − B1 [CI] | − B2 [CI] | Time ms (% t1120) | time − t1120 ms [CI] | think rate (timed) |", "|---|---|---|---|---|---|---|---|"]
@@ -481,7 +493,7 @@ for ds in done:
             L.append(f"| {p} | {q['score']:.4f} | {fmt(q['minus_t1120'])} | {fmt(q['minus_B1'])} | {fmt(q['minus_B2'])} | {q['time_ms']:.0f} ({q['time_pct_t1120']:.0f}%) | "
                      f"{fmt(q['time_minus_t1120_ms'], 0)} | {100 * q['think_rate']:.1f}% ({100 * q['think_rate_timed']:.0f}%) |")
         L.append("")
-    L += ["Trained component (G-trn seed-avg − G-ent): " + "; ".join(f"{p} {fmt(R['trained'][p]['gtrn_minus_gent'])}" for p in PTS), "",
+    L += ["Trained component (G-trn seed-avg − G-ent): " + ("; ".join(f"{p} {fmt(R['trained'][p]['gtrn_minus_gent'])}" for p in PTS) if TRN else "not run"), "",
           "Arm pairs (seed-averaged, per-seed means): " + "; ".join(f"{k}: {fmt(v['seed_avg'])} {[round(x, 3) for x in v['per_seed']]}" for k, v in R["arm_pairs"].items()), "",
           f"AUROC (thinking beats a2), stage-2 questions: G-ent e2 {R['auroc']['gent_e2']['stage2']:.3f}; " +
           "; ".join(f"{a} {R['auroc'][a]['stage2_mean']:.3f} ± {R['auroc'][a]['stage2_sd']:.3f}" for a in GATE["arms"]) + f" (label rate {R['auroc']['label_rate_stage2']:.3f})", "",
@@ -498,21 +510,24 @@ for ds in done:
     L += ["", "Stage 2 settles (G-ent): " + json.dumps(R["stage2_settles"]), "", "Real lbt50 G-ent execution: " + json.dumps(R.get("real_lbt50_gent")), "",
           "Stage-1/2 features vs stored rows (equal of n): " + json.dumps(R["feat_vs_stored"]) + "; timed batch-1 answers equal to the accuracy rows: " + json.dumps(R["timed_answer_agreement"]), "",
           "Generation stats: " + json.dumps(R["gen_stats"])]
-L += ["", "## Gate arms (fitting set, 20% model-selection split, stage-2 questions; 100% models)", "",
-      "| Arm | Features | Parameters | AUROC sel. (mean ± sd over seeds) | best val loss (mean) |", "|---|---|---|---|---|"]
-for a_, v_ in GATE["arms"].items():
-    lc_ = GATE["learning_curve"][a_]["1.0"]
-    L.append(f"| {a_}{' (selected)' if a_ == SEL else ''} | {v_['features']} | {v_['params']:,} | {lc_['auroc_mean']:.3f} ± {lc_['auroc_sd']:.3f} | {lc_['val_loss_mean']:.4f} |")
-L += ["", f"G-ent (e2) AUROC on the same questions: {GATE['auroc_selection_stage2_gent_e2']:.3f}", "",
-      "## Learning curve (reported): held-out AUROC / loss against the fitting-split fraction", "",
-      "| Arm | " + " | ".join(f"{int(100 * f)}% (n = {GATE['learning_curve'][next(iter(GATE['learning_curve']))][str(f)]['n_train']})" for f in GATE["fracs"]) + " |",
-      "|---|" + "---|" * len(GATE["fracs"])]
-for a_ in GATE["arms"]:
-    L.append(f"| {a_} | " + " | ".join(f"{GATE['learning_curve'][a_][str(f)]['auroc_mean']:.3f} ± {GATE['learning_curve'][a_][str(f)]['auroc_sd']:.3f} / "
-                                       f"{GATE['learning_curve'][a_][str(f)]['val_loss_mean']:.4f}" for f in GATE["fracs"]) + " |")
+if TRN:
+    L += ["", "## Gate arms (fitting set, 20% model-selection split, stage-2 questions; 100% models)", "",
+          "| Arm | Features | Parameters | AUROC sel. (mean ± sd over seeds) | best val loss (mean) |", "|---|---|---|---|---|"]
+    for a_, v_ in GATE["arms"].items():
+        lc_ = GATE["learning_curve"][a_]["1.0"]
+        L.append(f"| {a_}{' (selected)' if a_ == SEL else ''} | {v_['features']} | {v_['params']:,} | {lc_['auroc_mean']:.3f} ± {lc_['auroc_sd']:.3f} | {lc_['val_loss_mean']:.4f} |")
+    L += ["", f"G-ent (e2) AUROC on the same questions: {GATE['auroc_selection_stage2_gent_e2']:.3f}", "",
+          "## Learning curve (reported): held-out AUROC / loss against the fitting-split fraction", "",
+          "| Arm | " + " | ".join(f"{int(100 * f)}% (n = {GATE['learning_curve'][next(iter(GATE['learning_curve']))][str(f)]['n_train']})" for f in GATE["fracs"]) + " |",
+          "|---|" + "---|" * len(GATE["fracs"])]
+    for a_ in GATE["arms"]:
+        L.append(f"| {a_} | " + " | ".join(f"{GATE['learning_curve'][a_][str(f)]['auroc_mean']:.3f} ± {GATE['learning_curve'][a_][str(f)]['auroc_sd']:.3f} / "
+                                           f"{GATE['learning_curve'][a_][str(f)]['val_loss_mean']:.4f}" for f in GATE["fracs"]) + " |")
+else:
+    L += ["", "## Gate arms", "", "Not run: the gate fitting did not finish (thresholds-only gate file; G-ent, B2 and T1 thresholds only)."]
 for ds in done:
     L += ["", f"### All gate arms as cascades, {ds} (seed-averaged; MATCH / HULL / GATE per arm)", "", "| Arm | lbt25 | lbt50 | lbt75 | MATCH | HULL | GATE |", "|---|---|---|---|---|---|---|"]
-    for a_ in ["gent"] + list(GATE["arms"]):
+    for a_ in ["gent"] + list(GATE["arms"]):                # GATE["arms"] is empty for a thresholds-only gate file
         V_ = res["sets"][ds]["verdict"]["gent" if a_ == "gent" else ("gtrn" if a_ == SEL else f"arm_{a_}")]
         L.append(f"| {a_} | " + " | ".join(f"{V_['points'][p]['score']:.4f} ({V_['points'][p]['time_pct_t1120']:.0f}%)" for p in PTS) +
                  f" | {V_['MATCH']} | {V_['HULL']} | {V_['GATE']} |")
