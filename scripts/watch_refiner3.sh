@@ -1,30 +1,57 @@
 #!/usr/bin/env bash
-# Local watcher for refiner run 3: every INTERVAL seconds copy the pod's results (small, full copy) and the NEW or
-# CHANGED checkpoint files (incremental: files modified since the previous successful copy, by the pod's clock) into
-# the repository. Results are committed later; *.pt is git-ignored (outputs/**/*.pt). resume.pt (about 100 MB per
-# rung, all arms' weights + optimiser states) is copied too, so a run can be continued on another pod.
-# Tolerates SSH failures; ends after MAX_FAIL consecutive failures (pod stopped) or when the pipeline log says
-# REFINER3 DONE (one last copy first).
+# Local watcher for refiner run 3. Every INTERVAL seconds:
+#   * results (small): the pod's /workspace/results_r3 as one tar into a STAGING folder; moved into
+#     outputs/results/refiner_run3 file by file (rename) only if ssh and tar both succeeded;
+#   * checkpoints: files under /workspace/ckpt_r3 modified since the previous successful round (pod clock), into a
+#     staging folder, then renamed into outputs/ckpt_refiner3. resume.pt (~100 MB per rung) is included; the local
+#     previous copy is replaced only by a completely received new one. *.tmp files are never copied;
+#   * health: whether run_refiner3.sh is still running on the pod (loud "PIPELINE NOT RUNNING" line if not, before DONE),
+#     and a loud "STALL" line if neither the pipeline log nor any training / evaluation log advanced for STALL_MIN (20)
+#     minutes (not while the pipeline waits for GO).
+# "REFINER3 DONE" is tested only after a successful round. SSH failures never end the watcher: it keeps retrying and
+# prints a loud line from MAX_FAIL consecutive failures on (the pod may be stopped; stop the watcher by hand).
 #   nohup bash scripts/watch_refiner3.sh HOST PORT > /tmp/watch_refiner3.log 2>&1 &
 set -u
-HOST=$1; PORT=$2; INTERVAL=${INTERVAL:-300}; MAX_FAIL=${MAX_FAIL:-6}
+HOST=$1; PORT=$2; INTERVAL=${INTERVAL:-300}; MAX_FAIL=${MAX_FAIL:-6}; STALL_MIN=${STALL_MIN:-20}
 cd "$(dirname "$0")/.."
 SSH="ssh -i $HOME/.ssh/runpod_ed25519 -p $PORT -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes root@$HOST"
 R=outputs/results/refiner_run3; K=outputs/ckpt_refiner3; mkdir -p "$R" "$K"
 STAMP=$K/.last_copy_epoch; [ -s "$STAMP" ] || echo 0 > "$STAMP"
+ts() { echo "[$(date -u +%FT%TZ)] $*"; }
+install_from() {   # staging dir -> target dir, file by file (rename on the same filesystem)
+    local st=$1 tgt=$2
+    (cd "$st" && find . -type f -print0) | while IFS= read -r -d '' f; do
+        mkdir -p "$tgt/$(dirname "$f")"; mv -f "$st/$f" "$tgt/$f"
+    done
+}
 fail=0
 while true; do
-    ok=1; since=$(cat "$STAMP")
+    ok=1; since=$(( $(cat "$STAMP") - 120 ))
     now=$(timeout 60 $SSH "date +%s") || ok=0
     if [ $ok = 1 ]; then
-        timeout 900 $SSH "cd /workspace/results_r3 && tar czf - ." | tar xzf - -C "$R" || ok=0
-        since=$(( $(cat "$STAMP") - 120 ))
+        SR=$R/.staging; SK=$K/.staging; rm -rf -- "$SR" "$SK"; mkdir -p "$SR" "$SK"
+        timeout 900 $SSH "cd /workspace/results_r3 && tar czf - ." | tar xzf - -C "$SR"
+        st=("${PIPESTATUS[@]}"); [ "${st[0]}" = 0 ] && [ "${st[1]}" = 0 ] || ok=0
         timeout 1800 $SSH "cd /workspace/ckpt_r3 2>/dev/null && find . -type f ! -name '*.tmp' -newermt @$since -print0 | tar czf - --null -T -" \
-            | tar xzf - -C "$K" || ok=0
-        [ $ok = 1 ] && echo "$now" > "$STAMP"
+            | tar xzf - -C "$SK"
+        st=("${PIPESTATUS[@]}"); [ "${st[0]}" = 0 ] && [ "${st[1]}" = 0 ] || ok=0
+        if [ $ok = 1 ]; then install_from "$SR" "$R"; install_from "$SK" "$K"; echo "$now" > "$STAMP"; fi
+        rm -rf -- "$SR" "$SK"
     fi
-    if [ $ok = 1 ]; then fail=0; echo "[$(date -u +%T)] copied (pod files newer than $(date -u -d @"$since" +%T))"; else fail=$((fail + 1)); echo "[$(date -u +%T)] copy failed ($fail)"; fi
-    if grep -q "REFINER3 DONE" "$R/logs/pipeline.log" 2>/dev/null; then echo "pipeline done"; exit 0; fi
-    [ $fail -ge "$MAX_FAIL" ] && { echo "pod unreachable, stopping watcher"; exit 0; }
+    if [ $ok = 1 ]; then
+        fail=0; ts "copied (checkpoint files newer than $(date -u -d @"$since" +%T))"
+        if grep -q "REFINER3 DONE" "$R/logs/pipeline.log" 2>/dev/null; then ts "pipeline done"; exit 0; fi
+        alive=$(timeout 60 $SSH "pgrep -f run_refiner3.sh > /dev/null && echo yes || echo no")
+        [ "$alive" = no ] && ts "!!!!! PIPELINE NOT RUNNING on the pod and no 'REFINER3 DONE' in its log: check it !!!!!"
+        newest=$(timeout 60 $SSH "find /workspace/results_r3/logs /workspace/ckpt_r3 -type f \( -name '*.log' -o -name 'train_log.jsonl' -o -name 'preds_*.jsonl' \) -printf '%T@\n' 2>/dev/null | sort -n | tail -1" \
+                 2>/dev/null | cut -d. -f1)
+        waiting=$(tail -1 "$R/logs/pipeline.log" 2>/dev/null | grep -c "waiting for")
+        if [ -n "$newest" ] && [ "$waiting" = 0 ] && [ $(( now - newest )) -gt $(( STALL_MIN * 60 )) ]; then
+            ts "!!!!! STALL: no log on the pod advanced for $(( (now - newest) / 60 )) min !!!!!"
+        fi
+    else
+        fail=$((fail + 1)); ts "copy failed ($fail); local files left unchanged"
+        [ $fail -ge "$MAX_FAIL" ] && ts "!!!!! POD UNREACHABLE for $fail consecutive rounds (stopped?); still retrying !!!!!"
+    fi
     sleep "$INTERVAL"
 done

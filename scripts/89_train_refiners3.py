@@ -39,7 +39,7 @@ prompts; max_soft_tokens explicit on every processor call; processor calls seria
 Usage: python scripts/89_train_refiners3.py --mix /workspace/data/mix_32k --split /workspace/data/r3_split \
            --rung 140 --arms conv:0 conv:1 conv:2 attn:0 attn:1 attn:2 --out /workspace/ckpt_r3/full
 """
-import argparse, hashlib, json, math, os, queue, sys, threading, time
+import argparse, glob, hashlib, json, math, os, queue, sys, threading, time, traceback
 
 import torch
 import torch.nn.functional as F
@@ -78,6 +78,11 @@ ap.add_argument("--resume", type=int, default=1)
 ap.add_argument("--stop_after_steps", type=int, default=0)
 ap.add_argument("--val_cache_gb", type=float, default=6.0)
 ap.add_argument("--threads", type=int, default=0)
+ap.add_argument("--check_cache", type=int, default=0, help="self-test: repeat the step-0 validation pass from the teacher cache "
+                "and assert it equals the uncached pass within 1e-4")
+ap.add_argument("--ref_ckpts", nargs="*", default=[], help="globs of reference checkpoints (4k arms) whose held-out validation KL "
+                "is computed once at the end (val_ref.json)")
+ap.add_argument("--queue_timeout", type=float, default=900, help="seconds without a prepared row before the run fails loudly")
 args = ap.parse_args()
 if args.threads: torch.set_num_threads(args.threads)
 R = args.rung
@@ -179,22 +184,39 @@ def load_img(row):
 
 
 def train_producer(q_out, start):
-    for pos in range(start, n_sched):
-        row, a_ids = train_items[pos]
-        img = load_img(row)
-        q_out.put((pos, row, a_ids, batch(img, row["question"], a_ids, R), batch(img, row["question"], a_ids, TEACH)))
-    q_out.put(None)
+    try:
+        for pos in range(start, n_sched):
+            row, a_ids = train_items[pos]
+            img = load_img(row)
+            q_out.put((pos, row, a_ids, batch(img, row["question"], a_ids, R), batch(img, row["question"], a_ids, TEACH)))
+        q_out.put(None)
+    except BaseException:
+        q_out.put(("ERROR", traceback.format_exc()))
+
+
+def qget(q, what):
+    """Next item of a producer queue; re-raises a producer's exception; fails loudly on a stall."""
+    try:
+        it = q.get(timeout=args.queue_timeout)
+    except queue.Empty:
+        raise RuntimeError(f"{what}: no item for {args.queue_timeout} s (producer stalled)")
+    if isinstance(it, tuple) and len(it) == 2 and it[0] == "ERROR":
+        raise RuntimeError(f"{what} producer failed:\n{it[1]}")
+    return it
 
 
 tcache, tcache_bytes = {}, 0
 
 
 def val_producer(q_out):
-    for row, a_ids in val_items:
-        img = load_img(row)
-        tb = None if row["idx"] in tcache else batch(img, row["question"], a_ids, TEACH)
-        q_out.put((row, a_ids, batch(img, row["question"], a_ids, R), tb))
-    q_out.put(None)
+    try:
+        for row, a_ids in val_items:
+            img = load_img(row)
+            tb = None if row["idx"] in tcache else batch(img, row["question"], a_ids, TEACH)
+            q_out.put((row, a_ids, batch(img, row["question"], a_ids, R), tb))
+        q_out.put(None)
+    except BaseException:
+        q_out.put(("ERROR", traceback.format_exc()))
 
 
 def fwd_raw(b, L):
@@ -249,7 +271,7 @@ RESUME = os.path.join(out_dir, "resume.pt")
 
 def save_resume():
     st = {"fingerprint": FINGERPRINT, "n_used": n_used, "step": step, "val_done": val_done, "val_hist": val_hist, "checks": checks,
-          "src_count": src_count, "resumed_from": resumed_from, "git": GIT,
+          "src_count": src_count, "resumed_from": resumed_from, "diverged": diverged, "git": GIT,
           "arms": [{"spec": a["spec"], "state_dict": a["m"].state_dict(), "opt": a["opt"].state_dict(), "n": a["n"]} for a in arms]}
     tmp = RESUME + ".tmp"
     torch.save(st, tmp); os.replace(tmp, RESUME)
@@ -264,17 +286,17 @@ def trim_log(path, keep):
 
 
 @torch.no_grad()
-def validate(at_step):
+def run_val(mods):
+    """One pass over the held-out rows: mean KL(teacher || student) per entry of mods (refiner or None = stock)."""
     global tcache_bytes
-    for a in arms: a["m"].eval()
-    t_start, sums, stock_sum, n, hits = time.time(), {a["spec"]: 0.0 for a in arms}, 0.0, 0, 0
-    with_stock = at_step == 0
-    mods = ([None] if with_stock else []) + [a["m"] for a in arms]
+    for m in mods:
+        if m is not None: m.eval()
+    t_start, sums, n, hits = time.time(), [0.0] * len(mods), 0, 0
     vc = args.val_chunk or len(mods)
     vq = queue.Queue(maxsize=8)
     threading.Thread(target=val_producer, args=(vq,), daemon=True).start()
     while True:
-        it = vq.get()
+        it = qget(vq, "validation")
         if it is None: break
         row, a_ids, sb, tb = it
         L, key = len(a_ids), row["idx"]
@@ -295,23 +317,39 @@ def validate(at_step):
         kls = []
         for c in range(0, len(mods), vc):
             kls += kl_rows(t_logp, students(sb, T, w, h, L, mods[c:c + vc])).tolist()
-        if with_stock:
-            stock_sum += kls[0]; kls = kls[1:]
-        for a, v in zip(arms, kls): sums[a["spec"]] += v
+        for i, v in enumerate(kls): sums[i] += v
         n += 1
-    for a in arms: a["m"].train()
-    rec = {"step": at_step, "samples": n_used, "n_val": n, "val_kl": {s: round(v / n, 6) for s, v in sums.items()},
-           "pass_s": round(time.time() - t_start, 1), "teacher_cache_hits": hits, "teacher_cache_gb": round(tcache_bytes / 2**30, 2)}
+    for m in mods:
+        if m is not None: m.train()
+    return [v / n for v in sums], n, hits, round(time.time() - t_start, 1)
+
+
+def validate(at_step):
+    with_stock = at_step == 0
+    mods = ([None] if with_stock else []) + [a["m"] for a in arms]
+    vals, n, hits, pass_s = run_val(mods)
+    stock = vals.pop(0) if with_stock else None
+    rec = {"step": at_step, "samples": n_used, "n_val": n, "val_kl": {a["spec"]: round(v, 6) for a, v in zip(arms, vals)},
+           "pass_s": pass_s, "teacher_cache_hits": hits, "teacher_cache_gb": round(tcache_bytes / 2**30, 2)}
+    for a, v in zip(arms, vals):
+        if not math.isfinite(v) and a["spec"] not in diverged:
+            diverged[a["spec"]] = at_step
     if with_stock:
-        rec["val_kl_stock"] = round(stock_sum / n, 6)
-        worst = max(abs(v / n - stock_sum / n) for v in sums.values())
-        assert worst < 1e-3 * (1 + stock_sum / n), f"step-0 validation KL of an arm differs from the stock row by {worst}"
+        rec["val_kl_stock"] = round(stock, 6)
+        worst = max(abs(v - stock) for v in vals)
+        assert worst < 1e-3 * (1 + stock), f"step-0 validation KL of an arm differs from the stock row by {worst}"
+        if args.check_cache:   # B3: the cached pass must reproduce the uncached one
+            vals2, _, hits2, _ = run_val(mods)
+            dmax = max(abs(x - y) for x, y in zip([stock] + vals, vals2))
+            checks["teacher_cache"] = {"max_abs_diff_val_kl": dmax, "cache_hits_second_pass": hits2, "rows": n}
+            print(f"[cache check] cached vs uncached step-0 validation KL: max |d| {dmax:.2e} ({hits2}/{n} rows from the cache)", flush=True)
+            assert hits2 == n and dmax < 1e-4, "cached validation pass differs from the uncached one"
     vlog.write(json.dumps(rec) + "\n"); vlog.flush(); print("[val] " + json.dumps(rec), flush=True)
     return rec
 
 
 # ---- state (fresh or resumed)
-n_used, step, val_done, val_hist, checks, src_count, resumed_from = 0, 0, [], [], {}, {}, []
+n_used, step, val_done, val_hist, checks, src_count, resumed_from, diverged = 0, 0, [], [], {}, {}, [], {}
 if args.resume and os.path.exists(RESUME):
     st = torch.load(RESUME, map_location="cpu", weights_only=False)
     assert st["fingerprint"] == FINGERPRINT, f"resume.pt was written with other arguments: {st['fingerprint']} vs {FINGERPRINT}"
@@ -319,6 +357,7 @@ if args.resume and os.path.exists(RESUME):
     for a in arms:
         a["m"].load_state_dict(by[a["spec"]]["state_dict"]); a["opt"].load_state_dict(by[a["spec"]]["opt"]); a["n"] = by[a["spec"]]["n"]
     n_used, step, val_done, val_hist, checks, src_count = st["n_used"], st["step"], st["val_done"], st["val_hist"], st["checks"], st["src_count"]
+    diverged = st.get("diverged", {})
     resumed_from = st["resumed_from"] + [{"step": step, "n_used": n_used, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git": GIT}]
     assert n_used == step * args.accum, "resume state is not at an optimiser-step boundary"
     trim_log(os.path.join(out_dir, "train_log.jsonl"), lambda r: r["step"] <= step)
@@ -343,7 +382,7 @@ win_idx = []
 qq = queue.Queue(maxsize=6)
 threading.Thread(target=train_producer, args=(qq, n_used), daemon=True).start()
 while n_used < n_sched:
-    item = qq.get()
+    item = qget(qq, "training")
     assert item is not None, "producer ended early"
     pos, row, a_ids, sb, tb = item
     assert pos == n_used, (pos, n_used)
@@ -405,6 +444,10 @@ while n_used < n_sched:
             a["opt"].step(); a["opt"].zero_grad(set_to_none=True)
         step += 1
         el = time.time() - t0 - val_time
+        for a in arms:
+            if not math.isfinite(a["kl"]) and a["spec"] not in diverged:
+                diverged[a["spec"]] = step
+                print(f"[DIVERGED] {a['spec']}: non-finite training KL at step {step}", flush=True)
         rec = {"step": step, "samples": n_used, "lr": lr, "kl": {a["spec"]: round(a["kl"] / max(a["kl_n"], 1), 5) for a in arms},
                "idx_first": win_idx[0], "idx_last": win_idx[-1], "train_s": round(el, 1),
                "samples_per_s": round((n_used - n_start) / max(el, 1e-9), 3), "peak_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1)}
@@ -425,9 +468,30 @@ save_arm_ckpts("final", step, val_hist[-1]["val_kl"] if val_hist else None)
 el = time.time() - t0
 best = {}
 for a in arms:
-    pts = [(h["val_kl"][a["spec"]], h["step"]) for h in val_hist]
-    v, s = min(pts)   # lowest validation KL; a tie goes to the earlier step
-    best[a["spec"]] = {"step": s, "val_kl": v, "final_val_kl": val_hist[-1]["val_kl"][a["spec"]]}
+    pts = [(h["val_kl"][a["spec"]], h["step"]) for h in val_hist if math.isfinite(h["val_kl"][a["spec"]])]
+    v, s = min(pts) if pts else (None, None)   # lowest finite validation KL; a tie goes to the earlier step
+    best[a["spec"]] = {"step": s, "val_kl": v, "final_val_kl": val_hist[-1]["val_kl"][a["spec"]],
+                       "diverged": a["spec"] in diverged, "diverged_step": diverged.get(a["spec"])}
+# B5: held-out validation KL of the reference (4k) checkpoints, once, with the teacher cache of this process if filled
+ref_path = os.path.join(out_dir, "val_ref.json")
+if args.ref_ckpts and not os.path.exists(ref_path):
+    paths = sorted(p for g in args.ref_ckpts for p in glob.glob(g))
+    assert paths, f"no reference checkpoints match {args.ref_ckpts}"
+    rnames, rmods = [], []
+    for pth in paths:
+        ck = torch.load(pth, map_location="cpu", weights_only=False)
+        assert ck["rung"] == R, pth
+        m = build_refiner(ck["arch"]).cuda().eval(); m.load_state_dict(ck["state_dict"])
+        rnames.append("4k/" + ck["spec"]); rmods.append(m)
+    rvals, rn, rhits, rs = run_val(rmods)
+    json.dump({"step": step, "n_val": rn, "teacher_cache_hits": rhits, "pass_s": rs, "val_kl": dict(zip(rnames, rvals)),
+               "paths": dict(zip(rnames, paths)), "sha256": {nm: sha_file(pth) for nm, pth in zip(rnames, paths)}},
+              open(ref_path, "w"), indent=1)
+    print(f"[val 4k references] " + ", ".join(f"{nm} {v:.4f}" for nm, v in zip(rnames, rvals)), flush=True)
+import datasets as _ds, transformers as _tf, transformers.models.gemma4.modeling_gemma4 as _mg  # noqa: E402
+ENV = {"torch": torch.__version__, "transformers": _tf.__version__, "datasets": _ds.__version__,
+       "modeling_gemma4_sha256": sha_file(_mg.__file__), "python": sys.version.split()[0]}
+cache_full = tcache_bytes / 2**30 * split["val_rows"] / max(len(val_items), 1)
 passes = [h["pass_s"] for h in val_hist]
 summary = {"rung": R, "teacher_budget": TEACH, "arms": [{k: a[k] for k in ("spec", "arch", "seed", "n_params", "n")} for a in arms],
            "lr": args.lr, "betas": [0.9, 0.98], "weight_decay": 0.0, "clip": 1.0, "warmup": WARMUP, "accum": args.accum, "chunk": args.chunk,
@@ -437,7 +501,9 @@ summary = {"rung": R, "teacher_budget": TEACH, "arms": [{k: a[k] for k in ("spec
            "val_rows_listed": len(val_rows), "val_skipped_long_answer": n_skip_val, "val_used": len(val_items), "val_steps": VAL_STEPS,
            "val_pass_s": passes, "val_pass_first_s": passes[0] if passes else None,
            "val_pass_cached_mean_s": (sum(passes[1:]) / len(passes[1:])) if len(passes) > 1 else None,
-           "teacher_cache_gb": round(tcache_bytes / 2**30, 2), "best_val": best, "source_counts": src_count,
+           "teacher_cache_gb": round(tcache_bytes / 2**30, 2), "teacher_cache_gb_full_val_estimate": round(cache_full, 2),
+           "teacher_cache_cap_gb": args.val_cache_gb, "teacher_cache_full_fits": cache_full <= args.val_cache_gb,
+           "best_val": best, "diverged": diverged, "source_counts": src_count, "env": ENV, "full_val_rows": split["val_rows"],
            "data_manifest_sha256": mix_sha, "train_sha256": train_sha, "val_sha256": val_sha, "mix": args.mix, "split": args.split,
            "elapsed_s_this_session": round(el), "val_s_this_session": round(val_time),
            "samples_per_s": round((n_used - n_start) / max(el - val_time, 1e-9), 3), "suffix_pass": bool(args.suffix),

@@ -1,0 +1,2 @@
+# git archive writes the archived commit hash into this file (checked by scripts/run_refiner3.sh)
+scripts/.archive_commit export-subst

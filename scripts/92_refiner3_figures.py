@@ -62,6 +62,15 @@ for col, (R, T) in enumerate(((140, 560), (280, 1120))):
             ax_v.plot(xv, y, color=COL[arch], lw=0.7, alpha=0.4, marker="o", ms=2.5)
             b = int(np.argmin(y)); ax_v.plot([xv[b]], [y[b]], marker="*", ms=10, color=COL[arch], markeredgecolor=SURF)
         ax_v.plot(xv, V.mean(0), color=COL[arch], lw=2, label=NAME[arch])
+    rp = os.path.join(d, "val_ref.json")
+    if os.path.exists(rp):   # held-out validation KL of the 4k reference checkpoints (finals of run 1 / run 2), seed mean
+        ref = json.load(open(rp))["val_kl"]
+        for arch in ("attn", "conv"):
+            v = [x for k, x in ref.items() if k.startswith(f"4k/{arch}:") and np.isfinite(x)]
+            if v:
+                ax_v.axhline(np.mean(v), color=COL[arch], lw=1.2, ls=":")
+                ax_v.annotate(f"{NAME[arch]} 4k", (xv[-1], np.mean(v)), xytext=(-4, -12 if arch == "conv" else 4),
+                              textcoords="offset points", ha="right", color=COL[arch], fontsize=9)
     if "val_kl_stock" in vl[0]:
         ax_v.axhline(vl[0]["val_kl_stock"], color=MUTED, lw=1, ls="--")
         ax_v.annotate("stock (step 0)", (xv[-1], vl[0]["val_kl_stock"]), xytext=(-4, 4), textcoords="offset points",
@@ -75,7 +84,7 @@ axes[1, 0].set_ylabel(f"Held-out validation KL")
 fig.suptitle("Refiner run 3 (28k mix): training and held-out validation KL, CNN vs Transformer (3 seeds; bold = seed mean)",
              x=0.01, ha="left", fontsize=13)
 fig.text(0.01, 0.005, f"Training KL per optimiser step (8 rows), {args.smooth}-step moving average. Validation: held-out rows of the "
-         "training mix (images not in training);\nstar = lowest validation KL per seed (the evaluated checkpoint).",
+         "training mix (images not in training);\nstar = lowest validation KL per seed (the evaluated checkpoint); dotted = 4k reference checkpoints (seed mean).",
          color=MUTED, fontsize=9)
 fig.tight_layout(rect=(0, 0.05, 1, 0.95))
 os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
