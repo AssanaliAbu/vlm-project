@@ -996,7 +996,17 @@ Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip
   - *Not run:* the 4k control trained by the same two-phase procedure (cost), so DATA HELPS at convergence is
     not evaluable; the rung-280 continuation (user decision 2026-11-21, balance $9.23; see decisions.md 18:55
     UTC). At rung 280 the CNN looks converged after one pass by its curve; the Transformer is not.
-  - Summary computed locally with `scripts/96` from the copied files while the transfer evaluation was running.
+  - *Never trained on (no verdict), converged arms at rung 140, gain over stock:* OCRBench CNN +0.028 [+0.012,
+    +0.045], Transformer −0.011 [−0.027, +0.006]; AI2D −0.004 / −0.012; MMStar +0.003 / −0.006 (CIs include 0);
+    POPE CNN −0.008 [−0.018, +0.003], Transformer −0.016 [−0.027, −0.006]. One-pass arms at rung 280 (run 3's
+    summary): CNN within ±0.003 on all four sets (CIs include 0); Transformer −0.030 OCRBench, −0.020 AI2D,
+    −0.024 MMStar (CIs exclude 0; its third seed is the stock checkpoint), −0.004 POPE. So the CNN's gain
+    carries over to unseen text reading at 140 and is neutral elsewhere; the Transformer does not transfer
+    and lowers general sets.
+  - Final files: `outputs/results/refiner_run4/rung140/summary.md`, `refiner4_curves_rung140.png`; run 3:
+    `outputs/results/refiner_run3/summary.md`, `refiner3_curves.png`. Run 4 cost ≈ $4.90 (pod EXITED, not
+    terminated). In the figure the Transformer's training KL drops at each new pass while its held-out KL
+    stays flat (memorising repeated rows), consistent with the stop.
 
 
 ## 3. What the literature already says (checked 2026-11-10)
