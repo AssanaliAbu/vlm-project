@@ -16,7 +16,7 @@
 # GO file: KEY=VALUE lines only, keys TRANSFER_SETS (subset of OCRBench AI2D MMStar POPE ChartQA TextVQA, may be empty),
 # REEVAL_4K_CONV (0|1, default 1), CHUNK140 / CHUNK280 (1..12), OVERRIDE_CAP (0|1; only on the user's word). A file with
 # anything else is renamed GO.bad_<epoch> and the pipeline keeps waiting (same GO_WAIT) for a corrected one; write GO
-# atomically (GO.tmp, then mv). The file is parsed, never sourced. One instance only (flock on $RES/.pipeline.lock). Launch-time env (not GO): EVAL_SPLIT=1 splits the main evaluation
+# atomically (GO.tmp, then mv). The file is parsed, never sourced. One instance per pod (flock on /tmp/refiner3_pipeline.lock). Launch-time env (not GO): EVAL_SPLIT=1 splits the main evaluation
 # into one job per arm family (each with its own stock and 4k rows) if 19 rows do not fit.
 #
 # Stops: exit trap stops the pod STOP_GRACE (900) s after the pipeline ends (FAIL_GRACE 900 s after a failure) unless
@@ -27,7 +27,8 @@
 #
 # OPERATOR NOTES
 #   * SIGTERM / SIGINT / SIGHUP to this script run the exit trap, i.e. the pod STOPS after the grace unless NOSTOP exists.
-#   * `pkill -f run_refiner3.sh` also kills the hard-stop timer (it is a fork of this script): relaunch at once.
+#   * The hard-stop timer is a separate process (`pgrep -af refiner3-hard-stop-timer`): it survives `pkill -f run_refiner3.sh`
+#     and relaunches; every launch, and every refused second launch, makes sure one is alive.
 #   * Relaunch procedure: touch $RES/NOSTOP; kill the running pipeline (pkill -f run_refiner3.sh; pkill -f 'scripts/(89|40|93)_');
 #     wait until no python job is left (nvidia-smi); rm $RES/NOSTOP; start the launch command again (same GIT_COMMIT, same tree).
 #     Training continues from resume.pt; the deadline is NOT reset.
@@ -67,9 +68,32 @@ stop_pod() {
     for _ in $(seq 1 $(( grace / 15 ))); do [ -f "$RES/NOSTOP" ] && { ts "NOSTOP found: not stopping"; return; }; sleep 15; done
     ts "stopping the pod"; stop_retry "pipeline end (exit $code)"
 }
-# P5: one instance only (taken before the stop trap, so a refused second instance does not stop the pod)
-exec 9> "$RES/.pipeline.lock"
-flock -n 9 || { ts "another run_refiner3.sh holds $RES/.pipeline.lock: not starting"; exit 2; }
+CAP_USD=${CAP_USD:-13}; PRICE=${PRICE:-0.72}
+# Hard-stop timer: ONE detached process per pod (setsid, own name), reading the persisted deadline; it survives a relaunch
+# and `pkill -f run_refiner3.sh`; started only if none is alive. Cancel deliberately with: pkill -f refiner3-hard-stop-timer
+timer_pid() { pgrep -f 'refiner3-hard-stop-[t]imer' | head -1; }
+start_timer() {
+    local t; t=$(timer_pid)
+    if [ -n "$t" ]; then ts "hard-stop timer already alive (pid $t)"; return 0; fi
+    [ -s "$RES/deadline_epoch" ] || return 1
+    export -f podenv stop_retry; export L CAP_USD RES
+    nohup setsid bash -c 'left=$(( $(cat "$RES/deadline_epoch") - $(date +%s) )); [ "$left" -gt 0 ] && sleep "$left"
+        echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline)" >> "$L/safety.log"; stop_retry "hard stop"' \
+        refiner3-hard-stop-timer > /dev/null 2>&1 9>&- < /dev/null &
+    sleep 1; t=$(timer_pid)
+    [ -n "$t" ] && ts "hard-stop timer started (pid $t, deadline $(date -u -d @"$(cat "$RES/deadline_epoch")" +%FT%TZ))"
+    [ -n "$t" ]
+}
+# P5 / F3: one instance only; lock on container-local /tmp; fd 9 is closed for every child (9>&-); taken before the stop trap,
+# so a refused second instance never stops the pod, and it makes sure a hard-stop timer is alive before it exits
+LOCK=/tmp/refiner3_pipeline.lock
+exec 9> "$LOCK"
+if ! flock -n 9; then
+    ts "REFUSED: another run_refiner3.sh holds $LOCK (pid(s) $(pgrep -f '[r]un_refiner3.sh' | tr '\n' ' ')); this instance exits without stopping the pod"
+    if start_timer; then ts "the hard-stop timer is alive; nothing else changed"
+    else ts "!!!!! no deadline file yet ($RES/deadline_epoch): the running instance is still starting and starts the timer itself; check $L/pipeline.log !!!!!"; fi
+    exit 2
+fi
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; trap 'exit 143' TERM INT HUP; fi
 cd "$(dirname "$0")/.."
 
@@ -82,7 +106,6 @@ case "$SHIPPED" in
 esac
 
 # ---- hard stop (absolute deadline, survives restarts)
-CAP_USD=${CAP_USD:-13}; PRICE=${PRICE:-0.72}
 CAP_S=$(python3 -c "print(int($CAP_USD / $PRICE * 3600))")
 NOW=$(date +%s)
 if [ -n "${RUN_START_EPOCH:-}" ]; then   # reused pod: anchor at the start of this run's work on it (validated)
@@ -111,7 +134,7 @@ else
 fi
 LEFT=$(( $(cat "$RES/deadline_epoch") - $(date +%s) ))
 [ "$LEFT" -gt 60 ] || { ts "hard-stop deadline already passed"; exit 2; }
-( exec 9>&-; sleep "$LEFT"; echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline)" >> "$L/safety.log"; stop_retry "hard stop" ) > /dev/null 2>&1 &
+start_timer || { ts "could not start the hard-stop timer"; exit 2; }
 TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)
 if [ -z "$TH" ] && [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]; then
     TH=$(awk -v q="$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us)" -v p="$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)" 'BEGIN { if (q > 0) print int(q / p) }')
@@ -121,7 +144,7 @@ export OMP_NUM_THREADS=$TH MKL_NUM_THREADS=$TH
 ts "code at $(pwd), commit $GIT_COMMIT (shipped $SHIPPED), MODE $MODE; CPU threads $TH (nproc $(nproc)); results $RES; hard stop in ${LEFT}s" \
    "($(date -u -d @"$(cat "$RES/deadline_epoch")" +%FT%TZ)); billed start estimate $(date -u -d @"$(cat "$RES/billed_start_epoch")" +%FT%TZ)"
 fail() { ts "FAILED: $1"; ts "REFINER3 DONE"; exit 2; }
-step() { local name=$1; shift; ts "start $name"; "$@" >> "$L/$name.log" 2>&1; local rc=$?; ts "$name exit code $rc"; return $rc; }
+step() { local name=$1; shift; ts "start $name"; "$@" >> "$L/$name.log" 2>&1 9>&-; local rc=$?; ts "$name exit code $rc"; return $rc; }
 ARMS="conv:0 conv:1 conv:2 attn:0 attn:1 attn:2"
 RUNGS="140:560 280:1120"
 CHUNK140=${CHUNK140:-6}; CHUNK280=${CHUNK280:-3}
@@ -132,14 +155,14 @@ C4K() { echo "$REF4K/outputs/ckpt_refiner2/runA/rung$1_t$(( 4 * $1 ))/conv_[012]
 # ---- setup (idempotent)
 [ -f /root/local/venv/bin/activate ] || python3 -m venv --system-site-packages /root/local/venv
 source /root/local/venv/bin/activate
-pip install -q transformers==5.15.0 accelerate datasets==5.2.0 pillow safetensors numpy matplotlib > "$L/pip.log" 2>&1 || fail "pip"
+pip install -q transformers==5.15.0 accelerate datasets==5.2.0 pillow safetensors numpy matplotlib > "$L/pip.log" 2>&1 9>&- || fail "pip"
 python -c "import torch, torchvision, transformers, datasets, numpy; print('torch', torch.__version__, 'torchvision', torchvision.__version__, 'transformers', transformers.__version__, 'datasets', datasets.__version__, 'numpy', numpy.__version__, torch.cuda.get_device_name(0))" | tee -a "$L/env.log"
 sha256sum "$(python -c 'import transformers.models.gemma4.modeling_gemma4 as m; print(m.__file__)')" >> "$L/env.log"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv >> "$L/env.log"
 free -g >> "$L/env.log"; df -h /root /workspace >> "$L/env.log"
 ( cd "$REF4K" && sha256sum -c "$OLDPWD/outputs/results/refiner_run3/ref4k_sha256.txt" ) >> "$L/env.log" 2>&1 || fail "4k reference checkpoints missing or changed under $REF4K"
 if ! grep -q "model download exit 0" "$L/model_dl.log" 2>/dev/null; then
-    ( hf download google/gemma-4-E4B-it > "$L/model_dl.log" 2>&1; echo "model download exit $?" >> "$L/model_dl.log" ) &
+    ( exec 9>&-; hf download google/gemma-4-E4B-it > "$L/model_dl.log" 2>&1; echo "model download exit $?" >> "$L/model_dl.log" ) &
     DL=$!
 else DL=""; fi
 
@@ -171,11 +194,11 @@ grep -q "model download exit 0" "$L/model_dl.log" || fail "model download"
 PF=""; EM=""
 if ! grep -q "PREFLIGHT PASSED" "$L/preflight.log" 2>/dev/null; then
     PW=$(( TH > 6 ? TH - 4 : 2 ))
-    ( step preflight python scripts/93_refiner3_preflight.py rows --mix "$D/mix_32k" --split "$D/r3_split" --out "$RES/split/preflight.json" --workers "$PW" ) &
+    ( exec 9>&-; step preflight python scripts/93_refiner3_preflight.py rows --mix "$D/mix_32k" --split "$D/r3_split" --out "$RES/split/preflight.json" --workers "$PW" ) &
     PF=$!
 fi
 if [ ! -s "$RES/split/eval_qid_dhash.json" ]; then
-    ( step evalmap python scripts/93_refiner3_preflight.py evalmap --split "$D/r3_split" --out "$RES/split/eval_qid_dhash.json" ) &
+    ( exec 9>&-; step evalmap python scripts/93_refiner3_preflight.py evalmap --split "$D/r3_split" --out "$RES/split/eval_qid_dhash.json" ) &
     EM=$!
 fi
 T89="python scripts/89_train_refiners3.py --mix $D/mix_32k --split $D/r3_split --threads $TH"
@@ -225,13 +248,13 @@ for RT in $RUNGS; do
     # evaluation timing with the real row counts (19 main rows, 7 transfer rows)
     # steady rate from the 2nd question on + per-set start-up (scripts/40 --time_log); a partial earlier attempt is discarded
     if ! grep -q "^DONE" "$L/dry_main_$R.log" 2>/dev/null; then
-        rm -rf -- "$RES/dry/main$R"; mkdir -p "$RES/dry"
+        rm -rf -- "$RES/dry/main$R"; rm -f -- "$RES/dry/time_main$R.jsonl"; mkdir -p "$RES/dry"
         step dry_main_$R python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/main$R" --time_log "$RES/dry/time_main$R.jsonl" \
             --n 40 --fast 1 --fast_check 0 --sets InfographicVQA DocVQA --ckpt "28k=$DD/best/*_best.pt" --ckpt "28kfinal=$DD/*_final.pt" \
             --ckpt "4k=$(A4K "$R")" --ckpt "4k=$(C4K "$R")" || fail "dry main evaluation rung $R"
     fi
     if ! grep -q "^DONE" "$L/dry_transfer_$R.log" 2>/dev/null; then
-        rm -rf -- "$RES/dry/transfer$R"; mkdir -p "$RES/dry"
+        rm -rf -- "$RES/dry/transfer$R"; rm -f -- "$RES/dry/time_transfer$R.jsonl"; mkdir -p "$RES/dry"
         step dry_transfer_$R python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/transfer$R" --time_log "$RES/dry/time_transfer$R.jsonl" \
             --n 30 --fast 1 --fast_check 0 --sets OCRBench AI2D MMStar POPE --ckpt "28k=$DD/best/*_best.pt" || fail "dry transfer evaluation rung $R"
     fi
@@ -242,7 +265,7 @@ for RT in $RUNGS; do cp "$CK/dry/rung${RT/:/_t}/summary.json" "$RES/dry/summary_
 PROJ=(python scripts/90_refiner3_tools.py project --dry "$CK/dry" --split "$D/r3_split" --deadline "$RES/deadline_epoch"
       --billed_start "$RES/billed_start_epoch" --preflight "$RES/split/preflight.json" --price "$PRICE" --ck_full "$CK/full" --res "$RES"
       --eval_logs "${DRYEV[@]}")
-"${PROJ[@]}" --out "$RES/dry/projection.json" > "$RES/dry/projection.txt" 2>&1; prc=$?
+"${PROJ[@]}" --out "$RES/dry/projection.json" > "$RES/dry/projection.txt" 2>&1 9>&-; prc=$?
 cat "$RES/dry/projection.txt"
 case $prc in
     0) ;;
@@ -290,7 +313,7 @@ for RT in $RUNGS; do R=${RT%:*}
     [ -s "$CK/full/rung${RT/:/_t}/summary.json" ] && SKIP="$SKIP train$R"
     grep -q "^DONE" "$L/eval_$R.log" 2>/dev/null && SKIP="$SKIP eval$R"
 done
-"${PROJ[@]}" --transfer_sets "$TRANSFER_SETS" --skip "$SKIP" --out "$RES/go_projection.json" > "$RES/go_projection.txt" 2>&1; grc=$?
+"${PROJ[@]}" --transfer_sets "$TRANSFER_SETS" --skip "$SKIP" --out "$RES/go_projection.json" > "$RES/go_projection.txt" 2>&1 9>&-; grc=$?
 cat "$RES/go_projection.txt"
 if [ $grc = 1 ]; then
     [ "$OVERRIDE_CAP" = 1 ] || fail "remaining work does not fit before the hard stop (see $RES/go_projection.txt); GO with OVERRIDE_CAP=1 only on the user's word"

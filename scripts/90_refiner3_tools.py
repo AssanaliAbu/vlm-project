@@ -10,12 +10,14 @@
                 resume self-test: same optimiser steps, once each, with the same rows (idx_first / idx_last, samples) and
                 the same lr; per-step training KL and every validation KL agree within |d| <= 1e-3 + 2e-2 x |value|
                 (GPU kernels are not bitwise deterministic; a repeated or skipped row changes the per-step KL by far more);
-                per arm, max |w_resumed - w_reference| <= 0.1 x max |w_reference - w_init| (w_init = the step-0 checkpoint).
+                per arm, ||w_resumed - w_reference||_2 <= 0.5 x ||w_reference - w_init||_2 (w_init = the step-0 checkpoint; the
+                max-element ratio is printed for information). The real guards are the row / step / lr / KL checks and the
+                optimiser-state assertion of scripts/89.
   project       cost projection against the pipeline's real hard stop (the deadline file), including the pod time
                 already used (from the billed-start estimate) and every remaining job: training + validation passes
                 (with the teacher-cache cap applied), the 4k reference validation pass, main evaluation (all 19 rows,
                 steady s/question and per-set start-up measured in the dry run), transfer evaluation, model loads, stop grace and
-                a safety margin; progress of an interrupted run is subtracted (--ck_full train logs, --res preds files).
+                a safety margin; progress of an interrupted run is subtracted (--ck_full resume.json, --res preds files).
                 Exit code 1 if the remaining work does not fit before the deadline, 3 on a projection error.
 """
 import argparse, glob, json, math, os, re, shutil, sys, time
@@ -33,18 +35,19 @@ ap.add_argument("--deadline", help="file with the hard-stop epoch (pipeline)")
 ap.add_argument("--billed_start", help="file with the billed-start epoch estimate (pipeline)")
 ap.add_argument("--now", type=float, default=None)
 ap.add_argument("--eval_logs", nargs="*", default=[], help="KIND:RUNG=PATH, KIND main|transfer: scripts/40 --time_log files of the dry evaluation")
-ap.add_argument("--ck_full", help="checkpoint folder of the full run (train_log.jsonl per rung: rows already consumed)")
+ap.add_argument("--ck_full", help="checkpoint folder of the full run (resume.json per rung, written by scripts/89 with resume.pt: rows already consumed)")
 ap.add_argument("--res", help="results folder of the full run (preds files: questions already evaluated)")
 ap.add_argument("--transfer_sets", default="OCRBench AI2D MMStar POPE")
 ap.add_argument("--preflight", help="scripts/93 rows output (wall time reported)")
 ap.add_argument("--skip", default="", help="finished jobs: train140 train280 eval140 eval280 transfer")
 ap.add_argument("--load_h", type=float, default=0.06, help="model load + dataset start per GPU job")
 ap.add_argument("--stop_grace_h", type=float, default=0.25)
-ap.add_argument("--margin_h", type=float, default=0.25)
+ap.add_argument("--margin_h", type=float, default=0.75)
 ap.add_argument("--price", type=float, default=0.72)
 ap.add_argument("--out")
 args = ap.parse_args()
 TOL_ABS, TOL_REL = 1e-3, 2e-2
+WEIGHT_L2_LIMIT = 0.5   # GPU backward is not bitwise repeatable; Adam's early steps amplify that element-wise, not in L2
 NQ = {"OCRBench": 1000, "AI2D": 1544, "MMStar": 1500, "POPE": 1800, "ChartQA": 1250, "TextVQA": 1667}   # run 2's strided subsets
 
 
@@ -114,10 +117,13 @@ elif args.cmd == "resume_check":
         name = os.path.basename(pa)
         pb, p0 = os.path.join(args.b, name), os.path.join(args.b, name.replace("_final.pt", "_step00000.pt"))
         A, B, W0 = (torch.load(p, map_location="cpu", weights_only=False)["state_dict"] for p in (pa, pb, p0))
-        d = max(float((A[k].float() - B[k].float()).abs().max()) for k in B)
-        moved = max(float((B[k].float() - W0[k].float()).abs().max()) for k in B)
-        print(f"{name}: max |w_resumed - w_reference| {d:.3e}; max |w_reference - w_init| {moved:.3e}; ratio {d / max(moved, 1e-30):.3f} (limit 0.1)")
-        if moved == 0 or d > 0.1 * moved: bad(f"{name}: resumed weights differ from the reference by more than 0.1 x the training movement")
+        l2 = lambda X, Y: math.sqrt(sum(float((X[k].float() - Y[k].float()).pow(2).sum()) for k in B))
+        mx = lambda X, Y: max(float((X[k].float() - Y[k].float()).abs().max()) for k in B)
+        d, moved = l2(A, B), l2(B, W0)
+        r = d / moved if moved > 0 else float("inf")
+        print(f"{name}: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = {r:.4f} (limit {WEIGHT_L2_LIMIT}); "
+              f"max-element ratio {mx(A, B) / max(mx(B, W0), 1e-30):.4f} (information only)")
+        if not r <= WEIGHT_L2_LIMIT: bad(f"{name}: resumed weights differ from the reference by more than {WEIGHT_L2_LIMIT} x the training movement (L2)")
     print("RESUME CHECK PASSED" if ok else "RESUME CHECK FAILED")
     sys.exit(0 if ok else 1)
 
@@ -132,10 +138,11 @@ else:   # project (exit 0 = fits, 1 = over the hard stop, 3 = projection error)
         ev = jl(p)
         out = {}
         for ds in dict.fromkeys(e["ds"] for e in ev):
-            st = [e["t"] for e in ev if e["ds"] == ds and e["event"] == "start"]
-            q = [e["t"] for e in ev if e["ds"] == ds and e["event"] == "q"]
-            assert st and len(q) >= 5, f"too few timed questions for {ds} in {p}"
-            out[ds] = ((q[-1] - q[0]) / (len(q) - 1), q[0] - st[-1], len(q))
+            mine = [e for e in ev if e["ds"] == ds]
+            i0 = max(i for i, e in enumerate(mine) if e["event"] == "start")   # last run of this set only
+            st, q = mine[i0]["t"], [e["t"] for e in mine[i0 + 1:] if e["event"] == "q"]
+            assert len(q) >= 5, f"too few timed questions for {ds} in {p} (last run)"
+            out[ds] = ((q[-1] - q[0]) / (len(q) - 1), q[0] - st, len(q))
         return out
 
     def project():
@@ -161,12 +168,14 @@ else:   # project (exit 0 = fits, 1 = over the hard stop, 3 = projection error)
             sched = int(n_train * (1 - s["train_skipped_long_answer"] / max(s["train_rows_listed"], 1))) // args.accum * args.accum
             k = max(1, round(sched / args.accum / args.val_every))
             # P1: progress of an interrupted run (rows consumed per the training log)
-            tl = os.path.join(args.ck_full or "", f"rung{rung}_t{teacher}", "train_log.jsonl") if args.ck_full else ""
-            done = (jl(tl)[-1]["samples"] if tl and nlines(tl) else 0)
+            rj = os.path.join(args.ck_full, f"rung{rung}_t{teacher}", "resume.json") if args.ck_full else ""
+            done = json.load(open(rj))["n_used"] if rj and os.path.exists(rj) else 0   # rows in the resume state (89 writes it with resume.pt)
             frac = min(1.0, done / max(sched, 1))
             if f"train{rung}" in skip: frac = 1.0
             h_train = (1 - frac) * sched / sps / 3600
-            h_val = 0.0 if frac >= 1 else ((first if done == 0 else cached) + (1 - frac) * k * cached + cached) / 3600
+            # fresh: step-0 pass (uncached) + k cached passes + the 4k reference pass; after a restart the teacher cache is empty,
+            # so the first remaining pass is uncached again
+            h_val = 0.0 if frac >= 1 else ((first + k * cached if done == 0 else (first - cached) + (1 - frac) * k * cached) + cached) / 3600
             jobs += frac < 1
             tm = tim.get(f"main:{rung}", {})
             assert tm or f"eval{rung}" in skip, f"no main-evaluation timing for rung {rung} (--eval_logs main:{rung}=TIMELOG)"

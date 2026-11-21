@@ -284,7 +284,8 @@ for R, _ in RUNGS:
         if all(t):
             verdict.append(f"  - Transformer, reported without a verdict: 28k - 4k CI lower bounds {t[0]['lo']:+.4f} / {t[1]['lo']:+.4f}")
     elif any(os.path.isdir(os.path.join(args.root, "eval", d)) for d in (f"rung{R}", f"rung{R}_conv")):
-        why = ("same-batch 4k CNN rows missing" if not all(c) else "fewer than 3 usable seeds" if not all(x["seeds_ok"] for x in c)
+        all_div = all((R, f"conv:{sd}") in diverged for sd in SEEDS)
+        why = ("every CNN seed diverged" if all_div else "same-batch 4k CNN rows missing" if not all(c) else "fewer than 3 usable seeds" if not all(x["seeds_ok"] for x in c)
                else "question set is not the full 2,000 per set")
         verdict.append(f"- Rung {R}: DATA HELPS rule NOT EVALUABLE ({why})")
 

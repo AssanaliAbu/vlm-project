@@ -8,7 +8,9 @@
 #   * health: whether run_refiner3.sh is still running on the pod (loud "PIPELINE NOT RUNNING" line if not, before DONE),
 #     and a loud "STALL" line if neither the pipeline log nor any training / evaluation log advanced for STALL_MIN (20)
 #     minutes (not while the pipeline waits for GO).
-# The remote tar ignores files that change while being read (exit 1 accepted): a JSONL copied mid-append is a valid prefix.
+# If the remote tar reports a file changed while being read (exit 1), only *.jsonl / *.log of that round are installed (an
+# append-only log copied mid-append is a valid prefix); files rewritten in place (summary.json, best.json, *_best.pt, ...) and
+# all checkpoints wait for the next clean round (the incremental stamp is not advanced).
 # "REFINER3 DONE" is tested only after a successful round. SSH failures never end the watcher: it keeps retrying and
 # prints a loud line from MAX_FAIL consecutive failures on (the pod may be stopped; stop the watcher by hand).
 #   nohup bash scripts/watch_refiner3.sh HOST PORT > /tmp/watch_refiner3.log 2>&1 &
@@ -19,24 +21,29 @@ SSH="ssh -i $HOME/.ssh/runpod_ed25519 -p $PORT -o ConnectTimeout=20 -o ServerAli
 R=outputs/results/refiner_run3; K=outputs/ckpt_refiner3; mkdir -p "$R" "$K"
 STAMP=$K/.last_copy_epoch; [ -s "$STAMP" ] || echo 0 > "$STAMP"
 ts() { echo "[$(date -u +%FT%TZ)] $*"; }
-install_from() {   # staging dir -> target dir, file by file (rename on the same filesystem)
-    local st=$1 tgt=$2
-    (cd "$st" && find . -type f -print0) | while IFS= read -r -d '' f; do
+install_from() {   # staging dir -> target dir, file by file (rename on the same filesystem); $3 = logs: only *.jsonl / *.log
+    local st=$1 tgt=$2 only=${3:-all}
+    (cd "$st" && if [ "$only" = logs ]; then find . -type f \( -name '*.jsonl' -o -name '*.log' \) -print0; else find . -type f -print0; fi) |
+    while IFS= read -r -d '' f; do
         mkdir -p "$tgt/$(dirname "$f")"; mv -f "$st/$f" "$tgt/$f"
     done
 }
 fail=0
 while true; do
-    ok=1; since=$(( $(cat "$STAMP") - 120 ))
+    ok=1; changed=0; since=$(( $(cat "$STAMP") - 120 ))
     now=$(timeout 60 $SSH "date +%s") || ok=0
     if [ $ok = 1 ]; then
         SR=$R/.staging; SK=$K/.staging; rm -rf -- "$SR" "$SK"; mkdir -p "$SR" "$SK"
         timeout 900 $SSH "cd /workspace/results_r3 && tar czf - --warning=no-file-changed ." | tar xzf - -C "$SR"
-        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0   # remote tar 1 = a file changed while read
+        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0; [ "${st[0]}" = 1 ] && changed=1   # 1 = changed while read
         timeout 1800 $SSH "cd /workspace/ckpt_r3 2>/dev/null && find . -type f ! -name '*.tmp' -newermt @$since -print0 | tar czf - --warning=no-file-changed --null -T -" \
             | tar xzf - -C "$SK"
-        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0   # remote tar 1 = a file changed while read
-        if [ $ok = 1 ]; then install_from "$SR" "$R"; install_from "$SK" "$K"; echo "$now" > "$STAMP"; fi
+        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0; [ "${st[0]}" = 1 ] && changed=1   # 1 = changed while read
+        if [ $ok = 1 ] && [ $changed = 0 ]; then install_from "$SR" "$R"; install_from "$SK" "$K"; echo "$now" > "$STAMP"
+        elif [ $ok = 1 ]; then   # a file changed while tar read it: install only the append-only logs (a valid prefix); files
+            install_from "$SR" "$R" logs; install_from "$SK" "$K" logs   # rewritten in place wait for the next round (stamp kept)
+            ts "a file changed during the copy: installed *.jsonl / *.log only this round"
+        fi
         rm -rf -- "$SR" "$SK"
     fi
     if [ $ok = 1 ]; then

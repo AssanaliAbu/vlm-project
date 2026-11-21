@@ -282,6 +282,10 @@ def save_resume():
           "arms": [{"spec": a["spec"], "state_dict": a["m"].state_dict(), "opt": a["opt"].state_dict(), "n": a["n"]} for a in arms]}
     tmp = RESUME + ".tmp"
     torch.save(st, tmp); os.replace(tmp, RESUME)
+    with open(RESUME + ".json.tmp", "w") as f:   # small mirror for the cost projection (scripts/90), written right after resume.pt
+        json.dump({"n_used": n_used, "step": step, "n_sched": n_sched, "val_done": val_done, "restarts": len(resumed_from),
+                   "time": time.time()}, f)
+    os.replace(RESUME + ".json.tmp", os.path.join(out_dir, "resume.json"))
 
 
 def trim_log(path, keep):
