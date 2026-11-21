@@ -1,0 +1,70 @@
+{
+ "rule": "lowest finite held-out validation KL (training-split hold-out); tie -> earlier step",
+ "val_steps": [
+  0,
+  1,
+  2
+ ],
+ "arms": {
+  "conv:0": {
+   "step": 2,
+   "val_kl": 0.616679,
+   "final_step": 2,
+   "final_val_kl": 0.616679,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/conv_0_best.pt"
+  },
+  "conv:1": {
+   "step": 2,
+   "val_kl": 0.617158,
+   "final_step": 2,
+   "final_val_kl": 0.617158,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/conv_1_best.pt"
+  },
+  "conv:2": {
+   "step": 2,
+   "val_kl": 0.613796,
+   "final_step": 2,
+   "final_val_kl": 0.613796,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/conv_2_best.pt"
+  },
+  "attn:0": {
+   "step": 2,
+   "val_kl": 0.514176,
+   "final_step": 2,
+   "final_val_kl": 0.514176,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/attn_0_best.pt"
+  },
+  "attn:1": {
+   "step": 1,
+   "val_kl": 0.515051,
+   "final_step": 2,
+   "final_val_kl": 0.521822,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/attn_1_best.pt"
+  },
+  "attn:2": {
+   "step": 1,
+   "val_kl": 0.499894,
+   "final_step": 2,
+   "final_val_kl": 0.500927,
+   "step0_val_kl": 0.686816,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/selftest_c/rung280_t1120/best/attn_2_best.pt"
+  }
+ }
+}

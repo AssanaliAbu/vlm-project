@@ -1,0 +1,107 @@
+[2026-11-21T11:59:06Z] billed-start anchor = 1795261654 (2026-11-21T11:47:34Z), chosen now from container start: now 1795262346 - container uptime 92s - PRE_POD_S 600s (RUN_START_EPOCH not set: fresh pod assumed)
+[2026-11-21T11:59:08Z] hard-stop timer started (pid 247, deadline 2026-11-22T05:20:54Z)
+[2026-11-21T11:59:08Z] code at /root/code/11a633a, commit 11a633a (shipped 11a633a6174b263d7f736a1dbdb569e3347a640f), MODE full; CPU threads 13 (nproc 13); results /workspace/results_r3; hard stop in 62508s (2026-11-22T05:20:54Z); billed start estimate 2026-11-21T11:47:34Z
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 numpy 2.1.2 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T11:59:32Z] start mix_quick
+[2026-11-21T12:09:51Z] mix_quick exit code 0
+[2026-11-21T12:09:51Z] start mix_32k
+[2026-11-21T12:17:58Z] mix_32k exit code 0
+[2026-11-21T12:17:58Z] 28k mix sha256 6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf
+[2026-11-21T12:17:58Z] start split
+[2026-11-21T12:18:33Z] split exit code 0
+[2026-11-21T12:18:33Z] start preflight
+[2026-11-21T12:18:33Z] start evalmap
+[2026-11-21T12:18:33Z] start selftest_a1
+[2026-11-21T12:18:55Z] selftest_a1 exit code 3
+[2026-11-21T12:18:55Z] start selftest_a2
+[2026-11-21T12:19:11Z] selftest_a2 exit code 0
+[2026-11-21T12:19:11Z] start selftest_b
+[2026-11-21T12:19:40Z] selftest_b exit code 0
+[2026-11-21T12:19:40Z] start selftest_resume
+[2026-11-21T12:19:42Z] selftest_resume exit code 1
+[2026-11-21T12:19:42Z] FAILED: resume check
+[2026-11-21T12:19:42Z] REFINER3 DONE
+[2026-11-21T12:19:42Z] refiner-3 pipeline (MODE=full) exit code 2; stopping pod in 900s unless /workspace/results_r3/NOSTOP appears
+[2026-11-21T12:20:42Z] evalmap exit code 0
+[2026-11-21T12:20:57Z] NOSTOP found: not stopping
+[2026-11-21T12:23:03Z] preflight exit code 0
+[2026-11-21T12:27:44Z] billed-start anchor = 1795261654 (2026-11-21T11:47:34Z), persisted on the first start: container start: now 1795262346 - container uptime 92s - PRE_POD_S 600s (RUN_START_EPOCH not set: fresh pod assumed)
+[2026-11-21T12:27:44Z] hard-stop timer already alive (pid 247)
+[2026-11-21T12:27:44Z] code at /root/code/cb636fa, commit cb636fa (shipped cb636fa7fd1cfa4be29257ea8979c05ba4fae275), MODE full; CPU threads 13 (nproc 13); results /workspace/results_r3; hard stop in 60790s (2026-11-22T05:20:54Z); billed start estimate 2026-11-21T11:47:34Z
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 numpy 2.1.2 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T12:27:52Z] 28k mix sha256 6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf
+[2026-11-21T12:27:52Z] start selftest_a1
+[2026-11-21T12:28:12Z] selftest_a1 exit code 3
+[2026-11-21T12:28:13Z] start selftest_a2
+[2026-11-21T12:28:29Z] selftest_a2 exit code 0
+[2026-11-21T12:28:29Z] start selftest_b
+[2026-11-21T12:28:57Z] selftest_b exit code 0
+[2026-11-21T12:28:57Z] start selftest_resume
+[2026-11-21T12:28:59Z] selftest_resume exit code 0
+[2026-11-21T12:28:59Z] start selftest_c
+[2026-11-21T12:29:25Z] selftest_c exit code 0
+[2026-11-21T12:29:25Z] start selftest_select
+[2026-11-21T12:29:27Z] selftest_select exit code 0
+[2026-11-21T12:29:27Z] start selftest_eval
+[2026-11-21T12:29:53Z] selftest_eval exit code 0
+[2026-11-21T12:29:53Z] SELFTEST PASSED
+[2026-11-21T12:29:53Z] start dry_140
+[2026-11-21T12:36:40Z] dry_140 exit code 0
+[2026-11-21T12:36:40Z] start dry_select_140
+[2026-11-21T12:36:42Z] dry_select_140 exit code 0
+[2026-11-21T12:36:42Z] start dry_main_140
+[2026-11-21T12:37:21Z] dry_main_140 exit code 0
+[2026-11-21T12:37:21Z] start dry_transfer_140
+[2026-11-21T12:38:03Z] dry_transfer_140 exit code 0
+[2026-11-21T12:38:03Z] start dry_280
+[2026-11-21T12:51:50Z] dry_280 exit code 0
+[2026-11-21T12:51:50Z] start dry_select_280
+[2026-11-21T12:51:51Z] dry_select_280 exit code 0
+[2026-11-21T12:51:52Z] start dry_main_280
+[2026-11-21T12:52:47Z] dry_main_280 exit code 0
+[2026-11-21T12:52:47Z] start dry_transfer_280
+[2026-11-21T12:53:34Z] dry_transfer_280 exit code 0
+rung 140: dry 1000 rows at 3.277 samples/s (six arms, training only), peak 20.1 GB; validation 250 rows: first 51.9 s, cached 20.8 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.33 s/q + 2 s (n 40), DocVQA 0.35 s/q + 1 s (n 40); transfer 7 rows OCRBench 0.51 s/q + 3 s (n 30), AI2D 0.15 s/q + 2 s (n 30), MMStar 0.13 s/q + 1 s (n 30), POPE 0.13 s/q + 1 s (n 30)
+  remaining: training 2.31 h (0% of 27272 rows done) + validation 0.47 h + main eval 0.38 h + transfer 0.32 h
+rung 280: dry 1000 rows at 1.573 samples/s (six arms, training only), peak 19.0 GB; validation 250 rows: first 111.6 s, cached 35.6 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.52 s/q + 2 s (n 40), DocVQA 0.58 s/q + 2 s (n 40); transfer 7 rows OCRBench 0.48 s/q + 3 s (n 30), AI2D 0.20 s/q + 2 s (n 30), MMStar 0.20 s/q + 2 s (n 30), POPE 0.19 s/q + 2 s (n 30)
+  remaining: training 4.82 h (0% of 27272 rows done) + validation 0.84 h + main eval 0.61 h + transfer 0.40 h
+preflight (CPU, every row, 4 budgets): 269.0 s on 9 workers, 0 failures
+pod time used so far ~ 1.10 h (since the billed-start estimate) ~ $0.79
+remaining work 10.15 h + 6 model loads x 0.06 h + summary 0.05 h + stop grace 0.25 h + margin 0.75 h = 11.56 h; time left before the hard stop 16.46 h (deadline 2026-11-22T05:20:54Z, cost at the deadline $12.64)
+projected total ~ $9.12; FITS (margin 4.89 h)
+[2026-11-21T12:53:35Z] waiting for /workspace/results_r3/GO
+[2026-11-21T13:00:05Z] GO: transfer sets 'OCRBench AI2D MMStar POPE', re-evaluate 4k CNN in the same batch 1, chunks 6 / 3, OVERRIDE_CAP 0
+rung 140: dry 1000 rows at 3.277 samples/s (six arms, training only), peak 20.1 GB; validation 250 rows: first 51.9 s, cached 20.8 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.33 s/q + 2 s (n 40), DocVQA 0.35 s/q + 1 s (n 40); transfer 7 rows OCRBench 0.51 s/q + 3 s (n 30), AI2D 0.15 s/q + 2 s (n 30), MMStar 0.13 s/q + 1 s (n 30), POPE 0.13 s/q + 1 s (n 30)
+  remaining: training 2.31 h (0% of 27272 rows done) + validation 0.47 h + main eval 0.38 h + transfer 0.32 h
+rung 280: dry 1000 rows at 1.573 samples/s (six arms, training only), peak 19.0 GB; validation 250 rows: first 111.6 s, cached 35.6 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.52 s/q + 2 s (n 40), DocVQA 0.58 s/q + 2 s (n 40); transfer 7 rows OCRBench 0.48 s/q + 3 s (n 30), AI2D 0.20 s/q + 2 s (n 30), MMStar 0.20 s/q + 2 s (n 30), POPE 0.19 s/q + 2 s (n 30)
+  remaining: training 4.82 h (0% of 27272 rows done) + validation 0.84 h + main eval 0.61 h + transfer 0.40 h
+preflight (CPU, every row, 4 budgets): 269.0 s on 9 workers, 0 failures
+pod time used so far ~ 1.21 h (since the billed-start estimate) ~ $0.87
+remaining work 10.15 h + 6 model loads x 0.06 h + summary 0.05 h + stop grace 0.25 h + margin 0.75 h = 11.56 h; time left before the hard stop 16.35 h (deadline 2026-11-22T05:20:54Z, cost at the deadline $12.64)
+projected total ~ $9.20; FITS (margin 4.78 h)
+[2026-11-21T13:00:05Z] start train_140
+[2026-11-21T15:46:56Z] train_140 exit code 0
+[2026-11-21T15:46:56Z] start select_140
+[2026-11-21T15:46:58Z] select_140 exit code 0
+[2026-11-21T15:46:58Z] start eval_140
+[2026-11-21T16:10:39Z] eval_140 exit code 0
+[2026-11-21T16:10:40Z] start train_280
+[2026-11-21T21:50:21Z] train_280 exit code 0
+[2026-11-21T21:50:21Z] start select_280
+[2026-11-21T21:50:23Z] select_280 exit code 0
+[2026-11-21T21:50:23Z] start eval_280
+[2026-11-21T22:28:48Z] eval_280 exit code 0
+[2026-11-21T22:28:48Z] start transfer_140
+[2026-11-21T23:03:04Z] transfer_140 exit code 0
+[2026-11-21T23:03:04Z] start transfer_280
+[2026-11-21T23:43:34Z] transfer_280 exit code 0
+[2026-11-21T23:43:34Z] start summary
+[2026-11-21T23:43:37Z] summary exit code 0
+[2026-11-21T23:43:37Z] start figure
+[2026-11-21T23:43:38Z] figure exit code 0
+[2026-11-21T23:43:38Z] REFINER3 DONE
+[2026-11-21T23:43:38Z] refiner-3 pipeline (MODE=full) exit code 0; stopping pod in 900s unless /workspace/results_r3/NOSTOP appears

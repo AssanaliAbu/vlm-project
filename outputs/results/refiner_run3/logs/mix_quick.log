@@ -1,0 +1,6 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+infographic_vqa {'quota': 1400, 'scanned': 1400, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 1400}
+docvqa {'quota': 1400, 'scanned': 1416, 'dup_eval': 2, 'dup_train': 8, 'bad': 6, 'kept': 1400}
+chartqa {'quota': 600, 'scanned': 600, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 600}
+textvqa {'quota': 600, 'scanned': 600, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 600}
+DONE {"eval_hashes": 1785, "per_source": {"infographic_vqa": {"quota": 1400, "scanned": 1400, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 1400}, "docvqa": {"quota": 1400, "scanned": 1416, "dup_eval": 2, "dup_train": 8, "bad": 6, "kept": 1400}, "chartqa": {"quota": 600, "scanned": 600, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 600}, "textvqa": {"quota": 600, "scanned": 600, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 600}}, "n": 4000, "manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3"}

@@ -1,0 +1,10 @@
+rung 140: dry 1000 rows at 3.277 samples/s (six arms, training only), peak 20.1 GB; validation 250 rows: first 51.9 s, cached 20.8 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.33 s/q + 2 s (n 40), DocVQA 0.35 s/q + 1 s (n 40); transfer 7 rows OCRBench 0.51 s/q + 3 s (n 30), AI2D 0.15 s/q + 2 s (n 30), MMStar 0.13 s/q + 1 s (n 30), POPE 0.13 s/q + 1 s (n 30)
+  remaining: training 2.31 h (0% of 27272 rows done) + validation 0.47 h + main eval 0.38 h + transfer 0.32 h
+rung 280: dry 1000 rows at 1.573 samples/s (six arms, training only), peak 19.0 GB; validation 250 rows: first 111.6 s, cached 35.6 s; teacher cache 0.64 GB in the dry run -> 2.56 GB for 1000 rows (cap 6.0 GB)
+  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows InfographicVQA 0.52 s/q + 2 s (n 40), DocVQA 0.58 s/q + 2 s (n 40); transfer 7 rows OCRBench 0.48 s/q + 3 s (n 30), AI2D 0.20 s/q + 2 s (n 30), MMStar 0.20 s/q + 2 s (n 30), POPE 0.19 s/q + 2 s (n 30)
+  remaining: training 4.82 h (0% of 27272 rows done) + validation 0.84 h + main eval 0.61 h + transfer 0.40 h
+preflight (CPU, every row, 4 budgets): 269.0 s on 9 workers, 0 failures
+pod time used so far ~ 1.21 h (since the billed-start estimate) ~ $0.87
+remaining work 10.15 h + 6 model loads x 0.06 h + summary 0.05 h + stop grace 0.25 h + margin 0.75 h = 11.56 h; time left before the hard stop 16.35 h (deadline 2026-11-22T05:20:54Z, cost at the deadline $12.64)
+projected total ~ $9.20; FITS (margin 4.78 h)

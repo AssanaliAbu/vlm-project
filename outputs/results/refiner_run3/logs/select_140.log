@@ -1,0 +1,85 @@
+{
+ "rule": "lowest finite held-out validation KL (training-split hold-out); tie -> earlier step",
+ "val_steps": [
+  0,
+  200,
+  401,
+  601,
+  802,
+  1002,
+  1202,
+  1403,
+  1603,
+  1804,
+  2004,
+  2205,
+  2405,
+  2605,
+  2806,
+  3006,
+  3207,
+  3407
+ ],
+ "arms": {
+  "conv:0": {
+   "step": 3407,
+   "val_kl": 0.509827,
+   "final_step": 3407,
+   "final_val_kl": 0.509827,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/conv_0_best.pt"
+  },
+  "conv:1": {
+   "step": 3207,
+   "val_kl": 0.506297,
+   "final_step": 3407,
+   "final_val_kl": 0.50772,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/conv_1_best.pt"
+  },
+  "conv:2": {
+   "step": 2605,
+   "val_kl": 0.505357,
+   "final_step": 3407,
+   "final_val_kl": 0.507039,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/conv_2_best.pt"
+  },
+  "attn:0": {
+   "step": 3407,
+   "val_kl": 0.576636,
+   "final_step": 3407,
+   "final_val_kl": 0.576636,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/attn_0_best.pt"
+  },
+  "attn:1": {
+   "step": 3407,
+   "val_kl": 0.586664,
+   "final_step": 3407,
+   "final_val_kl": 0.586664,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/attn_1_best.pt"
+  },
+  "attn:2": {
+   "step": 3407,
+   "val_kl": 0.539175,
+   "final_step": 3407,
+   "final_val_kl": 0.539175,
+   "step0_val_kl": 0.656949,
+   "diverged": false,
+   "diverged_step": null,
+   "file": "/workspace/ckpt_r3/full/rung140_t560/best/attn_2_best.pt"
+  }
+ }
+}

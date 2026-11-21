@@ -1,0 +1,26 @@
+{
+ "InfographicVQA": {
+  "n": 3,
+  "rows": 57,
+  "same": 57,
+  "same_score": 57,
+  "s_fast": 1.4275176100200042,
+  "s_plain": 2.1659347849781625
+ },
+ "DocVQA": {
+  "n": 3,
+  "rows": 57,
+  "same": 57,
+  "same_score": 57,
+  "s_fast": 1.3550574300461449,
+  "s_plain": 2.0415333139244467
+ },
+ "OCRBench": {
+  "n": 3,
+  "rows": 57,
+  "same": 57,
+  "same_score": 57,
+  "s_fast": 2.5858316310332157,
+  "s_plain": 3.2670748810633086
+ }
+}

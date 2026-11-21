@@ -1,0 +1,100 @@
+{
+ "git": "cb636fa",
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "rows": [
+  "stock",
+  "28k/attn:0",
+  "28k/attn:1",
+  "28k/attn:2",
+  "28k/conv:0",
+  "28k/conv:1",
+  "28k/conv:2"
+ ],
+ "rows_info": {
+  "28k/attn:0": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/attn_0_best.pt",
+   "arch": "attn",
+   "seed": 0,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1424064,
+   "git": "cb636fa"
+  },
+  "28k/attn:1": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/attn_1_best.pt",
+   "arch": "attn",
+   "seed": 1,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1424064,
+   "git": "cb636fa"
+  },
+  "28k/attn:2": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/attn_2_best.pt",
+   "arch": "attn",
+   "seed": 2,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1424064,
+   "git": "cb636fa"
+  },
+  "28k/conv:0": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/conv_0_best.pt",
+   "arch": "conv",
+   "seed": 0,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1414528,
+   "git": "cb636fa"
+  },
+  "28k/conv:1": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/conv_1_best.pt",
+   "arch": "conv",
+   "seed": 1,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1414528,
+   "git": "cb636fa"
+  },
+  "28k/conv:2": {
+   "path": "/workspace/ckpt_r3/dry/rung140_t560/best/conv_2_best.pt",
+   "arch": "conv",
+   "seed": 2,
+   "excl": null,
+   "teacher": 560,
+   "samples": 1000,
+   "n_params": 1414528,
+   "git": "cb636fa"
+  }
+ },
+ "args": {
+  "rung": 140,
+  "out": "/workspace/results_r3/dry/transfer140",
+  "sets": [
+   "OCRBench",
+   "AI2D",
+   "MMStar",
+   "POPE"
+  ],
+  "ckpt": [
+   "28k=/workspace/ckpt_r3/dry/rung140_t560/best/*_best.pt"
+  ],
+  "n": 30,
+  "fast": 1,
+  "fast_check": 0,
+  "time_log": "/workspace/results_r3/dry/time_transfer140.jsonl"
+ },
+ "families": {
+  "OCRBench": "unseen",
+  "AI2D": "unseen",
+  "MMStar": "unseen",
+  "POPE": "unseen",
+  "ChartQA": "in-family",
+  "TextVQA": "in-family"
+ }
+}

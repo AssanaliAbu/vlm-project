@@ -1,0 +1,31 @@
+selftest_a1: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_a1: [suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+selftest_a1: [rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+selftest_a1: [cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+selftest_a1: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_a1: [suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+selftest_a1: [rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+selftest_a1: [cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+selftest_a2: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_a2: [resume] optimiser states checked: every parameter of every arm has state at step 3
+selftest_a2: [resume] from step 3 (24 rows consumed); validation points done [0, 2]
+selftest_a2: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_a2: [resume] optimiser states checked: every parameter of every arm has state at step 3
+selftest_a2: [resume] resume state hash OK (296dab3048200928): parameters, optimiser states, row cursor 24 and step 3 restored exactly
+selftest_a2: [resume] from step 3 (24 rows consumed); validation points done [0, 2]
+selftest_b: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_b: [suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+selftest_b: [rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+selftest_b: [cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+selftest_b: [val 4k references] 4k/attn:0 0.6886, 4k/attn:1 0.7853, 4k/attn:2 0.5789, 4k/conv:0 1.0125, 4k/conv:1 1.0211, 4k/conv:2 0.9799
+selftest_b: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_b: [suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+selftest_b: [rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+selftest_b: [cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+selftest_b: [val 4k references] 4k/attn:0 0.6886, 4k/attn:1 0.7853, 4k/attn:2 0.5789, 4k/conv:0 1.0125, 4k/conv:1 1.0211, 4k/conv:2 0.9799
+selftest_c: [rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+selftest_c: [suffix check] {"teacher_kl": 2.341677372896811e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0003533563867677003, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.5}
+selftest_c: [rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+selftest_c: [cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (4/4 rows from the cache)
+selftest_c: [val 4k references] 4k/attn:0 0.7140, 4k/attn:1 0.5061, 4k/attn:2 0.6255, 4k/conv:0 0.7800, 4k/conv:1 0.4719, 4k/conv:2 0.4781
+SELFTEST PASSED

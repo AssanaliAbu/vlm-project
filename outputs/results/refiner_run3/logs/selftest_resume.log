@@ -1,0 +1,25 @@
+steps: interrupted+resumed [1, 2, 3, 4, 5]; reference [1, 2, 3, 4, 5]
+FAIL: per-step training KL differs beyond tolerance
+validation steps: [0, 2, 5] vs [0, 2, 5]
+FAIL: validation KL differs beyond tolerance
+tolerance |d| <= 0.001 + 0.02 x |value|: max |d| training KL 5.33e-02, validation KL 8.33e-02
+resumed_from: [{'step': 3, 'n_used': 24, 'time': '2026-11-21T12:19:02Z', 'git': '11a633a'}]
+attn_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1369 (limit 0.5); max-element ratio 1.4516 (information only)
+attn_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1786 (limit 0.5); max-element ratio 1.5925 (information only)
+attn_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.2250 (limit 0.5); max-element ratio 1.6218 (information only)
+conv_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.2208 (limit 0.5); max-element ratio 1.4043 (information only)
+conv_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1864 (limit 0.5); max-element ratio 1.4356 (information only)
+conv_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.4467 (limit 0.5); max-element ratio 1.7514 (information only)
+RESUME CHECK FAILED
+steps: interrupted+resumed [1, 2, 3, 4, 5]; reference [1, 2, 3, 4, 5]
+resumed_from: [{'step': 3, 'n_used': 24, 'time': '2026-11-21T12:28:20Z', 'git': 'cb636fa', 'state_sha256': '296dab304820092888f500574ca3afb6946dfdf4aaa5f69e3c1458c740ee2f7a', 'state_hash_ok': True}]
+training KL |A - B| per step: 1 0.00e+00, 2 2.73e-02, 3 1.83e-02, 4* 2.74e-02, 5* 1.46e-02 (* = after the resume at step 3)
+validation KL |A - B| per point: 0 0.00e+00, 2 2.64e-02, 5 4.81e-02
+largest KL difference before the interruption 2.734e-02, after it 4.813e-02 (information; soft guard: fail only if after > 5 x before AND after > 0.2)
+attn_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1382 (limit 0.5); max-element ratio 1.5174 (information only)
+attn_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1393 (limit 0.5); max-element ratio 1.4594 (information only)
+attn_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1874 (limit 0.5); max-element ratio 1.4192 (information only)
+conv_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1936 (limit 0.5); max-element ratio 1.6380 (information only)
+conv_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.1744 (limit 0.5); max-element ratio 1.6373 (information only)
+conv_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_init||_2 = 0.2566 (limit 0.5); max-element ratio 1.5278 (information only)
+RESUME CHECK PASSED

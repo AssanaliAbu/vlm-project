@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+InfographicVQA: 2000 questions; images within 4 bits of a training image: 0 questions; of a base-prefix image: 0
+DocVQA: 2000 questions; images within 4 bits of a training image: 2 questions; of a base-prefix image: 2
+DONE

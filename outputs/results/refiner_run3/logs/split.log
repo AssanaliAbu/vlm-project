@@ -1,0 +1,177 @@
+{
+ "mix": "/root/local/data/mix_32k",
+ "manifest_sha256": "6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf",
+ "manifest_rows": 28322,
+ "manifest_images": 18579,
+ "n_base": 4000,
+ "n_val_asked": 1000,
+ "seed": 0,
+ "near_bits": 4,
+ "shares": {
+  "infographic_vqa": 0.35,
+  "docvqa": 0.35,
+  "chartqa": 0.15,
+  "textvqa": 0.15
+ },
+ "eval_hash_files": [
+  "outputs/results/refiner_run2/dedup/hash_Lin-Chen_MMStar.json",
+  "outputs/results/refiner_run2/dedup/hash_docvqa_infovqa_val.json",
+  "outputs/results/refiner_run2/dedup/hash_echo840_OCRBench.json",
+  "outputs/results/refiner_run2/dedup/hash_lmms-lab-encoder_ChartQA.json",
+  "outputs/results/refiner_run2/dedup/hash_lmms-lab-encoder_POPE.json",
+  "outputs/results/refiner_run2/dedup/hash_lmms-lab-encoder_ai2d.json",
+  "outputs/results/refiner_run2/dedup/hash_lmms-lab-encoder_textvqa.json"
+ ],
+ "eval_hashes": 10090,
+ "eligibility": "image of a row with idx >= n_base, not among the first n_base rows' images, > near bits from every base image and from every evaluation image",
+ "selection": "per source in SHARE order: random.Random(seed).shuffle(eligible images sorted by hash), whole images taken until the row quota round(n_val * share) is reached",
+ "train_rows": 27272,
+ "val_rows": 1000,
+ "val_images": 722,
+ "dropped_near_eval_rows": 45,
+ "dropped_near_held_out_rows": 5,
+ "removed_rows": 50,
+ "per_source": {
+  "infographic_vqa": {
+   "rows_total": 9913,
+   "rows_after_base": 8513,
+   "eligible_images": 718,
+   "held_out_images": 73,
+   "quota": 350,
+   "held_out": 350,
+   "overshoot": 0,
+   "dropped_near_eval": 0,
+   "dropped_near_held_out": 0,
+   "train": 9563
+  },
+  "docvqa": {
+   "rows_total": 9913,
+   "rows_after_base": 8513,
+   "eligible_images": 7297,
+   "held_out_images": 349,
+   "quota": 350,
+   "held_out": 350,
+   "overshoot": 0,
+   "dropped_near_eval": 4,
+   "dropped_near_held_out": 0,
+   "train": 9559
+  },
+  "chartqa": {
+   "rows_total": 4248,
+   "rows_after_base": 3648,
+   "eligible_images": 3219,
+   "held_out_images": 150,
+   "quota": 150,
+   "held_out": 150,
+   "overshoot": 0,
+   "dropped_near_eval": 41,
+   "dropped_near_held_out": 5,
+   "train": 4052
+  },
+  "textvqa": {
+   "rows_total": 4248,
+   "rows_after_base": 3648,
+   "eligible_images": 3295,
+   "held_out_images": 150,
+   "quota": 150,
+   "held_out": 150,
+   "overshoot": 0,
+   "dropped_near_eval": 0,
+   "dropped_near_held_out": 0,
+   "train": 4098
+  }
+ },
+ "near_duplicates": {
+  "train_rows_vs_eval_file": {
+   "Lin-Chen/MMStar:val:val": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab/DocVQA:InfographicVQA:validation + lmms-lab/DocVQA:DocVQA:validation": {
+    "4": 3,
+    "8": 7,
+    "12": 19
+   },
+   "echo840/OCRBench:default:test": {
+    "4": 0,
+    "8": 8,
+    "12": 44
+   },
+   "lmms-lab-encoder/ChartQA:default:test": {
+    "4": 4,
+    "8": 139,
+    "12": 367
+   },
+   "lmms-lab-encoder/POPE:default:test": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab-encoder/ai2d:default:test": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab-encoder/textvqa:default:validation": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   }
+  },
+  "base_rows_vs_eval_file": {
+   "Lin-Chen/MMStar:val:val": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab/DocVQA:InfographicVQA:validation + lmms-lab/DocVQA:DocVQA:validation": {
+    "4": 3,
+    "8": 3,
+    "12": 5
+   },
+   "echo840/OCRBench:default:test": {
+    "4": 0,
+    "8": 4,
+    "12": 10
+   },
+   "lmms-lab-encoder/ChartQA:default:test": {
+    "4": 4,
+    "8": 23,
+    "12": 54
+   },
+   "lmms-lab-encoder/POPE:default:test": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab-encoder/ai2d:default:test": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   },
+   "lmms-lab-encoder/textvqa:default:validation": {
+    "4": 0,
+    "8": 0,
+    "12": 0
+   }
+  },
+  "train_rows_vs_held_out": {
+   "4": 0,
+   "8": 18,
+   "12": 67
+  }
+ },
+ "popcount": {
+  "mix_images_le8": 0,
+  "mix_images_median": 97.0,
+  "eval_hashes_le8": 1,
+  "eval_hashes_median": 107.0
+ },
+ "train_sha256": "11658c4f309c5b5f94d5fedbe5df96b2185d5e6b600d5e80716b92537bfa59c6",
+ "val_sha256": "89d757aeadb6a3d2f9c1562258f8eea61d7b8f095981cc3b105d6ec8e0f65b9a",
+ "base_prefix_in_train": true,
+ "image_file_dhash_one_to_one": true
+}
+eval hashes near the base prefix: 5; near the final training set: 5
+DONE

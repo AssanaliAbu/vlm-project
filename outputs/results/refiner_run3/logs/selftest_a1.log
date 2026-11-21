@@ -1,0 +1,22 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[rule 3/4] mix /root/local/data/mix_32k: sha256 6fcbeda25418c17f (10090 eval hashes de-duplicated); split /root/local/data/r3_split: train sha 11658c4f309c5b5f (40 rows listed, 0 answers > 24 tokens skipped, 40 usable, 40 scheduled = 5 steps x 8, tail 0 not consumed); val sha 89d757aeadb6a3d2 (8 rows, 0 skipped, 8 used); warm-up 0 steps; validation at steps [0, 2, 5]
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 5484.25it/s]Loading weights:  63%|██████▎   | 1303/2076 [00:00<00:00, 1389.63it/s]Loading weights:  76%|███████▌  | 1577/2076 [00:00<00:00, 1592.19it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 2185.71it/s]
+[rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+[run] student budget 140, teacher budget 560, suffix pass True, lr 0.001, accum 8, chunk 6
+[suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+[rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+[cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+[val] {"step": 0, "samples": 0, "n_val": 8, "val_kl": {"conv:0": 1.17682, "conv:1": 1.17682, "conv:2": 1.17682, "attn:0": 1.17682, "attn:1": 1.17682, "attn:2": 1.17682}, "pass_s": 1.7, "teacher_cache_hits": 0, "teacher_cache_gb": 0.02, "val_kl_stock": 1.17682}
+[val] {"step": 2, "samples": 16, "n_val": 8, "val_kl": {"conv:0": 1.30732, "conv:1": 1.30495, "conv:2": 1.322543, "attn:0": 1.246787, "attn:1": 1.246988, "attn:2": 1.306708}, "pass_s": 0.7, "teacher_cache_hits": 8, "teacher_cache_gb": 0.02}
+[stop_after_steps] resume.pt written at step 3; exiting with code 3
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[rule 3/4] mix /root/local/data/mix_32k: sha256 6fcbeda25418c17f (10090 eval hashes de-duplicated); split /root/local/data/r3_split: train sha 11658c4f309c5b5f (40 rows listed, 0 answers > 24 tokens skipped, 40 usable, 40 scheduled = 5 steps x 8, tail 0 not consumed); val sha 89d757aeadb6a3d2 (8 rows, 0 skipped, 8 used); warm-up 0 steps; validation at steps [0, 2, 5]
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 751/2076 [00:00<00:00, 5419.03it/s]Loading weights:  62%|██████▏   | 1293/2076 [00:00<00:00, 1393.41it/s]Loading weights:  76%|███████▌  | 1578/2076 [00:00<00:00, 1622.08it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 2196.28it/s]
+[rule 1] Gemma fully frozen (7,941,100,832 frozen parameters, 0 trainable); trainable per arm: conv:0 1,414,528, conv:1 1,414,528, conv:2 1,414,528, attn:0 1,424,064, attn:1 1,424,064, attn:2 1,424,064
+[run] student budget 140, teacher budget 560, suffix pass True, lr 0.001, accum 8, chunk 6
+[suffix check] {"teacher_kl": 5.835223419126123e-06, "teacher_argmax_agree": 1.0, "student_kl": 0.0001245470339199528, "student_argmax_agree": 1.0, "teacher_max_abs_dlogit": 0.4375, "student_max_abs_dlogit": 0.375}
+[rule 2] step-0 check: refined tokens vs stock tokens max |d| 0.000e+00; arms vs stock row in the same batch max |dlogit| 0.000000; batched injected stock (suffix pass) vs the untouched single call 0.5000, same argmax True
+[cache check] cached vs uncached step-0 validation KL: max |d| 0.00e+00 (8/8 rows from the cache)
+[val] {"step": 0, "samples": 0, "n_val": 8, "val_kl": {"conv:0": 1.17682, "conv:1": 1.17682, "conv:2": 1.17682, "attn:0": 1.17682, "attn:1": 1.17682, "attn:2": 1.17682}, "pass_s": 1.7, "teacher_cache_hits": 0, "teacher_cache_gb": 0.02, "val_kl_stock": 1.17682}
+[val] {"step": 2, "samples": 16, "n_val": 8, "val_kl": {"conv:0": 1.311101, "conv:1": 1.290429, "conv:2": 1.313629, "attn:0": 1.247758, "attn:1": 1.251876, "attn:2": 1.308466}, "pass_s": 0.7, "teacher_cache_hits": 8, "teacher_cache_gb": 0.02}
+[stop_after_steps] resume.pt written at step 3; exiting with code 3

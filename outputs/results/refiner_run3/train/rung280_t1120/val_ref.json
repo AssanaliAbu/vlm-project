@@ -1,0 +1,30 @@
+{
+ "step": 3407,
+ "n_val": 999,
+ "teacher_cache_hits": 999,
+ "pass_s": 143.1,
+ "val_kl": {
+  "4k/attn:0": 0.32213612456812923,
+  "4k/attn:1": 0.3335494085920122,
+  "4k/attn:2": 0.35523065118470687,
+  "4k/conv:0": 0.2814163571022508,
+  "4k/conv:1": 0.2836401516932365,
+  "4k/conv:2": 0.281410417846238
+ },
+ "paths": {
+  "4k/attn:0": "/workspace/ckpt_4k/outputs/ckpt_refiner/rung280/attn_0_final.pt",
+  "4k/attn:1": "/workspace/ckpt_4k/outputs/ckpt_refiner/rung280/attn_1_final.pt",
+  "4k/attn:2": "/workspace/ckpt_4k/outputs/ckpt_refiner/rung280/attn_2_final.pt",
+  "4k/conv:0": "/workspace/ckpt_4k/outputs/ckpt_refiner2/runA/rung280_t1120/conv_0_final.pt",
+  "4k/conv:1": "/workspace/ckpt_4k/outputs/ckpt_refiner2/runA/rung280_t1120/conv_1_final.pt",
+  "4k/conv:2": "/workspace/ckpt_4k/outputs/ckpt_refiner2/runA/rung280_t1120/conv_2_final.pt"
+ },
+ "sha256": {
+  "4k/attn:0": "279174e3a50593cc3a05c11929009e28d5e10b1423a2b6fe1a15122e3ce933f9",
+  "4k/attn:1": "63fe686e5d763744cdfcea32b75ec373272a7342dc8ef1278cf7b19e42949c0b",
+  "4k/attn:2": "3018b26d2f6ceea17d8621a88ca0400e2919dc877e4934564901601e8c3f02f2",
+  "4k/conv:0": "b73f13f4557b317e8b6aee2c26adfc2ef901eb9578b8712f4cade35b49ee7307",
+  "4k/conv:1": "599a8e5cb5af9db9dd47b136fe1e0b8c50ea08c4496c7086fcd364a03381d0ab",
+  "4k/conv:2": "a41598cf69c596034cd32c0245d016ab912e6c8f3a12db56b67b178e45c7514c"
+ }
+}
