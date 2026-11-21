@@ -51,8 +51,11 @@ is exhausted the arm STOPS: no optimiser step, no student pass, no validation; f
 pass p (p = 2, 3, ...) visits the usable rows in random.Random(p) order (identical for all arms). Validation every
 --val_every continuation steps and at the cap; a continuation-start pass first checks that the loaded state reproduces
 phase one's last validation KL (--start_check_tol). Ends when every arm has stopped or at the cap (min of --max_epochs
-passes, --max_steps, --step_cap_full_epochs). resume.pt of the continuation covers the plateau state, per-arm lr and
-optimiser-step counts, the stopped flags, the pass index, the position within the pass and the permutation seed
+passes, --max_steps, --step_cap_full_epochs); a validation point forced at the cap off the --val_every grid is logged and
+checkpointed but does not update the plateau rule. Time guard (--deadline_file, --reserve_s): when now + reserve + the last
+validation pass time + 60 s would pass the deadline, a final (rule-free) validation point is taken and the running arms end
+as "NOT CONVERGED at time cap". resume.pt of the continuation covers the plateau state, per-arm lr, row and
+optimiser-step counts, the ramp-start lr, the stopped flags, the pass index, the position within the pass and the permutation seed
 (src/merger/resume_hash.state_hash_ext). The cosine path (default) is unchanged.
 """
 import argparse, glob, hashlib, json, math, os, queue, sys, threading, time, traceback
@@ -106,7 +109,7 @@ ap.add_argument("--schedule", default="cosine", choices=["cosine", "plateau"],
 ap.add_argument("--init_from", default=None, help="plateau: phase-one resume.pt (read only; run 3's for the 28k side)")
 ap.add_argument("--cont_lr", type=float, default=3e-4, help="plateau: continuation learning rate of every arm (CONT_LR)")
 ap.add_argument("--cont_ramp", type=int, default=50, help="plateau: linear ramp from phase one's final lr to --cont_lr over this many steps")
-ap.add_argument("--max_epochs", type=int, default=4, help="plateau: cap on continuation passes (0 = no pass cap)")
+ap.add_argument("--max_epochs", type=int, default=0, help="plateau: cap on continuation passes (0 = no pass cap)")
 ap.add_argument("--max_steps", type=int, default=0, help="plateau: cap on continuation optimiser steps (0 = none)")
 ap.add_argument("--step_cap_full_epochs", type=float, default=0, help="plateau: cap on continuation steps = int(E x optimiser steps "
                 "of one pass over the FULL training file, ignoring --max_train) (the 4k control's cap = the 28k cap); 0 = none")
@@ -114,8 +117,12 @@ ap.add_argument("--plateau_rel", type=float, default=0.005)
 ap.add_argument("--plateau_patience", type=int, default=4)
 ap.add_argument("--plateau_halvings", type=int, default=3)
 ap.add_argument("--plateau_rel_arm", nargs="*", default=[], help="SELF-TEST ONLY: SPEC=REL per-arm threshold override")
-ap.add_argument("--start_check_tol", type=float, default=0.10, help="plateau: max relative difference between the continuation-start "
+ap.add_argument("--start_check_tol", type=float, default=0.02, help="plateau: max relative difference between the continuation-start "
                 "validation KL and phase one's last one (same held-out rows) before the run fails")
+ap.add_argument("--deadline_file", default=None, help="plateau: file with the pipeline's hard-stop epoch; with --reserve_s the time guard "
+                "ends the continuation early (arms 'NOT CONVERGED at time cap') so that the evaluation still fits")
+ap.add_argument("--reserve_s", type=float, default=0, help="plateau: seconds needed after training (select, evaluation, transfer, summary, "
+                "stop grace, margin), from the dry run's measured rates")
 args = ap.parse_args()
 if args.schedule == "cosine":   # run-4 flags are not used by the cosine path
     assert args.init_from is None and not args.plateau_rel_arm and not args.max_steps and not args.step_cap_full_epochs, \
@@ -469,7 +476,8 @@ if args.schedule == "plateau":
     def extra4():
         p, pos, seed = cursor(n_used - N0, n_sched)
         return {"plateau": {s: PL[s].state() for s in SPECS}, "opt_steps": {a["spec"]: a["opt_steps"] for a in arms}, "pass": p,
-                "pos": pos, "perm_seed": seed, "diverged": diverged, "init_sha256": INIT_SHA}
+                "pos": pos, "perm_seed": seed, "diverged": diverged, "init_sha256": INIT_SHA, "lr_from": LR_FROM,
+                "rows": {a["spec"]: a["n"] for a in arms}}
 
     def check_opt_steps():
         for a in arms:
@@ -560,8 +568,9 @@ if args.schedule == "plateau":
                        "val_done": val_done, "restarts": len(resumed_from), "time": time.time()}, f)
         os.replace(RESUME4 + ".json.tmp", os.path.join(out_dir, "resume.json"))
 
-    def val4(s, kind):
-        """kind 'start': continuation-start check (no rule, no checkpoint); 'point': validation point with the plateau rule."""
+    def val4(s, kind, rule=True, why=None):
+        """kind 'start': continuation-start check (no rule, no checkpoint); 'point': validation point, with the plateau rule
+        if `rule` (False for a point forced off the grid: at the cap or by the time guard; logged and checkpointed only)."""
         act = active()
         if not act: return None
         vals, n, hits, pass_s = run_val([a["m"] for a in act])
@@ -586,7 +595,12 @@ if args.schedule == "plateau":
         for a in act:
             save4(a, f"step{s:05d}", s, rec["val_kl"][a["spec"]])
         ev = {}
-        for a in act:
+        rec["rule_applied"] = rule
+        if not rule:
+            rec["forced_by"] = why
+            print(f"[val] step {s}: validation point forced by the {why}, off the {args.val_every}-step grid: logged and checkpointed, "
+                  "plateau rule NOT applied", flush=True)
+        for a in (act if rule else []):
             sp = a["spec"]
             ev[sp] = PL[sp].update(rec["val_kl"][sp], s)
             if ev[sp] == "diverged":
@@ -616,9 +630,34 @@ if args.schedule == "plateau":
         except BaseException:
             q_out.put(("ERROR", traceback.format_exc()))
 
+    DEADLINE = float(open(args.deadline_file).read().split()[0]) if args.deadline_file else None
+
+    def guard_hit():
+        if DEADLINE is None: return False
+        last_pass = val_hist[-1]["pass_s"] if val_hist else checks.get("continuation_start", {}).get("pass_s", 0.0)
+        return time.time() + args.reserve_s + 1.2 * last_pass + 60 > DEADLINE
+
+    def fire_guard():
+        global val_time
+        left = DEADLINE - time.time()
+        print(f"!!!!! TIME GUARD at step {step}: {left / 3600:.2f} h left before the hard stop, {args.reserve_s / 3600:.2f} h reserved for "
+              f"selection, evaluation, summary, stop grace and margin: the continuation ends now; running arms -> NOT CONVERGED at time cap "
+              f"{[a['spec'] for a in active()]} !!!!!", flush=True)
+        if step > S0 and step not in val_done:
+            tv = time.time(); val4(step, "point", rule=False, why="time guard"); val_time += time.time() - tv
+        for a in active():
+            sp = a["spec"]
+            PL[sp].stop(step, "time cap"); save4(a, "final", step, val_hist[-1]["val_kl"].get(sp) if val_hist else None)
+        checks["time_guard"] = {"fired_at_step": step, "time": time.time(), "deadline": DEADLINE, "reserve_s": args.reserve_s, "left_s": left}
+        save_resume4()
+
     t0 = time.time(); last_ck = t0; val_time = 0.0; n_start = n_used; win_idx = []
+    if DEADLINE is not None:
+        print(f"[time guard] deadline {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(DEADLINE))}, reserve {args.reserve_s / 3600:.2f} h", flush=True)
     if "continuation_start" not in checks:
         tv = time.time(); val4(S0, "start"); val_time += time.time() - tv; save_resume4(); last_ck = time.time()
+    if n_used < END_ROWS and active() and guard_hit():
+        fire_guard()
     qq = queue.Queue(maxsize=6)
     if n_used < END_ROWS and active():
         threading.Thread(target=producer4, args=(qq, n_used), daemon=True).start()
@@ -686,17 +725,21 @@ if args.schedule == "plateau":
             if step % 25 == 0 or step == END: print(json.dumps({k: v for k, v in rec.items() if k != "idx"}), flush=True)
             for a in arms: a["kl"], a["kl_n"] = 0.0, 0
             win_idx = []
-            if (step - S0) % args.val_every == 0 or step == END:
-                tv = time.time(); val4(step, "point"); val_time += time.time() - tv
+            on_grid = (step - S0) % args.val_every == 0
+            if on_grid or step == END:
+                tv = time.time(); val4(step, "point", rule=on_grid, why=None if on_grid else "cap"); val_time += time.time() - tv
                 save_resume4(); last_ck = time.time()
             elif time.time() - last_ck > args.ckpt_every_min * 60:
                 save_resume4(); last_ck = time.time()
+            if step < END and active() and guard_hit():
+                fire_guard(); last_ck = time.time()
             if args.stop_after_steps and step >= args.stop_after_steps and step < END and active():
                 save_resume4(); print(f"[stop_after_steps] resume.pt written at step {step}; exiting with code 3", flush=True)
                 log.close(); vlog.close(); os._exit(3)
 
-    # ---- end: every arm stopped, or the cap
-    end_reason = "all arms stopped" if step < END else CAP_KIND
+    # ---- end: every arm stopped, the time guard, or the cap
+    end_reason = ("time cap" if any(PL[s_].stop_reason == "time cap" for s_ in SPECS) else
+                  "all arms stopped" if step < END else CAP_KIND)
     for a in active():   # still running at the cap: NOT CONVERGED at cap
         sp = a["spec"]
         last_v = val_hist[-1]["val_kl"].get(sp) if val_hist else None
@@ -713,7 +756,8 @@ if args.schedule == "plateau":
         b0v, b0s = init_best(HIST0, sp)
         allp = [(v, s_) for v, s_ in ([(b0v, b0s)] if b0v is not None else []) + cont]
         bv, bs = min(allp) if allp else (None, None)   # tie -> earlier step (phase one first)
-        status = {"converged": "CONVERGED", "cap": "NOT CONVERGED at cap", "diverged": "DIVERGED"}[pl.stop_reason]
+        status = {"converged": "CONVERGED", "cap": "NOT CONVERGED at cap", "time cap": "NOT CONVERGED at time cap",
+                  "diverged": "DIVERGED"}[pl.stop_reason]
         last4 = [h_["val_kl"][sp] for h_ in val_hist if sp in h_["val_kl"]][-4:]
         arms_out[sp] = {"status": status, "stop_reason": pl.stop_reason, "stop_step": pl.stop_step, "final_step": pl.stop_step,
                         "halvings": pl.halvings, "halve_steps": pl.halve_steps, "final_lr": pl.lr, "plateau_best": pl.best,

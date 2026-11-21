@@ -120,7 +120,7 @@ def tools(*a, expect=0):
     return run([sys.executable, "scripts/95_refiner4_tools.py", *a], expect=expect)
 
 
-FORCE = ["--schedule", "plateau", "--max_epochs", "4", "--cont_ramp", "2", "--plateau_patience", "1", "--plateau_rel", "-1",
+FORCE = ["--schedule", "plateau", "--max_steps", "13", "--cont_ramp", "2", "--plateau_patience", "1", "--plateau_rel", "-1",
          "--plateau_rel_arm", "conv:0=0.99", "attn:0=0.99"]
 
 
@@ -152,7 +152,14 @@ def test_end_to_end():
     check("SELFTEST CHECK FAILED" in o, "selftest check rejects a run without forced stops")
     # select over both phases
     run([sys.executable, "scripts/90_refiner3_tools.py", "select", "--dir", f"{W}/p1/{RT}"])
-    tools("select", "--dir", f"{W}/a/{RT}", "--phase1", f"{W}/p1/{RT}")
+    o = tools("select", "--dir", f"{W}/a/{RT}", "--phase1", f"{W}/p1/{RT}", expect=1)
+    check("not the rule's" in o, "select refuses self-test plateau settings")
+    tools("select", "--dir", f"{W}/a/{RT}", "--phase1", f"{W}/p1/{RT}", "--allow_test_plateau")
+    sa_ = json.load(open(f"{W}/a/{RT}/summary.json"))
+    vla = [json.loads(l) for l in open(f"{W}/a/{RT}/val_log.jsonl")]
+    capp = [r for r in vla if r.get("kind") == "point" and r["step"] == sa_["final_step"]]
+    check(sa_["final_step"] == S0 + 13 and capp and capp[0]["rule_applied"] is False and capp[0]["forced_by"] == "cap" and capp[0]["events"] == {},
+          "off-grid cap point: rule not applied")
     bj = json.load(open(f"{W}/a/{RT}/best/best.json"))
     sa = json.load(open(f"{W}/a/{RT}/summary.json"))
     vl = [r for r in map(json.loads, open(f"{W}/a/{RT}/val_log.jsonl")) if r.get("kind") == "point"]
@@ -171,10 +178,42 @@ def test_end_to_end():
     import torch
     shutil.copytree(f"{W}/a", f"{W}/t", dirs_exist_ok=True)
     os.remove(f"{W}/t/{RT}/summary.json")
-    st = torch.load(f"{W}/t/{RT}/resume.pt", weights_only=False); st["plateau"]["conv:1"]["lr"] *= 1.0000001
-    torch.save(st, f"{W}/t/{RT}/resume.pt")
-    o = run(t89("--max_train", "32", *FORCE, "--init_from", init, "--out", f"{W}/t"), expect=1)
-    check("resume state hash mismatch" in o, "tampered resume refused")
+    good = torch.load(f"{W}/t/{RT}/resume.pt", weights_only=False)
+    for what, edit in (("plateau lr", lambda st: st["plateau"]["conv:1"].__setitem__("lr", st["plateau"]["conv:1"]["lr"] * 1.0000001)),
+                       ("row count", lambda st: st["arms"][2].__setitem__("n", st["arms"][2]["n"] + 1)),
+                       ("ramp-start lr", lambda st: st.__setitem__("lr_from", st["lr_from"] * 1.0000001))):
+        st = torch.load(f"{W}/t/{RT}/resume.pt.orig", weights_only=False) if os.path.exists(f"{W}/t/{RT}/resume.pt.orig") else good
+        if not os.path.exists(f"{W}/t/{RT}/resume.pt.orig"): torch.save(good, f"{W}/t/{RT}/resume.pt.orig")
+        edit(st); torch.save(st, f"{W}/t/{RT}/resume.pt")
+        o = run(t89("--max_train", "32", *FORCE, "--init_from", init, "--out", f"{W}/t"), expect=1)
+        check("resume state hash mismatch" in o, f"tampered resume refused ({what})")
+    # stage_r3 refuses an output inside the phase-one folder
+    o = tools("stage_r3", "--ckdir", f"{W}/p1/{RT}", "--out", f"{W}/p1/{RT}/stage", expect=1)
+    check("read only" in o, "stage_r3 refuses an output inside the phase-one folder")
+    # time guard: (i) deadline already too close -> no training step, arms NOT CONVERGED at time cap
+    open(f"{W}/deadline_past", "w").write(str(int(__import__("time").time()) + 30))
+    run(t89("--max_train", "32", "--schedule", "plateau", "--max_steps", "200", "--init_from", init, "--out", f"{W}/tg0",
+            "--deadline_file", f"{W}/deadline_past", "--reserve_s", "0"))
+    s0 = json.load(open(f"{W}/tg0/{RT}/summary.json"))
+    check(s0["end_reason"] == "time cap" and s0["final_step"] == S0 and all(v["status"] == "NOT CONVERGED at time cap" for v in s0["per_arm"].values())
+          and s0["checks"]["time_guard"]["fired_at_step"] == S0, f"time guard before the first step: {s0['end_reason']}")
+    # (ii) guard fires during training: a rule-free final point, then evaluation can proceed (select works)
+    open(f"{W}/deadline_soon", "w").write(str(int(__import__("time").time()) + 95))
+    out = run(t89("--max_train", "32", "--schedule", "plateau", "--max_steps", "400", "--init_from", init, "--out", f"{W}/tg1",
+                  "--deadline_file", f"{W}/deadline_soon", "--reserve_s", "0"))
+    s1 = json.load(open(f"{W}/tg1/{RT}/summary.json"))
+    v1 = [json.loads(l) for l in open(f"{W}/tg1/{RT}/val_log.jsonl")]
+    fs = s1["checks"]["time_guard"]["fired_at_step"]
+    check("TIME GUARD" in out and s1["end_reason"] == "time cap" and S0 < fs < S0 + 400 and s1["final_step"] == fs
+          and any(v["status"] == "NOT CONVERGED at time cap" for v in s1["per_arm"].values())
+          and all((v["status"] == "NOT CONVERGED at time cap" and v["stop_step"] == fs and len(v["last_four_val_kl"]) >= 1)
+                  or (v["status"] == "CONVERGED" and v["halvings"] == 3 and v["stop_step"] <= fs) for v in s1["per_arm"].values()),
+          f"time guard during training (fired at {fs}; arms that met the real plateau rule before it may be CONVERGED)")
+    lastp = [r for r in v1 if r.get("kind") == "point"][-1]
+    check(lastp["step"] == fs and (lastp.get("rule_applied") is False and lastp.get("forced_by") == "time guard" or (fs - S0) % 2 == 0),
+          "time-guard point is rule-free (unless it fell on a grid point)")
+    tools("select", "--dir", f"{W}/tg1/{RT}", "--phase1", f"{W}/p1/{RT}")
+    check(all(os.path.exists(f"{W}/tg1/{RT}/{s.replace(':', '_')}_final.pt") for s in ARMS), "final checkpoints at the time cap")
     # fingerprint mismatch: other --max_train than the phase one
     o = run(t89("--max_train", "24", *FORCE, "--init_from", init, "--out", f"{W}/f"), expect=1)
     check("another configuration" in o, "fingerprint mismatch refused")
@@ -224,7 +263,7 @@ def test_projection():
     base = ["project", "--rung", "140", "--dry", f"{P}/dry", "--split", f"{P}/split", "--preflight", f"{P}/pre.json", "--ck", f"{P}/ck",
             "--res", f"{P}/res", "--deadline", f"{P}/deadline", "--billed_start", f"{P}/billed", "--now", str(now), "--n_base", "400",
             "--eval_logs", f"main={P}/tmain.jsonl", f"transfer={P}/ttr.jsonl"]
-    run([sys.executable, "scripts/95_refiner4_tools.py", *base, "--part", "both", "--out", f"{P}/o.json"], expect=1)
+    run([sys.executable, "scripts/95_refiner4_tools.py", *base, "--part", "both", "--cap_passes", "4", "--out", f"{P}/o.json"], expect=1)
     o = json.load(open(f"{P}/o.json"))
     first, cached = 40.0, 20.0
     cont = lambda steps: steps * 8 / 2.0 / 3600 + (first + math.ceil(steps / 200) * cached) / 3600
@@ -237,10 +276,15 @@ def test_projection():
     check(o["steps_per_pass_28k"] == 200 and o["steps_per_pass_4k"] == 50 and o["cap_steps"] == 800, "projection steps")
     check(abs(o["total_h"]["worst"] - worst) < 1e-9 and abs(o["total_h"]["typical"] - typical) < 1e-9, f"projection totals {o['total_h']} vs {worst}, {typical}")
     check(o["fits_worst"] is False and abs(o["available_h"] - 5.0) < 1e-9 and abs(o["spent_h"] - 1.0) < 1e-9, "projection verdict")
+    check(abs(o["reserve_h"] - (ev + tr + 2 * 0.06 + 0.02 + 0.05 + 0.25 + 0.75)) < 1e-9, f"time-guard reserve {o['reserve_h']}")
+    # CAP_PASSES as a float: 1.5 passes of 200 steps = 300 steps
+    run([sys.executable, "scripts/95_refiner4_tools.py", *base, "--part", "28k", "--cap_passes", "1.5", "--out", f"{P}/o3.json"])
+    o3 = json.load(open(f"{P}/o3.json"))
+    check(o3["cap_steps"] == 300 and abs(o3["total_h"]["worst"] - (cont(300) + ev + tr + 3 * 0.06 + 0.05 + 0.25 + 0.75)) < 1e-9, "float CAP_PASSES")
     # a 28k continuation half done: only the rest is projected (uncached restart pass counted)
     os.makedirs(f"{P}/ck/28k/{RT}", exist_ok=True)
     json.dump({"step": 3000 + 400, "init_step": 3000, "n_used": 0, "n_sched": 1}, open(f"{P}/ck/28k/{RT}/resume.json", "w"))
-    run([sys.executable, "scripts/95_refiner4_tools.py", *base, "--part", "28k", "--skip", "eval transfer", "--out", f"{P}/o2.json"])
+    run([sys.executable, "scripts/95_refiner4_tools.py", *base, "--part", "28k", "--cap_passes", "4", "--skip", "eval transfer", "--out", f"{P}/o2.json"])
     o2 = json.load(open(f"{P}/o2.json"))
     w2 = 400 * 8 / 2.0 / 3600 + ((first - cached) + 2 * cached) / 3600 + 1 * 0.06 + 0.05 + 0.25 + 0.75
     check(abs(o2["total_h"]["worst"] - w2) < 1e-9 and o2["fits_worst"] is True, f"projection with progress {o2['total_h']} vs {w2}")
@@ -257,7 +301,7 @@ def test_summary():
             for fn in ("summary.json", "train_log.jsonl", "val_log.jsonl", "plan.json"): shutil.copy(f"{src}/{fn}", o)
             if not os.path.exists(f"{src}/best/best.json"):
                 run([sys.executable, "scripts/90_refiner3_tools.py", "select", "--dir", p1])
-                tools("select", "--dir", src, "--phase1", p1)
+                tools("select", "--dir", src, "--phase1", p1, "--allow_test_plateau")
             shutil.copy(f"{src}/best/best.json", f"{o}/best/")
             for fn in ("summary.json", "train_log.jsonl", "val_log.jsonl"): shutil.copy(f"{p1}/{fn}", f"{o}/phase1/")
             shutil.copy(f"{p1}/best/best.json", f"{o}/phase1/best.json")
@@ -275,7 +319,7 @@ def test_summary():
                                 rows[f"{pre}/{a}:{s}"] = {"pred": "b", "score": sc}
                     f.write(json.dumps({"ds": ds, "qid": str(q), "answers": ["a"], "rows": rows}) + "\n")
         open(f"{root}/missing_rows.txt", "w").write("")
-        txt = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2"])
+        txt = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2", "--allow_test_plateau"])
         if helps:
             check("DATA HELPS: more data helps at this rung" in txt, "summary DATA HELPS")
         else:
@@ -291,8 +335,43 @@ def test_summary():
                 r["rows"] = {k: v for k, v in r["rows"].items() if not k.startswith("4kc/")}
                 f.write(json.dumps(r) + "\n")
     open(f"{root}/missing_rows.txt", "w").write("4kc (4k converged): no six checkpoints at X\n")
-    txt = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2"])
+    txt = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2", "--allow_test_plateau"])
     check("DATA HELPS rule NOT EVALUABLE" in txt and "Evaluation rows MISSING" in txt, "summary with a missing family")
+    o = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2"], expect=1)
+    check("not the rule's" in o, "summary refuses self-test plateau settings")
+    # PART=28k launch: families 28kc, 28k1p, 4k1p; no 4k control; one arm reported at its phase-one checkpoint
+    for cont_helps in (True, False):
+        root = f"{W}/sum28_{int(cont_helps)}"
+        shutil.rmtree(root, ignore_errors=True)
+        shutil.copytree(f"{W}/sum_1/train/28k", f"{root}/train/28k")
+        bj = json.load(open(f"{root}/train/28k/{RT}/best/best.json"))
+        p1b = json.load(open(f"{root}/train/28k/{RT}/phase1/best.json"))
+        bj["arms"]["conv:2"].update(phase=1, step=p1b["arms"]["conv:2"]["step"], val_kl=p1b["arms"]["conv:2"]["val_kl"])
+        json.dump(bj, open(f"{root}/train/28k/{RT}/best/best.json", "w"))
+        rng = np.random.default_rng(2)
+        os.makedirs(f"{root}/eval/rung140", exist_ok=True)
+        for ds in ("InfographicVQA", "DocVQA"):
+            with open(f"{root}/eval/rung140/preds_{ds}.jsonl", "w") as f:
+                for q in range(2000):
+                    stock = float(rng.random() < 0.5)
+                    rows = {"stock": {"pred": "a", "score": stock}}
+                    one = {}
+                    for a in ("conv", "attn"):
+                        for s_ in (0, 1, 2):
+                            one[(a, s_)] = 1.0 if (stock == 1.0 or rng.random() < 0.10) else 0.0
+                            rows[f"28k1p/{a}:{s_}"] = {"pred": "b", "score": one[(a, s_)]}
+                            rows[f"4k1p/{a}:{s_}"] = {"pred": "c", "score": 1.0 if (stock == 1.0 or rng.random() < 0.05) else 0.0}
+                            up = 1.0 if (one[(a, s_)] == 1.0 or (cont_helps and rng.random() < 0.25)) else 0.0
+                            rows[f"28kc/{a}:{s_}"] = {"pred": "d", "score": one[(a, s_)] if (a, s_) == ("conv", 2) else up}
+                    f.write(json.dumps({"ds": ds, "qid": str(q), "answers": ["a"], "rows": rows}) + "\n")
+        txt = run([sys.executable, "scripts/96_refiner4_summary.py", "--root", root, "--rung", "140", "--run2", f"{W}/no_run2", "--allow_test_plateau"])
+        want = ("CONTINUATION HELPS: training to convergence improves accuracy over one pass at this rung" if cont_helps
+                else "training to convergence does not improve accuracy over one pass at this rung")
+        check(want in txt, f"CONTINUATION verdict ({cont_helps})")
+        check("DATA HELPS (converged, data-only) NOT EVALUABLE: no 4k control in this launch" in txt, "DATA HELPS not evaluable without 4k control")
+        check("more data and training to convergence versus the original 4k recipe" in txt, "28kc - 4k1p reported")
+        check("conv:2: the reported checkpoint is its PHASE-ONE checkpoint" in txt and "exactly 0 for this seed" in txt, "phase-one checkpoint line")
+        check(" s2 +0.0000" in txt.split("CNN 28k converged minus 28k one pass")[0] or "s2 +0.0000" in txt, "seed 2 difference is exactly 0")
 
 
 # ---------------------------------------------------------------- 6. figure, watcher, compile
@@ -307,6 +386,23 @@ def test_figure_and_shell():
     open(lg, "a").write("[t] REFINER4 DONE (FAILED)\n"); check(st() == ["2-2", "failed"], "failure of the current launch")
     open(lg, "a").write("REFINER4 LAUNCH 3-3 (c)\n[t] REFINER4 DONE\n"); check(st() == ["3-3", "ok"], "success of the current launch")
     for f in ("scripts/run_refiner4.sh", "scripts/watch_refiner4.sh"): run(["bash", "-n", f])
+    # hard-stop timer: started with the deadline as its last argument; a live timer with another deadline is replaced
+    import time as _t
+    T_ = f"{W}/timer"; os.makedirs(f"{T_}/res", exist_ok=True)
+    env = dict(os.environ, GIT_COMMIT="x", RUNG="280", PART="28k", CAP_USD="1", RES=f"{T_}/res", CK=f"{T_}/ck", DATA=f"{T_}/d", R4_TIMER_TEST="1")
+    pg = lambda: subprocess.run(["pgrep", "-af", "refiner4-hard-stop-[t]imer-rung280"], capture_output=True, text=True).stdout.strip().splitlines()
+    try:
+        open(f"{T_}/res/deadline_epoch", "w").write(str(int(_t.time()) + 5000))
+        o1 = run(["bash", "scripts/run_refiner4.sh"], env=env)
+        d1 = pg()
+        open(f"{T_}/res/deadline_epoch", "w").write(str(int(_t.time()) + 6000))
+        o2 = run(["bash", "scripts/run_refiner4.sh"], env=env)
+        d2 = pg()
+        o3 = run(["bash", "scripts/run_refiner4.sh"], env=env)
+        check("timer started" in o1 and len(d1) == 1 and "killing it" in o2 and len(d2) == 1 and d1 != d2 and d2[0].endswith(open(f"{T_}/res/deadline_epoch").read().strip())
+              and "already alive" in o3, f"timer replacement: {d1} {d2}")
+    finally:
+        subprocess.run(["pkill", "-f", "refiner4-hard-stop-[t]imer-rung280"])
     for f in ("scripts/89_train_refiners3.py", "scripts/95_refiner4_tools.py", "scripts/96_refiner4_summary.py", "scripts/97_refiner4_figures.py",
               "src/merger/plateau.py", "src/merger/resume_hash.py", "tests/refiner4/fake_gemma.py", "tests/refiner4/make_synth.py"):
         py_compile.compile(os.path.join(REPO, f), doraise=True)

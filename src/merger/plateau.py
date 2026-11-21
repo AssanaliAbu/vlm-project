@@ -8,7 +8,11 @@ Rule (notes/decisions.md, "Refiner run 4 rule (coordinator): train to convergenc
   * when the counter reaches `patience` (4): if fewer than `max_halvings` (3) halvings were made, lr is halved and the
     counter resets; otherwise the arm STOPS (reason "converged": patience exhausted at lr / 8);
   * a non-finite validation or training KL stops the arm at once (reason "diverged");
-  * an arm still running when the step / pass cap ends the process gets reason "cap" ("NOT CONVERGED at cap").
+  * an arm still running when the step / pass cap ends the process gets reason "cap" ("NOT CONVERGED at cap"), or
+    "time cap" when scripts/89's time guard ends it ("NOT CONVERGED at time cap"); a validation point forced off the grid
+    (at the cap or by the time guard) never calls update();
+  * CONVERGED therefore means: no 0.5% improvement over 4 consecutive points at each of four learning rates (the halving
+    count is never reset), i.e. an improvement rate below about 0.125% per validation point.
 `best` changes only on an improvement (the threshold reference); the reported checkpoint is chosen separately (lowest
 validation KL over all points, scripts/95 select).
 

@@ -8,7 +8,8 @@ to convergence"). CPU only; torch is imported only by select / resume_check (sma
                   earlier step (phase one first). The evaluation sets are never read. Copies the file to
                   CONT/best/<spec>_best.pt and writes CONT/best/best.json with the arm's status (CONVERGED / NOT CONVERGED at
                   cap / DIVERGED), stop step, halvings and passes seen (from CONT/summary.json). Checks each copied
-                  checkpoint's stored spec, step and val_kl against the log.
+                  checkpoint's stored spec, step and val_kl against the log. Refuses a summary whose plateau settings are not
+                  the rule's (rel 0.005, patience 4, halvings 3, no per-arm test thresholds) unless --allow_test_plateau.
   resume_check    --a CONT_INTERRUPTED --b CONT_REFERENCE --init P1/resume.pt
                   continuation resume self-test: FAIL on (a) steps / rows (samples, pass, position, idx of every row) / per-arm
                   lr / set of training arms per step / validation steps / plateau events and states (lr, halvings, stopped,
@@ -29,6 +30,8 @@ to convergence"). CPU only; torch is imported only by select / resume_check (sma
                   run_refiner4.sh: resume.pt, train_log.jsonl, val_log.jsonl (checkpoint folder), summary.json and best/best.json
                   (checkpoint folder, else results folder; identical if both exist), best/<spec>_best.pt (checkpoint folder's
                   best/, else the step checkpoint best.json names, checked against its stored step and val_kl), then SHA256SUMS.
+                  Refuses an --out inside run 3's folders (--ckdir, --resdir, outputs/ckpt_refiner3, outputs/results/refiner_run3,
+                  /workspace/ckpt_r3, /workspace/results_r3).
                   Verifies the resume.pt the way scripts/89 --init_from will: one complete pass (step = summary steps, rows =
                   scheduled rows), the recorded state hash recomputed from rebuilt arms, the final lr of every arm.
   project         cost projection of the remaining run-4 work at one rung for PART 28k / 4k / both: worst case (every arm runs
@@ -37,8 +40,10 @@ to convergence"). CPU only; torch is imported only by select / resume_check (sma
                   samples/s, validation passes (continuation-start pass uncached, then cached; teacher-cache cap applied),
                   main evaluation (19 rows) and transfer evaluation (13 rows) from the dry evaluation timing, model loads,
                   summary, stop grace and margin; progress already made (resume.json, prediction files) is subtracted.
-                  Stopped arms make later passes cheaper; that saving is not counted. Exit 0 = the worst case fits before the
-                  hard stop, 1 = it does not, 3 = projection error.
+                  Stopped arms make later passes cheaper; that saving is not counted. The cap is int(--cap_passes x steps per
+                  28k pass) (CAP_PASSES, float). Also writes reserve_h: the time after training (select, main evaluation,
+                  transfer, their model loads, summary, stop grace, margin) that the trainer's time guard keeps free.
+                  Exit 0 = the worst case fits before the hard stop, 1 = it does not, 3 = projection error.
 """
 import argparse, glob, hashlib, json, math, os, shutil, sys, time
 
@@ -64,7 +69,9 @@ ap.add_argument("--res", help="results folder of the run (eval/, transfer/ predi
 ap.add_argument("--eval_logs", nargs="*", default=[], help="main=TIMELOG transfer=TIMELOG (scripts/40 --time_log of the dry evaluation)")
 ap.add_argument("--transfer_sets", default="OCRBench AI2D MMStar POPE")
 ap.add_argument("--deadline"); ap.add_argument("--billed_start"); ap.add_argument("--now", type=float, default=None)
-ap.add_argument("--cap_passes", type=int, default=4); ap.add_argument("--typical_frac", type=float, default=0.5)
+ap.add_argument("--cap_passes", type=float, default=3.0, help="CAP_PASSES: continuation step cap = int(CAP_PASSES x steps per 28k pass)")
+ap.add_argument("--typical_passes", type=float, default=2.0, help="typical case: each continuation stops after this many passes' worth of steps")
+ap.add_argument("--allow_test_plateau", action="store_true", help="select: accept self-test plateau settings (tests only)")
 ap.add_argument("--n_base", type=int, default=4000)
 ap.add_argument("--accum", type=int, default=8); ap.add_argument("--val_every", type=int, default=200)
 ap.add_argument("--skip", default="", help="finished jobs: train28k train4k_p1 train4k eval transfer")
@@ -96,9 +103,18 @@ def bad(msg):
     ok = False; print("FAIL:", msg, flush=True)
 
 
+REAL_PLATEAU = {"rel": 0.005, "patience": 4, "halvings": 3, "rel_arm_selftest": {}}
+
+
+def assert_real_plateau(sm, where):
+    got = sm.get("plateau")
+    assert got == REAL_PLATEAU, f"{where}: plateau settings {got} are not the rule's {REAL_PLATEAU} (self-test settings?)"
+
+
 if args.cmd == "select":
     import torch
     sm = json.load(open(os.path.join(args.dir, "summary.json")))
+    if not args.allow_test_plateau: assert_real_plateau(sm, args.dir)
     vl = [r for r in jl(os.path.join(args.dir, "val_log.jsonl")) if r.get("kind") == "point"]
     steps = [r["step"] for r in vl]
     assert steps == sm["val_steps"], f"continuation validation points {steps} != summary {sm['val_steps']}"
@@ -218,6 +234,17 @@ elif args.cmd == "selftest_check":
     for s in cont:
         missing = [r["step"] for r in tl if s not in r["kl"]]
         if missing: bad(f"{s} missing from training steps {missing[:5]}")
+    # the validation point forced at the cap off the grid: logged and checkpointed, plateau rule NOT applied
+    ve = plan["val_every"]
+    offg = [r for r in vl if (r["step"] - S0) % ve != 0]
+    if not offg: bad("no off-grid validation point at the cap (the self-test cap must be off the grid)")
+    for r in offg:
+        prev = [x for x in vl if x["step"] < r["step"]]
+        if r.get("rule_applied") is not False or r.get("events") or not prev or r["plateau"] != prev[-1]["plateau"]:
+            bad(f"off-grid point {r['step']} changed the plateau state or applied the rule")
+        missing = [s for s in r["val_kl"] if not os.path.exists(os.path.join(args.a, f"{s.replace(':', '_')}_step{r['step']:05d}.pt"))]
+        if missing: bad(f"off-grid point {r['step']}: no checkpoint for {missing}")
+    if offg: print(f"off-grid cap point(s) {[r['step'] for r in offg]}: logged and checkpointed, rule not applied (forced by {offg[-1].get('forced_by')})")
     print(f"forced arms {forced}: " + "; ".join(f"{s} halved at {pa[s]['halve_steps']}, stopped at {pa[s]['stop_step']}" for s in forced)
           + f"; continued to the cap ({final}): {cont}")
     # learning rate: ramp, then cont_lr / 2^(halvings so far)
@@ -264,7 +291,15 @@ elif args.cmd == "stage_r3":
     import torch
     from merger.refiner import build_refiner
     from merger.resume_hash import state_hash
-    out = args.out; os.makedirs(os.path.join(out, "best"), exist_ok=True)
+    out = args.out
+    REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    r3dirs = [d for d in (args.ckdir, args.resdir, os.path.join(REPO, "outputs", "ckpt_refiner3"), os.path.join(REPO, "outputs", "results", "refiner_run3"),
+                          "/workspace/ckpt_r3", "/workspace/results_r3") if d]
+    ro = os.path.realpath(out)
+    for d in r3dirs:
+        rd = os.path.realpath(d)
+        assert not (ro == rd or ro.startswith(rd + os.sep)), f"--out {out} is inside run 3's folder {d} (read only)"
+    os.makedirs(os.path.join(out, "best"), exist_ok=True)
     pick = lambda name: next((os.path.join(d, name) for d in (args.ckdir, args.resdir) if d and os.path.exists(os.path.join(d, name))), None)
     for name in ("resume.pt", "train_log.jsonl", "val_log.jsonl"):
         shutil.copyfile(os.path.join(args.ckdir, name), os.path.join(out, name))
@@ -329,7 +364,7 @@ else:   # project
         base = set(train_idx[:args.n_base]) if train_idx else set(range(args.n_base))
         U28 = rep["train_rows"] - len(long_tr); S28 = U28 // args.accum
         U4 = args.n_base - sum(1 for i in long_tr if i in base); S4 = U4 // args.accum
-        CAPS = args.cap_passes * S28
+        CAPS = int(args.cap_passes * S28)
         d = json.load(open(os.path.join(args.dry, "summary.json")))
         sps = d["samples_per_s"]
         f = rep["val_rows"] / max(d["val_used"], 1)
@@ -342,7 +377,7 @@ else:   # project
             first, cached = dc["val_pass_start_s"], dc["val_pass_cached_mean_s"]; src = "dry 28k continuation (full held-out set)"
         lines = [f"rung {R}: training {sps} samples/s (six arms, dry run); validation pass (all {rep['val_rows']} held-out rows, from the {src}): "
                  f"uncached {first:.0f} s, cached {cached:.0f} s; teacher cache {cache_full:.2f} GB (cap {cap_gb} GB)",
-                 f"  28k file: {U28} usable rows -> {S28} steps per pass; continuation cap {args.cap_passes} passes = {CAPS} steps; "
+                 f"  28k file: {U28} usable rows -> {S28} steps per pass; continuation cap CAP_PASSES {args.cap_passes} = {CAPS} steps; "
                  f"4k: {U4} usable rows -> {S4} steps per pass (phase one), continuation cap {CAPS} steps (= the 28k cap)"]
 
         def cont_h(done, steps, fresh):
@@ -355,8 +390,8 @@ else:   # project
         need = {"worst": {}, "typical": {}}
         jobs = 0
         parts = ["28k", "4k"] if args.part == "both" else [args.part]
-        for case, frac in (("worst", 1.0), ("typical", args.typical_frac)):
-            cap = int(round(frac * CAPS))
+        for case in ("worst", "typical"):
+            cap = CAPS if case == "worst" else min(CAPS, int(args.typical_passes * S28))
             if "28k" in parts and "train28k" not in skip:
                 r = rj(os.path.join(args.ck or "", "28k", f"rung{R}_t{T}", "resume.json"))
                 done = (r["step"] - r["init_step"]) if r else 0
@@ -397,12 +432,17 @@ else:   # project
                 need[case]["transfer evaluation (13 rows)"] = h
                 if case == "worst": jobs += 1
         over = jobs * args.load_h + 0.05 + args.stop_grace_h + args.margin_h
+        # reserve kept by the trainer's time guard: everything after training (select, main evaluation, transfer, their model
+        # loads, summary, stop grace, margin)
+        ev_keys = [k for k in need["worst"] if k.startswith(("main evaluation", "transfer evaluation"))]
+        reserve = sum(need["worst"][k] for k in ev_keys) + len(ev_keys) * args.load_h + 0.02 + 0.05 + args.stop_grace_h + args.margin_h
         avail, spent = (deadline - now) / 3600, (now - billed) / 3600
         tot = {c: sum(v.values()) + over for c, v in need.items()}
         for c in ("worst", "typical"):
-            lines.append(f"  {c} case ({'every arm to the cap' if c == 'worst' else f'each continuation stops after {args.typical_frac:.0%} of its cap'}): "
+            lines.append(f"  {c} case ({'every arm to the cap' if c == 'worst' else f'each continuation stops after {args.typical_passes:g} passes of steps'}): "
                          + ", ".join(f"{k} {v:.2f} h" for k, v in need[c].items()) + f" + overhead {over:.2f} h = {tot[c]:.2f} h "
                          f"-> projected total ~ ${(spent + tot[c]) * args.price:.2f}")
+        lines.append(f"time-guard reserve after training (select, evaluation, transfer, loads, summary, stop grace, margin): {reserve:.2f} h")
         lines.append(f"pod time used so far ~ {spent:.2f} h ~ ${spent * args.price:.2f}; time left before the hard stop {avail:.2f} h (deadline "
                      f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(deadline))}, cost at the deadline ${(deadline - billed) / 3600 * args.price:.2f})")
         fits = tot["worst"] <= avail
@@ -411,7 +451,7 @@ else:   # project
         print("\n".join(lines))
         if args.out:
             json.dump({"lines": lines, "need": need, "total_h": tot, "available_h": avail, "spent_h": spent, "fits_worst": fits, "now": now,
-                       "deadline": deadline, "steps_per_pass_28k": S28, "steps_per_pass_4k": S4, "cap_steps": CAPS}, open(args.out, "w"), indent=1)
+                       "deadline": deadline, "reserve_h": reserve, "steps_per_pass_28k": S28, "steps_per_pass_4k": S4, "cap_steps": CAPS}, open(args.out, "w"), indent=1)
         return fits
 
     try:

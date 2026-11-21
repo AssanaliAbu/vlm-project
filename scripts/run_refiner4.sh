@@ -17,55 +17,64 @@
 #   -> dry run (1,000-row cosine phase one + continuation; for the 28k side a 25-step continuation from run 3's real resume.pt
 #   with the full held-out start check; dry evaluation timing with 19 / 13 rows; 95 project, worst and typical case)
 #   -> [MODE=full] WAIT for $RES/GO -> re-projection (worst case must fit the hard stop unless GO has OVERRIDE_CAP=1)
-#   -> PART 28k: continuation of run 3 -> select (95) ; PART 4k: phase one (cosine) -> select (90) -> continuation -> select (95)
-#   -> main evaluation (scripts/40, one batch: stock, 28k converged x 6, 4k converged x 6, run 3 one pass x 6 = 19 rows; rows of
-#   a family that is not on the pod are left out and listed in $RES/eval/missing_rows.txt) -> transfer evaluation (stock, 28k
-#   converged x 6, 4k converged x 6) -> summary (96) + figure (97) -> REFINER4 DONE.
+#   -> PART 28k: continuation of run 3 -> select (95) ; PART 4k: phase one (cosine) -> select (90) -> continuation -> select (95);
+#   every continuation is capped at CAP_PASSES passes of the 28k file (int(CAP_PASSES x 3,407) steps at rung 140) and ends early
+#   by the time guard if the evaluation would otherwise not fit before the hard stop (arms -> "NOT CONVERGED at time cap")
+#   -> main evaluation (scripts/40, one batch of 19 rows): PART=28k: stock, 28k converged x 6 (28kc), run 3 one pass x 6 (28k1p),
+#   the old 4k one-pass finals x 6 (4k1p: run-2 Run A CNN + run-1 Transformer, the twelve files of run 3's ref4k_sha256.txt);
+#   PART=4k / both: stock, 28kc x 6, 4k converged x 6 (4kc), 28k1p x 6. Rows of a family that is not on the pod are left out
+#   and listed in $RES/missing_rows.txt -> transfer evaluation (PART=28k: stock, 28kc, 28k1p; else stock, 28kc, 4kc)
+#   -> summary (96) + figure (97) -> REFINER4 DONE.
 #
 # Launch parameters (environment): GIT_COMMIT (required), RUNG = 140 | 280 (required), PART = 28k | 4k | both (required),
-#   CAP_USD (hard stop, required: no default, it must be the user's number), PRICE (default 0.72), CONT_LR (default 3e-4),
-#   MODE = selftest | dry | full (default full), GO_WAIT (s, default 10800), RUN_START_EPOCH (reused pod, see below),
-#   R3 (default /workspace/ckpt_r3/full: run 3's checkpoint folder layout, rung{R}_t{4R}/{resume.pt, train_log.jsonl,
-#   val_log.jsonl, summary.json, best/best.json, best/*_best.pt}; if rung{R}_t{4R}/SHA256SUMS exists every listed file is
-#   verified, else (run 3's own pod) the sha256 are recorded), OTHER (default /workspace/r4_other: best checkpoints of the
-#   family that is not trained on this pod, OTHER/{28kc,4kc}/rung{R}/*_best.pt with OTHER/SHA256SUMS, verified), NO_STOP=1.
+#   CAP_USD (hard stop, required: no default, it must be the user's number), CAP_PASSES (continuation cap in 28k passes, float,
+#   default 3), PRICE (default 0.72), CONT_LR (default 3e-4), MODE = selftest | dry | full (default full), GO_WAIT (s, default
+#   10800), RUN_START_EPOCH (reused pod, see below), R3 (default /workspace/ckpt_r3/full: run 3's checkpoint folder layout,
+#   rung{R}_t{4R}/{resume.pt, train_log.jsonl, val_log.jsonl, summary.json, best/best.json, best/*_best.pt}; verified against
+#   rung{R}_t{4R}/SHA256SUMS (fresh pod: uploaded with the files by stage_r3) or against R3_SUMS (run 3's own pod: the laptop's
+#   stage_r3 SHA256SUMS, uploaded alone); without either the sha256 are recorded (loudly) on the first start; every later start
+#   and the end of training verify against that record), REF4K (default /workspace/ckpt_4k, PART=28k: the twelve 4k files in
+#   run 3's layout, verified against outputs/results/refiner_run3/ref4k_sha256.txt), OTHER (default /workspace/r4_other: best
+#   checkpoints of the family that is not trained on this pod, OTHER/{28kc,4kc}/rung{R}/*_best.pt + OTHER/SHA256SUMS), NO_STOP=1.
 # GO file: KEY=VALUE lines, keys TRANSFER_SETS (subset of OCRBench AI2D MMStar POPE ChartQA TextVQA, may be empty),
 #   CHUNK (1..12), OVERRIDE_CAP (0|1; only on the user's word). Anything else -> renamed GO.bad_<epoch>; never sourced.
 # Stops: exit trap stops the pod STOP_GRACE (900) s after the pipeline ends unless $RES/NOSTOP exists; HARD STOP at the
 #   absolute deadline billed start + CAP_USD / PRICE h - 30 min, written on the first start, enforced by a detached timer
-#   (`pgrep -af refiner4-hard-stop-timer-rung<R>`, one per rung) that survives relaunches; every stop is retried and logged to $RES/logs/safety.log.
+#   (`pgrep -af refiner4-hard-stop-timer-rung<R>`, one per rung, its deadline as its last argument; a live timer whose deadline
+#   differs from the deadline file is killed and replaced, loudly) that survives relaunches; every stop is retried and logged.
 # Every start writes "REFINER4 LAUNCH <id>" to the log; the watcher (watch_refiner4.sh) counts a DONE line only after the
 #   last LAUNCH line, so a relaunch is never mistaken for the end.
 #
 # OPERATOR NOTES
-#   * New pod: upload run 3's rung folder first (from the laptop; see the report / notes):
-#       rsync outputs/ckpt_refiner3/full/rung140_t560/{resume.pt,train_log.jsonl,val_log.jsonl,summary.json,best} -> /workspace/r3_in/rung140_t560/
-#       with a SHA256SUMS made locally (cd outputs/ckpt_refiner3/full/rung140_t560 && sha256sum resume.pt train_log.jsonl val_log.jsonl
-#       summary.json best/best.json best/*_best.pt > SHA256SUMS) and launch with R3=/workspace/r3_in.
-#   * Run 3's own pod (its /workspace still holds /workspace/ckpt_r3/full): only after run 3's pipeline printed REFINER3 DONE;
-#     touch /workspace/results_r3/NOSTOP, `pkill -f run_refiner3.sh`, `pkill -f refiner3-hard-stop-timer` (run 3's timer would
-#     otherwise stop the pod at run 3's deadline), check nvidia-smi shows no python job, then launch with
-#     RUN_START_EPOCH=$(date +%s) (R3 default). /root/local (venv, model, mixes) is reused if the container was not restarted.
+#   * New pod: on the laptop `python3 scripts/95_refiner4_tools.py stage_r3 --ckdir outputs/ckpt_refiner3/full/rung140_t560
+#     --resdir outputs/results/refiner_run3/train/rung140_t560 --out /tmp/r3_in/rung140_t560` (verifies the resume.pt hash, writes
+#     SHA256SUMS), upload /tmp/r3_in to /workspace/r3_in, launch with R3=/workspace/r3_in. PART=28k also needs the twelve 4k files
+#     under /workspace/ckpt_4k/outputs/... (as run 3).
+#   * Run 3's own pod (its /workspace still holds /workspace/ckpt_r3/full and /workspace/ckpt_4k): only after run 3's pipeline
+#     printed REFINER3 DONE; touch /workspace/results_r3/NOSTOP, `pkill -f run_refiner3.sh`, `pkill -f refiner3-hard-stop-timer`
+#     (run 3's timer would otherwise stop the pod at run 3's deadline), check nvidia-smi shows no python job; upload the laptop's
+#     stage_r3 SHA256SUMS as /workspace/r3_SHA256SUMS and launch with R3_SUMS=/workspace/r3_SHA256SUMS RUN_START_EPOCH=$(date +%s).
 #   * A second rung on the same pod (after the first rung's pipeline ended): touch the first rung's NOSTOP, `pkill -f
 #     refiner4-hard-stop-timer-rung<first>` (it would stop the pod at the first rung's deadline), launch with
 #     RUN_START_EPOCH=$(date +%s) (the money before belongs to the first rung's entry).
 #   * Relaunch: touch $RES/NOSTOP; pkill -f run_refiner4.sh; pkill -f 'scripts/(89|40|93)_'; wait for no python job; rm $RES/NOSTOP;
-#     start the launch command again (same GIT_COMMIT, tree, RUNG, PART, CAP_USD, CONT_LR). The deadline is NOT reset.
+#     start the launch command again (same GIT_COMMIT, tree, RUNG, PART, CAP_USD, CAP_PASSES, CONT_LR). The deadline is NOT reset.
 #   mkdir -p /workspace/results_r4_rung140/logs
-#   GIT_COMMIT=<hash> RUNG=140 PART=both CAP_USD=<user's cap> MODE=full nohup bash scripts/run_refiner4.sh >> /workspace/results_r4_rung140/logs/pipeline.log 2>&1 < /dev/null &
+#   GIT_COMMIT=<hash> RUNG=140 PART=28k CAP_PASSES=3 CAP_USD=10 R3=/workspace/r3_in MODE=full nohup bash scripts/run_refiner4.sh \
+#       >> /workspace/results_r4_rung140/logs/pipeline.log 2>&1 < /dev/null &
 set -uo pipefail
 : "${GIT_COMMIT:?}" "${RUNG:?RUNG=140|280}" "${PART:?PART=28k|4k|both}" "${CAP_USD:?CAP_USD = the hard stop in dollars, the users number}"
 MODE=${MODE:-full}
 case "$MODE" in selftest|dry|full) ;; *) echo "MODE must be selftest, dry or full"; exit 2;; esac
 case "$RUNG" in 140|280) ;; *) echo "RUNG must be 140 or 280"; exit 2;; esac
 case "$PART" in 28k|4k|both) ;; *) echo "PART must be 28k, 4k or both"; exit 2;; esac
-PRICE=${PRICE:-0.72}; CONT_LR=${CONT_LR:-3e-4}
-python3 -c "import sys; v=[float(x) for x in sys.argv[1:]]; assert v[0] > 0 and v[1] > 0 and 0 < v[2] < 1e-2" "$CAP_USD" "$PRICE" "$CONT_LR" \
-    || { echo "CAP_USD / PRICE / CONT_LR not valid numbers"; exit 2; }
+PRICE=${PRICE:-0.72}; CONT_LR=${CONT_LR:-3e-4}; CAP_PASSES=${CAP_PASSES:-3}
+python3 -c "import sys; v=[float(x) for x in sys.argv[1:]]; assert v[0] > 0 and v[1] > 0 and 0 < v[2] < 1e-2 and 0 < v[3] <= 10" "$CAP_USD" "$PRICE" "$CONT_LR" "$CAP_PASSES" \
+    || { echo "CAP_USD / PRICE / CONT_LR / CAP_PASSES not valid numbers"; exit 2; }
 R=$RUNG; T=$(( 4 * RUNG )); RT="rung${R}_t${T}"
 export HF_HOME=/root/local/hf_cache PYTHONUNBUFFERED=1 GIT_COMMIT PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10
 RES=${RES:-/workspace/results_r4_rung$R}; CK=${CK:-/workspace/ckpt_r4_rung$R}; D=${DATA:-/root/local/data}
-R3=${R3:-/workspace/ckpt_r3/full}; OTHER=${OTHER:-/workspace/r4_other}; R3IN=$R3/$RT
+R3=${R3:-/workspace/ckpt_r3/full}; OTHER=${OTHER:-/workspace/r4_other}; R3IN=$R3/$RT; REF4K=${REF4K:-/workspace/ckpt_4k}
 L=$RES/logs; mkdir -p "$RES" "$L" "$CK" "$D" /root/local/hf_cache
 ts() { echo "[$(date -u +%FT%TZ)] $*"; }
 podenv() { eval "$(tr '\0' '\n' < /proc/1/environ | grep -E '^RUNPOD_(API_KEY|POD_ID)=' | sed 's/^/export /')"; }
@@ -85,19 +94,26 @@ stop_pod() {
     for _ in $(seq 1 $(( grace / 15 ))); do [ -f "$RES/NOSTOP" ] && { ts "NOSTOP found: not stopping"; return; }; sleep 15; done
     ts "stopping the pod"; stop_retry "pipeline end (exit $code)"
 }
-timer_pid() { pgrep -f "refiner4-hard-stop-[t]imer-rung$RUNG\$" | head -1; }
+timer_pid() { pgrep -f "refiner4-hard-stop-[t]imer-rung$RUNG [0-9]+\$" | head -1; }
+timer_deadline() { ps -o args= -p "$1" 2>/dev/null | awk '{print $NF}'; }   # the timer carries its deadline as its last argument
 start_timer() {
-    local t; t=$(timer_pid)
-    if [ -n "$t" ]; then ts "hard-stop timer already alive (pid $t)"; return 0; fi
+    local t td; t=$(timer_pid)
     [ -s "$RES/deadline_epoch" ] || return 1
+    if [ -n "$t" ]; then
+        td=$(timer_deadline "$t")
+        if [ "$td" = "$(cat "$RES/deadline_epoch")" ]; then ts "hard-stop timer already alive (pid $t, deadline $td = the deadline file)"; return 0; fi
+        ts "!!!!! a hard-stop timer (pid $t) is alive with deadline '$td', the deadline file says $(cat "$RES/deadline_epoch"): killing it and starting one for the current deadline !!!!!"
+        kill "$t" 2>/dev/null; sleep 1; [ -z "$(timer_pid)" ] || { ts "could not kill the stale timer $t"; return 1; }
+    fi
     export -f podenv stop_retry; export L CAP_USD RES
-    nohup setsid bash -c 'left=$(( $(cat "$RES/deadline_epoch") - $(date +%s) )); [ "$left" -gt 0 ] && sleep "$left"
-        echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline)" >> "$L/safety.log"; stop_retry "hard stop"' \
-        "refiner4-hard-stop-timer-rung$RUNG" > /dev/null 2>&1 9>&- < /dev/null &
+    nohup setsid bash -c 'left=$(( $1 - $(date +%s) )); [ "$left" -gt 0 ] && sleep "$left"
+        echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline $1)" >> "$L/safety.log"; stop_retry "hard stop"' \
+        "refiner4-hard-stop-timer-rung$RUNG" "$(cat "$RES/deadline_epoch")" > /dev/null 2>&1 9>&- < /dev/null &
     sleep 1; t=$(timer_pid)
     [ -n "$t" ] && ts "hard-stop timer started (pid $t, deadline $(date -u -d @"$(cat "$RES/deadline_epoch")" +%FT%TZ))"
     [ -n "$t" ]
 }
+if [ "${R4_TIMER_TEST:-0}" = 1 ]; then start_timer; echo "start_timer rc $?"; exit 0; fi   # CPU test hook (tests/refiner4)
 LOCK=/tmp/refiner4_pipeline.lock
 exec 9> "$LOCK"
 if ! flock -n 9; then
@@ -107,7 +123,7 @@ if ! flock -n 9; then
     exit 2
 fi
 LAUNCH_ID="$(date +%s)-$$"
-echo "REFINER4 LAUNCH $LAUNCH_ID (GIT_COMMIT $GIT_COMMIT, MODE $MODE, RUNG $R, PART $PART, CAP_USD $CAP_USD, CONT_LR $CONT_LR)"
+echo "REFINER4 LAUNCH $LAUNCH_ID (GIT_COMMIT $GIT_COMMIT, MODE $MODE, RUNG $R, PART $PART, CAP_USD $CAP_USD, CAP_PASSES $CAP_PASSES, CONT_LR $CONT_LR)"
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; trap 'exit 143' TERM INT HUP; fi
 cd "$(dirname "$0")/.."
 
@@ -216,12 +232,23 @@ grep -q "model download exit 0" "$L/model_dl.log" || fail "model download"
 mkdir -p "$RES/inputs"
 if need28 || [ -d "$R3IN" ]; then
     if [ -d "$R3IN" ]; then
-        if [ -s "$R3IN/SHA256SUMS" ]; then
-            ( cd "$R3IN" && sha256sum -c SHA256SUMS ) > "$RES/inputs/r3_check.txt" 2>&1 || fail "run-3 inputs under $R3IN do not match their SHA256SUMS"
-            cp "$R3IN/SHA256SUMS" "$RES/inputs/r3_sha256.txt"
-        else   # run 3's own pod: record
-            ( cd "$R3IN" && sha256sum resume.pt train_log.jsonl val_log.jsonl summary.json best/best.json best/*_best.pt ) > "$RES/inputs/r3_sha256.txt" 2>&1 \
-                || { need28 && fail "run-3 files missing under $R3IN"; }
+        SUMS=""
+        if [ -s "$R3IN/SHA256SUMS" ]; then SUMS=$R3IN/SHA256SUMS                       # fresh pod: uploaded with the files (stage_r3)
+        elif [ -n "${R3_SUMS:-}" ]; then [ -s "$R3_SUMS" ] || fail "R3_SUMS=$R3_SUMS missing"; SUMS=$R3_SUMS; fi   # run 3's own pod: the laptop's stage_r3 file
+        if [ -n "$SUMS" ]; then
+            ( cd "$R3IN" && sha256sum -c "$SUMS" ) > "$RES/inputs/r3_check.txt" 2>&1 || fail "run-3 inputs under $R3IN do not match $SUMS"
+            ts "run-3 inputs verified against $SUMS"
+        fi
+        if [ ! -s "$RES/inputs/r3_sha256.txt" ]; then   # recorded once (first start); later starts verify against the record
+            if [ -n "$SUMS" ]; then cp "$SUMS" "$RES/inputs/r3_sha256.txt"
+            else
+                ts "!!! run-3 inputs NOT verified against a laptop SHA256SUMS (none supplied): recording their sha256 now"
+                ( cd "$R3IN" && sha256sum resume.pt train_log.jsonl val_log.jsonl summary.json best/best.json best/*_best.pt ) > "$RES/inputs/r3_sha256.txt.tmp" 2>&1 \
+                    && mv "$RES/inputs/r3_sha256.txt.tmp" "$RES/inputs/r3_sha256.txt" || { rm -f "$RES/inputs/r3_sha256.txt.tmp"; need28 && fail "run-3 files missing under $R3IN"; }
+            fi
+        fi
+        if [ -s "$RES/inputs/r3_sha256.txt" ]; then
+            ( cd "$R3IN" && sha256sum -c --quiet "$RES/inputs/r3_sha256.txt" ) > /dev/null 2>&1 || fail "run-3 inputs under $R3IN changed since they were recorded"
         fi
         ts "run-3 inputs under $R3IN: $(wc -l < "$RES/inputs/r3_sha256.txt") files, sha256 in $RES/inputs/r3_sha256.txt"
     else
@@ -233,6 +260,14 @@ if [ -s "$OTHER/SHA256SUMS" ]; then
     ( cd "$OTHER" && sha256sum -c SHA256SUMS ) > "$RES/inputs/other_check.txt" 2>&1 || fail "uploaded checkpoints under $OTHER do not match SHA256SUMS"
     cp "$OTHER/SHA256SUMS" "$RES/inputs/other_sha256.txt"; ts "other family's checkpoints under $OTHER verified"
 elif [ -d "$OTHER" ]; then fail "$OTHER exists without SHA256SUMS (uploads must be sha-verified)"; fi
+# PART=28k: the old 4k one-pass finals (run-2 Run A CNN, run-1 Transformer), the same twelve sha-verified files as run 3
+A4K() { echo "$REF4K/outputs/ckpt_refiner/rung$1/attn_[012]_final.pt"; }
+C4K() { echo "$REF4K/outputs/ckpt_refiner2/runA/rung$1_t$(( 4 * $1 ))/conv_[012]_final.pt"; }
+if [ "$PART" = 28k ]; then
+    ( cd "$REF4K" && sha256sum -c "$OLDPWD/outputs/results/refiner_run3/ref4k_sha256.txt" ) > "$RES/inputs/ref4k_check.txt" 2>&1 \
+        || fail "4k one-pass checkpoints missing or changed under $REF4K (outputs/results/refiner_run3/ref4k_sha256.txt)"
+    ts "4k one-pass checkpoints under $REF4K verified (12 files)"
+fi
 
 # ---- CPU checks in the background: every row through the processor (fatal), evaluation qid -> dHash map
 PF=""; EM=""
@@ -254,11 +289,12 @@ steps_of() { python -c "import json, sys; print(json.load(open(sys.argv[1]))['st
 if ! grep -q "SELFTEST PASSED" "$L/selftest.log" 2>/dev/null; then
     S=$CK/selftest; rm -rf "$S" "$RES/selftest"; mkdir -p "$S"
     ST="--chunk $CHUNK --val_n 8 --val_every 2"
-    FORCE="--max_epochs 4 --cont_ramp 2 --plateau_patience 1 --plateau_rel -1 --plateau_rel_arm conv:0=0.99 attn:0=0.99"
+    FORCE="--cont_ramp 2 --plateau_patience 1 --plateau_rel -1 --plateau_rel_arm conv:0=0.99 attn:0=0.99"
     # shellcheck disable=SC2086
     step selftest_p1 $T89 $ST --max_train 32 --check_cache 1 --out "$S/p1" || fail "selftest phase one"
     S0=$(steps_of "$S/p1/$RT/summary.json"); SP=$S0
     [ "$SP" -ge 3 ] || fail "selftest phase one has $SP steps per pass (< 3)"
+    FORCE="$FORCE --max_steps $(( 4 * SP + 1 ))"   # four passes plus one step: the cap point is off the 2-step grid (rule-free point)
     # shellcheck disable=SC2086
     step selftest_a1 $T89 $ST --max_train 32 $CONT $FORCE --init_from "$S/p1/$RT/resume.pt" --out "$S/a" --stop_after_steps $(( S0 + SP + 2 )); rc=$?
     [ $rc = 3 ] || fail "selftest a1: expected exit code 3 (stop inside continuation pass 3), got $rc"
@@ -300,38 +336,45 @@ fi
 step dry_select python scripts/90_refiner3_tools.py select --dir "$DRY/p1/$RT" || fail "dry select"
 if [ ! -s "$DRY/cont/$RT/summary.json" ]; then
     # shellcheck disable=SC2086
-    step dry_cont $T89 --chunk "$CHUNK" --max_train 1000 --val_n 250 $CONT --init_from "$DRY/p1/$RT/resume.pt" --max_epochs 0 --max_steps 25 \
+    step dry_cont $T89 --chunk "$CHUNK" --max_train 1000 --val_n 250 $CONT --init_from "$DRY/p1/$RT/resume.pt" --max_steps 25 \
         --val_every 100000 --resume 0 --out "$DRY/cont" || fail "dry continuation"
 fi
 DRYC=""
 if need28; then
     if [ ! -s "$DRY/r3cont/$RT/summary.json" ]; then
         # shellcheck disable=SC2086
-        step dry_r3cont $T89 --chunk "$CHUNK" $CONT --init_from "$R3IN/resume.pt" --max_epochs 0 --max_steps 25 --val_every 100000 --resume 0 \
+        step dry_r3cont $T89 --chunk "$CHUNK" $CONT --init_from "$R3IN/resume.pt" --max_steps 25 --val_every 100000 --resume 0 \
             --out "$DRY/r3cont" || fail "dry continuation from run 3's resume.pt (hash / fingerprint / start check)"
     fi
     DRYC="--dry_cont $DRY/r3cont/$RT"
+    ts "continuation-start check on run 3's resume.pt (full held-out set): max relative difference $(python -c "import json, sys; print(json.load(open(sys.argv[1]))['checks']['continuation_start']['max_rel_diff'])" "$DRY/r3cont/$RT/summary.json") (tolerance 0.02)"
     r3_unchanged || fail "run 3's files changed during the dry run"
+fi
+if [ "$PART" = 28k ]; then   # 19 rows: stock, 28kc, 28k1p, 4k1p (the real 4k files); transfer 13 rows: stock, 28kc, 28k1p
+    DMAIN=(--ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "28k1p=$DRY/p1/$RT/*_final.pt" --ckpt "4k1p=$(A4K "$R")" --ckpt "4k1p=$(C4K "$R")")
+    DTR=(--ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "28k1p=$DRY/p1/$RT/*_final.pt")
+else                         # 19 rows: stock, 28kc, 4kc, 28k1p; transfer 13 rows: stock, 28kc, 4kc
+    DMAIN=(--ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "4kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "28k1p=$DRY/p1/$RT/*_final.pt")
+    DTR=(--ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "4kc=$DRY/p1/$RT/*_final.pt")
 fi
 if ! grep -q "^DONE" "$L/dry_main.log" 2>/dev/null; then
     rm -rf -- "$RES/dry/main"; rm -f -- "$RES/dry/time_main.jsonl"; mkdir -p "$RES/dry"
     step dry_main python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/main" --time_log "$RES/dry/time_main.jsonl" --n 40 --fast 1 \
-        --fast_check 0 --sets InfographicVQA DocVQA --ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "4kc=$DRY/p1/$RT/best/*_best.pt" \
-        --ckpt "28k1p=$DRY/p1/$RT/*_final.pt" || fail "dry main evaluation (19 rows)"
+        --fast_check 0 --sets InfographicVQA DocVQA "${DMAIN[@]}" || fail "dry main evaluation (19 rows)"
 fi
 if ! grep -q "^DONE" "$L/dry_transfer.log" 2>/dev/null; then
     rm -rf -- "$RES/dry/transfer"; rm -f -- "$RES/dry/time_transfer.jsonl"; mkdir -p "$RES/dry"
     step dry_transfer python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/transfer" --time_log "$RES/dry/time_transfer.jsonl" --n 30 \
-        --fast 1 --fast_check 0 --sets OCRBench AI2D MMStar POPE --ckpt "28kc=$DRY/p1/$RT/best/*_best.pt" --ckpt "4kc=$DRY/p1/$RT/*_final.pt" \
-        || fail "dry transfer evaluation (13 rows)"
+        --fast 1 --fast_check 0 --sets OCRBench AI2D MMStar POPE "${DTR[@]}" || fail "dry transfer evaluation (13 rows)"
 fi
 for x in p1 cont r3cont; do [ -s "$DRY/$x/$RT/summary.json" ] && cp "$DRY/$x/$RT/summary.json" "$RES/dry/summary_$x.json"; done
 # shellcheck disable=SC2206
 PROJ=(python scripts/95_refiner4_tools.py project --part "$PART" --rung "$R" --dry "$DRY/p1/$RT" $DRYC --split "$D/r3_split"
       --preflight "$RES/split/preflight.json" --ck "$CK" --res "$RES" --deadline "$RES/deadline_epoch" --billed_start "$RES/billed_start_epoch"
-      --price "$PRICE" --eval_logs "main=$RES/dry/time_main.jsonl" "transfer=$RES/dry/time_transfer.jsonl")
+      --price "$PRICE" --cap_passes "$CAP_PASSES" --eval_logs "main=$RES/dry/time_main.jsonl" "transfer=$RES/dry/time_transfer.jsonl")
 "${PROJ[@]}" --out "$RES/dry/projection.json" > "$RES/dry/projection.txt" 2>&1 9>&-; prc=$?
 cat "$RES/dry/projection.txt"
+[ -s "$RES/dry/projection.json" ] && ts "continuation step cap: CAP_PASSES $CAP_PASSES x $(python -c "import json; print(json.load(open('$RES/dry/projection.json'))['steps_per_pass_28k'])") steps per 28k pass = $(python -c "import json; print(json.load(open('$RES/dry/projection.json'))['cap_steps'])") steps"
 case $prc in
     0) ;;
     1) ts "!!! WORST-CASE PROJECTION OVER THE HARD STOP: see $RES/dry/projection.txt; GO will be refused unless OVERRIDE_CAP=1" ;;
@@ -387,6 +430,12 @@ elif [ $grc != 0 ]; then
     ts "!!! PROJECTION ERROR (exit $grc) and OVERRIDE_CAP=1: continuing without a projection (the hard stop still applies)"
 fi
 
+RESERVE_S=$(python -c "import json, sys; print(int(json.load(open(sys.argv[1]))['reserve_h'] * 3600))" "$RES/go_projection.json" 2>/dev/null) \
+    || { RESERVE_S=10800; ts "!!! no reserve in go_projection.json: time-guard reserve set to $RESERVE_S s (3 h)"; }
+ts "time guard: the continuation ends early if now + $RESERVE_S s (evaluation reserve) + one validation pass would pass the hard stop"
+GUARD="--deadline_file $RES/deadline_epoch --reserve_s $RESERVE_S"
+CAPF="--max_epochs 0 --step_cap_full_epochs $CAP_PASSES"
+
 # ---- training: 28k continuation of run 3; 4k phase one (cosine) + continuation; best-val selection over both phases
 copy_train() {   # $1 family (28k|4k), $2 continuation dir, $3 phase-one dir
     local o="$RES/train/$1/$RT"; mkdir -p "$o/best" "$o/phase1"
@@ -396,7 +445,7 @@ copy_train() {   # $1 family (28k|4k), $2 continuation dir, $3 phase-one dir
 if need28; then
     if [ ! -s "$CK/28k/$RT/summary.json" ]; then
         # shellcheck disable=SC2086
-        step train_28k $T89 --chunk "$CHUNK" $CONT --init_from "$R3IN/resume.pt" --max_epochs 4 --val_every 200 --out "$CK/28k" \
+        step train_28k $T89 --chunk "$CHUNK" $CONT $CAPF $GUARD --init_from "$R3IN/resume.pt" --val_every 200 --out "$CK/28k" \
             || fail "28k continuation"
     fi
     r3_unchanged || fail "run 3's files changed during training (they are read-only inputs)"
@@ -411,7 +460,7 @@ if need4; then
     step select_4k_p1 python scripts/90_refiner3_tools.py select --dir "$CK/4k_p1/$RT" || fail "select 4k phase one"
     if [ ! -s "$CK/4k/$RT/summary.json" ]; then
         # shellcheck disable=SC2086
-        step train_4k $T89 --chunk "$CHUNK" --max_train 4000 $CONT --init_from "$CK/4k_p1/$RT/resume.pt" --max_epochs 0 --step_cap_full_epochs 4 \
+        step train_4k $T89 --chunk "$CHUNK" --max_train 4000 $CONT $CAPF $GUARD --init_from "$CK/4k_p1/$RT/resume.pt" \
             --val_every 200 --out "$CK/4k" || fail "4k continuation"
     fi
     step select_4k python scripts/95_refiner4_tools.py select --dir "$CK/4k/$RT" --phase1 "$CK/4k_p1/$RT" || fail "select 4k"
@@ -431,8 +480,12 @@ C4=$CK/4k/$RT/best/*_best.pt;   need4 || C4="$OTHER/4kc/rung$R/*_best.pt"
 C1P="$R3IN/best/*_best.pt"
 EVR=(); TRR=(); : > "$RES/missing_rows.txt"
 if six "$C28"; then EVR+=(--ckpt "28kc=$C28"); TRR+=(--ckpt "28kc=$C28"); else echo "28kc (28k converged): no six checkpoints at $C28" >> "$RES/missing_rows.txt"; fi
-if six "$C4"; then EVR+=(--ckpt "4kc=$C4"); TRR+=(--ckpt "4kc=$C4"); else echo "4kc (4k converged): no six checkpoints at $C4" >> "$RES/missing_rows.txt"; fi
-if six "$C1P"; then EVR+=(--ckpt "28k1p=$C1P"); else echo "28k1p (run 3 one pass, best-val): no six checkpoints at $C1P" >> "$RES/missing_rows.txt"; fi
+if [ "$PART" != 28k ]; then
+    if six "$C4"; then EVR+=(--ckpt "4kc=$C4"); TRR+=(--ckpt "4kc=$C4"); else echo "4kc (4k converged): no six checkpoints at $C4" >> "$RES/missing_rows.txt"; fi
+fi
+if six "$C1P"; then EVR+=(--ckpt "28k1p=$C1P"); [ "$PART" = 28k ] && TRR+=(--ckpt "28k1p=$C1P")
+else echo "28k1p (run 3 one pass, best-val): no six checkpoints at $C1P" >> "$RES/missing_rows.txt"; fi
+if [ "$PART" = 28k ]; then EVR+=(--ckpt "4k1p=$(A4K "$R")" --ckpt "4k1p=$(C4K "$R")"); fi   # verified at the start (12 files)
 [ -s "$RES/missing_rows.txt" ] && { ts "!!! evaluation rows missing:"; cat "$RES/missing_rows.txt"; }
 [ ${#EVR[@]} -gt 0 ] || fail "no checkpoint family to evaluate"
 EV="python scripts/40_eval_transfer.py --n 2000 --fast 1 --fast_check 10"

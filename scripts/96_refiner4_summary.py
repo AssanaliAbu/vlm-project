@@ -15,6 +15,9 @@ Statistics, seed handling, pairing guards and the sensitivity line are scripts/9
 over questions, 2,000 resamples, numpy default_rng(0) per n, no clustering; gain = seed-averaged score minus the stock row of the
 same batch; a family enters a verdict only with all 3 seeds present and none diverged (diverged arms listed, left out of every
 mean); pairing with run-2 files requires identical question sets and stored content.
+PART=28k launch (amendment of 2026-11-21 16:30 UTC): rows stock, 28kc, 28k1p and 4k1p (old 4k one-pass finals); CONTINUATION
+HELPS (CNN, 28kc - 28k1p, same batch, CI above 0 on BOTH sets); 28kc - 4k1p reported without a verdict; DATA HELPS "NOT
+EVALUABLE: no 4k control in this launch"; an arm whose reported checkpoint is its phase-one checkpoint is named.
 Verdicts (rule): CONVERGED per arm; DATA HELPS (CNN, 28k converged - 4k converged, same batch, CI above 0 on BOTH sets; says when
 it uses a not-converged arm); Transformer reported without a verdict; CNN vs Transformer at 28k converged (F19 reading); run 2's
 gap-closed rule; run 3's one-pass rows reported as "one pass, cosine" (their own rule is run 3's); unseen sets without a verdict.
@@ -31,6 +34,7 @@ ap.add_argument("--rung", type=int, required=True, choices=[140, 280])
 ap.add_argument("--run2", default="outputs/results/refiner_run2")
 ap.add_argument("--near", type=int, default=4)
 ap.add_argument("--out", default=None)
+ap.add_argument("--allow_test_plateau", action="store_true", help="accept self-test plateau settings (tests only)")
 args = ap.parse_args()
 REPS, SEEDS, ARCHS = 2000, (0, 1, 2), ("conv", "attn")
 NAME = {"conv": "CNN", "attn": "Transformer"}
@@ -41,7 +45,9 @@ MAIN = ("InfographicVQA", "DocVQA")
 UNSEEN = ("OCRBench", "AI2D", "MMStar", "POPE")
 FAMILY_TRAINED = ("ChartQA", "TextVQA")
 CONTENT = ("answers", "answer", "src_id")
-FAM = {"28kc": "28k converged", "4kc": "4k converged", "28k1p": "28k one pass, cosine (run 3)"}
+FAM = {"28kc": "28k converged", "4kc": "4k converged", "28k1p": "28k one pass, cosine (run 3)",
+       "4k1p": "4k one pass (run-2 Run A CNN / run-1 Transformer finals)"}
+REAL_PLATEAU = {"rel": 0.005, "patience": 4, "halvings": 3, "rel_arm_selftest": {}}
 _idx = {}
 
 
@@ -146,6 +152,8 @@ for fam_, sub in (("28kc", "28k"), ("4kc", "4k")):
     if fam_ not in best:
         out += [f"- {FAM[fam_]}: not trained / not copied here", ""]; continue
     sm = json.load(open(os.path.join(d, "summary.json")))
+    if not args.allow_test_plateau:
+        assert sm.get("plateau") == REAL_PLATEAU, f"{d}: plateau settings {sm.get('plateau')} are not the rule's {REAL_PLATEAU}"
     p1 = json.load(open(os.path.join(d, "phase1", "summary.json"))) if os.path.exists(os.path.join(d, "phase1", "summary.json")) else {}
     out.append(f"- {FAM[fam_]}: phase one {p1.get('steps', '?')} cosine steps ({p1.get('train_rows_listed', '?')} rows listed, warm-up "
                f"{p1.get('warmup', '?')}, git {p1.get('git', '?')}); continuation from step {sm['init_step']} (init sha256 "
@@ -159,6 +167,12 @@ for fam_, sub in (("28kc", "28k"), ("4kc", "4k")):
         out.append(f"| {spec} | {v['status']} | {v['stop_step']} | {v['halvings']} ({', '.join(map(str, v['halve_steps']))}) | {v['passes_seen']:.2f} | "
                    f"{v['val_kl']:.4f} ({v['step']}, {v['phase']}) | {', '.join(f'{x:.4f}' for x in v['last_four_val_kl'])} |")
         conv_line.append(f"{fam_}/{spec} {v['status']}")
+    for spec, v in best[fam_]["arms"].items():
+        if v["phase"] == 1:
+            line = (f"{FAM[fam_]} {spec}: the reported checkpoint is its PHASE-ONE checkpoint (step {v['step']}"
+                    + (", run 3's own best-val file" if fam_ == "28kc" else "") + "): the continuation never went below it"
+                    + ("; 28kc - 28k1p is exactly 0 for this seed (the same file in the same batch)" if fam_ == "28kc" else ""))
+            out.append(f"- {line}"); verdict.append(f"- {line}")
     out.append("")
 if conv_line:
     nc = [c for c in conv_line if "CONVERGED" not in c or "NOT" in c]
@@ -172,7 +186,7 @@ if os.path.exists(emap):
     em = json.load(open(emap))["sets"]
     near_q = {ds: {q for q, v in em[ds].items() if v["d_train"] <= args.near} for ds in em}
 out += ["## Main evaluation (InfographicVQA val first 2,000; DocVQA val every 2nd, first 2,000; one batch)", ""]
-cells, gap, c_vs_t = {}, {}, {}
+cells, gap, c_vs_t, cont_cells, x4 = {}, {}, {}, {}, {}
 for ds in MAIN:
     cur = load(os.path.join(args.root, "eval", f"rung{R}", f"preds_{ds}.jsonl"))
     if cur is None:
@@ -184,13 +198,15 @@ for ds in MAIN:
     nxp = pair(cur, nx) if nx is not None else None
     fm = {}
     for a in ARCHS:
-        for pre in ("28kc", "4kc", "28k1p"):
+        for pre in ("28kc", "4kc", "28k1p", "4k1p"):
             m, rows, excl = fam(S, pre, a)
+            if m is None and pre in ("4kc", "4k1p") and not any(k.startswith(pre + "/") for k in S):
+                continue   # family not in this batch (listed in missing_rows.txt / by the DATA HELPS line)
             if m is None:
                 out.append(f"- {NAME[a]} {FAM[pre]}: " + (f"NOT EVALUABLE (diverged {excl})" if excl else "rows missing")); continue
             fm[(pre, a)] = (m, rows)
             sl, spr = seedline(rows, st)
-            nc = not_conv(pre, a) if pre != "28k1p" else []
+            nc = not_conv(pre, a) if pre in ("28kc", "4kc") else []
             out.append(f"- {NAME[a]} {FAM[pre]} (seeds {len(rows)}{f', excluded diverged {excl}' if excl else ''}"
                        f"{f', NOT CONVERGED: {nc}' if nc else ''}): gain {fmt(m - st)}; seed gains {sl} (spread {spr:.4f})")
             if nxp is not None:
@@ -213,8 +229,20 @@ for ds in MAIN:
                 out.append(f"  - sensitivity: without the {int((~keep).sum())} questions whose image is within {args.near} bits of a training "
                            f"image: {fmt(dd[keep])}")
                 cells[(a, ds)]["lo_sens"] = ci(dd[keep])[1]
-        if ("28kc", a) in fm and ("28k1p", a) in fm:
-            out.append(f"  - (information) {NAME[a]} 28k converged minus 28k one pass (same batch): {fmt(fm[('28kc', a)][0] - fm[('28k1p', a)][0])}")
+        if ("28kc", a) in fm and ("28k1p", a) in fm:   # CONTINUATION HELPS quantity
+            (mc_, rc_), (m1_, r1_) = fm[("28kc", a)], fm[("28k1p", a)]
+            d1 = mc_ - m1_
+            per_seed = ", ".join(f"s{s} {float((rc_[s] - r1_[s]).mean()):+.4f}" for s in SEEDS if s in rc_ and s in r1_)
+            out.append(f"  - {NAME[a]} 28k converged minus 28k one pass (same batch, paired): {fmt(d1)}; per-seed differences {per_seed}")
+            cont_cells[(a, ds)] = {"lo": ci(d1)[1], "seeds_ok": len(rc_) == 3 and len(r1_) == 3, "full": full, "nc": not_conv("28kc", a)}
+            if near_q is not None:
+                keep = np.array([q not in near_q.get(ds, set()) for q in cur["q"]])
+                out.append(f"  - sensitivity: without the {int((~keep).sum())} near-duplicate questions: {fmt(d1[keep])}")
+                cont_cells[(a, ds)]["lo_sens"] = ci(d1[keep])[1]
+        if ("28kc", a) in fm and ("4k1p", a) in fm:
+            out.append(f"  - {NAME[a]} 28k converged minus 4k one pass (more data and training to convergence versus the original 4k recipe; "
+                       f"reported without a verdict; same batch, paired): {fmt(fm[('28kc', a)][0] - fm[('4k1p', a)][0])}")
+            x4[(a, ds)] = ci(fm[("28kc", a)][0] - fm[("4k1p", a)][0])
     if ("28kc", "conv") in fm and ("28kc", "attn") in fm:
         (mc, rc), (ma, ra) = fm[("28kc", "conv")], fm[("28kc", "attn")]
         d = mc - ma
@@ -227,8 +255,35 @@ for ds in MAIN:
                       if holds else "no difference claimed (CI includes 0)"))
     out.append("")
 
+k = [cont_cells.get(("conv", ds)) for ds in MAIN]
+if all(k) and all(x["seeds_ok"] and x["full"] for x in k):
+    ch = all(x["lo"] > 0 for x in k)
+    nc = sorted(set(k[0]["nc"]) | set(k[1]["nc"]))
+    verdict.append(f"- Rung {R}: {'CONTINUATION HELPS: training to convergence improves accuracy over one pass at this rung' if ch else 'training to convergence does not improve accuracy over one pass at this rung'} "
+                   f"(CNN 28k converged minus 28k one pass, same batch, CI lower bounds: InfographicVQA {k[0]['lo']:+.4f}, DocVQA {k[1]['lo']:+.4f})"
+                   + (f"; NOTE: uses NOT-CONVERGED arms {nc}" if nc else "; every arm used converged"))
+    if near_q is None:
+        verdict.append("  - sensitivity: NOT RUN (eval_qid_dhash.json missing)")
+    elif all("lo_sens" in x for x in k):
+        hs = all(x["lo_sens"] > 0 for x in k)
+        verdict.append(f"  - sensitivity (near-duplicate questions removed): {'same verdict' if hs == ch else 'VERDICT WOULD CHANGE'} "
+                       f"(lower bounds {k[0]['lo_sens']:+.4f} / {k[1]['lo_sens']:+.4f})")
+    t = [cont_cells.get(("attn", ds)) for ds in MAIN]
+    if all(t):
+        verdict.append(f"  - Transformer, reported without a verdict: 28k converged - 28k one pass CI lower bounds {t[0]['lo']:+.4f} / {t[1]['lo']:+.4f}"
+                       + (f" (not converged: {sorted(set(t[0]['nc']) | set(t[1]['nc']))})" if t[0]["nc"] or t[1]["nc"] else ""))
+else:
+    why = ("CNN 28k-converged or one-pass rows missing in the batch" if not all(k) else
+           "fewer than 3 usable seeds" if not all(x["seeds_ok"] for x in k) else "question set is not the full 2,000 per set")
+    verdict.append(f"- Rung {R}: CONTINUATION HELPS rule NOT EVALUABLE ({why})")
+for (a, ds), (m_, lo, hi) in sorted(x4.items()):
+    verdict.append(f"- (no verdict) {NAME[a]} 28k converged minus 4k one pass, {ds} (more data and training to convergence versus the original "
+                   f"4k recipe): {m_:+.4f} [{lo:+.4f}, {hi:+.4f}]")
 c = [cells.get(("conv", ds)) for ds in MAIN]
-if all(c) and all(x["seeds_ok"] and x["full"] for x in c):
+has_4kc = "4kc" in best or bool(cells)
+if not has_4kc:
+    verdict.append(f"- Rung {R}: DATA HELPS (converged, data-only) NOT EVALUABLE: no 4k control in this launch")
+elif all(c) and all(x["seeds_ok"] and x["full"] for x in c):
     helps = all(x["lo"] > 0 for x in c)
     nc = sorted(set(c[0]["nc"]) | set(c[1]["nc"]))
     verdict.append(f"- Rung {R}: {'DATA HELPS: more data helps at this rung (28k vs 4k, both trained by the same two-phase procedure)' if helps else 'more data does not help at this rung'} "
@@ -252,7 +307,7 @@ for ds, (m_, lo, hi, spr, holds) in c_vs_t.items():
     verdict.append(f"- CNN vs Transformer at 28k converged, {ds}: {m_:+.4f} [{lo:+.4f}, {hi:+.4f}], seed spread {spr:.4f} -> "
                    + ("difference holds (CI excludes 0 and exceeds the seed spread)" if holds else "no difference claimed"))
 levels = []
-for pre in ("28kc", "4kc", "28k1p"):
+for pre in ("28kc", "4kc", "28k1p", "4k1p"):
     for a in ARCHS:
         if all((pre, a, ds) in gap for ds in MAIN):
             share = min(gap[(pre, a, ds)][0] for ds in MAIN)
@@ -278,7 +333,7 @@ def transfer_block(sets, title):
         blk += [f"### {ds}: n = {len(cur['q'])}, stock-{R} {st.mean():.4f}", ""]
         for a in ARCHS:
             ms = {}
-            for pre in ("28kc", "4kc"):
+            for pre in ("28kc", "4kc", "28k1p"):
                 m, rows, excl = fam(S, pre, a)
                 if m is None:
                     if excl: blk.append(f"- {NAME[a]} {FAM[pre]}: NOT EVALUABLE (all seeds diverged: {excl})")
@@ -286,8 +341,10 @@ def transfer_block(sets, title):
                 ms[pre] = m
                 sl, spr = seedline(rows, st)
                 blk.append(f"- {NAME[a]} {FAM[pre]} (seeds {len(rows)}): gain {fmt(m - st)}; seed gains {sl} (spread {spr:.4f})")
-            if len(ms) == 2:
+            if "28kc" in ms and "4kc" in ms:
                 blk.append(f"  - 28k converged minus 4k converged (same batch): {fmt(ms['28kc'] - ms['4kc'])}")
+            if "28kc" in ms and "28k1p" in ms:
+                blk.append(f"  - 28k converged minus 28k one pass (same batch): {fmt(ms['28kc'] - ms['28k1p'])}")
         blk.append("")
     return blk if any_ else []
 
