@@ -1,0 +1,222 @@
+[06:12:50] copied; alive 0 %, 15313 MiB ; idle polls 1; [2026-11-21T06:11:40Z] start selftest
+[06:15:55] copied; alive 98 %, 20075 MiB ; idle polls 0; [2026-11-21T06:11:40Z] start selftest
+[06:19:00] copied; alive 0 %, 24575 MiB ; idle polls 1; [2026-11-21T06:11:40Z] start selftest
+[06:22:06] copied; alive 99 %, 24575 MiB ; idle polls 0; [2026-11-21T06:11:40Z] start selftest
+[06:25:12] copied; alive 99 %, 24603 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:28:19] copied; alive 99 %, 24603 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:31:25] copied; alive 99 %, 24603 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:34:32] copied; alive 99 %, 24605 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:37:38] copied; alive 97 %, 24605 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:40:44] copied; alive 79 %, 24669 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:43:51] copied; alive 84 %, 24669 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:46:57] copied; alive 79 %, 24669 MiB ; idle polls 0; [2026-11-21T06:23:03Z] start smoke
+[06:50:03] copied; alive 0 %, 14899 MiB ; idle polls 1; [2026-11-21T06:47:35Z] start fit
+[06:53:06] copied; alive 0 %, 0 MiB ; idle polls 1; [2026-11-21T06:52:45Z] THINKING MODE ON only for the P10 thinking rows (t280 / t560 / t1120 / t1120pool6 / zt_p1120 / ctl_rep / ctl_rand); all other rows non-th
+[06:56:13] copied; alive 0 %, 14899 MiB ; idle polls 2; [2026-11-21T06:54:05Z] start fit
+[06:59:20] copied; alive 90 %, 15273 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:02:28] copied; alive 73 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:05:35] copied; alive 98 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:08:44] copied; alive 82 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:11:52] copied; alive 94 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:15:02] copied; alive 77 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:18:10] copied; alive 82 %, 15293 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:21:18] copied; alive 84 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:24:29] copied; alive 77 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:27:39] copied; alive 86 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:30:49] copied; alive 88 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:34:01] copied; alive 98 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:37:14] copied; alive 66 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:40:24] copied; alive 87 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[07:43:35] copied; alive 85 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:46:46] copied; alive 98 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:49:58] copied; alive 46 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:53:10] copied; alive 27 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:56:24] copied; alive 79 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[07:59:37] copied; alive 78 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:02:50] copied; alive 89 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:06:02] copied; alive 92 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:09:17] copied; alive 92 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:12:30] copied; alive 80 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:15:46] copied; alive 87 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:19:02] copied; alive 58 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:22:20] copied; alive 64 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+[08:25:35] copied; alive 83 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:28:52] copied; alive 96 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+tar: ./fit/hidden_a.f16: file changed as we read it
+tar: ./fit/rows.jsonl: file changed as we read it
+[08:32:09] copied; alive 78 %, 15295 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:35:25] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:38:40] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:41:59] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:45:15] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:48:30] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:51:46] copied; alive 95 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:55:04] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[08:58:20] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:01:38] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:04:52] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:08:07] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:11:27] copied; alive 100 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:14:43] copied; alive 96 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:18:02] copied; alive 97 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:21:22] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:24:41] copied; alive 97 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:27:59] copied; alive 97 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:31:15] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:34:30] copied; alive 99 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:37:46] copied; alive 98 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:41:04] copied; alive 74 %, 25017 MiB ; idle polls 0; [2026-11-21T06:54:05Z] start fit
+[09:44:24] copied; alive 63 %, 15113 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[09:47:41] copied; alive 82 %, 15113 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[09:50:58] copied; alive 83 %, 15113 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[09:54:22] copied; alive 84 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[09:57:40] copied; alive 75 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:01:03] copied; alive 82 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:04:22] copied; alive 63 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:07:43] copied; alive 80 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:11:02] copied; alive 73 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:14:26] copied; alive 80 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:17:53] copied; alive 73 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:21:18] copied; alive 65 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+tar: ./eval/hidden_a.f16: file changed as we read it
+[10:24:45] copied; alive 85 %, 15115 MiB ; idle polls 0; [2026-11-21T09:43:42Z] start feat
+[10:28:10] copied; alive 0 %, 0 MiB ; idle polls 1; [2026-11-21T10:26:03Z] NOSTOP found: not stopping
+paper p10 (a) done
+[10:30:07] copied; alive 80 %, 15265 MiB ; idle polls 0; [2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[10:33:32] copied; alive 84 %, 15327 MiB ; idle polls 0; [2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[10:36:55] copied; alive 66 %, 15327 MiB ; idle polls 0; [2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[10:40:18] copied; alive 83 %, 15327 MiB ; idle polls 0; [2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[10:43:40] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[10:47:09] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[10:50:39] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[10:54:02] copied; alive 79 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[10:57:30] copied; alive 78 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:00:57] copied; alive 78 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:04:18] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:07:46] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:11:10] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:14:31] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:18:00] copied; alive 81 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:21:22] copied; alive 72 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:24:51] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:28:17] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:31:43] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:35:04] copied; alive 88 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:38:27] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:41:53] copied; alive 87 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:45:14] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:48:45] copied; alive 87 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:52:15] copied; alive 87 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:55:41] copied; alive 81 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[11:59:07] copied; alive 90 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:02:32] copied; alive 86 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:05:53] copied; alive 73 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:09:15] copied; alive 89 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:12:42] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:16:03] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:19:28] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:22:56] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:26:24] copied; alive 58 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:29:48] copied; alive 73 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:33:17] copied; alive 70 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:36:44] copied; alive 74 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:40:10] copied; alive 73 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:43:35] copied; alive 70 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:47:03] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:50:24] copied; alive 70 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:53:50] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[12:57:16] copied; alive 76 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:00:36] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:04:02] copied; alive 74 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:07:27] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:10:54] copied; alive 77 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:14:22] copied; alive 76 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:17:43] copied; alive 90 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:21:08] copied; alive 65 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:24:30] copied; alive 68 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:27:52] copied; alive 86 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:31:13] copied; alive 79 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:34:38] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:38:05] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:41:31] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:44:57] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:48:25] copied; alive 81 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:51:51] copied; alive 86 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:55:13] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[13:58:39] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:02:06] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:05:32] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:08:55] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:12:22] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:15:44] copied; alive 81 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:19:05] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:22:27] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:25:51] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:29:19] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:32:42] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:36:03] copied; alive 85 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:39:31] copied; alive 81 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:42:57] copied; alive 84 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:46:19] copied; alive 82 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:49:40] copied; alive 80 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:53:01] copied; alive 83 %, 15329 MiB ; idle polls 0; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues
+[14:56:22] copied; alive 0 %, 0 MiB ; idle polls 1; [2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues

@@ -1,0 +1,47 @@
+[2026-11-21T06:10:19Z] code at /workspace/code/9976a1f, commit 9976a1f, tag a; CPU threads 13 (nproc 13); results /workspace/results_p10; safety stop in 46800s
+[2026-11-21T06:10:19Z] THINKING MODE ON only for the P10 thinking rows (t280 / t560 / t1120 / t1120pool6 / zt_p1120 / ctl_rep / ctl_rand); all other rows non-thinking
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T06:10:43Z] start model_dl
+[2026-11-21T06:11:40Z] model_dl exit code 0
+[2026-11-21T06:11:40Z] start selftest
+[2026-11-21T06:23:03Z] selftest exit code 0
+[2026-11-21T06:23:03Z] start smoke
+[2026-11-21T06:47:35Z] smoke exit code 0
+[2026-11-21T06:47:35Z] SELFTEST/SMOKE PASSED
+[2026-11-21T06:47:35Z] waiting for /workspace/results_p10/GO_a
+[2026-11-21T06:47:35Z] GO: JOBS='fit gatefit feat timing' BS=64 BS1120=32 NFIT=3000
+[2026-11-21T06:47:35Z] start fit
+[2026-11-21T06:52:45Z] code at /workspace/code/9976a1f, commit 9976a1f, tag a; CPU threads 13 (nproc 13); results /workspace/results_p10; safety stop in 50400s
+[2026-11-21T06:52:45Z] THINKING MODE ON only for the P10 thinking rows (t280 / t560 / t1120 / t1120pool6 / zt_p1120 / ctl_rep / ctl_rand); all other rows non-thinking
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T06:53:07Z] start model_dl
+[2026-11-21T06:54:05Z] model_dl exit code 0
+[2026-11-21T06:54:05Z] SELFTEST/SMOKE PASSED
+[2026-11-21T06:54:05Z] waiting for /workspace/results_p10/GO_a
+[2026-11-21T06:54:05Z] GO: JOBS='fit gatefit feat timing' BS=64 BS1120=32 NFIT=3000
+[2026-11-21T06:54:05Z] start fit
+Terminated
+[2026-11-21T09:42:41Z] fit exit code 143
+[2026-11-21T09:42:41Z] FAILED: fit
+[2026-11-21T09:42:41Z] PAPERP10 DONE
+[2026-11-21T09:42:41Z] paper-p10 pipeline (a) exit code 2; stopping pod in 900s unless /workspace/results_p10/NOSTOP_a appears
+[2026-11-21T09:42:41Z] NOSTOP found: not stopping
+[2026-11-21T09:43:34Z] code at /workspace/code/9976a1f, commit 9976a1f, tag a; CPU threads 13 (nproc 13); results /workspace/results_p10; safety stop in 40151s
+[2026-11-21T09:43:34Z] THINKING MODE ON only for the P10 thinking rows (t280 / t560 / t1120 / t1120pool6 / zt_p1120 / ctl_rep / ctl_rand); all other rows non-thinking
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T09:43:41Z] start model_dl
+[2026-11-21T09:43:42Z] model_dl exit code 0
+[2026-11-21T09:43:42Z] SELFTEST/SMOKE PASSED
+[2026-11-21T09:43:42Z] waiting for /workspace/results_p10/GO_a
+[2026-11-21T09:43:42Z] GO: JOBS='feat timing' BS=64 BS1120=32 NFIT=3000
+[2026-11-21T09:43:42Z] start feat
+[2026-11-21T10:25:53Z] feat exit code 0
+[2026-11-21T10:25:53Z] start timing
+[2026-11-21T10:26:03Z] timing exit code 1
+[2026-11-21T10:26:03Z] FAILED: timing
+[2026-11-21T10:26:03Z] PAPERP10 DONE
+[2026-11-21T10:26:03Z] paper-p10 pipeline (a) exit code 2; stopping pod in 900s unless /workspace/results_p10/NOSTOP_a appears
+[2026-11-21T10:26:03Z] NOSTOP found: not stopping
+[2026-11-21T10:29:09Z] start timing (no gate dir)
+[2026-11-21T10:29:57Z] note: segment 3 running (/workspace/seg3.sh: timing without gate dir, then fit + gatefit via the pipeline)
+[2026-11-21T10:44:29Z] note: learned gate discarded (user decision); segment 3 chain (fit + gatefit) removed; the timing process continues

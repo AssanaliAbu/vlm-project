@@ -1,0 +1,30 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 27012.34it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+[84s] peak 18.5 GB | t280: n=64 score 0.880 1.24 s/q 181 tok unf 0 nothink 21
+[smoke] DocVQA/t280 {'n': 64, 'wall_s': 80.01672863960266, 's_per_q': 1.2502613961696625, 'score': 0.8802220394736842, 'mean_gen': 180.828125, 'unfinished': 0, 'no_thought': 21}
+[161s] peak 23.4 GB | zt_p1120: n=32 score 0.969 2.06 s/q 50 tok unf 0 nothink 30
+[201s] peak 23.4 GB | zt_p1120: n=64 score 0.933 1.52 s/q 48 tok unf 0 nothink 57
+[smoke] DocVQA/zt_p1120 {'n': 64, 'wall_s': 113.12987661361694, 's_per_q': 1.7676543407142162, 'score': 0.9325657894736842, 'mean_gen': 48.015625, 'unfinished': 0, 'no_thought': 57}
+[323s] peak 23.4 GB | t280: n=64 score 0.562 1.88 s/q 451 tok unf 0 nothink 0
+[smoke] ChartQA/t280 {'n': 64, 'wall_s': 120.35040521621704, 's_per_q': 1.8804750926792622, 'score': 0.5625, 'mean_gen': 450.859375, 'unfinished': 0, 'no_thought': 0}
+[388s] peak 23.4 GB | zt_p1120: n=32 score 0.656 1.74 s/q 359 tok unf 0 nothink 1
+[511s] peak 23.4 GB | zt_p1120: n=64 score 0.609 2.68 s/q 415 tok unf 0 nothink 4
+[smoke] ChartQA/zt_p1120 {'n': 64, 'wall_s': 186.2426347732544, 's_per_q': 2.910041183233261, 'score': 0.609375, 'mean_gen': 415.359375, 'unfinished': 0, 'no_thought': 4}
+[664s] peak 23.4 GB | t1120pool6: n=64 score 0.331 2.31 s/q 483 tok unf 0 nothink 4
+[smoke] InfographicVQA/t1120pool6 {'n': 64, 'wall_s': 149.1019802093506, 's_per_q': 2.3297184593975544, 'score': 0.33094417837064893, 'mean_gen': 483.046875, 'unfinished': 0, 'no_thought': 4}
+[833s] peak 23.4 GB | ctl_rep: n=32 score 0.611 5.05 s/q 298 tok unf 0 nothink 16
+[883s] peak 23.4 GB | ctl_rep: n=64 score 0.581 3.24 s/q 228 tok unf 0 nothink 34
+[smoke] InfographicVQA/ctl_rep {'n': 64, 'wall_s': 215.18963027000427, 's_per_q': 3.362337987869978, 'score': 0.5807968073593074, 'mean_gen': 227.671875, 'unfinished': 0, 'no_thought': 34}
+warm-up done on 2 questions
+timed InfographicVQA j=1362 (1), 179s
+timed InfographicVQA j=2623 (2), 226s
+timed DocVQA j=639 (3), 263s
+timed DocVQA j=2930 (4), 291s
+timed ChartQA j=2416 (5), 372s
+timed ChartQA j=1518 (6), 514s
+SMOKE {"rows": {"DocVQA/t280": {"n": 64, "wall_s": 80.01672863960266, "s_per_q": 1.2502613961696625, "score": 0.8802220394736842, "mean_gen": 180.828125, "unfinished": 0, "no_thought": 21}, "DocVQA/zt_p1120": {"n": 64, "wall_s": 113.12987661361694, "s_per_q": 1.7676543407142162, "score": 0.9325657894736842, "mean_gen": 48.015625, "unfinished": 0, "no_thought": 57}, "ChartQA/t280": {"n": 64, "wall_s": 120.35040521621704, "s_per_q": 1.8804750926792622, "score": 0.5625, "mean_gen": 450.859375, "unfinished": 0, "no_thought": 0}, "ChartQA/zt_p1120": {"n": 64, "wall_s": 186.2426347732544, "s_per_q": 2.910041183233261, "score": 0.609375, "mean_gen": 415.359375, "unfinished": 0, "no_thought": 4}, "InfographicVQA/t1120pool6": {"n": 64, "wall_s": 149.1019802093506, "s_per_q": 2.3297184593975544, "score": 0.33094417837064893, "mean_gen": 483.046875, "unfinished": 0, "no_thought": 4}, "InfographicVQA/ctl_rep": {"n": 64, "wall_s": 215.18963027000427, "s_per_q": 3.362337987869978, "score": 0.5807968073593074, "mean_gen": 227.671875, "unfinished": 0, "no_thought": 34}}, "stage12": {"InfographicVQA": 0.39310264587402344, "DocVQA": 0.4778280705213547, "ChartQA": 0.3292948603630066}, "fl1120": {"InfographicVQA": 0.2240777537226677, "DocVQA": 0.24160102009773254, "ChartQA": 0.21187685430049896}, "timing_wall_s_6q_plus_warmup": 514.3051154613495, "peak_gb": 23.397956371307373}
+DONE

@@ -1,0 +1,68 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 30761.48it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+[feat] InfographicVQA 100 0.399 s/q equal to stored {'a1': 100, 'e1': 100, 'band': 100, 'a2': 100}
+[feat] InfographicVQA 200 0.370 s/q equal to stored {'a1': 200, 'e1': 200, 'band': 200, 'a2': 200}
+[feat] InfographicVQA 300 0.404 s/q equal to stored {'a1': 300, 'e1': 300, 'band': 300, 'a2': 300}
+[feat] InfographicVQA 400 0.404 s/q equal to stored {'a1': 400, 'e1': 400, 'band': 400, 'a2': 400}
+[feat] InfographicVQA 500 0.404 s/q equal to stored {'a1': 500, 'e1': 500, 'band': 500, 'a2': 500}
+[feat] InfographicVQA 600 0.400 s/q equal to stored {'a1': 600, 'e1': 600, 'band': 600, 'a2': 600}
+[feat] InfographicVQA 700 0.400 s/q equal to stored {'a1': 700, 'e1': 700, 'band': 700, 'a2': 700}
+[feat] InfographicVQA 800 0.398 s/q equal to stored {'a1': 800, 'e1': 800, 'band': 800, 'a2': 800}
+[feat] InfographicVQA 900 0.400 s/q equal to stored {'a1': 900, 'e1': 900, 'band': 900, 'a2': 900}
+[feat] InfographicVQA 1000 0.401 s/q equal to stored {'a1': 1000, 'e1': 1000, 'band': 1000, 'a2': 1000}
+[feat] InfographicVQA 1100 0.401 s/q equal to stored {'a1': 1100, 'e1': 1100, 'band': 1100, 'a2': 1100}
+[feat] InfographicVQA 1200 0.403 s/q equal to stored {'a1': 1200, 'e1': 1200, 'band': 1200, 'a2': 1200}
+[feat] InfographicVQA 1300 0.404 s/q equal to stored {'a1': 1300, 'e1': 1300, 'band': 1300, 'a2': 1300}
+[feat] InfographicVQA 1400 0.403 s/q equal to stored {'a1': 1400, 'e1': 1400, 'band': 1400, 'a2': 1400}
+[feat] InfographicVQA 1500 0.405 s/q equal to stored {'a1': 1500, 'e1': 1500, 'band': 1500, 'a2': 1500}
+[feat] InfographicVQA 1600 0.405 s/q equal to stored {'a1': 1600, 'e1': 1600, 'band': 1600, 'a2': 1600}
+[feat] InfographicVQA 1700 0.403 s/q equal to stored {'a1': 1700, 'e1': 1700, 'band': 1700, 'a2': 1700}
+[feat] InfographicVQA 1800 0.403 s/q equal to stored {'a1': 1800, 'e1': 1800, 'band': 1800, 'a2': 1800}
+[feat] InfographicVQA 1900 0.403 s/q equal to stored {'a1': 1900, 'e1': 1900, 'band': 1900, 'a2': 1900}
+[feat] InfographicVQA 2000 0.400 s/q equal to stored {'a1': 2000, 'e1': 2000, 'band': 2000, 'a2': 2000}
+[feat] InfographicVQA 2100 0.400 s/q equal to stored {'a1': 2100, 'e1': 2100, 'band': 2100, 'a2': 2100}
+[feat] InfographicVQA 2200 0.400 s/q equal to stored {'a1': 2200, 'e1': 2200, 'band': 2200, 'a2': 2200}
+[feat] InfographicVQA 2300 0.400 s/q equal to stored {'a1': 2300, 'e1': 2300, 'band': 2300, 'a2': 2300}
+[feat] InfographicVQA 2400 0.402 s/q equal to stored {'a1': 2400, 'e1': 2400, 'band': 2400, 'a2': 2400}
+[feat] InfographicVQA 2500 0.401 s/q equal to stored {'a1': 2500, 'e1': 2500, 'band': 2500, 'a2': 2500}
+[feat] InfographicVQA 2600 0.400 s/q equal to stored {'a1': 2600, 'e1': 2600, 'band': 2600, 'a2': 2600}
+[feat] InfographicVQA 2700 0.398 s/q equal to stored {'a1': 2700, 'e1': 2700, 'band': 2700, 'a2': 2700}
+[feat] InfographicVQA 2800 0.398 s/q equal to stored {'a1': 2800, 'e1': 2800, 'band': 2800, 'a2': 2800}
+[feat] InfographicVQA done 2801, equal to stored {'a1': 2801, 'e1': 2801, 'band': 2801, 'a2': 2801}
+[feat] DocVQA 100 0.500 s/q equal to stored {'a1': 100, 'e1': 100, 'band': 100, 'a2': 100}
+[feat] DocVQA 200 0.505 s/q equal to stored {'a1': 200, 'e1': 200, 'band': 200, 'a2': 200}
+[feat] DocVQA 300 0.502 s/q equal to stored {'a1': 300, 'e1': 300, 'band': 300, 'a2': 300}
+[feat] DocVQA 400 0.502 s/q equal to stored {'a1': 400, 'e1': 400, 'band': 400, 'a2': 400}
+[feat] DocVQA 500 0.501 s/q equal to stored {'a1': 500, 'e1': 500, 'band': 500, 'a2': 500}
+[feat] DocVQA 600 0.497 s/q equal to stored {'a1': 600, 'e1': 600, 'band': 600, 'a2': 600}
+[feat] DocVQA 700 0.492 s/q equal to stored {'a1': 700, 'e1': 700, 'band': 700, 'a2': 700}
+[feat] DocVQA 800 0.491 s/q equal to stored {'a1': 800, 'e1': 800, 'band': 800, 'a2': 800}
+[feat] DocVQA 900 0.494 s/q equal to stored {'a1': 900, 'e1': 900, 'band': 900, 'a2': 900}
+[feat] DocVQA 1000 0.499 s/q equal to stored {'a1': 1000, 'e1': 1000, 'band': 1000, 'a2': 1000}
+[feat] DocVQA 1100 0.504 s/q equal to stored {'a1': 1100, 'e1': 1100, 'band': 1100, 'a2': 1100}
+[feat] DocVQA 1200 0.506 s/q equal to stored {'a1': 1200, 'e1': 1200, 'band': 1200, 'a2': 1200}
+[feat] DocVQA 1300 0.502 s/q equal to stored {'a1': 1300, 'e1': 1300, 'band': 1300, 'a2': 1300}
+[feat] DocVQA 1400 0.503 s/q equal to stored {'a1': 1400, 'e1': 1400, 'band': 1400, 'a2': 1400}
+[feat] DocVQA 1500 0.506 s/q equal to stored {'a1': 1500, 'e1': 1500, 'band': 1500, 'a2': 1500}
+[feat] DocVQA done 1502, equal to stored {'a1': 1502, 'e1': 1502, 'band': 1502, 'a2': 1502}
+[feat] ChartQA 100 0.363 s/q equal to stored {'a1': 100, 'e1': 100, 'band': 100, 'a2': 100}
+[feat] ChartQA 200 0.370 s/q equal to stored {'a1': 200, 'e1': 200, 'band': 200, 'a2': 200}
+[feat] ChartQA 300 0.361 s/q equal to stored {'a1': 300, 'e1': 300, 'band': 300, 'a2': 300}
+[feat] ChartQA 400 0.355 s/q equal to stored {'a1': 400, 'e1': 400, 'band': 400, 'a2': 400}
+[feat] ChartQA 500 0.369 s/q equal to stored {'a1': 500, 'e1': 500, 'band': 500, 'a2': 500}
+[feat] ChartQA 600 0.375 s/q equal to stored {'a1': 600, 'e1': 600, 'band': 600, 'a2': 600}
+[feat] ChartQA 700 0.382 s/q equal to stored {'a1': 700, 'e1': 700, 'band': 700, 'a2': 700}
+[feat] ChartQA 800 0.393 s/q equal to stored {'a1': 800, 'e1': 800, 'band': 800, 'a2': 800}
+[feat] ChartQA 900 0.405 s/q equal to stored {'a1': 900, 'e1': 900, 'band': 900, 'a2': 900}
+[feat] ChartQA 1000 0.412 s/q equal to stored {'a1': 1000, 'e1': 1000, 'band': 1000, 'a2': 1000}
+[feat] ChartQA 1100 0.419 s/q equal to stored {'a1': 1100, 'e1': 1100, 'band': 1100, 'a2': 1100}
+[feat] ChartQA 1200 0.425 s/q equal to stored {'a1': 1200, 'e1': 1200, 'band': 1200, 'a2': 1200}
+[feat] ChartQA 1300 0.428 s/q equal to stored {'a1': 1300, 'e1': 1300, 'band': 1300, 'a2': 1300}
+[feat] ChartQA 1400 0.428 s/q equal to stored {'a1': 1400, 'e1': 1400, 'band': 1400, 'a2': 1400}
+[feat] ChartQA 1500 0.431 s/q equal to stored {'a1': 1500, 'e1': 1500, 'band': 1500, 'a2': 1500}
+[feat] ChartQA done 1500, equal to stored {'a1': 1500, 'e1': 1500, 'band': 1500, 'a2': 1500}
+DONE

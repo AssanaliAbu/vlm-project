@@ -1,0 +1,70 @@
+{
+ "rows": {
+  "DocVQA/t280": {
+   "n": 64,
+   "wall_s": 80.01672863960266,
+   "s_per_q": 1.2502613961696625,
+   "score": 0.8802220394736842,
+   "mean_gen": 180.828125,
+   "unfinished": 0,
+   "no_thought": 21
+  },
+  "DocVQA/zt_p1120": {
+   "n": 64,
+   "wall_s": 113.12987661361694,
+   "s_per_q": 1.7676543407142162,
+   "score": 0.9325657894736842,
+   "mean_gen": 48.015625,
+   "unfinished": 0,
+   "no_thought": 57
+  },
+  "ChartQA/t280": {
+   "n": 64,
+   "wall_s": 120.35040521621704,
+   "s_per_q": 1.8804750926792622,
+   "score": 0.5625,
+   "mean_gen": 450.859375,
+   "unfinished": 0,
+   "no_thought": 0
+  },
+  "ChartQA/zt_p1120": {
+   "n": 64,
+   "wall_s": 186.2426347732544,
+   "s_per_q": 2.910041183233261,
+   "score": 0.609375,
+   "mean_gen": 415.359375,
+   "unfinished": 0,
+   "no_thought": 4
+  },
+  "InfographicVQA/t1120pool6": {
+   "n": 64,
+   "wall_s": 149.1019802093506,
+   "s_per_q": 2.3297184593975544,
+   "score": 0.33094417837064893,
+   "mean_gen": 483.046875,
+   "unfinished": 0,
+   "no_thought": 4
+  },
+  "InfographicVQA/ctl_rep": {
+   "n": 64,
+   "wall_s": 215.18963027000427,
+   "s_per_q": 3.362337987869978,
+   "score": 0.5807968073593074,
+   "mean_gen": 227.671875,
+   "unfinished": 0,
+   "no_thought": 34
+  }
+ },
+ "stage12": {
+  "InfographicVQA": 0.39310264587402344,
+  "DocVQA": 0.4778280705213547,
+  "ChartQA": 0.3292948603630066
+ },
+ "fl1120": {
+  "InfographicVQA": 0.2240777537226677,
+  "DocVQA": 0.24160102009773254,
+  "ChartQA": 0.21187685430049896
+ },
+ "timing_wall_s_6q_plus_warmup": 514.3051154613495,
+ "peak_gb": 23.397956371307373
+}
