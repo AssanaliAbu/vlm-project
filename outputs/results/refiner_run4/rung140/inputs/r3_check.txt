@@ -1,0 +1,11 @@
+resume.pt: OK
+train_log.jsonl: OK
+val_log.jsonl: OK
+summary.json: OK
+best/best.json: OK
+best/attn_0_best.pt: OK
+best/attn_1_best.pt: OK
+best/attn_2_best.pt: OK
+best/conv_0_best.pt: OK
+best/conv_1_best.pt: OK
+best/conv_2_best.pt: OK

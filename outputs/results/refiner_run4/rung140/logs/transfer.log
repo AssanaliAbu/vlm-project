@@ -1,0 +1,66 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  36%|███▋      | 754/2076 [00:00<00:00, 4355.65it/s]Loading weights:  57%|█████▋    | 1190/2076 [00:01<00:00, 967.31it/s]Loading weights:  67%|██████▋   | 1399/2076 [00:01<00:00, 903.19it/s]Loading weights: 100%|██████████| 2076/2076 [00:01<00:00, 1475.90it/s]
+{"git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846", "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition", "rows": ["stock", "28kc/attn:0", "28kc/attn:1", "28kc/attn:2", "28kc/conv:0", "28kc/conv:1", "28kc/conv:2", "28k1p/attn:0", "28k1p/attn:1", "28k1p/attn:2", "28k1p/conv:0", "28k1p/conv:1", "28k1p/conv:2"], "rows_info": {"28kc/attn:0": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/attn_0_best.pt", "arch": "attn", "seed": 0, "excl": null, "teacher": 560, "samples": 81656, "n_params": 1424064, "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846"}, "28kc/attn:1": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/attn_1_best.pt", "arch": "attn", "seed": 1, "excl": null, "teacher": 560, "samples": 72056, "n_params": 1424064, "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846"}, "28kc/attn:2": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/attn_2_best.pt", "arch": "attn", "seed": 2, "excl": null, "teacher": 560, "samples": 52856, "n_params": 1424064, "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846"}, "28kc/conv:0": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/conv_0_best.pt", "arch": "conv", "seed": 0, "excl": null, "teacher": 560, "samples": 51256, "n_params": 1414528, "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846"}, "28kc/conv:1": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/conv_1_best.pt", "arch": "conv", "seed": 1, "excl": null, "teacher": 560, "samples": 25656, "n_params": 1414528, "git": "cb636fa"}, "28kc/conv:2": {"path": "/workspace/ckpt_r4_rung140/28k/rung140_t560/best/conv_2_best.pt", "arch": "conv", "seed": 2, "excl": null, "teacher": 560, "samples": 51256, "n_params": 1414528, "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846"}, "28k1p/attn:0": {"path": "/workspace/r3_in/rung140_t560/best/attn_0_best.pt", "arch": "attn", "seed": 0, "excl": null, "teacher": 560, "samples": 27256, "n_params": 1424064, "git": "cb636fa"}, "28k1p/attn:1": {"path": "/workspace/r3_in/rung140_t560/best/attn_1_best.pt", "arch": "attn", "seed": 1, "excl": null, "teacher": 560, "samples": 27256, "n_params": 1424064, "git": "cb636fa"}, "28k1p/attn:2": {"path": "/workspace/r3_in/rung140_t560/best/attn_2_best.pt", "arch": "attn", "seed": 2, "excl": null, "teacher": 560, "samples": 27256, "n_params": 1424064, "git": "cb636fa"}, "28k1p/conv:0": {"path": "/workspace/r3_in/rung140_t560/best/conv_0_best.pt", "arch": "conv", "seed": 0, "excl": null, "teacher": 560, "samples": 27256, "n_params": 1414528, "git": "cb636fa"}, "28k1p/conv:1": {"path": "/workspace/r3_in/rung140_t560/best/conv_1_best.pt", "arch": "conv", "seed": 1, "excl": null, "teacher": 560, "samples": 25656, "n_params": 1414528, "git": "cb636fa"}, "28k1p/conv:2": {"path": "/workspace/r3_in/rung140_t560/best/conv_2_best.pt", "arch": "conv", "seed": 2, "excl": null, "teacher": 560, "samples": 20840, "n_params": 1414528, "git": "cb636fa"}}, "args": {"rung": 140, "out": "/workspace/results_r4_rung140/transfer/rung140", "sets": ["OCRBench", "AI2D", "MMStar", "POPE"], "ckpt": ["28kc=/workspace/ckpt_r4_rung140/28k/rung140_t560/best/*_best.pt", "28k1p=/workspace/r3_in/rung140_t560/best/*_best.pt"], "n": 2000, "fast": 1, "fast_check": 10, "time_log": null}, "families": {"OCRBench": "unseen", "AI2D": "unseen", "MMStar": "unseen", "POPE": "unseen", "ChartQA": "in-family", "TextVQA": "in-family"}}
+[100] OCRBench 83s (0.83 s/question) | stock 0.970; 28kc/attn:0 0.970; 28kc/attn:1 0.960; 28kc/attn:2 0.970; 28kc/conv:0 0.970; 28kc/conv:1 0.960
+[200] OCRBench 168s (0.84 s/question) | stock 0.920; 28kc/attn:0 0.910; 28kc/attn:1 0.900; 28kc/attn:2 0.905; 28kc/conv:0 0.925; 28kc/conv:1 0.920
+[300] OCRBench 216s (0.72 s/question) | stock 0.883; 28kc/attn:0 0.830; 28kc/attn:1 0.840; 28kc/attn:2 0.857; 28kc/conv:0 0.887; 28kc/conv:1 0.873
+[400] OCRBench 323s (0.81 s/question) | stock 0.853; 28kc/attn:0 0.807; 28kc/attn:1 0.828; 28kc/attn:2 0.835; 28kc/conv:0 0.855; 28kc/conv:1 0.848
+[500] OCRBench 397s (0.79 s/question) | stock 0.852; 28kc/attn:0 0.830; 28kc/attn:1 0.844; 28kc/attn:2 0.848; 28kc/conv:0 0.872; 28kc/conv:1 0.866
+[600] OCRBench 532s (0.89 s/question) | stock 0.815; 28kc/attn:0 0.795; 28kc/attn:1 0.808; 28kc/attn:2 0.812; 28kc/conv:0 0.843; 28kc/conv:1 0.840
+[700] OCRBench 743s (1.06 s/question) | stock 0.767; 28kc/attn:0 0.753; 28kc/attn:1 0.763; 28kc/attn:2 0.767; 28kc/conv:0 0.801; 28kc/conv:1 0.797
+[800] OCRBench 806s (1.01 s/question) | stock 0.745; 28kc/attn:0 0.733; 28kc/attn:1 0.734; 28kc/attn:2 0.741; 28kc/conv:0 0.779; 28kc/conv:1 0.771
+[900] OCRBench 863s (0.96 s/question) | stock 0.748; 28kc/attn:0 0.739; 28kc/attn:1 0.738; 28kc/attn:2 0.744; 28kc/conv:0 0.783; 28kc/conv:1 0.778
+[1000] OCRBench 1108s (1.11 s/question) | stock 0.695; 28kc/attn:0 0.683; 28kc/attn:1 0.682; 28kc/attn:2 0.688; 28kc/conv:0 0.724; 28kc/conv:1 0.721
+SET OCRBench: 1000 questions in the strided subset; stock 0.695; 28kc/attn:0 0.683; 28kc/attn:1 0.682; 28kc/attn:2 0.688; 28kc/conv:0 0.724; 28kc/conv:1 0.721; 28kc/conv:2 0.723; 28k1p/attn:0 0.656
+[1100] AI2D 1133s (1.03 s/question) | stock 0.750; 28kc/attn:0 0.750; 28kc/attn:1 0.770; 28kc/attn:2 0.710; 28kc/conv:0 0.810; 28kc/conv:1 0.770
+[1200] AI2D 1154s (0.96 s/question) | stock 0.780; 28kc/attn:0 0.765; 28kc/attn:1 0.795; 28kc/attn:2 0.765; 28kc/conv:0 0.800; 28kc/conv:1 0.790
+[1300] AI2D 1175s (0.90 s/question) | stock 0.723; 28kc/attn:0 0.710; 28kc/attn:1 0.727; 28kc/attn:2 0.713; 28kc/conv:0 0.740; 28kc/conv:1 0.737
+[1400] AI2D 1195s (0.85 s/question) | stock 0.740; 28kc/attn:0 0.725; 28kc/attn:1 0.735; 28kc/attn:2 0.730; 28kc/conv:0 0.745; 28kc/conv:1 0.748
+[1500] AI2D 1215s (0.81 s/question) | stock 0.746; 28kc/attn:0 0.734; 28kc/attn:1 0.740; 28kc/attn:2 0.730; 28kc/conv:0 0.760; 28kc/conv:1 0.748
+[1600] AI2D 1234s (0.77 s/question) | stock 0.733; 28kc/attn:0 0.723; 28kc/attn:1 0.727; 28kc/attn:2 0.715; 28kc/conv:0 0.747; 28kc/conv:1 0.737
+[1700] AI2D 1255s (0.74 s/question) | stock 0.733; 28kc/attn:0 0.716; 28kc/attn:1 0.717; 28kc/attn:2 0.706; 28kc/conv:0 0.739; 28kc/conv:1 0.730
+[1800] AI2D 1277s (0.71 s/question) | stock 0.735; 28kc/attn:0 0.715; 28kc/attn:1 0.719; 28kc/attn:2 0.710; 28kc/conv:0 0.741; 28kc/conv:1 0.731
+[1900] AI2D 1298s (0.68 s/question) | stock 0.730; 28kc/attn:0 0.704; 28kc/attn:1 0.713; 28kc/attn:2 0.702; 28kc/conv:0 0.733; 28kc/conv:1 0.723
+[2000] AI2D 1318s (0.66 s/question) | stock 0.731; 28kc/attn:0 0.705; 28kc/attn:1 0.715; 28kc/attn:2 0.708; 28kc/conv:0 0.735; 28kc/conv:1 0.725
+[2100] AI2D 1339s (0.64 s/question) | stock 0.733; 28kc/attn:0 0.711; 28kc/attn:1 0.721; 28kc/attn:2 0.716; 28kc/conv:0 0.737; 28kc/conv:1 0.729
+[2200] AI2D 1360s (0.62 s/question) | stock 0.725; 28kc/attn:0 0.704; 28kc/attn:1 0.713; 28kc/attn:2 0.713; 28kc/conv:0 0.728; 28kc/conv:1 0.720
+[2300] AI2D 1380s (0.60 s/question) | stock 0.726; 28kc/attn:0 0.705; 28kc/attn:1 0.718; 28kc/attn:2 0.716; 28kc/conv:0 0.725; 28kc/conv:1 0.722
+[2400] AI2D 1401s (0.58 s/question) | stock 0.729; 28kc/attn:0 0.710; 28kc/attn:1 0.724; 28kc/attn:2 0.719; 28kc/conv:0 0.727; 28kc/conv:1 0.725
+[2500] AI2D 1422s (0.57 s/question) | stock 0.726; 28kc/attn:0 0.706; 28kc/attn:1 0.719; 28kc/attn:2 0.717; 28kc/conv:0 0.725; 28kc/conv:1 0.721
+SET AI2D: 1544 questions in the strided subset; stock 0.721; 28kc/attn:0 0.701; 28kc/attn:1 0.716; 28kc/attn:2 0.710; 28kc/conv:0 0.720; 28kc/conv:1 0.714; 28kc/conv:2 0.717; 28k1p/attn:0 0.699
+[2600] MMStar 1448s (0.56 s/question) | stock 0.321; 28kc/attn:0 0.321; 28kc/attn:1 0.339; 28kc/attn:2 0.375; 28kc/conv:0 0.357; 28kc/conv:1 0.321
+[2700] MMStar 1468s (0.54 s/question) | stock 0.417; 28kc/attn:0 0.455; 28kc/attn:1 0.442; 28kc/attn:2 0.449; 28kc/conv:0 0.455; 28kc/conv:1 0.442
+[2800] MMStar 1487s (0.53 s/question) | stock 0.594; 28kc/attn:0 0.613; 28kc/attn:1 0.621; 28kc/attn:2 0.613; 28kc/conv:0 0.633; 28kc/conv:1 0.621
+[2900] MMStar 1511s (0.52 s/question) | stock 0.503; 28kc/attn:0 0.517; 28kc/attn:1 0.522; 28kc/attn:2 0.522; 28kc/conv:0 0.545; 28kc/conv:1 0.537
+[3000] MMStar 1531s (0.51 s/question) | stock 0.496; 28kc/attn:0 0.511; 28kc/attn:1 0.504; 28kc/attn:2 0.509; 28kc/conv:0 0.535; 28kc/conv:1 0.535
+[3100] MMStar 1559s (0.50 s/question) | stock 0.475; 28kc/attn:0 0.475; 28kc/attn:1 0.464; 28kc/attn:2 0.468; 28kc/conv:0 0.496; 28kc/conv:1 0.500
+[3200] MMStar 1589s (0.50 s/question) | stock 0.483; 28kc/attn:0 0.480; 28kc/attn:1 0.473; 28kc/attn:2 0.479; 28kc/conv:0 0.508; 28kc/conv:1 0.509
+[3300] MMStar 1616s (0.49 s/question) | stock 0.497; 28kc/attn:0 0.495; 28kc/attn:1 0.495; 28kc/attn:2 0.495; 28kc/conv:0 0.517; 28kc/conv:1 0.524
+[3400] MMStar 1674s (0.49 s/question) | stock 0.463; 28kc/attn:0 0.464; 28kc/attn:1 0.458; 28kc/attn:2 0.461; 28kc/conv:0 0.484; 28kc/conv:1 0.486
+[3500] MMStar 1731s (0.49 s/question) | stock 0.442; 28kc/attn:0 0.445; 28kc/attn:1 0.444; 28kc/attn:2 0.441; 28kc/conv:0 0.465; 28kc/conv:1 0.464
+[3600] MMStar 1810s (0.50 s/question) | stock 0.415; 28kc/attn:0 0.417; 28kc/attn:1 0.414; 28kc/attn:2 0.416; 28kc/conv:0 0.437; 28kc/conv:1 0.437
+[3700] MMStar 1898s (0.51 s/question) | stock 0.385; 28kc/attn:0 0.385; 28kc/attn:1 0.381; 28kc/attn:2 0.384; 28kc/conv:0 0.404; 28kc/conv:1 0.404
+[3800] MMStar 1986s (0.52 s/question) | stock 0.357; 28kc/attn:0 0.357; 28kc/attn:1 0.354; 28kc/attn:2 0.358; 28kc/conv:0 0.374; 28kc/conv:1 0.374
+[3900] MMStar 2042s (0.52 s/question) | stock 0.340; 28kc/attn:0 0.338; 28kc/attn:1 0.334; 28kc/attn:2 0.338; 28kc/conv:0 0.353; 28kc/conv:1 0.352
+[4000] MMStar 2094s (0.52 s/question) | stock 0.336; 28kc/attn:0 0.331; 28kc/attn:1 0.327; 28kc/attn:2 0.332; 28kc/conv:0 0.345; 28kc/conv:1 0.341
+SET MMStar: 1500 questions in the strided subset; stock 0.333; 28kc/attn:0 0.328; 28kc/attn:1 0.323; 28kc/attn:2 0.329; 28kc/conv:0 0.341; 28kc/conv:1 0.336; 28kc/conv:2 0.331; 28k1p/attn:0 0.315
+[4100] POPE 2129s (0.52 s/question) | stock 0.750; 28kc/attn:0 0.804; 28kc/attn:1 0.768; 28kc/attn:2 0.768; 28kc/conv:0 0.804; 28kc/conv:1 0.768
+[4200] POPE 2146s (0.51 s/question) | stock 0.795; 28kc/attn:0 0.782; 28kc/attn:1 0.782; 28kc/attn:2 0.788; 28kc/conv:0 0.801; 28kc/conv:1 0.769
+[4300] POPE 2163s (0.50 s/question) | stock 0.789; 28kc/attn:0 0.773; 28kc/attn:1 0.781; 28kc/attn:2 0.785; 28kc/conv:0 0.793; 28kc/conv:1 0.770
+[4400] POPE 2180s (0.50 s/question) | stock 0.801; 28kc/attn:0 0.767; 28kc/attn:1 0.775; 28kc/attn:2 0.767; 28kc/conv:0 0.787; 28kc/conv:1 0.770
+[4500] POPE 2197s (0.49 s/question) | stock 0.807; 28kc/attn:0 0.776; 28kc/attn:1 0.781; 28kc/attn:2 0.783; 28kc/conv:0 0.798; 28kc/conv:1 0.792
+[4600] POPE 2214s (0.48 s/question) | stock 0.813; 28kc/attn:0 0.782; 28kc/attn:1 0.788; 28kc/attn:2 0.800; 28kc/conv:0 0.802; 28kc/conv:1 0.799
+[4700] POPE 2233s (0.48 s/question) | stock 0.820; 28kc/attn:0 0.794; 28kc/attn:1 0.796; 28kc/attn:2 0.806; 28kc/conv:0 0.808; 28kc/conv:1 0.805
+[4800] POPE 2250s (0.47 s/question) | stock 0.824; 28kc/attn:0 0.796; 28kc/attn:1 0.799; 28kc/attn:2 0.813; 28kc/conv:0 0.813; 28kc/conv:1 0.810
+[4900] POPE 2267s (0.46 s/question) | stock 0.827; 28kc/attn:0 0.800; 28kc/attn:1 0.806; 28kc/attn:2 0.818; 28kc/conv:0 0.815; 28kc/conv:1 0.814
+[5000] POPE 2284s (0.46 s/question) | stock 0.831; 28kc/attn:0 0.802; 28kc/attn:1 0.808; 28kc/attn:2 0.815; 28kc/conv:0 0.820; 28kc/conv:1 0.817
+[5100] POPE 2301s (0.45 s/question) | stock 0.832; 28kc/attn:0 0.804; 28kc/attn:1 0.809; 28kc/attn:2 0.817; 28kc/conv:0 0.822; 28kc/conv:1 0.822
+[5200] POPE 2318s (0.45 s/question) | stock 0.837; 28kc/attn:0 0.810; 28kc/attn:1 0.816; 28kc/attn:2 0.827; 28kc/conv:0 0.826; 28kc/conv:1 0.826
+[5300] POPE 2336s (0.44 s/question) | stock 0.838; 28kc/attn:0 0.814; 28kc/attn:1 0.818; 28kc/attn:2 0.828; 28kc/conv:0 0.831; 28kc/conv:1 0.830
+[5400] POPE 2353s (0.44 s/question) | stock 0.841; 28kc/attn:0 0.818; 28kc/attn:1 0.820; 28kc/attn:2 0.832; 28kc/conv:0 0.836; 28kc/conv:1 0.835
+[5500] POPE 2370s (0.43 s/question) | stock 0.843; 28kc/attn:0 0.819; 28kc/attn:1 0.824; 28kc/attn:2 0.834; 28kc/conv:0 0.834; 28kc/conv:1 0.836
+[5600] POPE 2388s (0.43 s/question) | stock 0.843; 28kc/attn:0 0.821; 28kc/attn:1 0.826; 28kc/attn:2 0.833; 28kc/conv:0 0.836; 28kc/conv:1 0.836
+[5700] POPE 2404s (0.42 s/question) | stock 0.846; 28kc/attn:0 0.824; 28kc/attn:1 0.829; 28kc/attn:2 0.836; 28kc/conv:0 0.839; 28kc/conv:1 0.841
+[5800] POPE 2421s (0.42 s/question) | stock 0.848; 28kc/attn:0 0.826; 28kc/attn:1 0.831; 28kc/attn:2 0.841; 28kc/conv:0 0.839; 28kc/conv:1 0.842
+SET POPE: 1800 questions in the strided subset; stock 0.851; 28kc/attn:0 0.828; 28kc/attn:1 0.833; 28kc/attn:2 0.843; 28kc/conv:0 0.842; 28kc/conv:1 0.844; 28kc/conv:2 0.842; 28k1p/attn:0 0.828
+DONE 5844 new questions in 2429s

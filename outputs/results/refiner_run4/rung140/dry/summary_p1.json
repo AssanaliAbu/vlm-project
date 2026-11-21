@@ -1,0 +1,178 @@
+{
+ "rung": 140,
+ "teacher_budget": 560,
+ "arms": [
+  {
+   "spec": "conv:0",
+   "arch": "conv",
+   "seed": 0,
+   "n_params": 1414528,
+   "n": 1000
+  },
+  {
+   "spec": "conv:1",
+   "arch": "conv",
+   "seed": 1,
+   "n_params": 1414528,
+   "n": 1000
+  },
+  {
+   "spec": "conv:2",
+   "arch": "conv",
+   "seed": 2,
+   "n_params": 1414528,
+   "n": 1000
+  },
+  {
+   "spec": "attn:0",
+   "arch": "attn",
+   "seed": 0,
+   "n_params": 1424064,
+   "n": 1000
+  },
+  {
+   "spec": "attn:1",
+   "arch": "attn",
+   "seed": 1,
+   "n_params": 1424064,
+   "n": 1000
+  },
+  {
+   "spec": "attn:2",
+   "arch": "attn",
+   "seed": 2,
+   "n_params": 1424064,
+   "n": 1000
+  }
+ ],
+ "lr": 0.001,
+ "betas": [
+  0.9,
+  0.98
+ ],
+ "weight_decay": 0.0,
+ "clip": 1.0,
+ "warmup": 5,
+ "accum": 8,
+ "chunk": 6,
+ "schedule": "linear warm-up, then cosine from lr to 0.1 x lr over the scheduled rows (scripts/36 lr_at)",
+ "train_rows_listed": 1000,
+ "train_skipped_long_answer": 0,
+ "train_usable": 1000,
+ "train_scheduled": 1000,
+ "train_tail_not_consumed": 0,
+ "steps": 125,
+ "samples_used": 1000,
+ "val_rows_listed": 250,
+ "val_skipped_long_answer": 0,
+ "val_used": 250,
+ "val_steps": [
+  0,
+  125
+ ],
+ "val_pass_s": [
+  51.9,
+  20.8
+ ],
+ "val_pass_first_s": 51.9,
+ "val_pass_cached_mean_s": 20.8,
+ "teacher_cache_gb": 0.64,
+ "teacher_cache_gb_full_val_estimate": 2.56,
+ "teacher_cache_cap_gb": 6.0,
+ "teacher_cache_full_fits": true,
+ "best_val": {
+  "conv:0": {
+   "step": 125,
+   "val_kl": 0.646644,
+   "final_val_kl": 0.646644,
+   "diverged": false,
+   "diverged_step": null
+  },
+  "conv:1": {
+   "step": 125,
+   "val_kl": 0.668599,
+   "final_val_kl": 0.668599,
+   "diverged": false,
+   "diverged_step": null
+  },
+  "conv:2": {
+   "step": 125,
+   "val_kl": 0.654638,
+   "final_val_kl": 0.654638,
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:0": {
+   "step": 125,
+   "val_kl": 0.752811,
+   "final_val_kl": 0.752811,
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:1": {
+   "step": 125,
+   "val_kl": 0.718421,
+   "final_val_kl": 0.718421,
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:2": {
+   "step": 125,
+   "val_kl": 0.696487,
+   "final_val_kl": 0.696487,
+   "diverged": false,
+   "diverged_step": null
+  }
+ },
+ "diverged": {},
+ "source_counts": {
+  "docvqa": 333,
+  "textvqa": 163,
+  "chartqa": 150,
+  "infographic_vqa": 354
+ },
+ "env": {
+  "torch": "2.8.0+cu128",
+  "transformers": "5.15.0",
+  "datasets": "5.2.0",
+  "modeling_gemma4_sha256": "a0a5aaaeb61430bca1d13f3e8aed0bafb0d2ee9bef05135e16e7c84d7084db2c",
+  "python": "3.12.3"
+ },
+ "full_val_rows": 1000,
+ "data_manifest_sha256": "6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf",
+ "train_sha256": "11658c4f309c5b5f94d5fedbe5df96b2185d5e6b600d5e80716b92537bfa59c6",
+ "val_sha256": "89d757aeadb6a3d2f9c1562258f8eea61d7b8f095981cc3b105d6ec8e0f65b9a",
+ "mix": "/root/local/data/mix_32k",
+ "split": "/root/local/data/r3_split",
+ "elapsed_s_this_session": 382,
+ "val_s_this_session": 74,
+ "samples_per_s": 3.246,
+ "suffix_pass": true,
+ "checks": {
+  "suffix_vs_full": {
+   "teacher_kl": 5.835223419126123e-06,
+   "teacher_argmax_agree": 1.0,
+   "student_kl": 0.0001245470339199528,
+   "student_argmax_agree": 1.0,
+   "teacher_max_abs_dlogit": 0.4375,
+   "student_max_abs_dlogit": 0.375
+  },
+  "step0": {
+   "arms_vs_stock_tokens_max_abs": 0.0,
+   "arms_vs_stock_logits_max_abs": 0.0,
+   "batched_injected_vs_untouched_max_abs_dlogit": 0.5,
+   "same_argmax": true,
+   "student_token_grid": [
+    13,
+    10
+   ],
+   "teacher_input_len": 550,
+   "student_input_len": 160
+  }
+ },
+ "resumed_from": [],
+ "git": "e3bb6ed3afd8a9838ba4f20dfe05e197b222f846",
+ "gpu": "NVIDIA RTX PRO 4500 Blackwell Server Edition",
+ "peak_gb": 20.1,
+ "loss": "KL(teacher: stock-560 || student: stock-140 tokens + refiner residual), answer tokens, teacher-forced"
+}

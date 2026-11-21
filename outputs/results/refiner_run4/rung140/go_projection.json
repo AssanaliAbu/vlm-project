@@ -1,0 +1,36 @@
+{
+ "lines": [
+  "rung 140: training 3.246 samples/s (six arms, dry run); validation pass (all 1000 held-out rows, from the dry 28k continuation (full held-out set)): uncached 199 s, cached 83 s; teacher cache 2.56 GB (cap 6.0 GB)",
+  "  28k file: 27263 usable rows -> 3407 steps per pass; continuation cap CAP_PASSES 3.0 = 10221 steps; 4k: 3998 usable rows -> 499 steps per pass (phase one), continuation cap 10221 steps (= the 28k cap)",
+  "  worst case (every arm to the cap): 28k continuation 8.25 h, main evaluation (19 rows) 0.36 h, transfer evaluation (13 rows) 0.40 h + overhead 1.23 h = 10.24 h -> projected total ~ $8.02",
+  "  typical case (each continuation stops after 2 passes of steps): 28k continuation 5.53 h, main evaluation (19 rows) 0.36 h, transfer evaluation (13 rows) 0.40 h + overhead 1.23 h = 7.51 h -> projected total ~ $6.05",
+  "time-guard reserve after training (select, evaluation, transfer, loads, summary, stop grace, margin): 1.95 h",
+  "pod time used so far ~ 0.90 h ~ $0.65; time left before the hard stop 12.49 h (deadline 2026-11-22T05:52:58Z, cost at the deadline $9.64)",
+  "WORST CASE FITS (margin 2.26 h); typical case fits. Stopped arms make later passes cheaper (not counted)."
+ ],
+ "need": {
+  "worst": {
+   "28k continuation": 8.248552269459847,
+   "main evaluation (19 rows)": 0.35601824854344044,
+   "transfer evaluation (13 rows)": 0.4010888443322017
+  },
+  "typical": {
+   "28k continuation": 5.52510892038064,
+   "main evaluation (19 rows)": 0.35601824854344044,
+   "transfer evaluation (13 rows)": 0.4010888443322017
+  }
+ },
+ "total_h": {
+  "worst": 10.23565936233549,
+  "typical": 7.512216013256282
+ },
+ "available_h": 12.491460395256679,
+ "spent_h": 0.8974284936322107,
+ "fits_worst": true,
+ "now": 1795281808.742577,
+ "deadline": 1795326778.0,
+ "reserve_h": 1.9471070928756422,
+ "steps_per_pass_28k": 3407,
+ "steps_per_pass_4k": 499,
+ "cap_steps": 10221
+}
