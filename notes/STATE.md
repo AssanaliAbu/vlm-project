@@ -591,7 +591,7 @@ What these establish:
   - *Reading the unpooled patches does not help:* pconv − conv −0.001 [−0.007, +0.004] /
     −0.002 [−0.007, +0.003] at 140 and −0.002 / −0.000 at 280. pconvL: one of three seeds
     diverged at rung 140 (DocVQA 0.058).
-  - *Transfer (never trained on these sets; conv, gain over stock):* rung 140: ChartQA +0.045
+  - *Transfer (conv, gain over stock; correction 2026-11-21: ChartQA and TextVQA are NOT unseen, their train splits are in the training mix (600 rows each), so they are trained-on family; only OCRBench, AI2D, MMStar and POPE were never trained on):* rung 140: ChartQA +0.045
     [+0.033, +0.057], TextVQA +0.017 [+0.006, +0.029], OCRBench +0.022 [+0.007, +0.038], AI2D
     −0.000, MMStar +0.010 [−0.003, +0.024], POPE accuracy −0.016 [−0.024, −0.007]. Rung 280:
     everything within ±0.01 with CIs including 0, except POPE +0.009 [+0.001, +0.017]. So at
