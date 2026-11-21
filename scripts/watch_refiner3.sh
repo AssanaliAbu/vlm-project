@@ -8,6 +8,7 @@
 #   * health: whether run_refiner3.sh is still running on the pod (loud "PIPELINE NOT RUNNING" line if not, before DONE),
 #     and a loud "STALL" line if neither the pipeline log nor any training / evaluation log advanced for STALL_MIN (20)
 #     minutes (not while the pipeline waits for GO).
+# The remote tar ignores files that change while being read (exit 1 accepted): a JSONL copied mid-append is a valid prefix.
 # "REFINER3 DONE" is tested only after a successful round. SSH failures never end the watcher: it keeps retrying and
 # prints a loud line from MAX_FAIL consecutive failures on (the pod may be stopped; stop the watcher by hand).
 #   nohup bash scripts/watch_refiner3.sh HOST PORT > /tmp/watch_refiner3.log 2>&1 &
@@ -30,18 +31,18 @@ while true; do
     now=$(timeout 60 $SSH "date +%s") || ok=0
     if [ $ok = 1 ]; then
         SR=$R/.staging; SK=$K/.staging; rm -rf -- "$SR" "$SK"; mkdir -p "$SR" "$SK"
-        timeout 900 $SSH "cd /workspace/results_r3 && tar czf - ." | tar xzf - -C "$SR"
-        st=("${PIPESTATUS[@]}"); [ "${st[0]}" = 0 ] && [ "${st[1]}" = 0 ] || ok=0
-        timeout 1800 $SSH "cd /workspace/ckpt_r3 2>/dev/null && find . -type f ! -name '*.tmp' -newermt @$since -print0 | tar czf - --null -T -" \
+        timeout 900 $SSH "cd /workspace/results_r3 && tar czf - --warning=no-file-changed ." | tar xzf - -C "$SR"
+        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0   # remote tar 1 = a file changed while read
+        timeout 1800 $SSH "cd /workspace/ckpt_r3 2>/dev/null && find . -type f ! -name '*.tmp' -newermt @$since -print0 | tar czf - --warning=no-file-changed --null -T -" \
             | tar xzf - -C "$SK"
-        st=("${PIPESTATUS[@]}"); [ "${st[0]}" = 0 ] && [ "${st[1]}" = 0 ] || ok=0
+        st=("${PIPESTATUS[@]}"); [[ "${st[0]}" =~ ^[01]$ ]] && [ "${st[1]}" = 0 ] || ok=0   # remote tar 1 = a file changed while read
         if [ $ok = 1 ]; then install_from "$SR" "$R"; install_from "$SK" "$K"; echo "$now" > "$STAMP"; fi
         rm -rf -- "$SR" "$SK"
     fi
     if [ $ok = 1 ]; then
         fail=0; ts "copied (checkpoint files newer than $(date -u -d @"$since" +%T))"
         if grep -q "REFINER3 DONE" "$R/logs/pipeline.log" 2>/dev/null; then ts "pipeline done"; exit 0; fi
-        alive=$(timeout 60 $SSH "pgrep -f run_refiner3.sh > /dev/null && echo yes || echo no")
+        alive=$(timeout 60 $SSH "pgrep -f '[r]un_refiner3.sh' > /dev/null && echo yes || echo no")   # [r]: not this ssh command itself
         [ "$alive" = no ] && ts "!!!!! PIPELINE NOT RUNNING on the pod and no 'REFINER3 DONE' in its log: check it !!!!!"
         newest=$(timeout 60 $SSH "find /workspace/results_r3/logs /workspace/ckpt_r3 -type f \( -name '*.log' -o -name 'train_log.jsonl' -o -name 'preds_*.jsonl' \) -printf '%T@\n' 2>/dev/null | sort -n | tail -1" \
                  2>/dev/null | cut -d. -f1)

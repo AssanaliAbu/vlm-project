@@ -28,3 +28,7 @@ outputs/**/hidden_*.f16
 
 # run-3 checkpoint folder (weights, resume state and copies of the training logs, kept locally)
 /outputs/ckpt_refiner3/
+
+# watcher staging folders (refiner run 3)
+/outputs/results/refiner_run3/.staging/
+/outputs/ckpt_refiner3/.staging/

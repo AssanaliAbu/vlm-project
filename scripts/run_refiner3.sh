@@ -14,8 +14,9 @@
 # MODE=selftest or MODE=dry end after that stage (the pod then stops: container disk, model and mixes are lost).
 #
 # GO file: KEY=VALUE lines only, keys TRANSFER_SETS (subset of OCRBench AI2D MMStar POPE ChartQA TextVQA, may be empty),
-# REEVAL_4K_CONV (0|1, default 1), CHUNK140 / CHUNK280 (1..12), OVERRIDE_CAP (0|1; only on the user's word). Anything else
-# fails the pipeline. The file is parsed, never sourced. Launch-time env (not GO): EVAL_SPLIT=1 splits the main evaluation
+# REEVAL_4K_CONV (0|1, default 1), CHUNK140 / CHUNK280 (1..12), OVERRIDE_CAP (0|1; only on the user's word). A file with
+# anything else is renamed GO.bad_<epoch> and the pipeline keeps waiting (same GO_WAIT) for a corrected one; write GO
+# atomically (GO.tmp, then mv). The file is parsed, never sourced. One instance only (flock on $RES/.pipeline.lock). Launch-time env (not GO): EVAL_SPLIT=1 splits the main evaluation
 # into one job per arm family (each with its own stock and 4k rows) if 19 rows do not fit.
 #
 # Stops: exit trap stops the pod STOP_GRACE (900) s after the pipeline ends (FAIL_GRACE 900 s after a failure) unless
@@ -57,6 +58,9 @@ stop_pod() {
     for _ in $(seq 1 $(( grace / 15 ))); do [ -f "$RES/NOSTOP" ] && { ts "NOSTOP found: not stopping"; return; }; sleep 15; done
     ts "stopping the pod"; stop_retry "pipeline end (exit $code)"
 }
+# P5: one instance only (taken before the stop trap, so a refused second instance does not stop the pod)
+exec 9> "$RES/.pipeline.lock"
+flock -n 9 || { ts "another run_refiner3.sh holds $RES/.pipeline.lock: not starting"; exit 2; }
 if [ "${NO_STOP:-0}" != "1" ]; then trap stop_pod EXIT; trap 'exit 143' TERM INT HUP; fi
 cd "$(dirname "$0")/.."
 
@@ -73,12 +77,14 @@ CAP_USD=${CAP_USD:-13}; PRICE=${PRICE:-0.72}
 CAP_S=$(python3 -c "print(int($CAP_USD / $PRICE * 3600))")
 if [ ! -s "$RES/deadline_epoch" ]; then
     ET=$(ps -o etimes= -p 1 2>/dev/null | tr -d ' '); ET=${ET:-0}
+    [ "$ET" -gt 0 ] 2>/dev/null || { ET=0; ts "!!!!! WARNING: container start time unreadable (ps -o etimes= -p 1 gave 0 / nothing): the billed start is anchored at NOW - ${PRE_POD_S:-600}s, so pod time before this pipeline is NOT counted !!!!!"; }
     BS=$(( $(date +%s) - ET - ${PRE_POD_S:-600} ))
+    ts "billed-start anchor: now $(date +%s) - container uptime ${ET}s - PRE_POD_S ${PRE_POD_S:-600}s = $BS ($(date -u -d @"$BS" +%FT%TZ))"
     echo "$BS" > "$RES/billed_start_epoch"; echo $(( BS + CAP_S - 1800 )) > "$RES/deadline_epoch"
 fi
 LEFT=$(( $(cat "$RES/deadline_epoch") - $(date +%s) ))
 [ "$LEFT" -gt 60 ] || { ts "hard-stop deadline already passed"; exit 2; }
-( sleep "$LEFT"; echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline)" >> "$L/safety.log"; stop_retry "hard stop" ) > /dev/null 2>&1 &
+( exec 9>&-; sleep "$LEFT"; echo "[$(date -u +%FT%TZ)] HARD STOP (\$$CAP_USD cap, deadline)" >> "$L/safety.log"; stop_retry "hard stop" ) > /dev/null 2>&1 &
 TH=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)
 if [ -z "$TH" ] && [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]; then
     TH=$(awk -v q="$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us)" -v p="$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)" 'BEGIN { if (q > 0) print int(q / p) }')
@@ -125,7 +131,8 @@ got=$(sha256sum "$D/mix_32k/manifest.jsonl" | cut -d' ' -f1)
 ts "28k mix sha256 $got"
 [ "$got" = 6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf ] || fail "28k mix sha256 differs from Run B's 6fcbeda2..."
 mkdir -p "$RES/split"; cp "$D/mix_32k/dedup_report.json" "$RES/split/mix_32k_dedup_report.json"
-if [ ! -s "$D/r3_split/split_report.json" ]; then
+if ! python -c "import json, sys; sys.exit(0 if 'near_bits' in json.load(open('$D/r3_split/split_report.json')) else 1)" 2>/dev/null; then
+    [ -e "$D/r3_split" ] && { ts "existing split has no near-duplicate fields: rebuilding"; mv "$D/r3_split" "$D/r3_split_old_$(date +%s)"; }
     step split python scripts/88_refiner3_split.py --mix "$D/mix_32k" --out "$D/r3_split" --n_val 1000 --seed 0 --near 4 \
         --hashes outputs/results/refiner_run2/dedup/hash_*.json || fail "88"
 fi
@@ -189,42 +196,64 @@ for RT in $RUNGS; do
     fi
     step dry_select_$R python scripts/90_refiner3_tools.py select --dir "$DD" || fail "dry select rung $R"
     # evaluation timing with the real row counts (19 main rows, 7 transfer rows)
-    grep -q "^DONE" "$L/dry_main_$R.log" 2>/dev/null || step dry_main_$R python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/main$R" \
-        --n 30 --fast 1 --fast_check 0 --sets InfographicVQA DocVQA --ckpt "28k=$DD/best/*_best.pt" --ckpt "28kfinal=$DD/*_final.pt" \
-        --ckpt "4k=$(A4K "$R")" --ckpt "4k=$(C4K "$R")" || fail "dry main evaluation rung $R"
-    grep -q "^DONE" "$L/dry_transfer_$R.log" 2>/dev/null || step dry_transfer_$R python scripts/40_eval_transfer.py --rung "$R" \
-        --out "$RES/dry/transfer$R" --n 25 --fast 1 --fast_check 0 --sets OCRBench AI2D MMStar POPE --ckpt "28k=$DD/best/*_best.pt" \
-        || fail "dry transfer evaluation rung $R"
-    DRYEV+=("main:$R=$L/dry_main_$R.log" "transfer:$R=$L/dry_transfer_$R.log")
+    # steady rate from the 2nd question on + per-set start-up (scripts/40 --time_log); a partial earlier attempt is discarded
+    if ! grep -q "^DONE" "$L/dry_main_$R.log" 2>/dev/null; then
+        rm -rf -- "$RES/dry/main$R"; mkdir -p "$RES/dry"
+        step dry_main_$R python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/main$R" --time_log "$RES/dry/time_main$R.jsonl" \
+            --n 40 --fast 1 --fast_check 0 --sets InfographicVQA DocVQA --ckpt "28k=$DD/best/*_best.pt" --ckpt "28kfinal=$DD/*_final.pt" \
+            --ckpt "4k=$(A4K "$R")" --ckpt "4k=$(C4K "$R")" || fail "dry main evaluation rung $R"
+    fi
+    if ! grep -q "^DONE" "$L/dry_transfer_$R.log" 2>/dev/null; then
+        rm -rf -- "$RES/dry/transfer$R"; mkdir -p "$RES/dry"
+        step dry_transfer_$R python scripts/40_eval_transfer.py --rung "$R" --out "$RES/dry/transfer$R" --time_log "$RES/dry/time_transfer$R.jsonl" \
+            --n 30 --fast 1 --fast_check 0 --sets OCRBench AI2D MMStar POPE --ckpt "28k=$DD/best/*_best.pt" || fail "dry transfer evaluation rung $R"
+    fi
+    DRYEV+=("main:$R=$RES/dry/time_main$R.jsonl" "transfer:$R=$RES/dry/time_transfer$R.jsonl")
 done
 mkdir -p "$RES/dry"
 for RT in $RUNGS; do cp "$CK/dry/rung${RT/:/_t}/summary.json" "$RES/dry/summary_rung${RT%:*}.json"; done
 PROJ=(python scripts/90_refiner3_tools.py project --dry "$CK/dry" --split "$D/r3_split" --deadline "$RES/deadline_epoch"
-      --billed_start "$RES/billed_start_epoch" --preflight "$RES/split/preflight.json" --price "$PRICE" --eval_logs "${DRYEV[@]}")
+      --billed_start "$RES/billed_start_epoch" --preflight "$RES/split/preflight.json" --price "$PRICE" --ck_full "$CK/full" --res "$RES"
+      --eval_logs "${DRYEV[@]}")
 "${PROJ[@]}" --out "$RES/dry/projection.json" > "$RES/dry/projection.txt" 2>&1; prc=$?
 cat "$RES/dry/projection.txt"
-[ $prc = 0 ] || ts "!!! PROJECTION OVER THE HARD STOP (exit $prc): see $RES/dry/projection.txt; GO will be refused unless the work fits (e.g. TRANSFER_SETS=) or OVERRIDE_CAP=1"
+case $prc in
+    0) ;;
+    1) ts "!!! PROJECTION OVER THE HARD STOP: see $RES/dry/projection.txt; GO will be refused unless the work fits (e.g. TRANSFER_SETS=) or OVERRIDE_CAP=1" ;;
+    *) ts "!!! PROJECTION ERROR (exit $prc, not a cost verdict): see $RES/dry/projection.txt; GO will be refused until it runs" ;;
+esac
 [ "$MODE" = dry ] && { ts "REFINER3 DONE"; exit 0; }
 
 # ---- GO (the user's yes, relayed by the operator): parsed against an allow-list, never sourced
+parse_go() {   # sets the GO variables; on any error: GO_ERR and return 1
+    TRANSFER_SETS="OCRBench AI2D MMStar POPE"; REEVAL_4K_CONV=1; OVERRIDE_CAP=0; GO_ERR=""
+    local line k v x
+    while IFS= read -r line || [ -n "$line" ]; do
+        line=${line%$'\r'}
+        [[ -z "${line//[[:space:]]/}" || "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ "$line" =~ ^([A-Z0-9_]+)=(.*)$ ]] || { GO_ERR="malformed line '$line'"; return 1; }
+        k=${BASH_REMATCH[1]}; v=${BASH_REMATCH[2]}
+        if [[ "$v" =~ ^\"(.*)\"$ || "$v" =~ ^\'(.*)\'$ ]]; then v=${BASH_REMATCH[1]}; fi
+        case "$k" in
+            TRANSFER_SETS) for x in $v; do case "$x" in OCRBench|AI2D|MMStar|POPE|ChartQA|TextVQA) ;; *) GO_ERR="unknown transfer set '$x'"; return 1;; esac; done
+                           TRANSFER_SETS=$v ;;
+            REEVAL_4K_CONV|OVERRIDE_CAP) [[ "$v" =~ ^[01]$ ]] || { GO_ERR="$k must be 0 or 1, got '$v'"; return 1; }; printf -v "$k" '%s' "$v" ;;
+            CHUNK140|CHUNK280) [[ "$v" =~ ^([1-9]|1[0-2])$ ]] || { GO_ERR="$k must be 1..12, got '$v'"; return 1; }; printf -v "$k" '%s' "$v" ;;
+            *) GO_ERR="key '$k' is not allowed"; return 1 ;;
+        esac
+    done < "$RES/GO"
+}
 ts "waiting for $RES/GO"
-for _ in $(seq 1 $(( ${GO_WAIT:-7200} / 15 ))); do [ -f "$RES/GO" ] && break; sleep 15; done
-[ -f "$RES/GO" ] || fail "no GO within ${GO_WAIT:-7200}s"
-TRANSFER_SETS="OCRBench AI2D MMStar POPE"; REEVAL_4K_CONV=1; OVERRIDE_CAP=0
-while IFS= read -r line || [ -n "$line" ]; do
-    line=${line%$'\r'}
-    [[ -z "${line//[[:space:]]/}" || "$line" =~ ^[[:space:]]*# ]] && continue
-    [[ "$line" =~ ^([A-Z0-9_]+)=(.*)$ ]] || fail "GO: malformed line '$line'"
-    k=${BASH_REMATCH[1]}; v=${BASH_REMATCH[2]}
-    if [[ "$v" =~ ^\"(.*)\"$ || "$v" =~ ^\'(.*)\'$ ]]; then v=${BASH_REMATCH[1]}; fi
-    case "$k" in
-        TRANSFER_SETS) for x in $v; do case "$x" in OCRBench|AI2D|MMStar|POPE|ChartQA|TextVQA) ;; *) fail "GO: unknown transfer set '$x'";; esac; done
-                       TRANSFER_SETS=$v ;;
-        REEVAL_4K_CONV|OVERRIDE_CAP) [[ "$v" =~ ^[01]$ ]] || fail "GO: $k must be 0 or 1, got '$v'"; printf -v "$k" '%s' "$v" ;;
-        CHUNK140|CHUNK280) [[ "$v" =~ ^([1-9]|1[0-2])$ ]] || fail "GO: $k must be 1..12, got '$v'"; printf -v "$k" '%s' "$v" ;;
-        *) fail "GO: key '$k' is not allowed" ;;
-    esac
-done < "$RES/GO"
+GO_OK=0
+for _ in $(seq 1 $(( ${GO_WAIT:-7200} / 15 ))); do
+    if [ -f "$RES/GO" ]; then
+        if parse_go; then GO_OK=1; break; fi
+        BAD="$RES/GO.bad_$(date +%s)"; mv "$RES/GO" "$BAD"
+        ts "!!!!! GO REJECTED: $GO_ERR (moved to $BAD); waiting for a corrected $RES/GO !!!!!"
+    fi
+    sleep 15
+done
+[ "$GO_OK" = 1 ] || fail "no valid GO within ${GO_WAIT:-7200}s"
 ts "GO: transfer sets '$TRANSFER_SETS', re-evaluate 4k CNN in the same batch $REEVAL_4K_CONV, chunks $CHUNK140 / $CHUNK280, OVERRIDE_CAP $OVERRIDE_CAP"
 [ "$REEVAL_4K_CONV" = 1 ] || ts "WARNING: REEVAL_4K_CONV=0: the DATA HELPS verdict will be NOT EVALUABLE (it needs same-batch 4k CNN rows)"
 
@@ -236,9 +265,12 @@ for RT in $RUNGS; do R=${RT%:*}
 done
 "${PROJ[@]}" --transfer_sets "$TRANSFER_SETS" --skip "$SKIP" --out "$RES/go_projection.json" > "$RES/go_projection.txt" 2>&1; grc=$?
 cat "$RES/go_projection.txt"
-if [ $grc != 0 ]; then
+if [ $grc = 1 ]; then
     [ "$OVERRIDE_CAP" = 1 ] || fail "remaining work does not fit before the hard stop (see $RES/go_projection.txt); GO with OVERRIDE_CAP=1 only on the user's word"
     ts "!!! OVERRIDE_CAP=1: continuing although the projection is over (the hard stop still applies)"
+elif [ $grc != 0 ]; then
+    [ "$OVERRIDE_CAP" = 1 ] || fail "PROJECTION ERROR (exit $grc, not a cost verdict; see $RES/go_projection.txt): fix it, or GO with OVERRIDE_CAP=1 on the user's word"
+    ts "!!! PROJECTION ERROR (exit $grc) and OVERRIDE_CAP=1: continuing without a projection (the hard stop still applies)"
 fi
 
 # ---- per rung: training (resumes from resume.pt) -> best-val selection -> main evaluation (19 rows, one batch)

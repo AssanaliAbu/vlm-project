@@ -74,6 +74,7 @@ def load(path):
     """-> dict(q=[qid], S={row: scores}, P={row: preds}, C={qid: content}) or None."""
     if not os.path.exists(path): return None
     recs = jl(path)
+    if not recs: return None   # empty file (job started, nothing written yet)
     names = list(recs[0]["rows"])
     return {"q": [r["qid"] for r in recs], "S": {n: np.array([r["rows"][n]["score"] for r in recs], float) for n in names},
             "P": {n: [r["rows"][n]["pred"] for r in recs] for n in names},
@@ -184,10 +185,14 @@ gap, cells = {}, {}
 for R, _ in RUNGS:
     for ds in MAIN:
         files = {}
-        for a in ARCHS:
+        for a in ARCHS:   # the single 19-row batch if complete, else the EVAL_SPLIT job if complete, else the larger partial one
+            cands = []
             for d in (f"rung{R}", f"rung{R}_{a}"):
                 cur = load(os.path.join(args.root, "eval", d, f"preds_{ds}.jsonl"))
-                if cur is not None and f"28k/{a}:0" in cur["S"]: files[a] = (d, cur); break
+                if cur is not None and f"28k/{a}:0" in cur["S"]: cands.append((d, cur))
+            if cands:
+                full = [c for c in cands if len(c[1]["q"]) == 2000]
+                files[a] = full[0] if full else max(cands, key=lambda c: len(c[1]["q"]))
         if not files: continue
         out += [f"### rung {R}, {ds}", ""]
         m28 = {}
@@ -197,10 +202,13 @@ for R, _ in RUNGS:
             S, st = cur["S"], cur["S"]["stock"]
             m, rows, excl = fam(S, "28k/", a, R)
             n_ok = len(rows)
+            if m is None:
+                out.append(f"- {NAME[a]} 28k ({d}): NOT EVALUABLE (no usable seed; diverged {excl})"); continue
             m28[a] = (cur, m)
             sl, spr = seedline(rows, st)
             out.append(f"- {NAME[a]} 28k best-val ({d}, n = {len(cur['q'])}, stock-{R} {st.mean():.4f}, seeds used {n_ok}"
-                       + (f", excluded diverged {excl}" if excl else "") + f"): gain {fmt(m - st)}; seed gains {sl} (spread {spr:.4f}); "
+                       + (f", excluded diverged {excl}" if excl else "")
+                       + ("" if len(cur["q"]) == 2000 else ", PARTIAL") + f"; source {d}): gain {fmt(m - st)}; seed gains {sl} (spread {spr:.4f}); "
                        f"best steps {[best_step.get(R, {}).get(f'{a}:{s}') for s in SEEDS]}")
             mf, rf, _ = fam(S, "28kfinal/", a, R, check_div=False)
             if mf is not None:
@@ -264,7 +272,9 @@ for R, _ in RUNGS:
         helps = all(x["lo"] > 0 for x in c)
         verdict.append(f"- Rung {R}: {'DATA HELPS: more data and more optimiser steps help (about 3,400 steps vs 499)' if helps else 'more data does not help at this rung'} "
                        f"(CNN 28k best-val minus same-batch 4k final, CI lower bounds: InfographicVQA {c[0]['lo']:+.4f}, DocVQA {c[1]['lo']:+.4f})")
-        if all("lo_sens" in x for x in c):
+        if near_q is None:
+            verdict.append("  - sensitivity: NOT RUN (eval_qid_dhash.json missing)")
+        elif all("lo_sens" in x for x in c):
             hs = all(x["lo_sens"] > 0 for x in c)
             verdict.append(f"  - sensitivity (near-duplicate questions removed): {'same verdict' if hs == helps else 'VERDICT WOULD CHANGE'} "
                            f"(lower bounds {c[0]['lo_sens']:+.4f} / {c[1]['lo_sens']:+.4f})")
@@ -307,7 +317,9 @@ def transfer_block(sets, title):
                     "attn": (os.path.join(args.run2, "transfer_old", f"rung{R}", f"preds_{ds}.jsonl"), "run-1 checkpoints, run 2 step 3a")}
             for a in ARCHS:
                 m28, rows, excl = fam(S, "28k/", a, R)
-                if m28 is None: continue
+                if m28 is None:
+                    if excl: blk.append(f"- {NAME[a]} 28k: NOT EVALUABLE (all seeds diverged: {excl})")
+                    continue
                 sl, spr = seedline(rows, st)
                 blk.append(f"- {NAME[a]} 28k (seeds {len(rows)}{f', excluded diverged {excl}' if excl else ''}): gain {fmt(m28 - st)}; "
                            f"seed gains {sl} (spread {spr:.4f})")

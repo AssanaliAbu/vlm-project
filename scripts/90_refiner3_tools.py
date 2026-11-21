@@ -10,12 +10,13 @@
                 resume self-test: same optimiser steps, once each, with the same rows (idx_first / idx_last, samples) and
                 the same lr; per-step training KL and every validation KL agree within |d| <= 1e-3 + 2e-2 x |value|
                 (GPU kernels are not bitwise deterministic; a repeated or skipped row changes the per-step KL by far more);
-                per arm, max |w_resumed - w_reference| <= 0.2 x max |w_reference - w_init| (w_init = the step-0 checkpoint).
+                per arm, max |w_resumed - w_reference| <= 0.1 x max |w_reference - w_init| (w_init = the step-0 checkpoint).
   project       cost projection against the pipeline's real hard stop (the deadline file), including the pod time
                 already used (from the billed-start estimate) and every remaining job: training + validation passes
                 (with the teacher-cache cap applied), the 4k reference validation pass, main evaluation (all 19 rows,
-                s/question measured in the dry run), transfer evaluation, model loads, stop grace and a safety margin.
-                Exit code 1 if the remaining work does not fit before the deadline.
+                steady s/question and per-set start-up measured in the dry run), transfer evaluation, model loads, stop grace and
+                a safety margin; progress of an interrupted run is subtracted (--ck_full train logs, --res preds files).
+                Exit code 1 if the remaining work does not fit before the deadline, 3 on a projection error.
 """
 import argparse, glob, json, math, os, re, shutil, sys, time
 
@@ -31,7 +32,9 @@ ap.add_argument("--val_every", type=int, default=200)
 ap.add_argument("--deadline", help="file with the hard-stop epoch (pipeline)")
 ap.add_argument("--billed_start", help="file with the billed-start epoch estimate (pipeline)")
 ap.add_argument("--now", type=float, default=None)
-ap.add_argument("--eval_logs", nargs="*", default=[], help="KIND:RUNG=PATH, KIND main|transfer: scripts/40 logs of the dry evaluation")
+ap.add_argument("--eval_logs", nargs="*", default=[], help="KIND:RUNG=PATH, KIND main|transfer: scripts/40 --time_log files of the dry evaluation")
+ap.add_argument("--ck_full", help="checkpoint folder of the full run (train_log.jsonl per rung: rows already consumed)")
+ap.add_argument("--res", help="results folder of the full run (preds files: questions already evaluated)")
 ap.add_argument("--transfer_sets", default="OCRBench AI2D MMStar POPE")
 ap.add_argument("--preflight", help="scripts/93 rows output (wall time reported)")
 ap.add_argument("--skip", default="", help="finished jobs: train140 train280 eval140 eval280 transfer")
@@ -113,73 +116,112 @@ elif args.cmd == "resume_check":
         A, B, W0 = (torch.load(p, map_location="cpu", weights_only=False)["state_dict"] for p in (pa, pb, p0))
         d = max(float((A[k].float() - B[k].float()).abs().max()) for k in B)
         moved = max(float((B[k].float() - W0[k].float()).abs().max()) for k in B)
-        print(f"{name}: max |w_resumed - w_reference| {d:.3e}; max |w_reference - w_init| {moved:.3e}; ratio {d / max(moved, 1e-30):.3f} (limit 0.2)")
-        if moved == 0 or d > 0.2 * moved: bad(f"{name}: resumed weights differ from the reference by more than 0.2 x the training movement")
+        print(f"{name}: max |w_resumed - w_reference| {d:.3e}; max |w_reference - w_init| {moved:.3e}; ratio {d / max(moved, 1e-30):.3f} (limit 0.1)")
+        if moved == 0 or d > 0.1 * moved: bad(f"{name}: resumed weights differ from the reference by more than 0.1 x the training movement")
     print("RESUME CHECK PASSED" if ok else "RESUME CHECK FAILED")
     sys.exit(0 if ok else 1)
 
-else:   # project
-    now = args.now or time.time()
-    deadline = float(open(args.deadline).read().split()[0])
-    billed = float(open(args.billed_start).read().split()[0])
-    skip = set(args.skip.split())
-    rep = json.load(open(os.path.join(args.split, "split_report.json")))
-    n_train, n_val = rep["train_rows"], rep["val_rows"]
-    lines, need = [], {}
-    spq = {}
-    for spec in args.eval_logs:
-        k, p = spec.split("=", 1)
-        txt = open(p).read() if os.path.exists(p) else ""
-        m = re.findall(r"DONE (\d+) new questions in (\d+)s", txt)
-        assert m and int(m[-1][0]) > 0, f"no timing in {p}"
-        spq[k] = int(m[-1][1]) / int(m[-1][0])
-    for rung, teacher in ((140, 560), (280, 1120)):
-        s = json.load(open(os.path.join(args.dry, f"rung{rung}_t{teacher}", "summary.json")))
-        sps = s["samples_per_s"]
-        f = n_val / max(s["val_used"], 1)
-        first = s["val_pass_first_s"] * f
-        cached = (s["val_pass_cached_mean_s"] or s["val_pass_first_s"]) * f
-        cache_full = s.get("teacher_cache_gb_full_val_estimate", s["teacher_cache_gb"] * f)
-        cap = s.get("teacher_cache_cap_gb", 6.0)
-        if cache_full > cap:   # B6: rows beyond the cap are recomputed (teacher forward) on every pass
-            cached += (1 - cap / cache_full) * (first - cached)
-        steps = int(n_train * (1 - s["train_skipped_long_answer"] / max(s["train_rows_listed"], 1))) // args.accum
-        k = max(1, round(steps / args.val_every))
-        h_train = 0 if f"train{rung}" in skip else n_train / sps / 3600
-        h_val = 0 if f"train{rung}" in skip else (first + k * cached + cached) / 3600   # + one 4k-reference pass (6 arms)
-        q_main = spq.get(f"main:{rung}")
-        assert q_main is not None or f"eval{rung}" in skip, f"no main-evaluation timing for rung {rung} (--eval_logs main:{rung}=LOG)"
-        q_main = q_main or 0.0
-        h_eval = 0 if f"eval{rung}" in skip else 4000 * q_main / 3600
-        tq = sum(NQ[x] for x in args.transfer_sets.split())
-        h_tr = 0 if "transfer" in skip or not tq else tq * spq.get(f"transfer:{rung}", 0) / 3600
-        need[rung] = {"train": h_train, "val": h_val, "eval": h_eval, "transfer": h_tr}
-        lines.append(f"rung {rung}: dry {s['samples_used']} rows at {sps} samples/s (six arms, training only), peak {s['peak_gb']} GB; "
-                     f"validation {s['val_used']} rows: first {s['val_pass_first_s']} s, cached {s['val_pass_cached_mean_s']} s; teacher cache "
-                     f"{s['teacher_cache_gb']} GB in the dry run -> {cache_full:.2f} GB for {n_val} rows (cap {cap} GB"
-                     f"{', EXCEEDED: uncached share recomputed every pass' if cache_full > cap else ''}); "
-                     f"main eval {q_main:.2f} s/question (19 rows); transfer {spq.get(f'transfer:{rung}', 0):.2f} s/question (7 rows)")
-        lines.append(f"  remaining: training {h_train:.2f} h ({n_train} rows) + validation {h_val:.2f} h ({k + 2} passes of {n_val} rows incl. "
-                     f"the 4k reference pass) + main eval {h_eval:.2f} h + transfer {h_tr:.2f} h")
-    jobs = sum(1 for r in (140, 280) for j in ("train", "eval") if f"{j}{r}" not in skip) + (0 if "transfer" in skip else 2)
-    work = sum(sum(v.values()) for v in need.values())
-    total_need = work + jobs * args.load_h + 0.05 + args.stop_grace_h + args.margin_h
-    avail = (deadline - now) / 3600
-    spent = (now - billed) / 3600
-    pre = json.load(open(args.preflight)) if args.preflight and os.path.exists(args.preflight) else None
-    if pre: lines.append(f"preflight (CPU, every row, 4 budgets): {pre['wall_s']} s on {pre['workers']} workers, {pre['failures']} failures")
-    lines.append(f"pod time used so far ~ {spent:.2f} h (since the billed-start estimate) ~ ${spent * args.price:.2f}")
-    lines.append(f"remaining work {work:.2f} h + {jobs} model loads x {args.load_h} h + summary 0.05 h + stop grace {args.stop_grace_h} h "
-                 f"+ margin {args.margin_h} h = {total_need:.2f} h; time left before the hard stop {avail:.2f} h "
-                 f"(deadline {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(deadline))}, cost at the deadline "
-                 f"${(deadline - billed) / 3600 * args.price:.2f})")
-    fits = total_need <= avail
-    lines.append(f"projected total ~ ${(spent + total_need) * args.price:.2f}; " + (
-        f"FITS (margin {avail - total_need:.2f} h)" if fits else
-        f"OVER by {total_need - avail:.2f} h; without the transfer evaluation: "
-        f"{'fits' if total_need - sum(v['transfer'] for v in need.values()) - 2 * args.load_h <= avail else 'still over'}"))
-    print("\n".join(lines))
-    if args.out:
-        json.dump({"lines": lines, "need": need, "total_need_h": total_need, "available_h": avail, "spent_h": spent, "fits": fits,
-                   "now": now, "deadline": deadline}, open(args.out, "w"), indent=1)
+else:   # project (exit 0 = fits, 1 = over the hard stop, 3 = projection error)
+    import traceback
+
+    def nlines(p):
+        return sum(1 for l in open(p) if l.strip()) if os.path.exists(p) else 0
+
+    def timing(p):
+        """scripts/40 --time_log -> {set: (steady s/question from the 2nd question on, start-up s incl. the 1st question, n)}"""
+        ev = jl(p)
+        out = {}
+        for ds in dict.fromkeys(e["ds"] for e in ev):
+            st = [e["t"] for e in ev if e["ds"] == ds and e["event"] == "start"]
+            q = [e["t"] for e in ev if e["ds"] == ds and e["event"] == "q"]
+            assert st and len(q) >= 5, f"too few timed questions for {ds} in {p}"
+            out[ds] = ((q[-1] - q[0]) / (len(q) - 1), q[0] - st[-1], len(q))
+        return out
+
+    def project():
+        now = args.now or time.time()
+        deadline = float(open(args.deadline).read().split()[0])
+        billed = float(open(args.billed_start).read().split()[0])
+        skip = set(args.skip.split())
+        rep = json.load(open(os.path.join(args.split, "split_report.json")))
+        n_train, n_val = rep["train_rows"], rep["val_rows"]
+        lines, need = [], {}
+        tim = {k: timing(p) for k, p in (spec.split("=", 1) for spec in args.eval_logs)}
+        jobs = 0
+        for rung, teacher in ((140, 560), (280, 1120)):
+            s = json.load(open(os.path.join(args.dry, f"rung{rung}_t{teacher}", "summary.json")))
+            sps = s["samples_per_s"]
+            f = n_val / max(s["val_used"], 1)
+            first = s["val_pass_first_s"] * f
+            cached = (s["val_pass_cached_mean_s"] or s["val_pass_first_s"]) * f
+            cache_full = s.get("teacher_cache_gb_full_val_estimate", s["teacher_cache_gb"] * f)
+            cap = s.get("teacher_cache_cap_gb", 6.0)
+            if cache_full > cap:   # B6: rows beyond the cap are recomputed (teacher forward) on every pass
+                cached += (1 - cap / cache_full) * (first - cached)
+            sched = int(n_train * (1 - s["train_skipped_long_answer"] / max(s["train_rows_listed"], 1))) // args.accum * args.accum
+            k = max(1, round(sched / args.accum / args.val_every))
+            # P1: progress of an interrupted run (rows consumed per the training log)
+            tl = os.path.join(args.ck_full or "", f"rung{rung}_t{teacher}", "train_log.jsonl") if args.ck_full else ""
+            done = (jl(tl)[-1]["samples"] if tl and nlines(tl) else 0)
+            frac = min(1.0, done / max(sched, 1))
+            if f"train{rung}" in skip: frac = 1.0
+            h_train = (1 - frac) * sched / sps / 3600
+            h_val = 0.0 if frac >= 1 else ((first if done == 0 else cached) + (1 - frac) * k * cached + cached) / 3600
+            jobs += frac < 1
+            tm = tim.get(f"main:{rung}", {})
+            assert tm or f"eval{rung}" in skip, f"no main-evaluation timing for rung {rung} (--eval_logs main:{rung}=TIMELOG)"
+            h_eval = 0.0
+            if f"eval{rung}" not in skip:
+                for ds in ("InfographicVQA", "DocVQA"):
+                    left = max(0, 2000 - nlines(os.path.join(args.res or "", "eval", f"rung{rung}", f"preds_{ds}.jsonl")))
+                    rate, start, _ = tm[ds]
+                    h_eval += (left * rate + start) / 3600
+                jobs += 1
+            tt = tim.get(f"transfer:{rung}", {})
+            h_tr = 0.0
+            if "transfer" not in skip and args.transfer_sets.split():
+                assert tt, f"no transfer timing for rung {rung}"
+                mr = sum(v[0] for v in tt.values()) / len(tt); ms = sum(v[1] for v in tt.values()) / len(tt)
+                for ds in args.transfer_sets.split():
+                    left = max(0, NQ[ds] - nlines(os.path.join(args.res or "", "transfer", f"rung{rung}", f"preds_{ds}.jsonl")))
+                    rate, start, _ = tt.get(ds, (mr, ms, 0))
+                    h_tr += (left * rate + start) / 3600
+                jobs += 1
+            need[rung] = {"train": h_train, "val": h_val, "eval": h_eval, "transfer": h_tr}
+            lines.append(f"rung {rung}: dry {s['samples_used']} rows at {sps} samples/s (six arms, training only), peak {s['peak_gb']} GB; "
+                         f"validation {s['val_used']} rows: first {s['val_pass_first_s']} s, cached {s['val_pass_cached_mean_s']} s; teacher cache "
+                         f"{s['teacher_cache_gb']} GB in the dry run -> {cache_full:.2f} GB for {n_val} rows (cap {cap} GB"
+                         f"{', EXCEEDED: uncached share recomputed every pass' if cache_full > cap else ''})")
+            lines.append("  evaluation timing (steady s/question from the 2nd question on; start-up incl. the 1st question): main 19 rows "
+                         + ", ".join(f"{d} {v[0]:.2f} s/q + {v[1]:.0f} s (n {v[2]})" for d, v in tm.items()) + "; transfer 7 rows "
+                         + ", ".join(f"{d} {v[0]:.2f} s/q + {v[1]:.0f} s (n {v[2]})" for d, v in tt.items()))
+            lines.append(f"  remaining: training {h_train:.2f} h ({100 * frac:.0f}% of {sched} rows done) + validation {h_val:.2f} h + "
+                         f"main eval {h_eval:.2f} h + transfer {h_tr:.2f} h")
+        work = sum(sum(v.values()) for v in need.values())
+        total_need = work + jobs * args.load_h + 0.05 + args.stop_grace_h + args.margin_h
+        avail = (deadline - now) / 3600
+        spent = (now - billed) / 3600
+        pre = json.load(open(args.preflight)) if args.preflight and os.path.exists(args.preflight) else None
+        if pre: lines.append(f"preflight (CPU, every row, 4 budgets): {pre['wall_s']} s on {pre['workers']} workers, {pre['failures']} failures")
+        lines.append(f"pod time used so far ~ {spent:.2f} h (since the billed-start estimate) ~ ${spent * args.price:.2f}")
+        lines.append(f"remaining work {work:.2f} h + {jobs} model loads x {args.load_h} h + summary 0.05 h + stop grace {args.stop_grace_h} h "
+                     f"+ margin {args.margin_h} h = {total_need:.2f} h; time left before the hard stop {avail:.2f} h "
+                     f"(deadline {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(deadline))}, cost at the deadline "
+                     f"${(deadline - billed) / 3600 * args.price:.2f})")
+        fits = total_need <= avail
+        lines.append(f"projected total ~ ${(spent + total_need) * args.price:.2f}; " + (
+            f"FITS (margin {avail - total_need:.2f} h)" if fits else
+            f"OVER by {total_need - avail:.2f} h; without the transfer evaluation: "
+            f"{'fits' if total_need - sum(v['transfer'] for v in need.values()) - 2 * args.load_h <= avail else 'still over'}"))
+        print("\n".join(lines))
+        if args.out:
+            json.dump({"lines": lines, "need": need, "total_need_h": total_need, "available_h": avail, "spent_h": spent, "fits": fits,
+                       "now": now, "deadline": deadline}, open(args.out, "w"), indent=1)
+        return fits
+
+    try:
+        fits = project()
+    except Exception:
+        print("PROJECTION ERROR (not a cost verdict):\n" + traceback.format_exc(), flush=True)
+        sys.exit(3)
     sys.exit(0 if fits else 1)

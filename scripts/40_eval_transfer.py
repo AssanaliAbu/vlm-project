@@ -45,6 +45,8 @@ ap.add_argument("--ckpt", action="append", default=[], help="LABEL=GLOB")
 ap.add_argument("--n", type=int, default=2000, help="max questions per set")
 ap.add_argument("--fast", type=int, default=0)
 ap.add_argument("--fast_check", type=int, default=0)
+ap.add_argument("--time_log", default=None, help="optional (2026-11-21, refiner run 3 dry run): append a JSON line with the wall "
+                "time at each set's start and after each new question; default off, behaviour otherwise unchanged")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
@@ -132,6 +134,8 @@ for ds_name in args.sets:
     path = os.path.join(args.out, f"preds_{ds_name}.jsonl")
     done = {r["qid"] for r in map(json.loads, open(path))} if os.path.exists(path) else set()
     fout, agg, n_ds = open(path, "a"), {}, 0
+    tlog = open(args.time_log, "a") if args.time_log else None
+    if tlog: tlog.write(json.dumps({"ds": ds_name, "event": "start", "t": time.time()}) + "\n"); tlog.flush()
     for j, ex in stream(ds_name):
         qid, prompt, max_new, scorer, extra = item(ds_name, j, ex)
         n_ds += 1
@@ -170,6 +174,7 @@ for ds_name in args.sets:
         if ds_name == "POPE":
             for n, p in zip(names, preds): rec["rows"][n]["label"] = pope_label(p)
         fout.write(json.dumps(rec, default=str) + "\n"); fout.flush(); n_q += 1
+        if tlog: tlog.write(json.dumps({"ds": ds_name, "event": "q", "t": time.time()}) + "\n"); tlog.flush()
         for n, s in zip(names, sc): agg.setdefault(n, []).append(s)
         if n_q % 100 == 0:
             line = "; ".join(f"{n} {sum(v) / len(v):.3f}" for n, v in list(agg.items())[:6])

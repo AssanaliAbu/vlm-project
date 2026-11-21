@@ -267,6 +267,13 @@ FINGERPRINT = {"rung": R, "teacher": TEACH, "arms": [a["spec"] for a in arms], "
                "max_train": args.max_train, "val_n": args.val_n, "n_sched": n_sched, "accum": args.accum, "lr": args.lr,
                "warmup": WARMUP, "val_steps": VAL_STEPS, "suffix": args.suffix}
 RESUME = os.path.join(out_dir, "resume.pt")
+REF_PATHS = sorted(p for g in args.ref_ckpts for p in glob.glob(g))
+if args.ref_ckpts:   # T2: exactly 3 CNN + 3 Transformer reference checkpoints of this rung
+    _ref = [torch.load(p, map_location="cpu", weights_only=False) for p in REF_PATHS]
+    _specs = sorted(c["spec"] for c in _ref)
+    assert _specs == sorted(f"{a}:{s}" for a in ("conv", "attn") for s in (0, 1, 2)) and all(c["rung"] == R for c in _ref), \
+        f"--ref_ckpts must match exactly conv:0-2 and attn:0-2 of rung {R}; got {_specs} from {REF_PATHS}"
+    del _ref
 
 
 def save_resume():
@@ -360,6 +367,13 @@ if args.resume and os.path.exists(RESUME):
     diverged = st.get("diverged", {})
     resumed_from = st["resumed_from"] + [{"step": step, "n_used": n_used, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git": GIT}]
     assert n_used == step * args.accum, "resume state is not at an optimiser-step boundary"
+    if step > 0:   # T1: the optimiser state really came back (every parameter, internal step = resumed step)
+        for a in arms:
+            for prm in a["params"]:
+                ost = a["opt"].state.get(prm)
+                assert ost and "step" in ost and int(float(ost["step"])) == step, \
+                    f"{a['spec']}: optimiser state missing or at step {ost.get('step') if ost else None} after resuming at step {step}"
+        print(f"[resume] optimiser states checked: every parameter of every arm has state at step {step}", flush=True)
     trim_log(os.path.join(out_dir, "train_log.jsonl"), lambda r: r["step"] <= step)
     trim_log(os.path.join(out_dir, "val_log.jsonl"), lambda r: r["step"] in val_done)
     print(f"[resume] from step {step} ({n_used} rows consumed); validation points done {val_done}", flush=True)
@@ -475,19 +489,22 @@ for a in arms:
 # B5: held-out validation KL of the reference (4k) checkpoints, once, with the teacher cache of this process if filled
 ref_path = os.path.join(out_dir, "val_ref.json")
 if args.ref_ckpts and not os.path.exists(ref_path):
-    paths = sorted(p for g in args.ref_ckpts for p in glob.glob(g))
-    assert paths, f"no reference checkpoints match {args.ref_ckpts}"
-    rnames, rmods = [], []
-    for pth in paths:
-        ck = torch.load(pth, map_location="cpu", weights_only=False)
-        assert ck["rung"] == R, pth
-        m = build_refiner(ck["arch"]).cuda().eval(); m.load_state_dict(ck["state_dict"])
-        rnames.append("4k/" + ck["spec"]); rmods.append(m)
-    rvals, rn, rhits, rs = run_val(rmods)
-    json.dump({"step": step, "n_val": rn, "teacher_cache_hits": rhits, "pass_s": rs, "val_kl": dict(zip(rnames, rvals)),
-               "paths": dict(zip(rnames, paths)), "sha256": {nm: sha_file(pth) for nm, pth in zip(rnames, paths)}},
-              open(ref_path, "w"), indent=1)
-    print(f"[val 4k references] " + ", ".join(f"{nm} {v:.4f}" for nm, v in zip(rnames, rvals)), flush=True)
+    try:   # T2: a failure here never blocks summary.json, selection or evaluation
+        rnames, rmods = [], []
+        for pth in REF_PATHS:
+            ck = torch.load(pth, map_location="cpu", weights_only=False)
+            assert ck["rung"] == R, pth
+            m = build_refiner(ck["arch"]).cuda().eval(); m.load_state_dict(ck["state_dict"])
+            rnames.append("4k/" + ck["spec"]); rmods.append(m)
+        rvals, rn, rhits, rs = run_val(rmods)
+        json.dump({"step": step, "n_val": rn, "teacher_cache_hits": rhits, "pass_s": rs, "val_kl": dict(zip(rnames, rvals)),
+                   "paths": dict(zip(rnames, REF_PATHS)), "sha256": {nm: sha_file(pth) for nm, pth in zip(rnames, REF_PATHS)}},
+                  open(ref_path, "w"), indent=1)
+        print(f"[val 4k references] " + ", ".join(f"{nm} {v:.4f}" for nm, v in zip(rnames, rvals)), flush=True)
+    except Exception:
+        err = traceback.format_exc()
+        json.dump({"error": err, "paths": REF_PATHS}, open(os.path.join(out_dir, "val_ref_error.json"), "w"), indent=1)
+        print(f"[val 4k references] FAILED (non-fatal, see val_ref_error.json):\n{err}", flush=True)
 import datasets as _ds, transformers as _tf, transformers.models.gemma4.modeling_gemma4 as _mg  # noqa: E402
 ENV = {"torch": torch.__version__, "transformers": _tf.__version__, "datasets": _ds.__version__,
        "modeling_gemma4_sha256": sha_file(_mg.__file__), "python": sys.version.split()[0]}
