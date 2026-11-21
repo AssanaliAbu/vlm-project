@@ -405,6 +405,23 @@ for w in ("t1120", "ctl_rep", "zt_p1120", "ctl_rand"):
     else:
         ctl[w] = {"missing": sum(r is None for r in rs)}
 res["control"] = ctl
+# ---- reported only (2026-11-21): does the F19 refiner shorten thinking at budget 280? (InfographicVQA, the 700 list)
+ri = [NEW.get(("InfographicVQA", j, "t280inj")) for j in CJ]
+rr_ = [NEW.get(("InfographicVQA", j, "t280ref")) for j in CJ]
+if all(r is not None for r in ri + rr_):
+    br = Boot("c", len(CJ), [SAMPLES["sets"]["InfographicVQA"]["key_of_j"][str(j)] for j in CJ])
+    v = lambda rs, k: np.array([float(r[k]) for r in rs])
+    res["refiner_thinking"] = {"n": len(CJ), "t280inj": {"score": float(v(ri, "score").mean()), "think_tokens": float(v(ri, "think_tokens").mean()),
+                                                        "skip_rate": float(1 - v(ri, "think_opened").mean())},
+                               "t280ref": {"score": float(v(rr_, "score").mean()), "think_tokens": float(v(rr_, "think_tokens").mean()),
+                                           "skip_rate": float(1 - v(rr_, "think_opened").mean())},
+                               "ref_minus_inj": {"think_tokens": ci(br, v(rr_, "think_tokens") - v(ri, "think_tokens")),
+                                                 "skip_rate": ci(br, (1 - v(rr_, "think_opened")) - (1 - v(ri, "think_opened"))),
+                                                 "score": ci(br, v(rr_, "score") - v(ri, "score"))}}
+else:
+    res["refiner_thinking"] = {"missing": sum(r is None for r in ri + rr_)}
+rc = sorted(glob.glob(os.path.join(D, "eval", "refcheck_*.json")))
+res["refiner_check"] = {os.path.basename(p_): {k: v for k, v in json.load(open(p_)).items() if not k.endswith("_answers")} for p_ in rc}
 stp = sorted(glob.glob(os.path.join(D, "selftest_*", "selftest_summary.json")))
 res["selftest"] = {os.path.basename(os.path.dirname(p)): json.load(open(p)) for p in stp}
 res["rendered_prompts"] = next((v.get("rendered") for v in res["selftest"].values() if v.get("rendered")), None)
@@ -502,6 +519,8 @@ for ds in done:
 L += ["", "## Thinking-skip control (InfographicVQA, 700 questions; reported, no verdict)", "", "| Row | Thought channel | Think tokens | Score |", "|---|---|---|---|"]
 for w, c in ctl.items():
     L.append(f"| {w} | {100 * c['thought_channel_share']:.1f}% | {c['think_tokens']:.0f} | {c['score']:.4f} |" if "n" in c else f"| {w} | missing {c['missing']} | | |")
+L += ["", "## Refiner and thinking at budget 280 (InfographicVQA, 700 questions; reported only, 2026-11-21 entry)", "",
+      "```", json.dumps(res["refiner_thinking"], indent=1), "```", "", "Check before the rows (thinking off, this path vs stored F19 predictions): " + json.dumps(res["refiner_check"])]
 L += ["", "Rendered prompts:", "", "```", json.dumps(res["rendered_prompts"], indent=1), "```", "", "## Missing rows", "", "```", json.dumps(res["missing"]), "```",
       "", "## Inputs (sha256)", "", "```", json.dumps(res["inputs"], indent=1), "```"]
 open(os.path.join(D, "summary.md"), "w").write("\n".join(L))

@@ -66,7 +66,7 @@ SETS = ["InfographicVQA", "DocVQA", "ChartQA"]
 DSPEC = {"InfographicVQA": ("lmms-lab/DocVQA", "InfographicVQA", "validation", "539088ef8a8ada01ac8e2e6d4e372586748a265e", 2801),
          "DocVQA": ("lmms-lab/DocVQA", "DocVQA", "validation", "539088ef8a8ada01ac8e2e6d4e372586748a265e", 5349),
          "ChartQA": ("lmms-lab-encoder/ChartQA", None, "test", "9e63b7df1592a1c2158e735cc1725454aef0d6d9", 2500)}
-TROWS = ["t280", "t560", "t1120", "t1120pool6", "zt_p1120", "ctl_rep", "ctl_rand"]
+TROWS = ["t280", "t560", "t1120", "t1120pool6", "zt_p1120", "ctl_rep", "ctl_rand", "t280inj", "t280ref"]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--mode", required=True, choices=["selftest", "smoke", "fit", "feat", "think", "timing"])
@@ -89,6 +89,8 @@ ap.add_argument("--warmup", type=int, default=5)
 ap.add_argument("--timing-n", type=int, default=100)
 ap.add_argument("--limit", type=int, default=None)
 ap.add_argument("--threads", type=int, default=None)
+ap.add_argument("--refiner-ckpt", default=os.path.join(ROOT, "outputs/ckpt_refiner/rung280/conv_0_final.pt"),
+                help="F19 CNN refiner (rows t280inj / t280ref, 2026-11-21 entry; .pt files are not in git: copied to the pod)")
 ap.add_argument("--cache-dir", default="/root/local/p10_images", help="image bytes cache on the pod disk (not results)")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
@@ -555,7 +557,40 @@ ROWDEF = {"t280": ("proc", "t", "page", 280, 3), "t560": ("proc", "t", "page", 5
           "t1120pool6": ("proc", "t", "page", 280, 6), "zt_p1120": ("inject", "t", "zoom", 1120, 3), "ctl_rep": ("inject", "t", "rep", 1120, 3),
           "ctl_rand": ("inject", "t", "zoom", 1120, 3),
           # selftest only
-          "t1120_inj": ("inject", "t", "page", 1120, 3), "n_pool6": ("proc", "n", "page", 280, 6)}
+          "t1120_inj": ("inject", "t", "page", 1120, 3), "n_pool6": ("proc", "n", "page", 280, 6),
+          # 2026-11-21, reported only: budget 280 through scripts/37's feature path (stock tower -> pooled grid -> [F19 CNN refiner]
+          # -> embed_vision -> injected), thinking on; n280* = the same with thinking off (check against the stored F19 rows)
+          "t280inj": ("refiner", "t", "stock", 280, 3), "t280ref": ("refiner", "t", "ref", 280, 3),
+          "n280inj": ("refiner", "n", "stock", 280, 3), "n280ref": ("refiner", "n", "ref", 280, 3)}
+_REF = {}
+
+
+def refiner_mod():
+    """The F19 CNN refiner (scripts/37: ck['arch'], ck['state_dict'], rung 280), loaded once."""
+    if "m" not in _REF:
+        from merger.refiner import build_refiner
+        ck = torch.load(args.refiner_ckpt, map_location="cpu", weights_only=False)        # our own F19 checkpoint (scripts/36)
+        assert ck["rung"] == 280 and ck["spec"] == "conv:0", (ck.get("rung"), ck.get("spec"))
+        m = build_refiner(ck["arch"]).to(dev).eval(); m.load_state_dict(ck["state_dict"])
+        for p_ in m.parameters(): p_.requires_grad_(False)
+        _REF["m"], _REF["sha256"] = m, sha(args.refiner_ckpt)
+        meta["refiner"] = {"ckpt": args.refiner_ckpt, "sha256": _REF["sha256"], "spec": ck["spec"], "arch": ck["arch"], "params": sum(p_.numel() for p_ in m.parameters())}
+        print("refiner " + json.dumps(meta["refiner"]), flush=True)
+    return _REF["m"]
+
+
+@torch.no_grad()
+def refiner_feats(img, text, mode, use_ref):
+    """scripts/37 L57-66 for one image: processor at 280, stock vision tower, pooled grid [h, w, 768], the refiner (or not), then
+    embed_vision. -> (LLM-space features [h*w, 2560], processor batch of this row's prompt)."""
+    b = proc(text=[prompt_t(text, mode)], images=[[img]], max_soft_tokens=280, pooling_kernel_size=3, return_tensors="pt").to(dev)
+    w, h = token_grid(b["image_position_ids"][0], 3)
+    T_ = vt(pixel_values=b["pixel_values"], pixel_position_ids=b["image_position_ids"]).last_hidden_state
+    grid = T_.reshape(h, w, -1)
+    rows = refiner_mod()(grid) if use_ref else grid.float()
+    f = core.embed_vision(inputs_embeds=rows.reshape(1, h * w, -1).to(T_.dtype))[0]
+    assert int((b["input_ids"][0] == img_tok).sum()) == h * w
+    return f, b
 ROW_BS = {"zt_p1120": args.bs_1120, "ctl_rep": args.bs_1120, "ctl_rand": args.bs_1120}
 
 
@@ -786,6 +821,16 @@ def gen(items, row):
                      padding=True, return_tensors="pt").to(dev)
             kw, feats = dict(b), None
             tinfo = [{"page_tokens": int((b["input_ids"][i] == img_tok).sum())} for i in range(len(items))]
+        elif path == "refiner":
+            seqs, feats, ps, tinfo = [], [], [], []
+            for it in items:
+                f, bi = refiner_feats(it["x"].img, it["text"], mode, kind == "ref")
+                mm_ = bi["mm_token_type_ids"] if "mm_token_type_ids" in bi else torch.tensor(proc.create_mm_token_type_ids(bi["input_ids"].cpu()), device=dev)
+                seqs.append({"input_ids": bi["input_ids"], "attention_mask": bi["attention_mask"], "mm_token_type_ids": mm_})
+                feats.append(f); ps.append(prompt_t(it["text"], mode))
+                tinfo.append({"page_tokens": int(f.shape[0])})
+            kw = pad_left(seqs)
+            kw["pixel_values"], kw["image_position_ids"] = TRIGGER
         else:
             seqs, feats, ps, tinfo = [], [], [], []
             for it in items:
@@ -1547,12 +1592,31 @@ if args.mode == "think":
     if ds == "InfographicVQA":
         assert not set(args.rows) & {"t280", "t1120", "zt_p1120"}, "stored rows (P0 / P7) are reused, not recomputed"
         done |= {("InfographicVQA", j, w) for (j, w) in p7_rows() if w == "t560"}
-    fout = open(path, "a"); write_meta(fout)
     Qs = load_set(ds)
+    if set(args.rows) & {"t280inj", "t280ref"}:
+        assert ds == "InfographicVQA"
+        cp = os.path.join(args.out, "eval", f"refcheck_{args.tag}.json")
+        if not os.path.exists(cp):
+            # check before the rows (reported, count only): thinking off, this path vs the stored F19 rung-280 predictions
+            F19 = {r["qid"]: r for r in jl(os.path.join(ROOT, "outputs/results/refiner_run/refiner/rung280/preds.jsonl")) if r.get("ds") == ds}
+            ctl = set(SAMPLES["sets"][ds]["control"])
+            C20 = [make_item(q, ds) for q in Qs if q["j"] in ctl and q["qid"] in F19][:20]
+            chk = {"n": len(C20), "f19_file_sha256": sha(os.path.join(ROOT, "outputs/results/refiner_run/refiner/rung280/preds.jsonl"))}
+            for row, ref in (("n280inj", "stock"), ("n280ref", "conv:0")):
+                rr = []
+                for it in C20:
+                    rr += gen_safe([it], row)                     # batch 1 (F19 ran its rows in one batch of 12 identical prompts)
+                chk[f"{row}_eq_f19_{ref}"] = sum(r["answer"] == F19[it["qid"]]["rows"][ref]["pred"] for it, (r, _) in zip(C20, rr))
+                chk[f"{row}_answers"] = [[it["j"], r["answer"], F19[it["qid"]]["rows"][ref]["pred"]] for it, (r, _) in zip(C20, rr)]
+            chk["refiner"] = meta.get("refiner")
+            json.dump(chk, open(cp, "w"), indent=1)
+            print("REFCHECK " + json.dumps({k_: v for k_, v in chk.items() if not k_.endswith("_answers")}), flush=True)
+    fout = open(path, "a"); write_meta(fout)
     skey = sort_key_of(ds)
     agg, t0 = {}, time.time()
     for row in args.rows:
-        lst = (SAMPLES["sets"][ds]["pool6"] if row == "t1120pool6" else SAMPLES["sets"][ds]["control"] if row.startswith("ctl") else LIST[ds])
+        lst = (SAMPLES["sets"][ds]["pool6"] if row == "t1120pool6" else SAMPLES["sets"][ds]["control"] if (row.startswith("ctl") or row in ("t280inj", "t280ref"))
+               else LIST[ds])
         lst = set(lst)
         pend = sorted((q for q in Qs if q["j"] in lst and (ds, q["j"], row) not in done), key=lambda q: (-skey(q), q["j"]))
         if args.limit: pend = pend[:args.limit]

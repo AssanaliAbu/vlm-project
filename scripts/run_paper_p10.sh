@@ -46,7 +46,7 @@ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv >> "$L/env.
 free -g >> "$L/env.log"; nproc >> "$L/env.log"
 sha256sum "$(python -c 'import transformers.models.gemma4.modeling_gemma4 as m; print(m.__file__)')" >> "$L/env.log"
 step model_dl hf download google/gemma-4-E4B-it || fail "model download"
-P="python scripts/84_paper_p10.py --threads $TH --out $RES --tag $TAG --cache-dir /workspace/p10_images"
+P="python scripts/84_paper_p10.py --threads $TH --out $RES --tag $TAG --cache-dir /workspace/p10_images --refiner-ckpt /workspace/ckpt/conv_0_final.pt"   # the F19 .pt is copied there (not in git)
 
 if ! grep -q "SELFTEST PASSED" "$L/selftest.log" 2>/dev/null; then
     step selftest $P --mode selftest || fail "selftest gates (see $L/selftest.log)"

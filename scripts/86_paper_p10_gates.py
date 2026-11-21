@@ -12,7 +12,7 @@ source, feature group H, ~1.0M-parameter arms, learning curve.
   G-trn    y = 1 iff score(a3 = zt_p1120 answer) > score(a2). Arms (src/merger/p10gate.py): references lr (S), probe (H);
            mlp (S), cnn / tf (S + A) at ~0.2M; mlp_h / cnn_h / tf_h (S + A + H) at ~1.0M. Seeds 0 / 1 / 2. Data fractions 25 / 50
            / 100% of the 80% split (nested, by image, seeded): the learning curve. BCE with logits, AdamW, batch 64, settings in
-           p10gate.TRAIN; the epoch with the lowest loss on the 20% split is kept; per-epoch train and validation loss logged for
+           p10gate.TRAIN; the scalers of S and H are fitted on each fraction's own subset (ruling of 2026-11-20); the epoch with the lowest loss on the 20% split is kept; per-epoch train and validation loss logged for
            every arm, seed and fraction (gate/train_log.jsonl). Thresholds per arm and seed (100% models): the rate rule on the
            20% split's scores. Selected arm (headline G-trn row): the trained arm (mlp / cnn / tf / mlp_h / cnn_h / tf_h) with the
            highest seed-mean AUROC of "thinking beats a2" on the stage-2 questions of the 20% split (100% models); ties -> fewer
@@ -137,17 +137,32 @@ res = {"T1": T1, "T1_source": "outputs/results/paper_p1/thresholds.json T['560']
        "inputs_sha256": {f: sha(os.path.join(fd, f)) for f in ["items.jsonl", "rows.jsonl", "think.jsonl", "dedup_report.json", "split.json"] + hfiles},
        "auroc_selection_stage2_gent_e2": G10.auroc(e2[is_sel & stage2], y[is_sel & stage2]), "arms": {}, "learning_curve": {}}
 
-tS, tM, tH, tY = (torch.tensor(x).to(DEV) for x in (S, MI, Hs, y))
+tM, tY = torch.tensor(MI).to(DEV), torch.tensor(y).to(DEV)
+SC = {}                              # fraction -> standardised (S, H) on the GPU, scalers fitted on that fraction's own subset
+
+
+def scaled(frac):
+    """Coordinator's ruling (2026-11-20): a 25% / 50% learning-curve model's scalers are fitted on its own subset; 100% = the
+    fitting split (the saved scaler)."""
+    if frac not in SC:
+        ix = in_frac[frac]
+        m_, s_ = S_raw[ix].mean(0), S_raw[ix].std(0) + 1e-6
+        hm_, hs_ = H[ix].mean(0), H[ix].std(0) + 1e-3
+        SC[frac] = (torch.tensor((S_raw - m_) / s_).to(DEV), torch.tensor((H - hm_) / hs_).to(DEV))
+    return SC[frac]
+
+
+SC[1.0] = (torch.tensor(S).to(DEV), torch.tensor(Hs).to(DEV))
 va_idx = np.where(is_sel)[0]
 logf = open(os.path.join(gd, "train_log.jsonl"), "w")
 
 
-def eval_loss(m, idx):
+def eval_loss(m, idx, tS, tH):
     with torch.no_grad():
         return float(F.binary_cross_entropy_with_logits(m(tS[idx], tM[idx], tH[idx]), tY[idx]))
 
 
-def scores(m):
+def scores(m, tS, tH):
     with torch.no_grad():
         return torch.sigmoid(m(tS, tM, tH)).cpu().numpy().astype(np.float64)
 
@@ -158,6 +173,7 @@ for arm in G10.ARMS:
     a = {"features": G10.FEATS[arm], "params": None, "seeds": {}}
     for frac in G10.FRACS:
         tr_idx = np.where(in_frac[frac])[0]
+        tS, tH = scaled(frac)
         lc = []
         for seed in G10.SEEDS:
             torch.manual_seed(seed)
@@ -174,20 +190,20 @@ for arm in G10.ARMS:
                     loss = F.binary_cross_entropy_with_logits(m(tS[b], tM[b], tH[b]), tY[b])
                     opt.zero_grad(); loss.backward(); opt.step()
                 m.eval()
-                tl, vl = eval_loss(m, tr_idx), eval_loss(m, va_idx)
+                tl, vl = eval_loss(m, tr_idx, tS, tH), eval_loss(m, va_idx, tS, tH)
                 logf.write(json.dumps({"arm": arm, "frac": frac, "seed": seed, "epoch": ep, "train_loss": tl, "val_loss": vl}) + "\n")
                 if vl < best[0]:
                     best = (vl, copy.deepcopy(m.state_dict()), ep)
             logf.flush()
             m.load_state_dict(best[1]); m.eval()
-            sc = scores(m)
+            sc = scores(m, tS, tH)
             au = G10.auroc(sc[is_sel & stage2], y[is_sel & stage2])
             lc.append({"seed": seed, "best_epoch": best[2], "val_loss": best[0], "auroc_selection_stage2": au, "n_train": int(len(tr_idx))})
             if frac == 1.0:
                 thr, real, p2s = rate_thresholds(sc[is_sel], stage2[is_sel], int(is_sel.sum()))
                 fn = f"{arm}_s{seed}.safetensors"
                 save_file({k: v.detach().cpu().contiguous() for k, v in m.state_dict().items()}, os.path.join(gd, "weights", fn))
-                a["seeds"][str(seed)] = {"file": "weights/" + fn, "best_epoch": best[2], "val_loss": best[0], "train_loss_at_best": eval_loss(m, tr_idx),
+                a["seeds"][str(seed)] = {"file": "weights/" + fn, "best_epoch": best[2], "val_loss": best[0], "train_loss_at_best": eval_loss(m, tr_idx, tS, tH),
                                          "thr": thr, "realised_rate_selection": real, "stage2_share_selection": p2s, "auroc_selection_stage2": au,
                                          "auroc_selection_all": G10.auroc(sc[is_sel], y[is_sel]), "auroc_train_stage2": G10.auroc(sc[tr_idx][stage2[tr_idx]], y[tr_idx][stage2[tr_idx]])}
             print(f"{arm} ({G10.FEATS[arm]}) frac {frac} seed {seed}: params {a['params']}, best epoch {best[2]}, val loss {best[0]:.4f}, AUROC sel/stage2 {au:.3f}", flush=True)
