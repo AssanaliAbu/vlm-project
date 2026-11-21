@@ -38,6 +38,22 @@ prompts; max_soft_tokens explicit on every processor call; processor calls seria
 
 Usage: python scripts/89_train_refiners3.py --mix /workspace/data/mix_32k --split /workspace/data/r3_split \
            --rung 140 --arms conv:0 conv:1 conv:2 attn:0 attn:1 attn:2 --out /workspace/ckpt_r3/full
+
+Refiner run 4 (added 2026-11-21; rule: notes/decisions.md "Refiner run 4 rule (coordinator): train to convergence"):
+--schedule plateau = phase two, the continuation. Loads every arm's weights and optimiser state from --init_from (a
+phase-one resume.pt written by this script's cosine path at the end of its single pass: run 3's for the 28k side, the
+4k control's own cosine pass for the 4k side; read only), checks its fingerprint (arms, rung, teacher, train / val
+sha256, --max_train, rows per pass, accumulation, suffix) and its recorded state hash, then continues the step
+numbering. Learning rate: linear ramp from phase one's final lr (read from the loaded optimiser) to --cont_lr over
+--cont_ramp steps, then the arm's own plateau lr (src/merger/plateau.py: improve = below (1 - rel) x best so far, best
+initialised from phase one's validation history; 4 non-improving points -> halve; after the third halving's patience
+is exhausted the arm STOPS: no optimiser step, no student pass, no validation; final checkpoint written). Continuation
+pass p (p = 2, 3, ...) visits the usable rows in random.Random(p) order (identical for all arms). Validation every
+--val_every continuation steps and at the cap; a continuation-start pass first checks that the loaded state reproduces
+phase one's last validation KL (--start_check_tol). Ends when every arm has stopped or at the cap (min of --max_epochs
+passes, --max_steps, --step_cap_full_epochs). resume.pt of the continuation covers the plateau state, per-arm lr and
+optimiser-step counts, the stopped flags, the pass index, the position within the pass and the permutation seed
+(src/merger/resume_hash.state_hash_ext). The cosine path (default) is unchanged.
 """
 import argparse, glob, hashlib, json, math, os, queue, sys, threading, time, traceback
 
@@ -84,7 +100,26 @@ ap.add_argument("--check_cache", type=int, default=0, help="self-test: repeat th
 ap.add_argument("--ref_ckpts", nargs="*", default=[], help="globs of reference checkpoints (4k arms) whose held-out validation KL "
                 "is computed once at the end (val_ref.json)")
 ap.add_argument("--queue_timeout", type=float, default=900, help="seconds without a prepared row before the run fails loudly")
+# ---- refiner run 4 (added 2026-11-21; the defaults keep run 3's behaviour: --schedule cosine runs the code below unchanged)
+ap.add_argument("--schedule", default="cosine", choices=["cosine", "plateau"],
+                help="cosine = run 3 (default, unchanged); plateau = run 4 continuation from --init_from with halving on plateau")
+ap.add_argument("--init_from", default=None, help="plateau: phase-one resume.pt (read only; run 3's for the 28k side)")
+ap.add_argument("--cont_lr", type=float, default=3e-4, help="plateau: continuation learning rate of every arm (CONT_LR)")
+ap.add_argument("--cont_ramp", type=int, default=50, help="plateau: linear ramp from phase one's final lr to --cont_lr over this many steps")
+ap.add_argument("--max_epochs", type=int, default=4, help="plateau: cap on continuation passes (0 = no pass cap)")
+ap.add_argument("--max_steps", type=int, default=0, help="plateau: cap on continuation optimiser steps (0 = none)")
+ap.add_argument("--step_cap_full_epochs", type=float, default=0, help="plateau: cap on continuation steps = int(E x optimiser steps "
+                "of one pass over the FULL training file, ignoring --max_train) (the 4k control's cap = the 28k cap); 0 = none")
+ap.add_argument("--plateau_rel", type=float, default=0.005)
+ap.add_argument("--plateau_patience", type=int, default=4)
+ap.add_argument("--plateau_halvings", type=int, default=3)
+ap.add_argument("--plateau_rel_arm", nargs="*", default=[], help="SELF-TEST ONLY: SPEC=REL per-arm threshold override")
+ap.add_argument("--start_check_tol", type=float, default=0.10, help="plateau: max relative difference between the continuation-start "
+                "validation KL and phase one's last one (same held-out rows) before the run fails")
 args = ap.parse_args()
+if args.schedule == "cosine":   # run-4 flags are not used by the cosine path
+    assert args.init_from is None and not args.plateau_rel_arm and not args.max_steps and not args.step_cap_full_epochs, \
+        "plateau-only flags given with --schedule cosine"
 if args.threads: torch.set_num_threads(args.threads)
 R = args.rung
 TEACH = args.teacher or 4 * R
@@ -360,6 +395,355 @@ def validate(at_step):
     vlog.write(json.dumps(rec) + "\n"); vlog.flush(); print("[val] " + json.dumps(rec), flush=True)
     return rec
 
+
+# ======== refiner run 4: --schedule plateau (continuation). Everything of the plateau path is inside this block, which
+# ends the process; the cosine path after it is run 3's code, unchanged.
+if args.schedule == "plateau":
+    import shutil
+    from merger.plateau import Plateau, cursor, init_best, pass_order, ramp_lr
+    from merger.resume_hash import state_hash_ext
+    assert not args.ref_ckpts, "the continuation has no reference pass"
+    assert args.init_from and os.path.exists(args.init_from), "--schedule plateau needs --init_from (a phase-one resume.pt)"
+    assert os.path.realpath(os.path.dirname(args.init_from)) != os.path.realpath(out_dir), "phase-one folder is read only: use another --out"
+    REL_ARM = {}
+    for kv in args.plateau_rel_arm:
+        k, v = kv.split("="); REL_ARM[k] = float(v)
+    SPECS = [a["spec"] for a in arms]
+    assert set(REL_ARM) <= set(SPECS), REL_ARM
+    # ---- phase-one state (read only)
+    INIT_SHA = sha_file(args.init_from)
+    ini = torch.load(args.init_from, map_location="cpu", weights_only=False)
+    fp0 = ini["fingerprint"]
+    MUST = {"rung": R, "teacher": TEACH, "arms": SPECS, "train_sha256": train_sha, "val_sha256": val_sha, "max_train": args.max_train,
+            "n_sched": n_sched, "accum": args.accum, "suffix": args.suffix}
+    bad_fp = {k: (fp0.get(k), v) for k, v in MUST.items() if fp0.get(k) != v}
+    assert not bad_fp, f"--init_from was written with another configuration (recorded, here): {bad_fp}"
+    S0, N0 = int(ini["step"]), int(ini["n_used"])
+    assert N0 == n_sched and S0 == n_steps, f"phase one did not end after exactly one pass (step {S0}, rows {N0}; one pass = {n_steps} / {n_sched})"
+    VAL_MATCH = fp0.get("val_n") == args.val_n
+    by0 = {x["spec"]: x for x in ini["arms"]}
+    ROWS0 = {s: by0[s]["n"] for s in SPECS}
+    HIST0 = ini["val_hist"]
+    DIV0 = dict(ini.get("diverged", {}))
+    # caps (continuation steps)
+    caps = []
+    if args.max_epochs: caps.append(("pass cap", args.max_epochs * n_steps))
+    if args.max_steps: caps.append(("step cap", args.max_steps))
+    S_FULL = None
+    if args.step_cap_full_epochs:
+        full_rows = [json.loads(l) for l in open(os.path.join(args.split, "train.jsonl"))]
+        S_FULL = len(usable(full_rows)[0]) // args.accum
+        caps.append(("step cap", int(args.step_cap_full_epochs * S_FULL)))
+    assert caps, "the continuation needs a cap (--max_epochs, --max_steps or --step_cap_full_epochs)"
+    CAP_KIND, CAP = min(caps, key=lambda c: c[1])
+    assert CAP > 0
+    END, END_ROWS = S0 + CAP, N0 + CAP * args.accum
+    FP4 = dict(MUST, schedule="plateau", init_sha256=INIT_SHA, init_step=S0, cont_lr=args.cont_lr, cont_ramp=args.cont_ramp, cap=CAP,
+               cap_kind=CAP_KIND, val_every=args.val_every, val_n=args.val_n, rel=args.plateau_rel, patience=args.plateau_patience,
+               halvings=args.plateau_halvings, rel_arm=REL_ARM, lr=args.lr)
+    RESUME4 = os.path.join(out_dir, "resume.pt")
+    PLAN = {"init_from": args.init_from, "init_sha256": INIT_SHA, "init_step": S0, "init_rows": N0, "steps_per_pass": n_steps,
+            "rows_per_pass": n_sched, "usable_rows": len(train_items), "cap": CAP, "cap_kind": CAP_KIND, "caps": caps, "end_step": END,
+            "steps_per_pass_full_train": S_FULL, "val_every": args.val_every, "first_pass": 2, "perm": "random.Random(pass).shuffle(range(usable_rows))",
+            "usable_idx": [r["idx"] for r, _ in train_items], "fingerprint": FP4}
+    json.dump(PLAN, open(os.path.join(out_dir, "plan.json"), "w"))
+
+    def load_phase_one():
+        for a in arms:
+            a["m"].load_state_dict(by0[a["spec"]]["state_dict"]); a["opt"].load_state_dict(by0[a["spec"]]["opt"]); a["n"] = ROWS0[a["spec"]]
+        got0 = state_hash(arms, N0, S0)
+        assert got0 == ini["state_sha256"], f"phase-one state hash mismatch: recorded {ini['state_sha256']}, restored {got0}"
+        return got0
+
+    # ---- state: run 4's own resume.pt (if any) wins over the phase-one file
+    PL = {}
+    for a in arms:
+        b, bs = init_best(HIST0, a["spec"])
+        PL[a["spec"]] = Plateau(args.cont_lr, rel=REL_ARM.get(a["spec"], args.plateau_rel), patience=args.plateau_patience,
+                                max_halvings=args.plateau_halvings, best=b, best_step=bs)
+    n_used, step, val_done, val_hist, checks, src_count, resumed_from, diverged = N0, S0, [], [], dict(ini.get("checks", {})), {}, [], {}
+    checks = {"phase_one": checks}
+    init_info = {"path": args.init_from, "sha256": INIT_SHA, "step": S0, "rows": N0, "recorded_state_sha256": ini["state_sha256"],
+                 "val_set_matches_phase_one": VAL_MATCH, "phase_one_diverged": DIV0, "git_phase_one": ini.get("git")}
+
+    def extra4():
+        p, pos, seed = cursor(n_used - N0, n_sched)
+        return {"plateau": {s: PL[s].state() for s in SPECS}, "opt_steps": {a["spec"]: a["opt_steps"] for a in arms}, "pass": p,
+                "pos": pos, "perm_seed": seed, "diverged": diverged, "init_sha256": INIT_SHA}
+
+    def check_opt_steps():
+        for a in arms:
+            for prm in a["params"]:
+                ost = a["opt"].state.get(prm)
+                assert ost and "step" in ost and int(float(ost["step"])) == a["opt_steps"], \
+                    f"{a['spec']}: optimiser state missing or at step {ost.get('step') if ost else None}, expected {a['opt_steps']}"
+
+    LR_FROM = None
+    if args.resume and os.path.exists(RESUME4):
+        st = torch.load(RESUME4, map_location="cpu", weights_only=False)
+        assert st["fingerprint"] == FP4, f"resume.pt was written with other arguments: {st['fingerprint']} vs {FP4}"
+        by = {x["spec"]: x for x in st["arms"]}
+        for a in arms:
+            a["m"].load_state_dict(by[a["spec"]]["state_dict"]); a["opt"].load_state_dict(by[a["spec"]]["opt"])
+            a["n"], a["opt_steps"] = by[a["spec"]]["n"], by[a["spec"]]["opt_steps"]
+        for s_ in SPECS: PL[s_].load(st["plateau"][s_])
+        n_used, step, val_done, val_hist, checks, src_count = st["n_used"], st["step"], st["val_done"], st["val_hist"], st["checks"], st["src_count"]
+        diverged, init_info, LR_FROM = st["diverged"], st["init_info"], st["lr_from"]
+        p_, pos_, seed_ = cursor(n_used - N0, n_sched)
+        resumed_from = st["resumed_from"] + [{"step": step, "n_used": n_used, "pass": p_, "pos": pos_, "perm_seed": seed_,
+                                              "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git": GIT}]
+        assert (n_used - N0) == (step - S0) * args.accum, "resume state is not at an optimiser-step boundary"
+        check_opt_steps()
+        got = state_hash_ext(arms, n_used, step, extra4())
+        assert got == st["state_sha256"], f"resume state hash mismatch: recorded {st['state_sha256']}, restored {got}"
+        resumed_from[-1]["state_sha256"] = got; resumed_from[-1]["state_hash_ok"] = True
+        print(f"[resume] resume state hash OK ({got[:16]}): parameters, optimiser states, plateau states / lr / stopped flags, "
+              f"row cursor {n_used} (pass {p_}, position {pos_}, permutation seed {seed_}) and step {step} restored exactly", flush=True)
+        trim_log(os.path.join(out_dir, "train_log.jsonl"), lambda r: r["step"] <= step)
+        trim_log(os.path.join(out_dir, "val_log.jsonl"), lambda r: r.get("kind") == "start" or r["step"] in val_done)
+    else:
+        got0 = load_phase_one()
+        for a in arms: a["opt_steps"] = S0
+        check_opt_steps()
+        init_info["state_hash_ok"] = True
+        lrs0 = {a["spec"]: a["opt"].param_groups[0]["lr"] for a in arms}
+        assert len(set(lrs0.values())) == 1, f"phase-one arms ended at different learning rates: {lrs0}"
+        LR_FROM = next(iter(lrs0.values()))
+        tl0 = os.path.join(os.path.dirname(args.init_from), "train_log.jsonl")
+        last_logged = None
+        if os.path.exists(tl0):
+            for l in open(tl0):
+                if l.strip(): last_logged = json.loads(l)
+        init_info["lr_phase_one_final_optimiser"] = LR_FROM
+        init_info["lr_phase_one_final_logged"] = None if last_logged is None else last_logged.get("lr")
+        init_info["lr_phase_one_final_logged_step"] = None if last_logged is None else last_logged.get("step")
+        for s_, st_ in DIV0.items():   # an arm that diverged in phase one does not continue
+            PL[s_].stop(S0, "diverged"); diverged[s_] = st_
+        print(f"[init] phase-one state hash OK ({got0[:16]}): {args.init_from} (sha256 {INIT_SHA[:16]}), step {S0}, rows {N0}; every "
+              f"parameter's optimiser state at step {S0}; phase one's final lr {LR_FROM:.6g} (optimiser), "
+              f"{init_info['lr_phase_one_final_logged']} (last train_log record, step {init_info['lr_phase_one_final_logged_step']}); "
+              f"continuation lr {args.cont_lr:.6g} after a {args.cont_ramp}-step linear ramp; best so far from phase one: "
+              + ", ".join(f"{s_} {PL[s_].best} (step {PL[s_].best_step})" for s_ in SPECS)
+              + (f"; phase-one DIVERGED arms not continued: {DIV0}" if DIV0 else ""), flush=True)
+        if not VAL_MATCH:
+            print(f"!!!!! --val_n {args.val_n} differs from phase one's {fp0.get('val_n')}: best-so-far values are not comparable "
+                  "(dry runs / tests only) !!!!!", flush=True)
+        for p_ in ("train_log.jsonl", "val_log.jsonl"):
+            if os.path.exists(os.path.join(out_dir, p_)): os.remove(os.path.join(out_dir, p_))
+    print(f"[run 4] continuation from step {S0}: {n_steps} steps ({n_sched} rows) per pass, cap {CAP} steps ({CAP_KIND}; candidates {caps}) "
+          f"-> end step {END}; validation every {args.val_every} continuation steps and at the cap; plateau rel {args.plateau_rel}, "
+          f"patience {args.plateau_patience}, halvings {args.plateau_halvings}" + (f"; SELF-TEST per-arm rel {REL_ARM}" if REL_ARM else ""), flush=True)
+    log = open(os.path.join(out_dir, "train_log.jsonl"), "a")
+    vlog = open(os.path.join(out_dir, "val_log.jsonl"), "a")
+
+    def active():
+        return [a for a in arms if not PL[a["spec"]].stopped]
+
+    def save4(a, tag, s, v):
+        torch.save({"spec": a["spec"], "arch": a["arch"], "seed": a["seed"], "excl": None, "rung": R, "teacher": TEACH,
+                    "state_dict": a["m"].state_dict(), "step": s, "samples": n_used, "val_kl": v, "phase": 2, "lr": PL[a["spec"]].lr,
+                    "init_sha256": INIT_SHA, "mix_sha256": mix_sha, "train_sha256": train_sha, "val_sha256": val_sha, "git": GIT},
+                   os.path.join(out_dir, f"{a['spec'].replace(':', '_')}_{tag}.pt"))
+
+    def save_resume4():
+        sh = state_hash_ext(arms, n_used, step, extra4())
+        p_, pos_, seed_ = cursor(n_used - N0, n_sched)
+        st = {"state_sha256": sh, "fingerprint": FP4, "n_used": n_used, "step": step, "val_done": val_done, "val_hist": val_hist,
+              "checks": checks, "src_count": src_count, "resumed_from": resumed_from, "diverged": diverged, "git": GIT,
+              "plateau": {s_: PL[s_].state() for s_ in SPECS}, "init_info": init_info, "lr_from": LR_FROM,
+              "arms": [{"spec": a["spec"], "state_dict": a["m"].state_dict(), "opt": a["opt"].state_dict(), "n": a["n"],
+                        "opt_steps": a["opt_steps"]} for a in arms]}
+        torch.save(st, RESUME4 + ".tmp"); os.replace(RESUME4 + ".tmp", RESUME4)
+        with open(RESUME4 + ".json.tmp", "w") as f:   # small mirror for the cost projection (scripts/95)
+            json.dump({"n_used": n_used, "step": step, "init_step": S0, "init_rows": N0, "end_step": END, "cap": CAP, "state_sha256": sh,
+                       "n_sched": n_sched, "pass": p_, "pos": pos_, "perm_seed": seed_, "active": [a["spec"] for a in active()],
+                       "val_done": val_done, "restarts": len(resumed_from), "time": time.time()}, f)
+        os.replace(RESUME4 + ".json.tmp", os.path.join(out_dir, "resume.json"))
+
+    def val4(s, kind):
+        """kind 'start': continuation-start check (no rule, no checkpoint); 'point': validation point with the plateau rule."""
+        act = active()
+        if not act: return None
+        vals, n, hits, pass_s = run_val([a["m"] for a in act])
+        p_, pos_, _ = cursor(n_used - N0, n_sched)
+        rec = {"step": s, "kind": kind, "pass": p_, "pos": pos_, "samples": n_used, "n_val": n,
+               "val_kl": {a["spec"]: round(v, 6) for a, v in zip(act, vals)}, "pass_s": pass_s, "teacher_cache_hits": hits,
+               "teacher_cache_gb": round(tcache_bytes / 2**30, 2)}
+        if kind == "start":
+            last = HIST0[-1]
+            assert last["step"] == S0, (last["step"], S0)
+            rel = {sp: abs(v - last["val_kl"][sp]) / max(abs(last["val_kl"][sp]), 1e-9) for sp, v in rec["val_kl"].items()
+                   if math.isfinite(v) and math.isfinite(last["val_kl"][sp])}
+            rec["phase_one_last_val_kl"] = {sp: last["val_kl"][sp] for sp in rec["val_kl"]}
+            checks["continuation_start"] = {"max_rel_diff": max(rel.values()) if rel else None, "per_arm_rel_diff": rel, "tol": args.start_check_tol,
+                                            "applied": VAL_MATCH, "pass_s": pass_s}
+            vlog.write(json.dumps(rec) + "\n"); vlog.flush(); print("[val start] " + json.dumps(rec), flush=True)
+            print(f"[start check] continuation-start validation KL vs phase one's last (same rows: {VAL_MATCH}): max relative difference "
+                  f"{checks['continuation_start']['max_rel_diff']}", flush=True)
+            if VAL_MATCH:
+                assert rel and max(rel.values()) <= args.start_check_tol, "the loaded state does not reproduce phase one's last validation KL"
+            return rec
+        for a in act:
+            save4(a, f"step{s:05d}", s, rec["val_kl"][a["spec"]])
+        ev = {}
+        for a in act:
+            sp = a["spec"]
+            ev[sp] = PL[sp].update(rec["val_kl"][sp], s)
+            if ev[sp] == "diverged":
+                diverged.setdefault(sp, s); print(f"[DIVERGED] {sp}: non-finite validation KL at step {s}", flush=True)
+            if PL[sp].stopped:
+                save4(a, "final", s, rec["val_kl"][sp])
+                print(f"[STOP] {sp} at step {s}: {PL[sp].stop_reason} (halvings {PL[sp].halvings} at {PL[sp].halve_steps}, best {PL[sp].best} "
+                      f"at {PL[sp].best_step})", flush=True)
+            elif ev[sp] == "halved":
+                print(f"[HALVE] {sp} at step {s}: lr -> {PL[sp].lr:.6g} (halving {PL[sp].halvings})", flush=True)
+        rec["events"] = ev
+        rec["plateau"] = {sp: PL[sp].state() for sp in SPECS}
+        vlog.write(json.dumps(rec) + "\n"); vlog.flush(); print("[val] " + json.dumps(rec), flush=True)
+        val_done.append(s); val_hist.append({"step": s, "val_kl": rec["val_kl"], "pass_s": pass_s})
+        return rec
+
+    def producer4(q_out, start):
+        try:
+            orders = {}
+            for g in range(start, END_ROWS):
+                p_, pos_, _ = cursor(g - N0, n_sched)
+                if p_ not in orders: orders = {p_: pass_order(p_, len(train_items))}
+                row, a_ids = train_items[orders[p_][pos_]]
+                img = load_img(row)
+                q_out.put((g, p_, pos_, row, a_ids, batch(img, row["question"], a_ids, R), batch(img, row["question"], a_ids, TEACH)))
+            q_out.put(None)
+        except BaseException:
+            q_out.put(("ERROR", traceback.format_exc()))
+
+    t0 = time.time(); last_ck = t0; val_time = 0.0; n_start = n_used; win_idx = []
+    if "continuation_start" not in checks:
+        tv = time.time(); val4(S0, "start"); val_time += time.time() - tv; save_resume4(); last_ck = time.time()
+    qq = queue.Queue(maxsize=6)
+    if n_used < END_ROWS and active():
+        threading.Thread(target=producer4, args=(qq, n_used), daemon=True).start()
+    while n_used < END_ROWS and active():
+        item = qget(qq, "training")
+        assert item is not None, "producer ended early"
+        g, p_cur, pos_cur, row, a_ids, sb, tb = item
+        assert g == n_used, (g, n_used)
+        sb, tb = sb.to("cuda"), tb.to("cuda")
+        src, L = row["source"], len(a_ids)
+        w, h = token_grid(sb["image_position_ids"][0], 3)
+        act = active()
+        with torch.no_grad():
+            t_logits = fwd_raw(tb, L)
+            t_logp = F.log_softmax(t_logits.float(), -1)
+            T = vt(pixel_values=sb["pixel_values"], pixel_position_ids=sb["image_position_ids"]).last_hidden_state
+            assert T.numel() == w * h * T.shape[-1], (T.shape, w, h)
+            if args.suffix and "suffix_vs_full" not in checks:   # as in the cosine path, on the continuation's first row
+                t_full = model(**tb, logits_to_keep=L + 1).logits[:, :-1].float()
+                t_sfx = t_logits.float()
+                kt = float(kl_rows(F.log_softmax(t_full, -1), t_sfx).max()); at = float((t_full.argmax(-1) == t_sfx.argmax(-1)).float().mean())
+                mods_ = [None] + [a["m"] for a in act[:2]]
+                s_full = students(sb, T, w, h, L, mods_, suffix=False)
+                s_sfx = students(sb, T, w, h, L, mods_, suffix=True)
+                ks = float(max(kl_rows(F.log_softmax(s_full[i:i + 1], -1), s_sfx[i:i + 1]).item() for i in range(len(s_full))))
+                as_ = float((s_full.argmax(-1) == s_sfx.argmax(-1)).float().mean())
+                checks["suffix_vs_full"] = {"teacher_kl": kt, "teacher_argmax_agree": at, "student_kl": ks, "student_argmax_agree": as_,
+                                            "teacher_max_abs_dlogit": float((t_full - t_sfx).abs().max()),
+                                            "student_max_abs_dlogit": float((s_full - s_sfx).abs().max()), "step": step}
+                print(f"[suffix check] {json.dumps(checks['suffix_vs_full'])}", flush=True)
+                assert kt < 0.05 and ks < 0.05 and at >= 0.75 and as_ >= 0.75, "suffix pass differs from the full forward"
+                del t_full, s_full, s_sfx
+        for c in range(0, len(act), args.chunk):
+            part = act[c:c + args.chunk]
+            s_logits = students(sb, T, w, h, L, [a["m"] for a in part])
+            kl = kl_rows(t_logp, s_logits)
+            (kl.sum() / args.accum).backward()
+            for a, v in zip(part, kl.tolist()):
+                a["n"] += 1; a["kl"] += v; a["kl_n"] += 1
+            del s_logits, kl
+        n_used += 1; src_count[src] = src_count.get(src, 0) + 1; win_idx.append(row["idx"])
+
+        if (n_used - N0) % args.accum == 0:
+            j = step - S0   # continuation step being taken (0-based)
+            lrs, kls, gns = {}, {}, {}
+            for a in act:
+                sp = a["spec"]
+                lr = ramp_lr(j, LR_FROM, PL[sp].lr, args.cont_ramp)
+                for gr in a["opt"].param_groups: gr["lr"] = lr
+                klm = a["kl"] / max(a["kl_n"], 1)
+                gn = float(torch.nn.utils.clip_grad_norm_(a["params"], 1.0))
+                kls[sp], gns[sp] = round(klm, 5), gn
+                if not (math.isfinite(klm) and math.isfinite(gn)):   # no optimiser step on non-finite values; the arm stops
+                    a["opt"].zero_grad(set_to_none=True)
+                    PL[sp].stop(step + 1, "diverged"); diverged.setdefault(sp, step + 1)
+                    print(f"[DIVERGED] {sp}: non-finite training KL ({klm}) or gradient norm ({gn}) at step {step + 1}; no step taken; stopped", flush=True)
+                    continue
+                a["opt"].step(); a["opt"].zero_grad(set_to_none=True); a["opt_steps"] += 1; lrs[sp] = lr
+            step += 1
+            el = time.time() - t0 - val_time
+            rec = {"step": step, "samples": n_used, "pass": p_cur, "pos": pos_cur + 1, "lr": lrs, "kl": kls, "idx": win_idx,
+                   "idx_first": win_idx[0], "idx_last": win_idx[-1], "train_s": round(el, 1),
+                   "samples_per_s": round((n_used - n_start) / max(el, 1e-9), 3), "peak_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1)}
+            log.write(json.dumps(rec) + "\n"); log.flush()
+            if step % 25 == 0 or step == END: print(json.dumps({k: v for k, v in rec.items() if k != "idx"}), flush=True)
+            for a in arms: a["kl"], a["kl_n"] = 0.0, 0
+            win_idx = []
+            if (step - S0) % args.val_every == 0 or step == END:
+                tv = time.time(); val4(step, "point"); val_time += time.time() - tv
+                save_resume4(); last_ck = time.time()
+            elif time.time() - last_ck > args.ckpt_every_min * 60:
+                save_resume4(); last_ck = time.time()
+            if args.stop_after_steps and step >= args.stop_after_steps and step < END and active():
+                save_resume4(); print(f"[stop_after_steps] resume.pt written at step {step}; exiting with code 3", flush=True)
+                log.close(); vlog.close(); os._exit(3)
+
+    # ---- end: every arm stopped, or the cap
+    end_reason = "all arms stopped" if step < END else CAP_KIND
+    for a in active():   # still running at the cap: NOT CONVERGED at cap
+        sp = a["spec"]
+        last_v = val_hist[-1]["val_kl"].get(sp) if val_hist else None
+        PL[sp].stop(step, "cap"); save4(a, "final", step, last_v)
+    save_resume4()
+    import datasets as _ds, transformers as _tf, transformers.models.gemma4.modeling_gemma4 as _mg  # noqa: E402
+    ENV = {"torch": torch.__version__, "transformers": _tf.__version__, "datasets": _ds.__version__,
+           "modeling_gemma4_sha256": sha_file(_mg.__file__), "python": sys.version.split()[0]}
+    el = time.time() - t0
+    arms_out = {}
+    for a in arms:
+        sp, pl = a["spec"], PL[a["spec"]]
+        cont = [(h_["val_kl"][sp], h_["step"]) for h_ in val_hist if sp in h_["val_kl"] and math.isfinite(h_["val_kl"][sp])]
+        b0v, b0s = init_best(HIST0, sp)
+        allp = [(v, s_) for v, s_ in ([(b0v, b0s)] if b0v is not None else []) + cont]
+        bv, bs = min(allp) if allp else (None, None)   # tie -> earlier step (phase one first)
+        status = {"converged": "CONVERGED", "cap": "NOT CONVERGED at cap", "diverged": "DIVERGED"}[pl.stop_reason]
+        last4 = [h_["val_kl"][sp] for h_ in val_hist if sp in h_["val_kl"]][-4:]
+        arms_out[sp] = {"status": status, "stop_reason": pl.stop_reason, "stop_step": pl.stop_step, "final_step": pl.stop_step,
+                        "halvings": pl.halvings, "halve_steps": pl.halve_steps, "final_lr": pl.lr, "plateau_best": pl.best,
+                        "plateau_best_step": pl.best_step, "best_continuation": {"step": min(cont)[1], "val_kl": min(cont)[0]} if cont else None,
+                        "best_phase_one": {"step": b0s, "val_kl": b0v}, "best_overall": {"step": bs, "val_kl": bv, "phase": 1 if bs is not None and bs <= S0 else 2},
+                        "continuation_rows": a["n"] - ROWS0[sp], "passes_seen": round((a["n"] - ROWS0[sp]) / n_sched, 4),
+                        "opt_steps": a["opt_steps"], "last_four_val_kl": last4, "diverged_step": diverged.get(sp), "rel": pl.rel}
+    passes = [h_["pass_s"] for h_ in val_hist]
+    summary = {"schedule": "plateau (run 4 continuation)", "rung": R, "teacher_budget": TEACH,
+               "arms": [{k: a[k] for k in ("spec", "arch", "seed", "n_params", "n", "opt_steps")} for a in arms],
+               "per_arm": arms_out, "end_reason": end_reason, "init_from": init_info, "init_step": S0, "end_step": END, "final_step": step,
+               "cap": CAP, "cap_kind": CAP_KIND, "caps": caps, "steps_per_pass": n_steps, "rows_per_pass": n_sched, "steps_per_pass_full_train": S_FULL,
+               "cont_lr": args.cont_lr, "cont_ramp": args.cont_ramp, "lr_from": LR_FROM, "plateau": {"rel": args.plateau_rel, "patience": args.plateau_patience,
+               "halvings": args.plateau_halvings, "rel_arm_selftest": REL_ARM}, "betas": [0.9, 0.98], "weight_decay": 0.0, "clip": 1.0, "accum": args.accum,
+               "chunk": args.chunk, "train_rows_listed": len(train_rows), "train_skipped_long_answer": n_skip_train, "train_usable": len(train_items),
+               "val_rows_listed": len(val_rows), "val_skipped_long_answer": n_skip_val, "val_used": len(val_items), "val_steps": val_done,
+               "val_pass_s": passes, "val_pass_start_s": checks.get("continuation_start", {}).get("pass_s"),
+               "val_pass_cached_mean_s": (sum(passes) / len(passes)) if passes else None, "samples_used": n_used,
+               "teacher_cache_gb": round(tcache_bytes / 2**30, 2), "teacher_cache_cap_gb": args.val_cache_gb,
+               "teacher_cache_gb_full_val_estimate": round(tcache_bytes / 2**30 * split["val_rows"] / max(len(val_items), 1), 2),
+               "diverged": diverged, "source_counts": src_count, "env": ENV, "data_manifest_sha256": mix_sha, "train_sha256": train_sha,
+               "val_sha256": val_sha, "mix": args.mix, "split": args.split, "elapsed_s_this_session": round(el), "val_s_this_session": round(val_time),
+               "samples_per_s": round((n_used - n_start) / max(el - val_time, 1e-9), 3), "suffix_pass": bool(args.suffix), "checks": checks,
+               "resumed_from": resumed_from, "git": GIT, "gpu": torch.cuda.get_device_name(0), "peak_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1),
+               "loss": f"KL(teacher: stock-{TEACH} || student: stock-{R} tokens + refiner residual), answer tokens, teacher-forced"}
+    json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w"), indent=1)
+    print("[run 4] per arm: " + "; ".join(f"{sp} {v['status']} (stop {v['stop_step']}, halvings {v['halvings']}, best {v['best_overall']})"
+                                          for sp, v in arms_out.items()), flush=True)
+    print("DONE", json.dumps({k: v for k, v in summary.items() if k != "per_arm"}), flush=True)
+    os._exit(0)
 
 # ---- state (fresh or resumed)
 n_used, step, val_done, val_hist, checks, src_count, resumed_from, diverged = 0, 0, [], [], {}, {}, [], {}

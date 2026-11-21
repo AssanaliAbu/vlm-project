@@ -30,3 +30,14 @@ def state_hash(arms, n_used, step):
                 h.update(f"opt:{name}:{key}".encode()); h.update(_bytes(st[key]))
     h.update(f"cursor:{int(n_used)}:step:{int(step)}".encode())
     return h.hexdigest()
+
+
+def state_hash_ext(arms, n_used, step, extra):
+    """Refiner run 4 (added 2026-11-21; state_hash above unchanged): state_hash plus a canonical JSON of the extra
+    state (per-arm plateau state and learning rate, stopped flags, optimiser-step counts, pass index, position within
+    the pass, permutation seed). Python's json writes floats with repr, so the encoding is exact."""
+    import json
+    h = hashlib.sha256()
+    h.update(state_hash(arms, n_used, step).encode())
+    h.update(json.dumps(extra, sort_keys=True, allow_nan=True, separators=(",", ":")).encode())
+    return h.hexdigest()
