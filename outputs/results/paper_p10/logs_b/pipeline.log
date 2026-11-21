@@ -1,0 +1,28 @@
+[2026-11-21T06:12:36Z] code at /workspace/code/9976a1f, commit 9976a1f, tag b; CPU threads 13 (nproc 13); results /workspace/results_p10; safety stop in 46800s
+[2026-11-21T06:12:36Z] THINKING MODE ON only for the P10 thinking rows (t280 / t560 / t1120 / t1120pool6 / zt_p1120 / ctl_rep / ctl_rand); all other rows non-thinking
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 NVIDIA RTX PRO 4500 Blackwell Server Edition
+[2026-11-21T06:12:57Z] start model_dl
+[2026-11-21T06:13:53Z] model_dl exit code 0
+[2026-11-21T06:13:53Z] start selftest
+[2026-11-21T06:25:20Z] selftest exit code 0
+[2026-11-21T06:25:20Z] SELFTEST/SMOKE PASSED
+[2026-11-21T06:25:20Z] waiting for /workspace/results_p10/GO_b
+[2026-11-21T06:35:20Z] GO: JOBS='think:DocVQA:t280,t560,t1120,zt_p1120 think:ChartQA:t280,t560,t1120,zt_p1120 think:InfographicVQA:t560 think:InfographicVQA:ctl_rep,ctl_rand think:InfographicVQA:t1120pool6 think:DocVQA:t1120pool6 think:ChartQA:t1120pool6 think:InfographicVQA:t280inj,t280ref' BS=64 BS1120=32 NFIT=3000
+[2026-11-21T06:35:20Z] start think_DocVQA_t280_t560_t1120_zt_p1120
+[2026-11-21T08:45:14Z] think_DocVQA_t280_t560_t1120_zt_p1120 exit code 0
+[2026-11-21T08:45:14Z] start think_ChartQA_t280_t560_t1120_zt_p1120
+[2026-11-21T12:58:18Z] think_ChartQA_t280_t560_t1120_zt_p1120 exit code 0
+[2026-11-21T12:58:18Z] start think_InfographicVQA_t560
+[2026-11-21T13:57:16Z] think_InfographicVQA_t560 exit code 0
+[2026-11-21T13:57:16Z] start think_InfographicVQA_ctl_rep_ctl_rand
+[2026-11-21T14:42:45Z] think_InfographicVQA_ctl_rep_ctl_rand exit code 0
+[2026-11-21T14:42:45Z] start think_InfographicVQA_t1120pool6
+[2026-11-21T15:09:36Z] think_InfographicVQA_t1120pool6 exit code 0
+[2026-11-21T15:09:36Z] start think_DocVQA_t1120pool6
+[2026-11-21T15:35:37Z] think_DocVQA_t1120pool6 exit code 0
+[2026-11-21T15:35:37Z] start think_ChartQA_t1120pool6
+[2026-11-21T16:06:44Z] think_ChartQA_t1120pool6 exit code 0
+[2026-11-21T16:06:44Z] start think_InfographicVQA_t280inj_t280ref
+[2026-11-21T16:42:52Z] think_InfographicVQA_t280inj_t280ref exit code 0
+[2026-11-21T16:42:52Z] PAPERP10 DONE
+[2026-11-21T16:42:52Z] paper-p10 pipeline (b) exit code 0; stopping pod in 300s unless /workspace/results_p10/NOSTOP_b appears

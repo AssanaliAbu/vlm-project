@@ -1,0 +1,33 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 27964.00it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+refiner {"ckpt": "/workspace/ckpt/conv_0_final.pt", "sha256": "c5e28e3e40040b2b4da7964ab18993525bcaa8d71642656d864d79950bf7f356", "spec": "conv:0", "arch": "conv", "params": 1414528}
+REFCHECK {"n": 20, "f19_file_sha256": "7d5ae57a5f02e6d2cde480da4c3a9a92d9a4c570144f18bf43f9401d2788ecfa", "n280inj_eq_f19_stock": 18, "n280ref_eq_f19_conv:0": 20, "refiner": {"ckpt": "/workspace/ckpt/conv_0_final.pt", "sha256": "c5e28e3e40040b2b4da7964ab18993525bcaa8d71642656d864d79950bf7f356", "spec": "conv:0", "arch": "conv", "params": 1414528}}
+row InfographicVQA/t280inj: 700 pending of 700
+[194s] peak 19.9 GB | t280inj: n=64 score 0.163 2.98 s/q 911 tok unf 0 nothink 0
+[317s] peak 19.9 GB | t280inj: n=128 score 0.281 2.42 s/q 753 tok unf 0 nothink 0
+[402s] peak 19.9 GB | t280inj: n=192 score 0.316 2.04 s/q 667 tok unf 0 nothink 0
+[552s] peak 19.9 GB | t280inj: n=256 score 0.359 2.10 s/q 620 tok unf 0 nothink 0
+[661s] peak 19.9 GB | t280inj: n=320 score 0.396 2.01 s/q 564 tok unf 0 nothink 0
+[728s] peak 19.9 GB | t280inj: n=384 score 0.436 1.84 s/q 519 tok unf 0 nothink 0
+[788s] peak 19.9 GB | t280inj: n=448 score 0.477 1.70 s/q 482 tok unf 0 nothink 1
+[818s] peak 19.9 GB | t280inj: n=512 score 0.505 1.54 s/q 450 tok unf 0 nothink 2
+[856s] peak 19.9 GB | t280inj: n=576 score 0.542 1.43 s/q 423 tok unf 0 nothink 3
+[936s] peak 19.9 GB | t280inj: n=640 score 0.570 1.40 s/q 400 tok unf 0 nothink 15
+[959s] peak 19.9 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61
+row InfographicVQA/t280ref: 700 pending of 700
+[1184s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=64 score 0.157 3.47 s/q 786 tok unf 1 nothink 0
+[1306s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=128 score 0.272 2.66 s/q 679 tok unf 1 nothink 0
+[1438s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=192 score 0.333 2.43 s/q 608 tok unf 1 nothink 0
+[1536s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=256 score 0.362 2.19 s/q 557 tok unf 1 nothink 0
+[1631s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=320 score 0.404 2.04 s/q 512 tok unf 1 nothink 0
+[1705s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=384 score 0.452 1.88 s/q 476 tok unf 1 nothink 1
+[1911s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=448 score 0.485 2.06 s/q 450 tok unf 1 nothink 4
+[2012s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=512 score 0.507 2.00 s/q 424 tok unf 1 nothink 6
+[2047s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=576 score 0.536 1.83 s/q 399 tok unf 1 nothink 6
+[2105s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=640 score 0.563 1.73 s/q 378 tok unf 1 nothink 18
+[2135s] peak 20.4 GB | t280inj: n=700 score 0.600 1.31 s/q 370 tok unf 0 nothink 61; t280ref: n=700 score 0.596 1.62 s/q 352 tok unf 1 nothink 55
+DONE

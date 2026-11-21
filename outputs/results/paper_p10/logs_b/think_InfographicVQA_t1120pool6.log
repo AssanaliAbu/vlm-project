@@ -1,0 +1,19 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  95%|█████████▍| 1971/2076 [00:00<00:00, 19702.13it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 20180.81it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+row InfographicVQA/t1120pool6: 700 pending of 700
+[177s] peak 21.1 GB | t1120pool6: n=64 score 0.167 2.72 s/q 698 tok unf 0 nothink 1
+[301s] peak 21.1 GB | t1120pool6: n=128 score 0.208 2.31 s/q 602 tok unf 0 nothink 1
+[448s] peak 21.1 GB | t1120pool6: n=192 score 0.202 2.29 s/q 566 tok unf 0 nothink 1
+[635s] peak 21.3 GB | t1120pool6: n=256 score 0.209 2.43 s/q 554 tok unf 0 nothink 1
+[776s] peak 21.3 GB | t1120pool6: n=320 score 0.228 2.37 s/q 537 tok unf 0 nothink 1
+[900s] peak 21.3 GB | t1120pool6: n=384 score 0.247 2.30 s/q 520 tok unf 0 nothink 1
+[1048s] peak 21.3 GB | t1120pool6: n=448 score 0.271 2.29 s/q 499 tok unf 0 nothink 2
+[1197s] peak 21.3 GB | t1120pool6: n=512 score 0.289 2.29 s/q 488 tok unf 0 nothink 3
+[1302s] peak 21.3 GB | t1120pool6: n=576 score 0.309 2.21 s/q 478 tok unf 0 nothink 3
+[1492s] peak 21.3 GB | t1120pool6: n=640 score 0.320 2.28 s/q 471 tok unf 0 nothink 6
+[1598s] peak 21.3 GB | t1120pool6: n=700 score 0.344 2.24 s/q 453 tok unf 0 nothink 27
+DONE

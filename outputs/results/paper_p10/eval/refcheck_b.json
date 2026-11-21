@@ -1,0 +1,217 @@
+{
+ "n": 20,
+ "f19_file_sha256": "7d5ae57a5f02e6d2cde480da4c3a9a92d9a4c570144f18bf43f9401d2788ecfa",
+ "n280inj_eq_f19_stock": 18,
+ "n280inj_answers": [
+  [
+   2,
+   "LinkedIn and Pinterest",
+   "LinkedIn and Facebook"
+  ],
+  [
+   4,
+   "Twitter, Facebook",
+   "Twitter, Facebook"
+  ],
+  [
+   10,
+   "Snapchat",
+   "Snapchat"
+  ],
+  [
+   22,
+   "Instagram",
+   "Instagram"
+  ],
+  [
+   33,
+   "Europe",
+   "Europe"
+  ],
+  [
+   37,
+   "45 million",
+   "45 million"
+  ],
+  [
+   46,
+   "LinkedIn",
+   "LinkedIn"
+  ],
+  [
+   48,
+   "Assign a value",
+   "Assign a value"
+  ],
+  [
+   53,
+   "South America",
+   "South America"
+  ],
+  [
+   55,
+   "27%",
+   "27%"
+  ],
+  [
+   56,
+   "63%",
+   "63%"
+  ],
+  [
+   58,
+   "62%",
+   "58%"
+  ],
+  [
+   59,
+   "Alphabet",
+   "Alphabet"
+  ],
+  [
+   61,
+   "Warner Bros. Discovery",
+   "Warner Bros. Discovery"
+  ],
+  [
+   63,
+   "The Atlantic Media Company",
+   "The Atlantic Media Company"
+  ],
+  [
+   76,
+   "Global financial crisis",
+   "Global financial crisis"
+  ],
+  [
+   77,
+   "11",
+   "11"
+  ],
+  [
+   78,
+   "10",
+   "10"
+  ],
+  [
+   80,
+   "Not provided",
+   "Not provided"
+  ],
+  [
+   83,
+   "Multiple",
+   "Multiple"
+  ]
+ ],
+ "n280ref_eq_f19_conv:0": 20,
+ "n280ref_answers": [
+  [
+   2,
+   "LinkedIn and Facebook",
+   "LinkedIn and Facebook"
+  ],
+  [
+   4,
+   "Twitter and Facebook",
+   "Twitter and Facebook"
+  ],
+  [
+   10,
+   "Snapchat",
+   "Snapchat"
+  ],
+  [
+   22,
+   "Instagram",
+   "Instagram"
+  ],
+  [
+   33,
+   "Europe",
+   "Europe"
+  ],
+  [
+   37,
+   "45 million",
+   "45 million"
+  ],
+  [
+   46,
+   "LinkedIn",
+   "LinkedIn"
+  ],
+  [
+   48,
+   "Assign a value to each action",
+   "Assign a value to each action"
+  ],
+  [
+   53,
+   "South America",
+   "South America"
+  ],
+  [
+   55,
+   "27%",
+   "27%"
+  ],
+  [
+   56,
+   "63%",
+   "63%"
+  ],
+  [
+   58,
+   "58%",
+   "58%"
+  ],
+  [
+   59,
+   "Alphabet",
+   "Alphabet"
+  ],
+  [
+   61,
+   "Warner Bros. Discovery",
+   "Warner Bros. Discovery"
+  ],
+  [
+   63,
+   "Atlantic Publishing",
+   "Atlantic Publishing"
+  ],
+  [
+   76,
+   "Tennis season",
+   "Tennis season"
+  ],
+  [
+   77,
+   "11",
+   "11"
+  ],
+  [
+   78,
+   "10",
+   "10"
+  ],
+  [
+   80,
+   "Not provided in the image.",
+   "Not provided in the image."
+  ],
+  [
+   83,
+   "Multiple",
+   "Multiple"
+  ]
+ ],
+ "refiner": {
+  "ckpt": "/workspace/ckpt/conv_0_final.pt",
+  "sha256": "c5e28e3e40040b2b4da7964ab18993525bcaa8d71642656d864d79950bf7f356",
+  "spec": "conv:0",
+  "arch": "conv",
+  "params": 1414528
+ }
+}

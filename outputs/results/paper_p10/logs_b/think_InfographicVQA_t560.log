@@ -1,0 +1,46 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  75%|███████▍  | 1551/2076 [00:00<00:00, 15473.64it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 15904.78it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+row InfographicVQA/t560: 2417 pending of 2801
+[146s] peak 22.1 GB | t560: n=64 score 0.362 2.24 s/q 490 tok unf 0 nothink 2
+[288s] peak 22.2 GB | t560: n=128 score 0.382 2.21 s/q 470 tok unf 0 nothink 3
+[402s] peak 22.2 GB | t560: n=192 score 0.416 2.05 s/q 446 tok unf 0 nothink 6
+[512s] peak 22.3 GB | t560: n=256 score 0.410 1.96 s/q 445 tok unf 0 nothink 8
+[640s] peak 22.3 GB | t560: n=320 score 0.436 1.96 s/q 440 tok unf 0 nothink 9
+[788s] peak 22.3 GB | t560: n=384 score 0.452 2.02 s/q 438 tok unf 0 nothink 10
+[957s] peak 22.3 GB | t560: n=448 score 0.466 2.10 s/q 428 tok unf 0 nothink 12
+[1107s] peak 22.3 GB | t560: n=512 score 0.490 2.13 s/q 422 tok unf 0 nothink 14
+[1211s] peak 22.3 GB | t560: n=576 score 0.504 2.07 s/q 415 tok unf 0 nothink 17
+[1378s] peak 22.3 GB | t560: n=640 score 0.513 2.12 s/q 411 tok unf 0 nothink 18
+[1489s] peak 22.3 GB | t560: n=704 score 0.521 2.08 s/q 404 tok unf 0 nothink 19
+[1594s] peak 22.3 GB | t560: n=768 score 0.532 2.04 s/q 398 tok unf 0 nothink 21
+[1732s] peak 22.4 GB | t560: n=832 score 0.545 2.05 s/q 393 tok unf 0 nothink 23
+[1809s] peak 22.4 GB | t560: n=896 score 0.561 1.98 s/q 385 tok unf 0 nothink 25
+[1957s] peak 22.4 GB | t560: n=960 score 0.572 2.00 s/q 380 tok unf 0 nothink 29
+[2023s] peak 22.4 GB | t560: n=1024 score 0.573 1.94 s/q 374 tok unf 0 nothink 30
+[2115s] peak 22.4 GB | t560: n=1088 score 0.581 1.91 s/q 368 tok unf 0 nothink 34
+[2174s] peak 22.4 GB | t560: n=1152 score 0.589 1.85 s/q 362 tok unf 0 nothink 36
+[2231s] peak 22.4 GB | t560: n=1216 score 0.600 1.80 s/q 356 tok unf 0 nothink 40
+[2329s] peak 22.4 GB | t560: n=1280 score 0.609 1.79 s/q 350 tok unf 0 nothink 42
+[2412s] peak 22.4 GB | t560: n=1344 score 0.615 1.76 s/q 345 tok unf 0 nothink 48
+[2469s] peak 22.4 GB | t560: n=1408 score 0.623 1.72 s/q 340 tok unf 0 nothink 50
+[2576s] peak 22.4 GB | t560: n=1472 score 0.631 1.72 s/q 336 tok unf 0 nothink 56
+[2659s] peak 22.4 GB | t560: n=1536 score 0.637 1.70 s/q 331 tok unf 0 nothink 60
+[2729s] peak 22.4 GB | t560: n=1600 score 0.642 1.67 s/q 327 tok unf 0 nothink 65
+[2799s] peak 22.4 GB | t560: n=1664 score 0.648 1.65 s/q 323 tok unf 0 nothink 69
+[2855s] peak 22.4 GB | t560: n=1728 score 0.656 1.62 s/q 318 tok unf 0 nothink 72
+[2904s] peak 22.4 GB | t560: n=1792 score 0.662 1.59 s/q 314 tok unf 0 nothink 74
+[2979s] peak 22.4 GB | t560: n=1856 score 0.667 1.57 s/q 310 tok unf 0 nothink 81
+[3025s] peak 22.4 GB | t560: n=1920 score 0.671 1.54 s/q 305 tok unf 0 nothink 86
+[3075s] peak 22.4 GB | t560: n=1984 score 0.675 1.52 s/q 301 tok unf 0 nothink 96
+[3145s] peak 22.4 GB | t560: n=2048 score 0.680 1.50 s/q 297 tok unf 0 nothink 112
+[3202s] peak 22.4 GB | t560: n=2112 score 0.685 1.48 s/q 291 tok unf 0 nothink 149
+[3240s] peak 22.4 GB | t560: n=2176 score 0.690 1.46 s/q 286 tok unf 0 nothink 181
+[3288s] peak 22.4 GB | t560: n=2240 score 0.697 1.44 s/q 280 tok unf 0 nothink 215
+[3346s] peak 22.4 GB | t560: n=2304 score 0.704 1.42 s/q 273 tok unf 0 nothink 272
+[3490s] peak 22.4 GB | t560: n=2368 score 0.708 1.44 s/q 268 tok unf 0 nothink 327
+[3524s] peak 22.4 GB | t560: n=2417 score 0.712 1.43 s/q 263 tok unf 0 nothink 371
+DONE

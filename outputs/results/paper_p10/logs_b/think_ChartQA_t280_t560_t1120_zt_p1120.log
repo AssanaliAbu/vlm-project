@@ -1,0 +1,130 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/2076 [00:00<?, ?it/s]Loading weights:  74%|███████▎  | 1529/2076 [00:00<00:00, 15256.77it/s]Loading weights: 100%|██████████| 2076/2076 [00:00<00:00, 16650.91it/s]
+trainable Gemma parameters: 0 (Gemma frozen); audio tower removed (304824608 params)
+THINKING MODE ON only for rows t280, t560, t1120, t1120pool6, zt_p1120, ctl_rep, ctl_rand, t280inj, t280ref (P10 rule); stage12 / fl1120 / stock rows are non-thinking
+crop resize reproduces tvF.resize bit for bit (float cast: False)
+text_fast == processor text (checked)
+row ChartQA/t280: 1500 pending of 1500
+[162s] peak 19.7 GB | t280: n=64 score 0.219 2.52 s/q 797 tok unf 0 nothink 0
+[306s] peak 19.7 GB | t280: n=128 score 0.203 2.37 s/q 748 tok unf 0 nothink 0
+[442s] peak 19.7 GB | t280: n=192 score 0.250 2.28 s/q 709 tok unf 0 nothink 0
+[577s] peak 19.7 GB | t280: n=256 score 0.293 2.23 s/q 689 tok unf 0 nothink 0
+[745s] peak 19.8 GB | t280: n=320 score 0.344 2.31 s/q 650 tok unf 0 nothink 1
+[857s] peak 19.8 GB | t280: n=384 score 0.357 2.21 s/q 635 tok unf 0 nothink 1
+[1081s] peak 20.6 GB | t280: n=448 score 0.386 2.39 s/q 629 tok unf 1 nothink 1
+[1226s] peak 20.6 GB | t280: n=512 score 0.418 2.37 s/q 623 tok unf 1 nothink 1
+[1353s] peak 20.6 GB | t280: n=576 score 0.420 2.33 s/q 617 tok unf 1 nothink 1
+[1462s] peak 20.6 GB | t280: n=640 score 0.439 2.26 s/q 605 tok unf 1 nothink 1
+[1617s] peak 20.6 GB | t280: n=704 score 0.446 2.28 s/q 607 tok unf 1 nothink 1
+[1714s] peak 20.6 GB | t280: n=768 score 0.467 2.21 s/q 601 tok unf 1 nothink 1
+[1868s] peak 20.6 GB | t280: n=832 score 0.489 2.22 s/q 601 tok unf 1 nothink 1
+[2015s] peak 20.6 GB | t280: n=896 score 0.497 2.23 s/q 601 tok unf 1 nothink 1
+[2170s] peak 20.6 GB | t280: n=960 score 0.511 2.24 s/q 598 tok unf 1 nothink 1
+[2274s] peak 20.6 GB | t280: n=1024 score 0.521 2.20 s/q 592 tok unf 1 nothink 2
+[2359s] peak 20.6 GB | t280: n=1088 score 0.534 2.15 s/q 588 tok unf 1 nothink 2
+[2507s] peak 20.6 GB | t280: n=1152 score 0.543 2.16 s/q 588 tok unf 1 nothink 2
+[2668s] peak 20.6 GB | t280: n=1216 score 0.554 2.17 s/q 584 tok unf 1 nothink 3
+[2779s] peak 20.6 GB | t280: n=1280 score 0.567 2.15 s/q 579 tok unf 1 nothink 4
+[2868s] peak 20.6 GB | t280: n=1344 score 0.581 2.11 s/q 574 tok unf 1 nothink 4
+[2962s] peak 20.6 GB | t280: n=1408 score 0.596 2.08 s/q 566 tok unf 1 nothink 5
+[3067s] peak 20.6 GB | t280: n=1472 score 0.607 2.06 s/q 555 tok unf 1 nothink 11
+[3108s] peak 20.6 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14
+row ChartQA/t560: 1500 pending of 1500
+[3301s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=64 score 0.250 3.00 s/q 771 tok unf 0 nothink 0
+[3480s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=128 score 0.273 2.89 s/q 707 tok unf 0 nothink 0
+[3670s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=192 score 0.302 2.91 s/q 687 tok unf 0 nothink 0
+[3810s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=256 score 0.352 2.72 s/q 661 tok unf 0 nothink 0
+[3925s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=320 score 0.388 2.53 s/q 630 tok unf 0 nothink 1
+[4080s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=384 score 0.409 2.51 s/q 612 tok unf 0 nothink 1
+[4275s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=448 score 0.431 2.59 s/q 610 tok unf 0 nothink 1
+[4463s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=512 score 0.455 2.63 s/q 606 tok unf 0 nothink 1
+[4594s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=576 score 0.460 2.56 s/q 601 tok unf 0 nothink 1
+[4746s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=640 score 0.473 2.54 s/q 593 tok unf 0 nothink 2
+[4975s] peak 22.2 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=704 score 0.480 2.63 s/q 592 tok unf 0 nothink 3
+[5107s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=768 score 0.499 2.58 s/q 587 tok unf 0 nothink 3
+[5253s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=832 score 0.514 2.56 s/q 583 tok unf 0 nothink 3
+[5386s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=896 score 0.525 2.52 s/q 584 tok unf 0 nothink 3
+[5546s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=960 score 0.542 2.52 s/q 583 tok unf 0 nothink 3
+[5659s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1024 score 0.546 2.47 s/q 578 tok unf 0 nothink 5
+[5772s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1088 score 0.556 2.43 s/q 575 tok unf 0 nothink 5
+[5899s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1152 score 0.562 2.40 s/q 574 tok unf 0 nothink 5
+[6023s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1216 score 0.572 2.38 s/q 569 tok unf 0 nothink 7
+[6126s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1280 score 0.584 2.34 s/q 562 tok unf 0 nothink 8
+[6227s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1344 score 0.596 2.30 s/q 557 tok unf 0 nothink 8
+[6313s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1408 score 0.609 2.25 s/q 549 tok unf 0 nothink 10
+[6385s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1472 score 0.620 2.21 s/q 538 tok unf 0 nothink 19
+[6426s] peak 22.3 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25
+row ChartQA/t1120: 1500 pending of 1500
+[6658s] peak 29.7 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=64 score 0.250 3.59 s/q 773 tok unf 0 nothink 0
+[6853s] peak 29.7 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=128 score 0.250 3.31 s/q 708 tok unf 0 nothink 0
+[7033s] peak 29.7 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=192 score 0.276 3.14 s/q 689 tok unf 0 nothink 0
+[7221s] peak 29.7 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=256 score 0.309 3.08 s/q 665 tok unf 0 nothink 0
+[7376s] peak 29.7 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=320 score 0.359 2.94 s/q 631 tok unf 0 nothink 1
+[7620s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=384 score 0.380 3.08 s/q 616 tok unf 0 nothink 1
+[7889s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=448 score 0.420 3.24 s/q 612 tok unf 0 nothink 1
+[8102s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=512 score 0.447 3.25 s/q 606 tok unf 0 nothink 1
+[8295s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=576 score 0.453 3.22 s/q 605 tok unf 0 nothink 1
+[8460s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=640 score 0.469 3.15 s/q 596 tok unf 0 nothink 1
+[8736s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=704 score 0.479 3.25 s/q 598 tok unf 0 nothink 1
+[8930s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=768 score 0.492 3.23 s/q 594 tok unf 0 nothink 1
+[9186s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=832 score 0.505 3.29 s/q 595 tok unf 0 nothink 1
+[9367s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=896 score 0.515 3.26 s/q 591 tok unf 0 nothink 1
+[9548s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=960 score 0.528 3.23 s/q 589 tok unf 0 nothink 1
+[9691s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1024 score 0.535 3.16 s/q 583 tok unf 0 nothink 3
+[9840s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1088 score 0.546 3.11 s/q 578 tok unf 0 nothink 4
+[9974s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1152 score 0.556 3.05 s/q 575 tok unf 0 nothink 4
+[10194s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1216 score 0.565 3.07 s/q 572 tok unf 0 nothink 4
+[10320s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1280 score 0.577 3.02 s/q 567 tok unf 0 nothink 5
+[10427s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1344 score 0.590 2.95 s/q 561 tok unf 0 nothink 7
+[10535s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1408 score 0.604 2.89 s/q 552 tok unf 0 nothink 10
+[10644s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1472 score 0.614 2.84 s/q 541 tok unf 0 nothink 20
+[10708s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27
+row ChartQA/zt_p1120: 1500 pending of 1500
+[10834s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=32 score 0.188 3.69 s/q 698 tok unf 0 nothink 0
+[10945s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=64 score 0.281 3.47 s/q 735 tok unf 0 nothink 0
+[11050s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=96 score 0.260 3.33 s/q 708 tok unf 0 nothink 0
+[11142s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=128 score 0.258 3.16 s/q 681 tok unf 0 nothink 0
+[11283s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=160 score 0.287 3.36 s/q 680 tok unf 0 nothink 0
+[11389s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=192 score 0.292 3.31 s/q 666 tok unf 0 nothink 0
+[11472s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=224 score 0.308 3.17 s/q 647 tok unf 0 nothink 0
+[11572s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=256 score 0.332 3.14 s/q 639 tok unf 0 nothink 0
+[11662s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=288 score 0.372 3.07 s/q 619 tok unf 0 nothink 0
+[11777s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=320 score 0.388 3.10 s/q 607 tok unf 0 nothink 1
+[11872s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=352 score 0.401 3.07 s/q 598 tok unf 0 nothink 1
+[11955s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=384 score 0.409 3.01 s/q 588 tok unf 0 nothink 2
+[12049s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=416 score 0.418 2.98 s/q 586 tok unf 0 nothink 3
+[12178s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=448 score 0.431 3.04 s/q 581 tok unf 0 nothink 6
+[12296s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=480 score 0.454 3.07 s/q 576 tok unf 0 nothink 8
+[12367s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=512 score 0.463 3.00 s/q 569 tok unf 0 nothink 9
+[12488s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=544 score 0.465 3.03 s/q 568 tok unf 0 nothink 11
+[12587s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=576 score 0.470 3.02 s/q 565 tok unf 0 nothink 12
+[12692s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=608 score 0.472 3.02 s/q 561 tok unf 0 nothink 12
+[12776s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=640 score 0.484 2.99 s/q 556 tok unf 0 nothink 14
+[12857s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=672 score 0.490 2.96 s/q 554 tok unf 0 nothink 15
+[12971s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=704 score 0.496 2.97 s/q 555 tok unf 0 nothink 16
+[13054s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=736 score 0.501 2.95 s/q 550 tok unf 0 nothink 17
+[13149s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=768 score 0.508 2.94 s/q 546 tok unf 0 nothink 21
+[13303s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=800 score 0.519 3.00 s/q 548 tok unf 0 nothink 21
+[13389s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=832 score 0.524 2.98 s/q 546 tok unf 0 nothink 21
+[13569s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=864 score 0.529 3.07 s/q 545 tok unf 1 nothink 23
+[13694s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=896 score 0.533 3.09 s/q 544 tok unf 1 nothink 27
+[13787s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=928 score 0.544 3.08 s/q 544 tok unf 1 nothink 28
+[13847s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=960 score 0.550 3.03 s/q 539 tok unf 1 nothink 30
+[13939s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=992 score 0.550 3.02 s/q 535 tok unf 1 nothink 34
+[14022s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1024 score 0.556 3.00 s/q 535 tok unf 1 nothink 36
+[14114s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1056 score 0.559 2.98 s/q 531 tok unf 1 nothink 40
+[14206s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1088 score 0.563 2.97 s/q 528 tok unf 1 nothink 42
+[14282s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1120 score 0.565 2.95 s/q 528 tok unf 1 nothink 42
+[14354s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1152 score 0.570 2.92 s/q 526 tok unf 1 nothink 43
+[14455s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1184 score 0.575 2.92 s/q 524 tok unf 1 nothink 47
+[14548s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1216 score 0.581 2.92 s/q 520 tok unf 1 nothink 53
+[14638s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1248 score 0.586 2.91 s/q 518 tok unf 1 nothink 56
+[14713s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1280 score 0.593 2.89 s/q 515 tok unf 1 nothink 62
+[14772s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1312 score 0.599 2.86 s/q 511 tok unf 1 nothink 66
+[14857s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1344 score 0.606 2.85 s/q 509 tok unf 1 nothink 71
+[14919s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1376 score 0.613 2.82 s/q 505 tok unf 1 nothink 74
+[14972s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1408 score 0.619 2.79 s/q 500 tok unf 1 nothink 82
+[15020s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1440 score 0.624 2.75 s/q 494 tok unf 1 nothink 95
+[15100s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1472 score 0.629 2.74 s/q 488 tok unf 1 nothink 109
+[15172s] peak 29.8 GB | t280: n=1500 score 0.612 2.05 s/q 551 tok unf 1 nothink 14; t560: n=1500 score 0.625 2.19 s/q 532 tok unf 0 nothink 25; t1120: n=1500 score 0.619 2.83 s/q 535 tok unf 0 nothink 27; zt_p1120: n=1500 score 0.633 2.74 s/q 481 tok unf 1 nothink 127
+DONE

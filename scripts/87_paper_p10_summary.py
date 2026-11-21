@@ -449,8 +449,8 @@ if TRN:
     res["trained_gate"] = "TRAINED GATE HELPS" if helps >= 2 else "DOES NOT HELP"
 else:
     helps = None
-    res["trained_gate"] = "TRAINED GATE HELPS: NOT RUN (gate fitting did not finish; thresholds-only gate file)"
-    res["overall_gtrn"] = {"verdict": "NOT RUN", "MATCH_sets": None, "GATE_sets": None, "MATCH_and_GATE_same_set": None, "loose_reading_info_only": None}
+    res["trained_gate"] = "TRAINED GATE HELPS: NOT RUN (discarded by user decision before any gate was trained or scored; thresholds-only gate file)"
+    res["overall_gtrn"] = {"verdict": "NOT RUN (discarded by user decision before any gate was trained or scored)", "MATCH_sets": None, "GATE_sets": None, "MATCH_and_GATE_same_set": None, "loose_reading_info_only": None}
 sub = sum(res["sets"][ds]["inversion"]["SUBSTITUTION"] for ds in done)
 inv = sum(res["sets"][ds]["inversion"]["INVERSION"] for ds in done)
 res["inversion_verdict"] = "INVERSION CONFIRMED" if inv >= 2 else ("SUBSTITUTION ONLY" if sub >= 2 else "NO")
@@ -524,7 +524,7 @@ if TRN:
         L.append(f"| {a_} | " + " | ".join(f"{GATE['learning_curve'][a_][str(f)]['auroc_mean']:.3f} ± {GATE['learning_curve'][a_][str(f)]['auroc_sd']:.3f} / "
                                            f"{GATE['learning_curve'][a_][str(f)]['val_loss_mean']:.4f}" for f in GATE["fracs"]) + " |")
 else:
-    L += ["", "## Gate arms", "", "Not run: the gate fitting did not finish (thresholds-only gate file; G-ent, B2 and T1 thresholds only)."]
+    L += ["", "## Gate arms", "", "Not run (discarded by user decision before any gate was trained or scored; thresholds-only gate file: G-ent, B2 and T1 thresholds only)."]
 for ds in done:
     L += ["", f"### All gate arms as cascades, {ds} (seed-averaged; MATCH / HULL / GATE per arm)", "", "| Arm | lbt25 | lbt50 | lbt75 | MATCH | HULL | GATE |", "|---|---|---|---|---|---|---|"]
     for a_ in ["gent"] + list(GATE["arms"]):                # GATE["arms"] is empty for a thresholds-only gate file
