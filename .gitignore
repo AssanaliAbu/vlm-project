@@ -25,3 +25,6 @@ outputs/results/paper_p6_test/results/
 
 # P10 hidden-state features (float16, ~10 KB per question; sha256 recorded in gate.json / summary.json, kept locally)
 outputs/**/hidden_*.f16
+
+# run-3 checkpoint folder (weights, resume state and copies of the training logs, kept locally)
+/outputs/ckpt_refiner3/
