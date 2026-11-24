@@ -1,0 +1,12 @@
+outputs/ckpt_refiner/rung140/attn_0_final.pt: OK
+outputs/ckpt_refiner/rung140/attn_1_final.pt: OK
+outputs/ckpt_refiner/rung140/attn_2_final.pt: OK
+outputs/ckpt_refiner/rung280/attn_0_final.pt: OK
+outputs/ckpt_refiner/rung280/attn_1_final.pt: OK
+outputs/ckpt_refiner/rung280/attn_2_final.pt: OK
+outputs/ckpt_refiner2/runA/rung140_t560/conv_0_final.pt: OK
+outputs/ckpt_refiner2/runA/rung140_t560/conv_1_final.pt: OK
+outputs/ckpt_refiner2/runA/rung140_t560/conv_2_final.pt: OK
+outputs/ckpt_refiner2/runA/rung280_t1120/conv_0_final.pt: OK
+outputs/ckpt_refiner2/runA/rung280_t1120/conv_1_final.pt: OK
+outputs/ckpt_refiner2/runA/rung280_t1120/conv_2_final.pt: OK

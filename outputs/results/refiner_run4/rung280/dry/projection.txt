@@ -1,0 +1,7 @@
+rung 280: training 2.159 samples/s (six arms, dry run); validation pass (all 1000 held-out rows, from the dry 28k continuation (full held-out set)): uncached 268 s, cached 103 s; teacher cache 2.56 GB (cap 6.0 GB)
+  28k file: 27263 usable rows -> 3407 steps per pass; continuation cap CAP_PASSES 2.0 = 6814 steps; 4k: 3998 usable rows -> 499 steps per pass (phase one), continuation cap 6814 steps (= the 28k cap)
+  worst case (every arm to the cap): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h, transfer evaluation (13 rows) 0.55 h + overhead 1.23 h = 10.34 h -> projected total ~ $7.90
+  typical case (each continuation stops after 2 passes of steps): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h, transfer evaluation (13 rows) 0.55 h + overhead 1.23 h = 10.34 h -> projected total ~ $7.90
+time-guard reserve after training (select, evaluation, transfer, loads, summary, stop grace, margin): 2.21 h
+pod time used so far ~ 1.11 h ~ $0.77; time left before the hard stop 21.58 h (deadline 2026-11-25T07:31:11Z, cost at the deadline $15.65)
+WORST CASE FITS (margin 11.24 h); typical case fits. Stopped arms make later passes cheaper (not counted).

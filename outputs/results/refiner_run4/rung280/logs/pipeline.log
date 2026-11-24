@@ -1,0 +1,85 @@
+REFINER4 LAUNCH 1795510955-253 (GIT_COMMIT 2379464c574af505ae03ddda1fb56a87e5ec2f79, MODE full, RUNG 280, PART 28k, CAP_USD 16, CAP_PASSES 2, CONT_LR 1e-4)
+[2026-11-24T09:02:35Z] billed-start anchor = 1795510193 (2026-11-24T08:49:53Z), chosen now from container start: now 1795510955 - container uptime 162s - PRE_POD_S 600s (RUN_START_EPOCH not set: fresh pod assumed)
+[2026-11-24T09:02:36Z] hard-stop timer started (pid 274, deadline 2026-11-25T07:31:11Z)
+[2026-11-24T09:02:36Z] code at /workspace/code_r4_280, commit 2379464c574af505ae03ddda1fb56a87e5ec2f79 (shipped 2379464c574af505ae03ddda1fb56a87e5ec2f79), MODE full, RUNG 280, PART 28k, CONT_LR 1e-4; CPU threads 22; results /workspace/results_r4_rung280; checkpoints /workspace/ckpt_r4_rung280; hard stop in 80916s (2026-11-25T07:31:11Z)
+torch 2.8.0+cu128 torchvision 0.23.0+cu128 transformers 5.15.0 datasets 5.2.0 numpy 2.1.2 NVIDIA GeForce RTX 5090
+[2026-11-24T09:03:10Z] start mix_quick
+[2026-11-24T09:16:46Z] mix_quick exit code 0
+[2026-11-24T09:16:46Z] start mix_32k
+[2026-11-24T09:27:02Z] mix_32k exit code 0
+[2026-11-24T09:27:02Z] start split
+[2026-11-24T09:27:54Z] split exit code 0
+split = run 3's: train 11658c4f309c5b5f, held-out 89d757aeadb6a3d2
+[2026-11-24T09:27:54Z] run-3 inputs verified against /workspace/r3_in/rung280_t1120/SHA256SUMS
+[2026-11-24T09:27:54Z] run-3 inputs under /workspace/r3_in/rung280_t1120: 11 files, sha256 in /workspace/results_r4_rung280/inputs/r3_sha256.txt
+[2026-11-24T09:27:54Z] 4k one-pass checkpoints under /workspace/ckpt_4k verified (12 files)
+[2026-11-24T09:27:54Z] start preflight
+[2026-11-24T09:27:54Z] start evalmap
+[2026-11-24T09:27:54Z] start selftest_p1
+[2026-11-24T09:28:37Z] selftest_p1 exit code 0
+[2026-11-24T09:28:37Z] start selftest_a1
+[2026-11-24T09:29:20Z] selftest_a1 exit code 3
+[2026-11-24T09:29:20Z] start selftest_a2
+[2026-11-24T09:30:26Z] selftest_a2 exit code 0
+[2026-11-24T09:30:26Z] start selftest_b
+[2026-11-24T09:30:50Z] evalmap exit code 0
+[2026-11-24T09:31:57Z] selftest_b exit code 0
+[2026-11-24T09:31:57Z] start selftest_resume
+[2026-11-24T09:31:59Z] selftest_resume exit code 0
+[2026-11-24T09:31:59Z] start selftest_c1
+[2026-11-24T09:32:26Z] selftest_c1 exit code 0
+[2026-11-24T09:32:26Z] start selftest_c2
+[2026-11-24T09:32:57Z] preflight exit code 0
+[2026-11-24T09:33:26Z] selftest_c2 exit code 0
+[2026-11-24T09:33:26Z] start selftest_check
+[2026-11-24T09:33:26Z] selftest_check exit code 0
+[2026-11-24T09:33:26Z] start selftest_select1
+[2026-11-24T09:33:27Z] selftest_select1 exit code 0
+[2026-11-24T09:33:27Z] start selftest_select2
+[2026-11-24T09:33:29Z] selftest_select2 exit code 0
+[2026-11-24T09:33:29Z] start selftest_eval
+[2026-11-24T09:33:54Z] selftest_eval exit code 0
+[2026-11-24T09:33:54Z] SELFTEST PASSED
+[2026-11-24T09:33:54Z] start dry_p1
+[2026-11-24T09:43:22Z] dry_p1 exit code 0
+[2026-11-24T09:43:22Z] start dry_select
+[2026-11-24T09:43:23Z] dry_select exit code 0
+[2026-11-24T09:43:23Z] start dry_cont
+[2026-11-24T09:46:41Z] dry_cont exit code 0
+[2026-11-24T09:46:41Z] start dry_r3cont
+[2026-11-24T09:54:36Z] dry_r3cont exit code 0
+[2026-11-24T09:54:36Z] continuation-start check on run 3's resume.pt (full held-out set): max relative difference 0.008475402581622568 (tolerance 0.02)
+[2026-11-24T09:54:36Z] start dry_main
+[2026-11-24T09:55:26Z] dry_main exit code 0
+[2026-11-24T09:55:26Z] start dry_transfer
+[2026-11-24T09:56:33Z] dry_transfer exit code 0
+rung 280: training 2.159 samples/s (six arms, dry run); validation pass (all 1000 held-out rows, from the dry 28k continuation (full held-out set)): uncached 268 s, cached 103 s; teacher cache 2.56 GB (cap 6.0 GB)
+  28k file: 27263 usable rows -> 3407 steps per pass; continuation cap CAP_PASSES 2.0 = 6814 steps; 4k: 3998 usable rows -> 499 steps per pass (phase one), continuation cap 6814 steps (= the 28k cap)
+  worst case (every arm to the cap): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h, transfer evaluation (13 rows) 0.55 h + overhead 1.23 h = 10.34 h -> projected total ~ $7.90
+  typical case (each continuation stops after 2 passes of steps): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h, transfer evaluation (13 rows) 0.55 h + overhead 1.23 h = 10.34 h -> projected total ~ $7.90
+time-guard reserve after training (select, evaluation, transfer, loads, summary, stop grace, margin): 2.21 h
+pod time used so far ~ 1.11 h ~ $0.77; time left before the hard stop 21.58 h (deadline 2026-11-25T07:31:11Z, cost at the deadline $15.65)
+WORST CASE FITS (margin 11.24 h); typical case fits. Stopped arms make later passes cheaper (not counted).
+[2026-11-24T09:56:34Z] continuation step cap: CAP_PASSES 2 x 3407 steps per 28k pass = 6814 steps
+[2026-11-24T09:56:34Z] waiting for /workspace/results_r4_rung280/GO
+[2026-11-24T09:59:19Z] GO: transfer sets '', chunk 3, OVERRIDE_CAP 0
+rung 280: training 2.159 samples/s (six arms, dry run); validation pass (all 1000 held-out rows, from the dry 28k continuation (full held-out set)): uncached 268 s, cached 103 s; teacher cache 2.56 GB (cap 6.0 GB)
+  28k file: 27263 usable rows -> 3407 steps per pass; continuation cap CAP_PASSES 2.0 = 6814 steps; 4k: 3998 usable rows -> 499 steps per pass (phase one), continuation cap 6814 steps (= the 28k cap)
+  worst case (every arm to the cap): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h + overhead 1.17 h = 9.73 h -> projected total ~ $7.51
+  typical case (each continuation stops after 2 passes of steps): 28k continuation 8.09 h, main evaluation (19 rows) 0.48 h + overhead 1.17 h = 9.73 h -> projected total ~ $7.51
+time-guard reserve after training (select, evaluation, transfer, loads, summary, stop grace, margin): 1.61 h
+pod time used so far ~ 1.16 h ~ $0.80; time left before the hard stop 21.53 h (deadline 2026-11-25T07:31:11Z, cost at the deadline $15.65)
+WORST CASE FITS (margin 11.80 h); typical case fits. Stopped arms make later passes cheaper (not counted).
+[2026-11-24T09:59:19Z] time guard: the continuation ends early if now + 5780 s (evaluation reserve) + one validation pass would pass the hard stop
+[2026-11-24T09:59:19Z] start train_28k
+[2026-11-24T17:04:39Z] train_28k exit code 0
+[2026-11-24T17:04:39Z] start select_28k
+[2026-11-24T17:04:41Z] select_28k exit code 0
+[2026-11-24T17:04:41Z] start eval
+[2026-11-24T17:37:07Z] eval exit code 0
+[2026-11-24T17:37:07Z] start summary
+[2026-11-24T17:37:07Z] summary exit code 0
+[2026-11-24T17:37:07Z] start figure
+[2026-11-24T17:37:09Z] figure exit code 0
+[2026-11-24T17:37:09Z] REFINER4 DONE
+[2026-11-24T17:37:09Z] refiner-4 pipeline (MODE=full, RUNG=280, PART=28k) exit code 0; stopping pod in 900s unless /workspace/results_r4_rung280/NOSTOP appears

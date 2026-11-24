@@ -1,0 +1,195 @@
+{
+ "rule": "lowest finite held-out validation KL over phase one (its best-val checkpoint) and every continuation point; tie -> earlier step (phase one first); evaluation sets never read",
+ "phase1": "/workspace/r3_in/rung280_t1120",
+ "init_step": 3407,
+ "final_step": 10221,
+ "end_reason": "step cap",
+ "arms": {
+  "conv:0": {
+   "step": 6807,
+   "val_kl": 0.258009,
+   "phase": 2,
+   "source": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/conv_0_step06807.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/conv_0_best.pt",
+   "sha256": "d2bef0d4fe3f91d58c3a975efe3ba11b92eaefd926459f815de0b0fc3284d992",
+   "status": "CONVERGED",
+   "converged": true,
+   "stop_reason": "converged",
+   "stop_step": 7407,
+   "halvings": 3,
+   "halve_steps": [
+    4207,
+    5607,
+    6407
+   ],
+   "passes_seen": 1.1741,
+   "last_four_val_kl": [
+    0.258009,
+    0.259111,
+    0.258423,
+    0.259362
+   ],
+   "phase1_best": {
+    "step": 3407,
+    "val_kl": 0.262406
+   },
+   "diverged": false,
+   "diverged_step": null
+  },
+  "conv:1": {
+   "step": 3207,
+   "val_kl": 0.254617,
+   "phase": 1,
+   "source": "/workspace/r3_in/rung280_t1120/best/conv_1_best.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/conv_1_best.pt",
+   "sha256": "17ea9a4ae968582875388a0ff4f3e23c46e96693aa5b629f40e579b27a9b3feb",
+   "status": "CONVERGED",
+   "converged": true,
+   "stop_reason": "converged",
+   "stop_step": 6607,
+   "halvings": 3,
+   "halve_steps": [
+    4207,
+    5007,
+    5807
+   ],
+   "passes_seen": 0.9392,
+   "last_four_val_kl": [
+    0.258478,
+    0.258092,
+    0.258522,
+    0.257788
+   ],
+   "phase1_best": {
+    "step": 3207,
+    "val_kl": 0.254617
+   },
+   "diverged": false,
+   "diverged_step": null
+  },
+  "conv:2": {
+   "step": 3006,
+   "val_kl": 0.262438,
+   "phase": 1,
+   "source": "/workspace/r3_in/rung280_t1120/best/conv_2_best.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/conv_2_best.pt",
+   "sha256": "4b905d802e9ba308f97dbbed9ba8144a80b476a682aab862ed6e18c598f128f0",
+   "status": "CONVERGED",
+   "converged": true,
+   "stop_reason": "converged",
+   "stop_step": 6607,
+   "halvings": 3,
+   "halve_steps": [
+    4207,
+    5007,
+    5807
+   ],
+   "passes_seen": 0.9392,
+   "last_four_val_kl": [
+    0.264918,
+    0.265959,
+    0.265191,
+    0.263814
+   ],
+   "phase1_best": {
+    "step": 3006,
+    "val_kl": 0.262438
+   },
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:0": {
+   "step": 8407,
+   "val_kl": 0.300062,
+   "phase": 2,
+   "source": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/attn_0_step08407.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/attn_0_best.pt",
+   "sha256": "85f6baa2dffc30a4b7cc9829196004d219833183a015a0082302d62bed5645d8",
+   "status": "CONVERGED",
+   "converged": true,
+   "stop_reason": "converged",
+   "stop_step": 10007,
+   "halvings": 3,
+   "halve_steps": [
+    5407,
+    7607,
+    9207
+   ],
+   "passes_seen": 1.9372,
+   "last_four_val_kl": [
+    0.303846,
+    0.304755,
+    0.304542,
+    0.304989
+   ],
+   "phase1_best": {
+    "step": 3407,
+    "val_kl": 0.338914
+   },
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:1": {
+   "step": 8407,
+   "val_kl": 0.291802,
+   "phase": 2,
+   "source": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/attn_1_step08407.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/attn_1_best.pt",
+   "sha256": "3c2491d1a4c22bcb336552857ff1e91ef00de8c3e8b9524fceb11e8041bf9162",
+   "status": "CONVERGED",
+   "converged": true,
+   "stop_reason": "converged",
+   "stop_step": 10007,
+   "halvings": 3,
+   "halve_steps": [
+    6807,
+    8007,
+    9207
+   ],
+   "passes_seen": 1.9372,
+   "last_four_val_kl": [
+    0.295342,
+    0.296606,
+    0.295096,
+    0.293465
+   ],
+   "phase1_best": {
+    "step": 3407,
+    "val_kl": 0.329043
+   },
+   "diverged": false,
+   "diverged_step": null
+  },
+  "attn:2": {
+   "step": 8207,
+   "val_kl": 0.305605,
+   "phase": 2,
+   "source": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/attn_2_step08207.pt",
+   "file": "/workspace/ckpt_r4_rung280/28k/rung280_t1120/best/attn_2_best.pt",
+   "sha256": "a3245484f88cfe4d98fc9c8661c09edca297ad75d6ae03de2630c82f296f2459",
+   "status": "NOT CONVERGED at cap",
+   "converged": false,
+   "stop_reason": "cap",
+   "stop_step": 10221,
+   "halvings": 3,
+   "halve_steps": [
+    7607,
+    9007,
+    9807
+   ],
+   "passes_seen": 2.0,
+   "last_four_val_kl": [
+    0.311267,
+    0.311106,
+    0.309038,
+    0.309397
+   ],
+   "phase1_best": {
+    "step": 0,
+    "val_kl": 0.339748
+   },
+   "diverged": false,
+   "diverged_step": null
+  }
+ }
+}

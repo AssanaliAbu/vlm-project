@@ -1,0 +1,11 @@
+steps: interrupted+resumed [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]; reference [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+resumed_from: [{'step': 10, 'n_used': 80, 'pass': 3, 'pos': 16, 'perm_seed': 3, 'time': '2026-11-24T09:29:34Z', 'git': '2379464c574af505ae03ddda1fb56a87e5ec2f79', 'state_sha256': '2ca05a705c4f925093139cb423074f05f994fb77ea7b6776b000b689fe94367b', 'state_hash_ok': True}]
+training KL |A - B| per step: 5 0.00e+00, 6 7.56e-03, 7 6.11e-03, 8 3.99e-03, 9 8.65e-03, 10 1.22e-02, 11* 1.35e-02, 12* 2.21e-02, 13* 1.42e-02, 14* 3.45e-03, 15* 2.12e-02, 16* 6.49e-03, 17* 3.82e-02, 18* 8.30e-03, 19* 2.01e-02, 20* 6.74e-03, 21* 5.37e-03 (* = after the resume at step 10)
+largest KL difference before the interruption 5.724e-02, after it 7.338e-02 (information; soft guard)
+attn_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.2071 (limit 0.5)
+attn_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.2555 (limit 0.5)
+attn_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.1517 (limit 0.5)
+conv_0_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.0273 (limit 0.5)
+conv_1_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.1066 (limit 0.5)
+conv_2_final.pt: ||w_resumed - w_reference||_2 / ||w_reference - w_phase_one||_2 = 0.1115 (limit 0.5)
+RESUME CHECK PASSED

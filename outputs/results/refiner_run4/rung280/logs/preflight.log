@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{"rows": 28272, "workers": 18, "wall_s": 302.2, "image_token_check": "image token id 258880", "failures": 0, "tokens_mean": {"140": 128.00038907753253, "560": 532.8187606112054, "280": 262.0363610639502, "1120": 1085.9155348047539}, "tokens_max": {"140": 140, "560": 560, "280": 280, "1120": 1120}}
+long answers (> 24 tokens, skipped by the trainer): train 9, val 1
+PREFLIGHT PASSED

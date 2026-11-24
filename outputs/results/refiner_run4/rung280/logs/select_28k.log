@@ -1,0 +1,6 @@
+conv:0: best 0.258009 at step 6807 (phase 2); CONVERGED, stop 7407, halvings 3
+conv:1: best 0.254617 at step 3207 (phase 1); CONVERGED, stop 6607, halvings 3
+conv:2: best 0.262438 at step 3006 (phase 1); CONVERGED, stop 6607, halvings 3
+attn:0: best 0.300062 at step 8407 (phase 2); CONVERGED, stop 10007, halvings 3
+attn:1: best 0.291802 at step 8407 (phase 2); CONVERGED, stop 10007, halvings 3
+attn:2: best 0.305605 at step 8207 (phase 2); NOT CONVERGED at cap, stop 10221, halvings 3

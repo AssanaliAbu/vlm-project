@@ -1,0 +1,6 @@
+conv:0: best 0.796369 at step 12 (phase 2); NOT CONVERGED at cap, stop 12, halvings 0
+conv:1: best 0.821673 at step 12 (phase 2); NOT CONVERGED at cap, stop 12, halvings 0
+conv:2: best 0.709489 at step 12 (phase 2); NOT CONVERGED at cap, stop 12, halvings 0
+attn:0: best 0.623847 at step 2 (phase 1); NOT CONVERGED at cap, stop 12, halvings 1
+attn:1: best 0.635892 at step 2 (phase 1); NOT CONVERGED at cap, stop 12, halvings 1
+attn:2: best 0.659386 at step 2 (phase 1); NOT CONVERGED at cap, stop 12, halvings 1

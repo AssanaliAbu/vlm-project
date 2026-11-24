@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+infographic_vqa {'quota': 1400, 'scanned': 1400, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 1400}
+docvqa {'quota': 1400, 'scanned': 1416, 'dup_eval': 2, 'dup_train': 8, 'bad': 6, 'kept': 1400}
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceM4/the_cauldron/resolve/847a98a779b1652d65111daf20c972dfcd333605/chartqa/train-00001-of-00002-03251c406186eabb.parquet
+Retrying in 1s [Retry 1/5].
+chartqa {'quota': 600, 'scanned': 600, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 600}
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceM4/the_cauldron/resolve/847a98a779b1652d65111daf20c972dfcd333605/textvqa/train-00008-of-00012-63a22f9c33ecebfa.parquet
+Retrying in 1s [Retry 1/5].
+'The read operation timed out' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceM4/the_cauldron/resolve/847a98a779b1652d65111daf20c972dfcd333605/textvqa/train-00009-of-00012-28e0317bd329a609.parquet
+Retrying in 1s [Retry 1/5].
+textvqa {'quota': 600, 'scanned': 600, 'dup_eval': 0, 'dup_train': 0, 'bad': 0, 'kept': 600}
+DONE {"eval_hashes": 1785, "per_source": {"infographic_vqa": {"quota": 1400, "scanned": 1400, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 1400}, "docvqa": {"quota": 1400, "scanned": 1416, "dup_eval": 2, "dup_train": 8, "bad": 6, "kept": 1400}, "chartqa": {"quota": 600, "scanned": 600, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 600}, "textvqa": {"quota": 600, "scanned": 600, "dup_eval": 0, "dup_train": 0, "bad": 0, "kept": 600}}, "n": 4000, "manifest_sha256": "878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3"}

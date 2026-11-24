@@ -1008,6 +1008,14 @@ Not verified: whether Gemma's ViT has a CLS token (matters for porting VisionZip
     terminated). In the figure the Transformer's training KL drops at each new pass while its held-out KL
     stays flat (memorising repeated rows), consistent with the stop.
 
+- **F41. Refiner run 4, rung 280 (28k, cosine pass continued at 1e-4 with halving on plateau, cap 2 passes), 2026-11-24: training to convergence does not help the CNN; it helps the Transformer; the CNN's lead shrinks.** Files: `outputs/results/refiner_run4/rung280/summary.md`, launch commit `2379464`, pod `vagaxowjjiy5uo` (Community RTX 5090). Rules as in the rung-140 launch (`notes/decisions.md`).
+  - Convergence: 5 of 6 arms stopped by the rule; Transformer seed 2 hit the step cap (NOT CONVERGED at the cap). CNN seeds 1 and 2 report their phase-one checkpoints (the continuation never went below them).
+  - InfographicVQA / DocVQA validation (2,000 each, one batch, stock-280 0.4581 / 0.7764, stock-560 0.5505 / 0.8454): CNN converged +0.0218 [+0.0109, +0.0326] / +0.0282 [+0.0183, +0.0388], gap closed 23.6% / 40.9%; CNN converged minus one pass +0.0009 [-0.0011, +0.0028] / -0.0001 [-0.0016, +0.0013] (no gain). Transformer converged +0.0167 [+0.0050, +0.0290] / +0.0150 [+0.0037, +0.0261], gap closed 18.1% / 21.8%; converged minus one pass +0.0148 [+0.0072, +0.0225] / +0.0123 [+0.0062, +0.0183].
+  - CNN minus Transformer at convergence: +0.0051 [-0.0045, +0.0145] InfographicVQA (no difference claimed), +0.0132 [+0.0057, +0.0209] DocVQA (holds). At rung 140 it was +0.0197 on both.
+  - Reading (the assistant's): the one-pass result at 280 understated the Transformer (it was undertrained, not unable); with enough steps it beats stock at 280. The CNN still wins or ties everywhere and needs one pass. "The Transformer does not beat stock at 280" must no longer be said.
+  - Not re-evaluated: the unseen-dataset rows (OCRBench, AI2D, MMStar, POPE) still use run 3's one-pass checkpoints at 280.
+  - Deck (2026-11-24): slide "refiner-val" now carries the 280 converged cells (0.480 / 0.805 CNN, 0.475 / 0.791 Transformer), all 280 cells from this batch; conclusion slide rewritten; slide 6 rewording; slide 7 and 8 redrawn as Gemma-aware diagrams. A literature search on 2026-11-24 found two papers that already use Gemma 4 E4B (arXiv 2610.23974 token pruning; arXiv 2611.20006 "Glance, then Select"), so "first study on Gemma 4 E4B" is not claimed; they should be added to related work.
+
 
 ## 3. What the literature already says (checked 2026-11-10)
 
