@@ -11,6 +11,10 @@ Source of each row: the user's screenshot of the Task results table (4 decimals)
 | `docvqa_g50_p560.json` | 139856 | 2026-11-18 | 0.8867 | 0.8176 | 0.9043 | 0.8959 | 0.8847 | 0.8744 | 0.7945 | cut off in the screenshot (table continues to the right) |
 | `docvqa_stock1120_skip.json` | not noted | 2026-11-18 | 0.8915 | 0.8373 | 0.9201 | 0.8865 | 0.8996 | 0.8645 | 0.8002 | not given (user pasted the first seven columns) |
 | `docvqa_stock560_skip.json` | not noted | 2026-11-18 | 0.8694 | 0.8005 | 0.8946 | 0.8706 | 0.8811 | 0.8410 | 0.8151 | not given |
+| `docvqa_g100_p560.json` (server method name "g100_p560") | 140031 | 2026-12-01 | 0.8914 | 0.8303 | 0.9144 | 0.9026 | 0.8874 | 0.8763 | 0.7945 | not given |
+| `docvqa_g25_p560.json` (server method name "g25_p560") | 140032 | 2026-12-01 | 0.8801 | 0.8009 | 0.9045 | 0.8884 | 0.8808 | 0.8634 | 0.7814 | not given |
+| `docvqa_g75_p560.json` (server method name "g75_p560") | 140033 | 2026-12-01 | 0.8905 | 0.8294 | 0.9124 | 0.9016 | 0.8862 | 0.8771 | 0.7945 | not given |
+| `docvqa_stock280_skip.json` (server method name "stock280_skip") | 140034 | 2026-12-01 | 0.8059 | 0.7526 | 0.8137 | 0.7940 | 0.8360 | 0.7769 | 0.7540 | not given |
 
 Validation reference (F29, 5,349 questions): g50_p560 0.880, stock560 0.851, stock1120 0.873.
 
@@ -49,4 +53,19 @@ Stock line per gated point = 0.5847 + w × (0.6365 − 0.5847), w from the measu
 Stock-280 scores 0.4939 at 66.2 ms (30.5% of Stock-1120).
 
 Rule (decisions.md, P6 amended, 2026-11-18): on InfographicVQA `g50_p560` ≥ `stock1120_skip` (0.6574 ≥ 0.6365) and 4 of 4 gated points are above the stock line, so this set meets both conditions. DocVQA fails the first condition (0.8867 < 0.8915) whatever its remaining rows score. **Verdict by the rule: PARTLY (met on one set), no longer provisional.** DocVQA rows `g100`, `g25`, `g75`, `stock280` are still not uploaded (4 of 14 files open).
+
+### Task 1 update, 2026-12-01 (all seven DocVQA rows scored; all fourteen files are now scored)
+
+Stock line per gated point = 0.8694 + w × (0.8915 − 0.8694), w from the measured test timing (`summary.md`). Intervals: `server_stats.md`.
+
+| Point | Zoom rate | Time ms | % Stock-1120 | Score | Stock line | Score − line | Score − Stock-1120 |
+|---|---|---|---|---|---|---|---|
+| g25_p560 | 0.184 | 117.9 | 53.4% | 0.8801 | 0.8718 | +0.0083 | −0.0114 |
+| g50_p560 | 0.425 | 134.7 | 61.0% | 0.8867 | 0.8750 | +0.0117 | −0.0048 |
+| g75_p560 | 0.703 | 154.1 | 69.7% | 0.8905 | 0.8787 | +0.0118 | −0.0010 |
+| g100_p560 | 1.000 | 174.7 | 79.1% | 0.8914 | 0.8827 | +0.0087 | −0.0001 |
+
+Stock-280 scores 0.8059 at 66.1 ms (29.9% of Stock-1120).
+
+Rule: on DocVQA 4 of 4 gated points are above the stock line, but `g50_p560` < `stock1120_skip` (0.8867 < 0.8915), so the first condition fails. InfographicVQA meets both. **Final verdict by the rule: PARTLY (met on one set). All planned rows are uploaded and reported.**
 

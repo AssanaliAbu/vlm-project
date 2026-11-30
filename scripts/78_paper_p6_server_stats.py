@@ -6,15 +6,17 @@ import glob, json, os, re, sys
 import numpy as np
 D = "outputs/results/paper_p6_test"
 FILES = {  # submission id -> row; fixed by the upload order recorded in server_scores.md, checked against the means below
-    "DocVQA": {"139856": "g50_p560", "139857": "stock1120_skip", "139858": "stock560_skip"},
+    "DocVQA": {"139856": "g50_p560", "139857": "stock1120_skip", "139858": "stock560_skip",
+               "140031": "g100_p560", "140032": "g25_p560", "140033": "g75_p560", "140034": "stock280_skip"},  # 2026-12-01
     "InfographicVQA": {"139859": "stock1120_skip", "139860": "g50_p560", "139861": "stock560_skip",
                        # uploaded 2026-12-01 (file names carry the row as a suffix)
                        "140027": "g100_p560", "140028": "g25_p560", "140029": "g75_p560", "140030": "stock280_skip"},
 }
-SERVER = {"DocVQA": {"g50_p560": 0.8867, "stock1120_skip": 0.8915, "stock560_skip": 0.8694},
+SERVER = {"DocVQA": {"g50_p560": 0.8867, "stock1120_skip": 0.8915, "stock560_skip": 0.8694,
+                     "g100_p560": 0.8914, "g25_p560": 0.8801, "g75_p560": 0.8905, "stock280_skip": 0.8059},
           "InfographicVQA": {"g50_p560": 0.6574, "stock1120_skip": 0.6365, "stock560_skip": 0.5847,
                              "g100_p560": 0.6629, "g25_p560": 0.6376, "g75_p560": 0.6628, "stock280_skip": 0.4939}}
-W = {"DocVQA": {"g50_p560": 0.255},
+W = {"DocVQA": {"g50_p560": 0.255, "g25_p560": 0.110, "g75_p560": 0.422, "g100_p560": 0.600},
      "InfographicVQA": {"g50_p560": 0.430, "g25_p560": 0.257, "g75_p560": 0.571, "g100_p560": 0.634}}  # weight on Stock-1120, from summary.md
 SUB = {"DocVQA": "docvqa", "InfographicVQA": "infovqa"}
 
