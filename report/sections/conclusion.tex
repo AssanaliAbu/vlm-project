@@ -1,3 +1,12 @@
 \section{Conclusion}
 \label{sec:conclusion}
-\todo{Conclusion to be written.}
+With every weight of Gemma 4 E4B frozen, both methods raise accuracy, to
+different degrees. A 1.4-million-parameter CNN refiner gains 2.2 to 5.9 ANLS
+points at budgets 140 and 280 for under half a millisecond, but closes only 24
+to 43\% of the gap to the next budget, and a Transformer of equal size is not
+better. A training-free gated zoom, which re-reads the attended quarter of the
+page only when the first answer token is uncertain, lies above the stock line
+at all four operating points on both hidden test sets. Against the top budget
+it is better at three of four points on InfographicVQA and at best level on
+DocVQA, in 53 to 82\% of that budget's time. These results hold for text-dense
+images, and the test timing comes from one GPU type.

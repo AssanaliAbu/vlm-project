@@ -34,6 +34,10 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref} % keep last
 
 \graphicspath{{figures/}}
@@ -63,6 +67,8 @@ yerassyl.kadirzhanov@nu.edu.kz}
 }
 
 \maketitle
+% IEEE reference style: works with seven or more authors are listed as "first author et al."
+\bstctlcite{IEEEexample:BSTcontrol}
 
 \input{sections/abstract}
 \input{sections/introduction}
@@ -73,7 +79,6 @@ yerassyl.kadirzhanov@nu.edu.kz}
 \input{sections/conclusion}
 \input{sections/code_availability}
 \input{sections/contributions}
-\input{sections/acknowledgment}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

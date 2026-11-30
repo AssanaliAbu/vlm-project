@@ -1,14 +1,46 @@
 \section{Discussion}
 \label{sec:discussion}
-\todo{Text to be written.}
+Why is the refiner bounded? Training to convergence added at most half a point
+to the CNN, and on 4,000 rows neither 3.5 times the parameters nor the unpooled
+encoder patches of the same image gained anything more; more data and more steps helped at budget 140 and, by the pre-written rule, not at 280. Two readings fit this evidence, and we did not
+separate them. The refiner sees only the tokens of an image already scaled down
+to the budget, so it cannot add detail that was never encoded; and the frozen language model reads $3\times3$ averages best (finer pooling of the same features lowered accuracy in all twelve settings, significantly in eight), so a correction may have to stay close to them. The CNN's lead over the Transformer is at least partly an optimisation
+effect: a per-token network of the same size, which mixes no neighbouring tokens, was level with the CNN at budget 140 and 0.8 and 1.2 points behind it at 280 (4,000 rows; within its seed spread), and the Transformer came closer only after more passes at a learning rate that was never tuned. The zoom
+instead brings in new pixels, cropped from the original image, read at
+budget-1120 density and paid for only when the first answer token is uncertain.
+The pattern of our hidden-test result, a gain over the larger view on
+InfographicVQA but not on DocVQA, also appears in LookZoom's comparison at
+equal visual tokens~\cite{lookzoom}; ours uses fewer tokens and less time than
+budget 1120.
 
 \subsection{Limitations}
 \label{sec:discussion-limitations}
-\todo{Text to be written.}
+Scope: one model family, text-dense images, batch size 1 and thinking off; with thinking on, the zoom added nothing measurable on InfographicVQA validation, but the model skipped thinking on half of the zoomed questions (Section~\ref{sec:results-ablations}). The time saving depends on the machine:
+on a workstation RTX PRO 4500 on another host a zoomed question (first look at
+560 plus band) took 11 to 12\% longer than budget 1120; gated points were not
+timed there, and card and host were not separated. On the hidden test sets, intervals were computed after the scores were known; test time rests on 300 questions per set on one GPU type; and on DocVQA
+the margin over the stock line halved from validation to test. The gate
+threshold was calibrated on training questions of the same two datasets. The
+refiner was evaluated on validation subsets only; its intervals resample
+questions, not images; learning rates were not tuned; one Transformer seed at
+budget 280 stopped at the step cap; and converged budget-280 refiners were not
+run on the unseen datasets. Seven training rows within 4 hash bits of an
+evaluation image stayed, and neither training nor calibration images were
+de-duplicated against the hidden test images. On Gemma 4 E2B the zoom transfers
+only partly (one device).
 
 \subsection{Feedback from the Presentation}
 \label{sec:discussion-feedback}
-% Feedback received at the presentation (2026-11-25): state explicitly what
-% exactly made the result possible, i.e. which parts of the method give the
-% lower inference time together with the higher accuracy.
-\todo{Text to be written.}
+At our presentation we were asked what exactly makes lower time and higher
+accuracy possible together. Section~\ref{sec:introduction} gives the two
+reasons; this is the measured cost. In the hidden-test timing (300 questions
+per set, RTX PRO 4500 Blackwell Server Edition), budget 560 takes 107 and
+105~ms (InfographicVQA, DocVQA) and budget 1120 takes 217 and 221~ms. A zoomed
+question takes 177 and 175~ms: 3 to 4~ms more in the first pass, then band
+preprocessing (5.6, 5.5~ms), band encoding (21.9, 21.4~ms) and the language
+model on the appended turn (38.0, 37.1~ms). The gate fired on 68\% and 43\% of
+all test questions, so the average is 154 and 135~ms, 71\% and 61\% of budget
+1120. The accuracy needs the band to be chosen by attention and read at
+budget-1120 density (Section~\ref{sec:results-ablations}). Reusing the cache did not save time where we isolated it: on the ablation host a two-pass version was not measurably
+less accurate and was 4.5 to 6.1~ms faster; on the main GPU this was not
+isolated.

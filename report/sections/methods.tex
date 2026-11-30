@@ -3,29 +3,174 @@
 
 \subsection{Model and Token Budgets}
 \label{sec:methods-model}
-\todo{Text to be written.}
+Unless stated otherwise, every weight of Gemma 4 E4B~\cite{gemma4} stays frozen and thinking mode is off. For a budget $B$ of 70, 140, 280, 560 or 1120 tokens the
+processor keeps the aspect ratio of a $W\times H$ image, scales it by
+$\rho=\sqrt{48^2B/(WH)}$
+and rounds each side down to a multiple of 48~px, $W'=48\lfloor\rho W/48\rfloor$
+and likewise $H'$. A vision encoder of 16 layers and width 768 encodes the
+patches; $3\times3$ average pooling yields at most $B$ tokens, one per
+$48\times48$~px, on an $h\times w$ grid, scaled by $\sqrt{768}$. A projector,
+RMS normalization without a learned scale followed by a linear map
+$768\to2560$, passes them to the 42-layer language model
+(Fig.~\ref{fig:method}a).
 
-% Placeholder figure (framed empty box, no external file). Replace with
-% \includegraphics[width=\columnwidth]{<file>} from figures/.
 \begin{figure}[t]
 \centering
-\fbox{\rule{0pt}{1.2in}\rule{0.95\columnwidth}{0pt}}
-\caption{\todo{Figure placeholder: caption to be written.}}
-\label{fig:placeholder}
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=3.5pt]},
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=2pt,
+    minimum height=7mm},
+  fr/.style={box, fill=black!12},
+  tr/.style={box, very thick, fill=white},
+  op/.style={draw, circle, inner sep=0pt, minimum size=4.2mm},
+  lab/.style={font=\footnotesize\bfseries}]
+% ---------------- (a) refiner inside the frozen image path
+\node[fr] (img) at (0,0) {Image};
+\node[fr, right=2.2mm of img] (enc) {Vision\\encoder};
+\node[fr, right=2.2mm of enc] (pool) {$3{\times}3$ avg.\\pooling};
+\node[tr, right=2.2mm of pool] (ref) {Refiner};
+\node[fr, right=2.2mm of ref] (proj) {Projector};
+\node[fr, right=2.2mm of proj] (lm) {Language\\model};
+\foreach \a/\b in {img/enc, enc/pool, pool/ref, ref/proj, proj/lm}
+  \draw[->] (\a) -- (\b);
+\node[lab, anchor=south west] at ([yshift=1mm]img.north west) {(a)};
+% refiner detail
+\node (T) at (0.35,-1.6) {$T$};
+\node[box, right=4mm of T] (div) {$\div\, s$};
+\node[tr, right=3mm of div] (f) {$f$: CNN or\\Transformer};
+\node[box, right=3mm of f] (mul) {$\times\, s$};
+\node[op, right=3mm of mul] (add) {$+$};
+\node[right=3mm of add] (Tp) {$T'$};
+\draw[->] (T) -- (div);
+\draw[->] (div) -- (f);
+\draw[->] (f) -- (mul);
+\draw[->] (mul) -- (add);
+\draw[->] (add) -- (Tp);
+\draw[->] ([xshift=2mm]T.east) |- ([yshift=4.5mm]add.north) -- (add.north);
+\node[anchor=north, align=center] at ([yshift=-0.5mm]f.south)
+  {last layer zero-initialized};
+\coordinate (dtop) at ([yshift=5mm]add.north);
+\coordinate (dbot) at ([yshift=-4mm]f.south);
+\node[draw, dashed, rounded corners=2pt, inner sep=1.5mm,
+  fit=(T) (Tp) (f) (dtop) (dbot)] (det) {};
+\draw[densely dotted] (ref.south west) -- (det.north west -| ref.south west);
+\draw[densely dotted] (ref.south east) -- (det.north west -| ref.south east);
+% legend
+\node[fr, minimum height=3mm, minimum width=4mm, inner sep=0pt]
+  (lf) at (6.55,-1.2) {};
+\node[anchor=west] at (lf.east) {frozen};
+\node[tr, minimum height=3mm, minimum width=4mm, inner sep=0pt, below=2mm of lf]
+  (lt) {};
+\node[anchor=west] at (lt.east) {trained};
+% ---------------- (b) gated zoom (nothing trained)
+\node[box] (look) at (0.95,-3.65) {First look\\at 560, cache};
+\node[box, right=3mm of look] (gate) {Entropy $H$ of\\first answer token};
+\node[box, right=10mm of gate] (keep) {Keep first\\answer};
+\draw[->] (look) -- (gate);
+\draw[->] (gate) -- node[above] {$H\le\tau$} (keep);
+\node[lab, anchor=south west] at ([yshift=1mm]look.north west -| img.west) {(b)};
+\node[box] (band) at (0.95,-5.15) {Layer-29\\attention:\\band of $\tfrac14$\\height};
+\node[box, right=3mm of band] (crop) {Crop band\\from image,\\encode at\\1120 density};
+\node[box, right=3mm of crop] (turn) {Append as\\second turn\\to the same\\key-value cache};
+\node[box, right=3mm of turn] (ans) {Answer};
+\draw[->] (gate.south) -- ++(0,-3mm) node[right, pos=0.6] {$H>\tau$}
+  -| (band.north);
+\draw[->] (band) -- (crop);
+\draw[->] (crop) -- (turn);
+\draw[->] (turn) -- (ans);
+\end{tikzpicture}
+\caption{(a) The refiner sits between the frozen $3\times3$ pooling and the
+frozen projector and adds a zero-initialized residual to the pooled tokens $T$
+($s$: per-token RMS). (b) The gated zoom, with nothing trained: a second look
+is taken only when the first answer token is uncertain.}
+\label{fig:method}
 \end{figure}
 
 \subsection{Trained Refiner}
 \label{sec:methods-refiner}
-\todo{Text to be written.}
+The refiner acts on the pooled grid $T\in\mathbb{R}^{h\times w\times768}$ before
+the projector:
+\begin{equation}
+T' = T + s\odot f(T/s),\qquad
+s_{ij}=\Big(\tfrac{1}{768}\textstyle\sum_{c}T_{ijc}^{2}+\epsilon\Big)^{1/2},
+\label{eq:refiner}
+\end{equation}
+with $s$ the per-token root mean square (RMS) and $\epsilon=10^{-6}$; $f$ reads RMS-normalized tokens because the projector's RMS normalization discards token norms. The last layer of $f$ is
+zero-initialized, so at step 0 the model equals stock Gemma, which the training
+script checked before the first update. The CNN $f$ is a linear layer
+$768\to320$, GELU, a $3\times3$ convolution $320\to320$, GELU and a linear
+layer $320\to768$ (1,414,528 parameters). The Transformer $f$ is a linear
+layer $768\to336$ plus fixed 2-D sine-cosine positions, one pre-norm encoder
+layer over all $hw$ tokens (8 heads, feed-forward width 672, GELU) and a
+linear layer $336\to768$ (1,424,064 parameters).
 
 \subsection{Self-Distillation Training}
 \label{sec:methods-training}
-\todo{Text to be written.}
+The teacher was the same frozen model at four times the budget (560 for the
+refiner at 140, 1120 for 280), teacher-forced like the student on the same
+image, question and reference answer; answers over 24 tokens were skipped.
+The loss was $\mathrm{KL}(p_{\text{teacher}}\,\|\,p_{\text{student}})$ between next-token
+distributions, averaged over the answer positions, at temperature 1.
+
+The data were 28,322 rows from the train splits of the
+InfographicVQA, DocVQA, ChartQA~\cite{chartqa} and TextVQA~\cite{textvqa} subsets of The
+Cauldron~\cite{idefics2} (35/35/15/15\%), without images whose 256-bit
+difference hash matched one in eight evaluation sets
+(the validation and unseen sets of Section~\ref{sec:methods-eval}, ChartQA
+test, TextVQA validation). 1,000 rows
+on 722 images were held out by image for a validation loss; dropping 50 later rows within 4 bits of an evaluation or held-out image (7 such rows among the first 4,000 stayed) left 27,272 training rows.
+
+AdamW ($\beta=(0.9,0.98)$, no weight decay) ran one pass of 3,407 steps of 8
+questions: learning rate $10^{-3}$, 136 warm-up steps, cosine decay to
+$10^{-4}$, clipping at norm 1, Gemma in bfloat16, refiner in float32, seeds 0,
+1 and 2. Each refiner then continued on reshuffled rows at $3\cdot10^{-4}$
+(budget 140) or $10^{-4}$ (280), halved whenever the held-out KL, computed
+every 200 steps, missed a 0.5\% improvement four times in a row, and stopped
+after four more misses following the third halving (cap: three further passes
+at 140, two at 280). The reported checkpoint had the lowest held-out KL of
+both phases.
 
 \subsection{Training-Free Gated Zoom}
 \label{sec:methods-zoom}
-\todo{Text to be written.}
+(1) The stock prompt with the image at budget 560 is prefilled and its
+key-value cache kept (Fig.~\ref{fig:method}b). (2) The gate zooms if the entropy of the first answer-token distribution $p$,
+$H=-\sum_{v}p_v\log p_v$, exceeds $\tau=0.0897$~nats, the median of $H$ on
+2,000 train-split questions from The Cauldron's InfographicVQA and DocVQA
+subsets, de-duplicated against validation images. (3) At layer 29 (0-indexed) of 42, a full-attention layer, the attention of the last prompt position to each image token is averaged over the 8 heads, summed per token row and spread by vertical overlap onto rows 96~px high at budget-1120 scale, giving row scores $R_i$. The band starts at
+\begin{equation}
+s^\ast=\arg\max_{s}\textstyle\sum_{i=s}^{s+k-1}R_i ,
+\end{equation}
+where $k$ is a quarter of the number of rows, rounded. (4) The band is cropped from the original image and encoded at budget-1120 density. (5) An empty model turn and a user
+turn (band, question) are appended to the same cache and the answer is
+decoded greedily (at most 32 tokens); without a zoom the first answer is kept.
+Stock and zoom runs alike computed the key-value-sharing layers 24 to 41 at
+the last prompt position only, which leaves the logits unchanged.
 
 \subsection{Evaluation and Timing Protocol}
 \label{sec:methods-eval}
-\todo{Text to be written. Placeholder float references: Fig.~\ref{fig:placeholder}, Table~\ref{tab:placeholder}.}
+The zoom used the full validation sets of InfographicVQA (2,801 questions, 500
+images) and DocVQA (5,349, 1,286); the refiner used the first 2,000
+InfographicVQA questions and every second DocVQA question up to 2,000. The
+hidden test sets (DocVQA 5,188 questions, InfographicVQA 3,288) were scored by
+the benchmark server, one upload per file. Never trained on were OCRBench~\cite{ocrbench} (substring match),
+AI2D~\cite{ai2d} and MMStar~\cite{mmstar} (option accuracy) and
+POPE~\cite{pope} (yes/no accuracy), up to 2,000 questions each, following the prompts and parsing of lmms-eval~\cite{lmmseval}. The zoom was also run with thresholds set for zoom rates of 25 and 75\% on training questions and with zoom on every question (validation and test), from a first look at 280 (validation only), on ChartQA, TextVQA and POPE and on Gemma 4 E2B, and ablated on 500 questions per set. Decoding was greedy. The
+document sets were scored by ANLS~\cite{stvqa} with threshold 0.5, on
+test by the server's own scorer.
+
+Time to first token, from the decoded image to the first token of the final
+answer, was measured at batch size 1 after 5 warm-up questions as the median
+of 3 repetitions, averaged over 300 random questions per set, on an RTX PRO
+4500 Blackwell Server Edition (validation also on an RTX A4000; ablation times on 100 questions per set on a workstation RTX PRO 4500 on another host). A gated point's time combined the stock-560
+and always-zoom times according to where the gate fired; the refiner's own time was the median of its GPU-synchronized call (at budget 280 on an RTX 5090). At budget $R$ the refiner
+closes the share $(A_{\text{ref}}-A_R)/(A_{2R}-A_R)$ of the gap to the next
+budget, on the same questions (mean of three seeds). At a
+method's time $t$, the stock line interpolates
+the accuracies $A$ of the neighbouring stock budgets
+($t_{\mathrm{lo}}<t\le t_{\mathrm{hi}}$):
+\begin{equation}
+A_{\text{stock}}(t)=(1-\lambda)A_{\mathrm{lo}}+\lambda A_{\mathrm{hi}},\quad
+\lambda=\frac{t-t_{\mathrm{lo}}}{t_{\mathrm{hi}}-t_{\mathrm{lo}}}.
+\end{equation}
+Intervals are 95\% paired bootstrap intervals (2,000 resamples) over questions
+for the refiner and over images for the zoom (on test with $\lambda$ fixed from
+measured times before any score). Pass rules preceded the results. The image-level bootstrap for the zoom, a stricter choice, was adopted after the validation run had started but before any interval existed, and the test intervals were added after the scores were known; the stock-line comparisons and the median point against budget 1120 were fixed beforehand, the other points' comparisons with budget 1120 were added.

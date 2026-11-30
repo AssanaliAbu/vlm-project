@@ -1,3 +1,42 @@
 \section{Related Work}
 \label{sec:related}
-\todo{Related work to be written.}
+
+\textit{Token reduction and its cost.} Post-encoder methods such as
+VisionZip~\cite{visionzip} keep only some of the encoder's output tokens.
+VTC-Bench~\cite{vtcbench} compares token-compression methods, VisionZip among
+them, with the image resized to the same token ratio, and the resized image is
+often ahead. Token count is a weak proxy for time: in native-resolution models
+such as Qwen2.5-VL the vision encoder, not the language model, dominates
+prefill time~\cite{yin2026rescue}. On Gemma 4 E4B, post-vision
+pruning has been compared at about equal retained-token
+counts~\cite{cho2026prune}, and a token selector with a trained scorer reports time to first token there~\cite{wang2026glance}.
+
+\textit{Connectors and self-distillation.} With the language model trained,
+Honeybee's convolutional C-Abstractor scores above a learned-query resampler at
+the same token count~\cite{honeybee}. LLaVA-UHD v3 starts its content-adaptive
+pooling at plain average pooling by zero-initializing the network that weights
+it~\cite{llavauhdv3}. FCoT-VL~\cite{fcotvl} distils a token-compressed
+InternVL2 from the same frozen model with all tokens, training a compression
+module and a projector, and adds a full-parameter post-training stage to recover the lost accuracy. Our refiner is not a connector: it adds a
+residual in front of Gemma's frozen projector and changes no pretrained weight.
+
+\textit{Zoom and when to zoom.} ViCrop~\cite{vicrop} adds a crop of the region
+that the model's own attention or gradients point to, without training;
+HiDe~\cite{hide} reads the attention of the question's tokens and keeps several
+regions. Edge-to-Server~\cite{edge2server} and LookWise~\cite{lookwise} add a
+training-free gate (averaged min-entropy or mean probability of the output
+tokens) that decides whether to look again, and GapSight~\cite{gapsight} trains
+a router on a frozen model for the same decision. Q-Zoom~\cite{qzoom} trains a gate
+and region branch on the frozen model, then fine-tunes the language model in
+its full method. ERGO~\cite{ergo} is trained by reinforcement learning and Foveated Reasoner~\cite{foveater} by a supervised cold start followed by reinforcement learning; the latter injects high-resolution evidence
+into the same decoding trajectory only when needed. VisionThink and AwaRes start from a low-resolution view and let the trained model request more resolution or crops~\cite{visionthink,awares}; LookZoom adds a crop chosen by a trained look token and, at equal visual tokens, beats a single doubled view on InfographicVQA but not always on DocVQA~\cite{lookzoom}. On Gemma 4 E4B, a re-look
+triggered by high next-token entropy during thinking inserts the window that
+the question attends to~\cite{sinks}. SDR-MCoT~\cite{sdrmcot} uses the entropy
+of the first generated token to decide whether a question needs step-by-step
+reasoning; we use it to decide whether to zoom.
+
+\textit{Positioning.} Q-Zoom reports throughput on one GPU without stating the
+batch size; GapSight reports visual-token counts but no time; Edge-to-Server
+reports transmitted data and latency over network links; LookWise and the
+Gemma 4 re-look evaluate no document benchmarks, and the latter reports no
+wall-clock time. Section~\ref{sec:introduction} states what we add.

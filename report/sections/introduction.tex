@@ -1,5 +1,67 @@
 \section{Introduction}
 \label{sec:introduction}
-\todo{Introduction to be written.}
-% Placeholder citation so the References section renders; replace with real citations.
-\cite{placeholder}
+
+Small vision-language models (VLMs) are used where response time matters, and
+document questions often hinge on small text. Gemma 4 E4B~\cite{gemma4} makes
+the price of reading it explicit: the caller chooses an image budget of 70,
+140, 280, 560 or 1120 tokens. With thinking mode off, going from 280 to 1120
+tokens raises the average normalized Levenshtein similarity (ANLS) on the full
+validation sets of InfographicVQA~\cite{infovqa} and DocVQA~\cite{docvqa} from
+0.470 to 0.620 and from 0.784 to 0.873, while the time to first token for one
+request on our GPU grows from 64 to 209~ms (InfographicVQA), about 3.3 times.
+
+Many methods compress the image tokens after the vision
+encoder~\cite{visionzip}, yet plain downsampling often beats
+them~\cite{vtcbench}. Our first experiments agree: a trained merger that pooled
+a 560-budget image into about 128 tokens stayed 4 and 18 ANLS points below the
+stock 140 budget (InfographicVQA, DocVQA). We therefore take the model's own
+budgets as the baseline and measured time as the axis. The zoom is compared
+with the stock line, the accuracy interpolated between stock budgets at the
+zoom's measured time. The CNN refiner adds no tokens and under half a millisecond,
+so it is compared with its own budget and the next one.
+
+We ask whether a frozen Gemma 4 E4B can beat its own budgets at the same
+measured time. RQ1: how much of the accuracy lost at a low budget can a small
+trained refiner recover? RQ2: with equal parameters, data and training
+procedure, is a convolutional neural network (CNN, local mixing) or a
+Transformer (global mixing) the better refiner? RQ3: can a second look, with
+nothing trained, do better if it is spent only where the model is unsure? Pass
+rules were written before the results; the 95\% intervals on the hidden test sets were computed after the scores were known.
+
+The refiner adds a zero-initialized residual to the pooled tokens at budget 140
+or 280 and is taught by the frozen model itself at four times the budget. The
+gated zoom first answers at budget 560. If the entropy of the first answer
+token exceeds a threshold set on training questions, the quarter-height band
+that the model attends to is encoded at the density of budget 1120 and
+appended, with the question, as a second turn to the same key-value cache.
+
+Two things make higher accuracy at lower time possible. The band is chosen by
+the model's own attention and shown at the top density; a random or centred
+band loses 3 to 10 points. And the second look is selective and small: on the
+test sets it was taken for 43\% (DocVQA) and 68\% (InfographicVQA) of questions
+and adds about 260 image tokens to the first look's 530, where budget 1120 uses
+about 1,085. The saving held on our main GPU; on a workstation RTX PRO 4500 (not the Server Edition) on another host a zoom from 560 took 11 to 12\% longer than budget 1120, and gated points were not timed there.
+
+None of the parts is new: attention-guided cropping~\cite{vicrop}, confidence
+gates for a second look~\cite{edge2server,lookwise}, self-distillation from
+more tokens~\cite{fcotvl} and local against global connectors~\cite{honeybee}
+are published. Q-Zoom~\cite{qzoom} combines a trained gate and zoom and
+compares them with its model's own resolution settings by throughput; an
+entropy-triggered re-look has been run on Gemma 4 E4B~\cite{sinks}, and others
+prune or select tokens on it~\cite{cho2026prune,wang2026glance}. We add the
+combination, which we have not found elsewhere: every weight frozen, matched
+single-request time against the model's own budgets, and a repeat on hidden
+test sets. Our contributions:
+\begin{itemize}
+\item A bounded refiner: the CNN gains 2.2 to 5.9 points on validation subsets
+  and closes 24 to 43\% of the gap to the next budget, on InfographicVQA less
+  than the one third we had set beforehand for a moderate effect.
+\item At matched size (1.41M and 1.42M parameters) the CNN leads the
+  Transformer by 2.0 points at budget 140 and by 1.3 on DocVQA at 280, with no
+  clear difference on InfographicVQA at 280. On four datasets never trained on, the CNN trained on the full mix lowered none (interval excluding zero) and, converged, raised OCRBench by 2.8 points at 140; the converged Transformer lowered POPE at 140 (after one pass it had lowered all four), and at 280 after one pass it lowered OCRBench, AI2D and MMStar.
+\item On the hidden test sets the gated zoom at the median threshold beats the stock line by 1.2 (DocVQA) and 5.0 (InfographicVQA) points. Against budget 1120 it is 2.1
+  points higher on InfographicVQA at 71\% of the time and 0.5 lower on DocVQA
+  (interval includes zero) at 61\%. All four planned operating points lie above the stock line on both sets. Our pre-written rule also asked for at least budget 1120 at the median threshold on both sets; DocVQA misses that, so the overall verdict is ``partly'' (met on InfographicVQA only).
+\item Negative results: post-encoder token compression, trained row selectors
+  and early exit from the vision encoder lost to their baselines, the zoom lowers accuracy on yes/no photo questions (POPE) when it fires often, and it does not help, from a first look at budget 280, on Gemma 4 E2B.
+\end{itemize}
