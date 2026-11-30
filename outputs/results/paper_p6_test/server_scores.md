@@ -25,8 +25,28 @@ Columns as on the server: answer type (image span, question span, multiple spans
 | `infovqa_stock1120_skip.json` | 2026-11-18 | 0.6365 | 0.7414 | 0.6663 | 0.4490 | 0.2494 | 0.6243 | 0.7796 | 0.5240 | 0.6058 | 0.5230 | 0.5539 | 0.4369 | 0.0825 |
 | `infovqa_g50_p560.json` (entered on the server under the title "Gemma4-E4b zoom p50") | 2026-11-18 | 0.6574 | 0.7574 | 0.7203 | 0.4608 | 0.2811 | 0.6247 | 0.7929 | 0.5658 | 0.6384 | 0.5821 | 0.5724 | 0.4948 | 0.0758 |
 | `infovqa_stock560_skip.json` (title on the server "Gemma4 E4b 560 stock") | 2026-11-18 | 0.5847 | 0.6927 | 0.6212 | 0.3521 | 0.1951 | 0.5590 | 0.7200 | 0.4753 | 0.5578 | 0.4722 | 0.4896 | 0.3407 | 0.0618 |
+| `infovqa_g100_p560.json` (server method name "g100_p560") | 2026-12-01 | 0.6629 | 0.7610 | 0.7241 | 0.4912 | 0.2859 | 0.6303 | 0.7997 | 0.5716 | 0.6447 | 0.5879 | 0.5776 | 0.5037 | 0.0758 |
+| `infovqa_g25_p560.json` (server method name "g25_p560") | 2026-12-01 | 0.6376 | 0.7397 | 0.6912 | 0.4290 | 0.2552 | 0.6056 | 0.7715 | 0.5413 | 0.6170 | 0.5604 | 0.5542 | 0.4474 | 0.0688 |
+| `infovqa_g75_p560.json` (server method name "g75_p560") | 2026-12-01 | 0.6628 | 0.7612 | 0.7241 | 0.4876 | 0.2859 | 0.6296 | 0.7990 | 0.5716 | 0.6447 | 0.5962 | 0.5771 | 0.5037 | 0.0758 |
+| `infovqa_stock280_skip.json` (server method name "stock-280-skip") | 2026-12-01 | 0.4939 | 0.5756 | 0.6289 | 0.2837 | 0.1717 | 0.4725 | 0.6090 | 0.4540 | 0.4677 | 0.3860 | 0.4270 | 0.2962 | 0.0548 |
 
 Validation reference (F29, 2,801 questions): stock560 0.559, stock1120 0.620, g50_p560 0.630, g100_p560 0.637. Stock-line weights on Stock-1120 from the measured test timing: g25 0.257, g50 0.430, g75 0.571, g100 0.634.
 
 
 Stock line at the g50 point's measured test time (weight on Stock-1120 = 0.430): 0.5847 + 0.430 × (0.6365 − 0.5847) = 0.6070. g50_p560 − line = +0.0504 (validation, device a: +0.049). g50_p560 − Stock-1120 = +0.0209 (validation: +0.010).
+
+### Task 3 update, 2026-12-01 (all seven InfographicVQA rows scored; scores as pasted by the user from the results table)
+
+Stock line per gated point = 0.5847 + w × (0.6365 − 0.5847), w from the measured test timing (`summary.md`); scores only, no intervals (per-question files for the new rows are not at hand).
+
+| Point | Zoom rate | Time ms | % Stock-1120 | Score | Stock line | Score − line | Score − Stock-1120 |
+|---|---|---|---|---|---|---|---|
+| g25_p560 | 0.405 | 135.4 | 62.5% | 0.6376 | 0.5980 | +0.0396 | +0.0011 |
+| g50_p560 | 0.678 | 154.3 | 71.2% | 0.6574 | 0.6070 | +0.0504 | +0.0209 |
+| g75_p560 | 0.900 | 169.8 | 78.3% | 0.6628 | 0.6143 | +0.0485 | +0.0263 |
+| g100_p560 | 1.000 | 176.7 | 81.5% | 0.6629 | 0.6175 | +0.0454 | +0.0264 |
+
+Stock-280 scores 0.4939 at 66.2 ms (30.5% of Stock-1120).
+
+Rule (decisions.md, P6 amended, 2026-11-18): on InfographicVQA `g50_p560` ≥ `stock1120_skip` (0.6574 ≥ 0.6365) and 4 of 4 gated points are above the stock line, so this set meets both conditions. DocVQA fails the first condition (0.8867 < 0.8915) whatever its remaining rows score. **Verdict by the rule: PARTLY (met on one set), no longer provisional.** DocVQA rows `g100`, `g25`, `g75`, `stock280` are still not uploaded (4 of 14 files open).
+
