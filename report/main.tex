@@ -1,0 +1,77 @@
+% =====================================================================
+% Final course report: main file.
+%
+% Course limits:
+%   - Format: IEEE double column (IEEEtran conference), 10pt, US letter.
+%   - Length: 4 to 6 pages.
+%   - Due: 2026-12-01 23:59.
+%   - Required sections: abstract, introduction, methods, results,
+%     discussion, conclusion, code availability, author contributions.
+%
+% Each section lives in sections/*.tex and is \input below, so sections
+% can be written independently. Build with `make` (see Makefile).
+% =====================================================================
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+
+% Fonts: pdfLaTeX uses IEEEtran's Times (ptm). Under XeTeX/LuaTeX (e.g. the
+% tectonic engine) Times is not available in TU encoding, so use the
+% metric-compatible TeX Gyre Termes clone instead.
+\usepackage{iftex}
+\ifPDFTeX
+\else
+  \usepackage{fontspec}
+  % Load by file name so the build does not depend on system fonts.
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref} % keep last
+
+\graphicspath{{figures/}}
+
+% Placeholder macro: grey italic bracketed text. Delete uses before submission.
+\DeclareRobustCommand{\todo}[1]{{\color{gray}\itshape[#1]}}
+
+\begin{document}
+
+\title{More Detail from a Frozen Edge VLM at the Same Response Time:
+A Trained Refiner and a Training-Free Gated Zoom on Gemma 4 E4B}
+
+% One \IEEEauthorblockN/\IEEEauthorblockA pair per author; duplicate the
+% pair (separated by \and) to add authors.
+\author{
+\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Affiliation\\
+email}
+% \and
+% \IEEEauthorblockN{Author Name}
+% \IEEEauthorblockA{Affiliation\\
+% email}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/code_availability}
+\input{sections/contributions}
+\input{sections/acknowledgment}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
