@@ -137,9 +137,21 @@ make results          # CPU, about 10 s: results/ tables and figures from the sa
 stored summaries. Every table and figure of the report is mapped to its file in [results/README.md](results/README.md).
 
 The reported numbers come from the saved outputs of the original runs. The configs transcribe those runs'
-settings and were checked by dry run (every option against the script it is passed to); no step was re-executed on
-a GPU after the packaging, and `src/` has since received docstrings, type hints and formatting only (the executable
-code is unchanged: the syntax trees are equal once docstrings and annotations are removed).
+settings and were checked by dry run (every option against the script it is passed to). After the packaging, a
+reduced check was run on one RTX 5090 from a source archive of the repository plus the release checkpoints
+(2026-12-01): `make setup`, `make test`, `make lint` and `make results` in a clean environment; the downloader's
+sample of all 14 sets; a 60-question-per-set evaluation of the released checkpoints (95 to 96% of the answers
+identical to the reported run, which used another GPU type; the stock model alone differs on 3 of 60, so the
+differences come from bfloat16 kernels); the zoom self-test and a 40-question-per-set zoom evaluation (gated ANLS
+identical for all six gate settings on both sets); and a 40-row training run (frozen-weights check, 1,414,528 and
+1,424,064 trainable parameters, step-0 output equal to stock, checkpoints written). The full-length jobs
+(`make train`, the 2,000-question evaluations, `make eval-test`) were not re-run. `src/` has received docstrings,
+type hints and formatting only since the reported runs (the executable code is unchanged: the syntax trees are equal
+once docstrings and annotations are removed).
+
+`make results` reproduces the CSV and Markdown tables byte for byte; the figure files can differ in their bytes
+between matplotlib versions while showing the same plot. Runs started from a source archive without `.git` record
+their commit as "unknown" unless `GIT_COMMIT` is set in the environment.
 
 ### Tests and code style
 ```bash
