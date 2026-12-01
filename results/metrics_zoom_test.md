@@ -1,4 +1,4 @@
-# Hidden test sets (report Table 2 and Section "Hidden Test Sets")
+# Hidden test sets (report Table 2 and Section "Gated Zoom on Hidden Test Sets")
 
 Sources: `outputs/results/paper_p6_test/server_stats.json` (server scores, per-sample statistics with image-cluster bootstrap intervals), `outputs/results/paper_p6_test/summary.json` (test timing, zoom rates), `outputs/results/paper_p6_test/server_scores.md` (the scores as recorded from the server; cross-checked). Timing: measured on the test sample, device a (NVIDIA RTX PRO 4500 Blackwell Server Edition); 300 timed questions per set. Zoom: first look at 560. A gated point's time is (1 - r) t560 + r t_zoom, with t560 and t_zoom (always zoom) measured on the timed questions and r the zoom rate on the full test set (the r column).
 

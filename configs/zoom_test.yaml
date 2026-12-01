@@ -8,7 +8,7 @@
 # Left out (pod-only machinery): safety stop, GO wait, --threads. The pipeline timed test questions only on the
 # RTX PRO 4500 Blackwell Server Edition (the validation run's main GPU); on another GPU skip "timing" (--only ...)
 # and scripts/77 composes the time from the validation run's device-a rows.
-# Feeds: report Table "test" (hidden test sets), Section "Hidden Test Sets", outputs/results/paper_p6_test/.
+# Feeds: report Table 2 (hidden test sets), Section "Gated Zoom on Hidden Test Sets", outputs/results/paper_p6_test/.
 # Run: python3 scripts/run_config.py configs/zoom_test.yaml [--dry-run]
 name: zoom_test
 model: google/gemma-4-E4B-it

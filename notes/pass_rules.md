@@ -63,7 +63,7 @@ points at budget 140, +0.1 [-0.1, +0.3] and -0.0 [-0.2, +0.1] at budget 280; the
 neither budget, so CONTINUATION HELPS was not met. The Transformer (no verdict) gained +1.0 to +1.9 points, all
 intervals above 0. File: `results/metrics_refiner.md`.
 
-Reported in: Methods, "Self-Distillation Training"; Results, "Refiner Accuracy".
+Reported in: Methods, "Approach 1: Training by Self-Distillation"; Results, "Refiner Accuracy".
 
 ## 3. Gated zoom: validation rule (P1)
 
@@ -122,7 +122,7 @@ Outcome: PARTLY. InfographicVQA: the median point scored 0.6574 against 0.6365 f
 above the stock line (+4.0 to +5.0 points). DocVQA: all four points lay above the line (+0.8 to +1.2), but the median
 point scored 0.8867 against 0.8915 for stock 1120. File: `results/metrics_zoom_test.md`.
 
-Reported in: Results, "Hidden Test Sets" (Table 2); Methods, "Evaluation and Timing Protocol".
+Reported in: Results, "Gated Zoom on Hidden Test Sets" (Table 2); Methods, "Evaluation and Timing Protocol".
 
 ## 5. Gated zoom: further runs (P3, P4, P7)
 

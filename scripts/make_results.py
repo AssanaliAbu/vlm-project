@@ -11,7 +11,7 @@ Outputs (paths relative to ``--out``, default ``results``):
 * ``metrics_refiner.csv`` / ``.md``          Table 1 of the report plus gains, gap closed, CNN minus Transformer.
 * ``metrics_zoom_validation.csv`` / ``.md``  the points of Fig. 2 (validation, both GPUs; the figure uses the main GPU).
 * ``metrics_zoom_test.csv`` / ``.md``        Table 2 of the report (hidden test sets, server scores).
-* ``metrics_ablations.md``                   the ablation numbers of the report's Ablations section, with sources.
+* ``metrics_ablations.md``                   the ablation runs behind the report's Ablations section, with sources.
 * ``figures/tradeoff_validation.png`` / ``.pdf`` and ``figures/refiner_gap.png``.
 * ``logs/README.md``                         pointers to the tracked training and evaluation logs.
 * ``README.md``                              index: report item -> file here -> raw source.
@@ -213,7 +213,7 @@ class Bootstrap:
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# refiner (Table 1, Sections "Refiner Accuracy" and "Unseen Datasets")
+# refiner (Table 1, Sections "Refiner Accuracy" and "Refiner on Unseen Datasets")
 # ----------------------------------------------------------------------------------------------------------------
 REF4 = SRC / "refiner_run4"
 REF3 = SRC / "refiner_run3"
@@ -544,7 +544,7 @@ def check_zoom_validation(rows: list[dict]) -> list[str]:
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# gated zoom, hidden test (Table 2, Section "Hidden Test Sets", Discussion time breakdown)
+# gated zoom, hidden test (Table 2, Section "Gated Zoom on Hidden Test Sets", Discussion time breakdown)
 # ----------------------------------------------------------------------------------------------------------------
 P6 = SRC / "paper_p6_test"
 TEST_ROWS = ("stock280_skip", "stock560_skip", "g25_p560", "g50_p560", "g75_p560", "g100_p560", "stock1120_skip")
@@ -1126,7 +1126,7 @@ def write_refiner(out: Path, rows: list[dict], extra: dict) -> None:
         "",
         "Source: `outputs/results/refiner_run3/eval/rung{140,280}/preds_*.jsonl` (rows `28k/conv:*` and `4k/conv:*`).",
         "",
-        '## Unseen datasets (report Section "Unseen Datasets"; gain over stock, points)',
+        '## Unseen datasets (report Section "Refiner on Unseen Datasets"; gain over stock, points)',
         "",
         "Budget 140: converged checkpoints (run 4). Budget 280: one-pass checkpoints (run 3; one Transformer seed equals stock).",
         "",
@@ -1285,7 +1285,7 @@ def write_zoom_test(out: Path, rows: list[dict], timing: dict) -> None:
         "stock1120_skip": "Stock 1120",
     }
     L = [
-        '# Hidden test sets (report Table 2 and Section "Hidden Test Sets")',
+        '# Hidden test sets (report Table 2 and Section "Gated Zoom on Hidden Test Sets")',
         "",
         "Sources: `outputs/results/paper_p6_test/server_stats.json` (server scores, per-sample statistics with image-cluster "
         "bootstrap intervals), `outputs/results/paper_p6_test/summary.json` (test timing, zoom rates), "
@@ -1397,8 +1397,9 @@ def write_zoom_test(out: Path, rows: list[dict], timing: dict) -> None:
 def write_ablations(out: Path, items: list[dict], not_regen: list[str]) -> None:
     """Write metrics_ablations.md: one line per ablation item with its source files, then the items not regenerated."""
     L = [
-        '# Ablations (report Section "Ablations" and two numbers of the Discussion)',
+        "# Ablations (the runs behind the report's Ablations section and Discussion)",
         "",
+        "This table lists more than the report quotes: for space the report gives only part of these numbers. "
         "Each value is read from the listed tracked file (points = ANLS x 100; intervals are 95% bootstrap intervals as "
         "stored; significant = interval excludes 0). Zoom ablations: 500 + 500 validation questions, times on 100 + 100 "
         "questions on the second host.",
@@ -1561,7 +1562,7 @@ def write_index(out: Path) -> None:
             "as Table 1, plus `.../eval/rung*/module_ms.json` and `outputs/results/refiner_run3/eval/`",
         ],
         [
-            'Results, "Unseen Datasets"',
+            'Results, "Refiner on Unseen Datasets"',
             "`metrics_refiner.md` (last table)",
             "`outputs/results/refiner_run4/rung140/transfer/`, `outputs/results/refiner_run3/transfer/rung280/`",
         ],
@@ -1577,7 +1578,7 @@ def write_index(out: Path) -> None:
             "`outputs/results/paper_p1/summary.json`",
         ],
         [
-            'Table 2 (hidden test sets) and the "Hidden Test Sets" text',
+            'Table 2 (hidden test sets) and the "Gated Zoom on Hidden Test Sets" text',
             "`metrics_zoom_test.csv`, `metrics_zoom_test.md`",
             "`outputs/results/paper_p6_test/server_stats.json`, `summary.json`, `server_scores.md`",
         ],

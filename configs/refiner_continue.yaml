@@ -5,7 +5,7 @@
 #   rung 280: GIT_COMMIT 2379464, CAP_PASSES 2, CONT_LR 1e-4, CHUNK 3  (GeForce RTX 5090)
 # Left out (pod-only machinery): commit-stamp check, hard-stop timer and its time guard (--deadline_file, --reserve_s;
 # it never fired: end reasons "all arms stopped" at 140, "step cap" at 280), self-test, dry run, GO, projection, --threads.
-# Feeds: report Table 1 (converged CNN / Transformer rows), "Unseen Datasets" at 140, outputs/results/refiner_run4/.
+# Feeds: report Table 1 (converged CNN / Transformer rows), "Refiner on Unseen Datasets" at 140, outputs/results/refiner_run4/.
 # Needs: the output of configs/refiner_train.yaml (R3 = its checkpoint folder: resume.pt, logs, best/) and its data.
 # Run: python3 scripts/run_config.py configs/refiner_continue.yaml [--dry-run]
 name: refiner_continue

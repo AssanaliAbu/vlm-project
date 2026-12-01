@@ -4,7 +4,7 @@
 # rows from scripts/run_run2.sh (outputs/results/refiner_run2/stock_next/b{280,560}/meta.json, commit 0434e91).
 # Every 40 call runs one batch per question: row "stock" (the same-budget reference) + one row per checkpoint.
 # Feeds: report Table 1 (stock, CNN, Transformer at 140 / 280: run-4 "28kc" rows; next-budget row: stock_next),
-#   "Unseen Datasets" (140: run-4 transfer; 280: run-3 transfer, one-pass checkpoints), the one-pass vs 4k comparison
+#   "Refiner on Unseen Datasets" (140: run-4 transfer; 280: run-3 transfer, one-pass checkpoints), the one-pass vs 4k comparison
 #   (run-3 rows "28k" and "4k"), the refiner timing (module time logged by scripts/40; rung 280 on an RTX 5090),
 #   outputs/results/refiner_run3/summary.md, outputs/results/refiner_run4/rung{140,280}/summary.md.
 # Checkpoints: by default the ones written by refiner_train.yaml / refiner_continue.yaml. To evaluate the released

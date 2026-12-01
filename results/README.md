@@ -16,11 +16,11 @@ The report's Fig. 2 plots the same values; `figures/tradeoff_validation.png` and
 |---|---|---|
 | Table 1 (refiner accuracy) | `metrics_refiner.csv`, `metrics_refiner.md`, `figures/refiner_gap.png` | `outputs/results/refiner_run4/rung{140,280}/eval/rung*/preds_*.jsonl`, `outputs/results/refiner_run2/stock_next/b{280,560}/preds_*.jsonl`; stored statistics in `outputs/results/refiner_run4/rung{140,280}/summary.md` |
 | Results, "Refiner Accuracy" text (gains, gap closed, CNN minus Transformer, continued training, call time, more data) | `metrics_refiner.md` | as Table 1, plus `.../eval/rung*/module_ms.json` and `outputs/results/refiner_run3/eval/` |
-| Results, "Unseen Datasets" | `metrics_refiner.md` (last table) | `outputs/results/refiner_run4/rung140/transfer/`, `outputs/results/refiner_run3/transfer/rung280/` |
+| Results, "Refiner on Unseen Datasets" | `metrics_refiner.md` (last table) | `outputs/results/refiner_run4/rung140/transfer/`, `outputs/results/refiner_run3/transfer/rung280/` |
 | Fig. 1 (method diagram) | none (a method diagram, no data) | -- |
 | Fig. 2 (accuracy against time, validation) | `figures/tradeoff_validation.png`, `figures/tradeoff_validation.pdf`, `metrics_zoom_validation.csv`, `metrics_zoom_validation.md` | `outputs/results/paper_p1/summary.json` |
 | Results, "Gated Zoom at Equal Time" text (validation rule, margins) | `metrics_zoom_validation.md` | `outputs/results/paper_p1/summary.json` |
-| Table 2 (hidden test sets) and the "Hidden Test Sets" text | `metrics_zoom_test.csv`, `metrics_zoom_test.md` | `outputs/results/paper_p6_test/server_stats.json`, `summary.json`, `server_scores.md` |
+| Table 2 (hidden test sets) and the "Gated Zoom on Hidden Test Sets" text | `metrics_zoom_test.csv`, `metrics_zoom_test.md` | `outputs/results/paper_p6_test/server_stats.json`, `summary.json`, `server_scores.md` |
 | Results, "Ablations", and the un-pooling number of the Discussion | `metrics_ablations.md` | `outputs/results/paper_p5/`, `paper_p3/`, `paper_p4/`, `paper_p7_lookthink/`, `smoke_armA/`, `latency/`, `selector_tables/heads/`, `encoder_exit/`, `fovea_gates/unpool/` (each item names its file) |
 | Discussion, time breakdown of a zoomed question | `metrics_zoom_test.md` (last table) | `outputs/results/paper_p6_test/summary.json` |
 | Training and evaluation logs | `logs/README.md` | `outputs/results/*/logs*/`, `outputs/results/refiner_run4/*/train/` |

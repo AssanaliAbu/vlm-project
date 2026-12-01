@@ -47,7 +47,7 @@ Gap closed = (A_refiner - A_R) / (A_2R - A_R) on the same questions (mean of thr
 
 Source: `outputs/results/refiner_run3/eval/rung{140,280}/preds_*.jsonl` (rows `28k/conv:*` and `4k/conv:*`).
 
-## Unseen datasets (report Section "Unseen Datasets"; gain over stock, points)
+## Unseen datasets (report Section "Refiner on Unseen Datasets"; gain over stock, points)
 
 Budget 140: converged checkpoints (run 4). Budget 280: one-pass checkpoints (run 3; one Transformer seed equals stock).
 

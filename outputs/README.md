@@ -19,12 +19,12 @@ record only; their numbers must not be used.
 
 | Folder | Experiment | Report |
 |---|---|---|
-| `refiner_run4/` | Refiner run 4: continuation to convergence, budgets 140 (`rung140/`) and 280 (`rung280/`); evaluation, unseen datasets at 140, training logs | yes: Table 1 (CNN and Transformer rows), "Refiner Accuracy" (gains, gap closed, continued training, call time), "Unseen Datasets" at 140 |
-| `refiner_run3/` | Refiner run 3: one pass over the 27k-row mix, held-out split; unseen datasets at 280 | yes: "Refiner Accuracy" (27k against 4k rows), "Unseen Datasets" at 280 |
+| `refiner_run4/` | Refiner run 4: continuation to convergence, budgets 140 (`rung140/`) and 280 (`rung280/`); evaluation, unseen datasets at 140, training logs | yes: Table 1 (CNN and Transformer rows), "Refiner Accuracy" (gains, gap closed, continued training, call time), "Refiner on Unseen Datasets" at 140 |
+| `refiner_run3/` | Refiner run 3: one pass over the 27k-row mix, held-out split; unseen datasets at 280 | yes: "Refiner Accuracy" (27k against 4k rows), "Refiner on Unseen Datasets" at 280 |
 | `refiner_run2/` | Refiner run 2 on 4,000 rows: larger and patch-reading refiners, leave-one-out arms, next-budget stock rows, de-duplication hashes (`dedup/`) | yes: Table 1 "Stock, next budget" row (`stock_next/`); Discussion (3.5 times the parameters, unpooled patches) |
 | `refiner_run/` | Refiner run 1 on 4,000 rows (CNN, Transformer, per-token network) and the strict timing of the stock budgets | yes: Discussion (per-token network against the CNN) |
 | `paper_p1/` | Gated zoom on the full validation sets, two GPUs; calibration, `thresholds.json`, timing sample, image keys | yes: Fig. 2, "Gated Zoom at Equal Time"; its thresholds are used on test |
-| `paper_p6_test/` | Gated zoom on the hidden test sets: submission files (`submit/`), server scores, statistics, test timing | yes: Table 2, "Hidden Test Sets", Discussion time breakdown |
+| `paper_p6_test/` | Gated zoom on the hidden test sets: submission files (`submit/`), server scores, statistics, test timing | yes: Table 2, "Gated Zoom on Hidden Test Sets", Discussion time breakdown |
 | `paper_p5/` | Zoom ablations (band choice, band density, layer, two-pass, gates, band size) and timing on a second host | yes: "Ablations" (zoom, hardware) |
 | `paper_p5_aborted_7b19240/` | **Aborted** first P5 run (answer cache not keyed by budget); rows invalid | no: history |
 | `paper_p3/` | Gated zoom on ChartQA, TextVQA and POPE, two GPUs | yes: "Ablations" (other data) |

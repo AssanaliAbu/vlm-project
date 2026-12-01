@@ -25,7 +25,7 @@ lines (dry run and real run); the run is not stopped, because an earlier step ma
 |---|---|---|---|
 | `refiner_train.yaml` | `scripts/run_refiner3.sh` (commit `cb636fa`) | Table 1 (one-pass comparison in the text), phase one of the converged refiners; `outputs/results/refiner_run3/` | RTX PRO 4500 Blackwell Server Edition, 32 GB |
 | `refiner_continue.yaml` | `scripts/run_refiner4.sh`, `PART=28k` (140: `e3bb6ed`, 280: `2379464`) | Table 1 (converged CNN / Transformer rows); `outputs/results/refiner_run4/` | 140: RTX PRO 4500 BSE; 280: RTX 5090 |
-| `refiner_eval.yaml` | the `scripts/40_eval_transfer.py` calls of both pipelines + next-budget stock rows of `scripts/run_run2.sh` | Table 1 (all rows), "Unseen Datasets", refiner module time; `summary.md` of runs 3 and 4 | as the two runs above |
+| `refiner_eval.yaml` | the `scripts/40_eval_transfer.py` calls of both pipelines + next-budget stock rows of `scripts/run_run2.sh` | Table 1 (all rows), "Refiner on Unseen Datasets", refiner module time; `summary.md` of runs 3 and 4 | as the two runs above |
 | `zoom_validation.yaml` | `scripts/run_paper_p1.sh` (commit `4d34745`), device a (+ `timing_b` for device b) | Fig. 2, "Gated Zoom at Equal Time"; `outputs/results/paper_p1/` | a: RTX PRO 4500 BSE; b: RTX A4000 (timing only) |
 | `zoom_test.yaml` | `scripts/run_paper_p6.sh` (commit `92ed847`) | Table 2 (hidden test sets); `outputs/results/paper_p6_test/` | RTX PRO 4500 BSE |
 

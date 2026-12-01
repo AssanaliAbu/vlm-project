@@ -1,6 +1,6 @@
-# Ablations (report Section "Ablations" and two numbers of the Discussion)
+# Ablations (the runs behind the report's Ablations section and Discussion)
 
-Each value is read from the listed tracked file (points = ANLS x 100; intervals are 95% bootstrap intervals as stored; significant = interval excludes 0). Zoom ablations: 500 + 500 validation questions, times on 100 + 100 questions on the second host.
+This table lists more than the report quotes: for space the report gives only part of these numbers. Each value is read from the listed tracked file (points = ANLS x 100; intervals are 95% bootstrap intervals as stored; significant = interval excludes 0). Zoom ablations: 500 + 500 validation questions, times on 100 + 100 questions on the second host.
 
 ## Zoom
 
