@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 With every weight of Gemma 4 E4B frozen, two separate methods, never combined, both raise accuracy, in different regimes: the refiner at low budgets for almost no added time, the zoom at budget 560 for part of the next budget's time. RQ1: a 1.4-million-parameter CNN refiner gains 2.2 to 5.9 ANLS points over stock at budgets 140 and 280 for under half a millisecond, but closes only 24
-to 43\% of the gap to the next budget. RQ2: the CNN; a Transformer of equal size trails it in all four settings, significantly in three. RQ3: a training-free gated zoom, which re-reads the attended quarter of the
-page only when the first answer token is uncertain, lies significantly above the stock line at all four operating points on both hidden test sets. Against the top budget
+to 43\% of the gap to the next budget. RQ2: the CNN; an equal-size Transformer trails in all four settings, three significantly, at least partly an optimisation effect. RQ3: a training-free gated zoom, which re-reads the attended quarter of the
+page only when the first answer token is uncertain, lies significantly above the stock line at all four zoom points on both hidden test sets. Against the top budget
 it is significantly better at three of four points on InfographicVQA and at best level with it on DocVQA, in 53 to 82\% of that budget's time. 

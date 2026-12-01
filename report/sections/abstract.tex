@@ -6,7 +6,7 @@ similarity (ANLS) on DocVQA and InfographicVQA validation subsets, closing 24
 to 43\% of the gap to the next budget for under half a millisecond; an
 equal-size Transformer is never ahead. In the second, a gated zoom answers at budget 560 and, only when its first answer token is uncertain,
 re-reads the quarter-height band it attends to at the density of budget 1120.
-On the hidden DocVQA and InfographicVQA test sets all four operating points lie significantly above the line through the stock budgets at equal time on both sets (95\% paired bootstrap), the median-threshold point by 1.2 and 5.0 points. That point needs 61\% and 71\% of the time of budget 1120, scoring 0.5 points lower (not significant) and 2.1 higher. Scope: text-dense images, one model family, test timing on one GPU type.
+On the hidden DocVQA and InfographicVQA test sets all four gate settings (three thresholds and always zooming) lie significantly above the line through the stock budgets at equal time (95\% paired bootstrap), the median threshold by 1.2 and 5.0 points. It needs 61\% and 71\% of the time of budget 1120, scoring 0.5 points lower (not significant) and 2.1 higher. Scope: text-dense images, one model family, test timing on one GPU type.
 \end{abstract}
 
 \begin{IEEEkeywords}

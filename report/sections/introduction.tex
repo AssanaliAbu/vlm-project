@@ -13,7 +13,7 @@ request on our GPU grows from 64 to 209~ms (InfographicVQA), about 3.3 times.
 Many methods compress the image tokens after the vision
 encoder~\cite{visionzip}, yet plain downsampling often beats
 them~\cite{vtcbench}. Our first experiments agree: a trained merger that pooled
-a 560-budget image into about 128 tokens stayed 4 and 18 ANLS points below the model's own 140 budget (InfographicVQA, DocVQA). We therefore take the model's own budgets, which we call stock, as the baseline and measured time as the axis. Our training-free zoom is compared with the stock line, the accuracy interpolated between stock budgets at the zoom's measured time. Our trained refiner adds no tokens and, as a convolutional neural network (CNN), under half a millisecond, so it is compared with its own budget and the next one.
+a 560-budget image into about 128 tokens stayed 4 and 18 ANLS points below the model's own 140 budget (InfographicVQA, DocVQA). We therefore take the model's own budgets, which we call stock, as the baseline and measured time as the axis. Our training-free zoom is compared with the stock line, the accuracy interpolated between stock budgets at the zoom's measured time. Our trained refiner adds no tokens and, in its convolutional neural network (CNN) form, under half a millisecond, so it is compared with its own budget and the next one.
 
 We ask whether a frozen Gemma 4 E4B can beat its own budgets at the same
 measured time, in three research questions:
@@ -33,7 +33,7 @@ token exceeds a threshold set on training questions, the quarter-height band
 that the model attends to is encoded at the density of budget 1120 and
 appended, with the question, as a second turn to the same key-value cache.
 
-Two features let the zoom reach higher accuracy at lower time. The band is chosen by
+Two features let the zoom beat the stock line at equal time. The band is chosen by
 the model's own attention and shown at the top density; a random or centred
 band loses 3 to 10 points. And the second look is selective and small: on the
 test sets it was taken for 43\% (DocVQA) and 68\% (InfographicVQA) of questions
@@ -51,8 +51,7 @@ test sets. Our contributions:
   and closes 24 to 43\% of the gap to the next budget, on InfographicVQA less
   than the one third we had set beforehand for a moderate effect.
 \item At matched size (1.41M and 1.42M parameters) the CNN leads the
-  Transformer by 2.0 points at budget 140 and by 1.3 on DocVQA at 280, with no significant difference on InfographicVQA at 280. On four datasets never trained on, the CNN trained on all 27k rows lowered none significantly; the Transformer lowered one of them at 140 and three at 280.
-\item On the hidden test sets all four zoom operating points lie above the stock line, the median threshold by 1.2 (DocVQA) and 5.0 (InfographicVQA) points. Against budget 1120 that point is 2.1 points higher on InfographicVQA at 71\% of the time and 0.5 lower on DocVQA (not significant) at 61\%; by our test rule fixed beforehand the verdict is ``partly'', because DocVQA misses budget 1120 at the median threshold.
-\item Negative results: post-encoder token compression, trained row selectors
-  and early exit from the vision encoder lost to their baselines; the zoom lowers POPE accuracy when it fires often and does not help from budget 280 on Gemma 4 E2B.
+  Transformer by 2.0 points at budget 140 and by 1.3 on DocVQA at 280, with no significant difference on InfographicVQA at 280. On four datasets never trained on, the CNN trained on all 27k rows lowered none significantly against stock; the Transformer lowered one at 140 and three at 280 (280: one-pass checkpoints).
+\item On the hidden test sets all four zoom points lie above the stock line, the median threshold by 1.2 (DocVQA) and 5.0 (InfographicVQA) points. Against budget 1120 that point is 2.1 points higher on InfographicVQA at 71\% of the time and 0.5 lower on DocVQA (not significant) at 61\%; by our test rule fixed beforehand the verdict is ``partly'', because DocVQA misses budget 1120 at the median threshold.
+\item Negative results: token compression after the encoder, trained row selectors and encoder early exit lost to their baselines; the zoom lowers POPE accuracy when it fires often and fails from budget 280 on Gemma 4 E2B.
 \end{itemize}

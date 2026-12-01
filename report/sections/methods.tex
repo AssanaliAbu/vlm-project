@@ -121,7 +121,7 @@ on 722 images were held out by image for a validation loss. Among the rows after
 AdamW ($\beta=(0.9,0.98)$, no weight decay) ran one pass of 3,407 steps of 8
 questions: learning rate $10^{-3}$, 136 warm-up steps, cosine decay to
 $10^{-4}$, clipping at norm 1, Gemma in bfloat16, refiner in float32, seeds 0,
-1 and 2. Each refiner then continued on reshuffled rows at a learning rate of $3\cdot10^{-4}$ (budget 140) or $10^{-4}$ (280), halved whenever the held-out KL, computed every 200 steps, failed four times in a row to improve by 0.5\%, and stopped at four further failures after the third halving (cap: three further passes at 140, two at 280). The reported checkpoint, called converged, had the lowest held-out KL of both phases.
+1 and 2. Each refiner then continued on reshuffled rows at a learning rate of $3\cdot10^{-4}$ (budget 140) or $10^{-4}$ (280), halved whenever the held-out KL, computed every 200 steps, failed four times in a row to improve by 0.5\%, and stopped at four further failures after the third halving (cap: three further passes at 140, two at 280). The reported checkpoint, called converged, had the lowest held-out KL of both phases; the one-pass checkpoint, that of the first pass.
 
 \subsection{Training-Free Gated Zoom}
 \label{sec:methods-zoom}
@@ -136,7 +136,7 @@ b^\ast=\arg\max_{b}\textstyle\sum_{i=b}^{b+k-1}R_i ,
 where $k$ is a quarter of the number of rows, rounded. (4) The band is cropped from the original image and encoded at budget-1120 density. (5) An empty model turn and a user
 turn (band, question) are appended to the same cache and the answer is
 decoded greedily (at most 32 tokens); without a zoom the first answer is kept.
-Stock and zoom runs alike computed the key-value-sharing layers 24 to 41 at the last prompt position only, which leaves the logits unchanged.
+In stock and zoom runs alike, layers 24 to 41, which reuse earlier layers' keys and values, ran at the last prompt position only, which leaves the logits unchanged.
 
 \subsection{Evaluation and Timing Protocol}
 \label{sec:methods-eval}
@@ -146,15 +146,14 @@ InfographicVQA questions and every second DocVQA question up to 2,000. The
 hidden test sets (DocVQA 5,188 questions, InfographicVQA 3,288) were scored by
 the benchmark server, one upload per file. Never trained on were OCRBench~\cite{ocrbench} (substring match),
 AI2D~\cite{ai2d} and MMStar~\cite{mmstar} (option accuracy) and
-POPE~\cite{pope} (yes/no accuracy), up to 2,000 questions each, following the prompts and parsing of lmms-eval~\cite{lmmseval}. Further zoom runs: thresholds set for zoom rates of 25 and 75\% on training questions and zoom on every question, each on validation and test; a first look at 280 (validation only); ChartQA, TextVQA and POPE; Gemma 4 E2B; and ablations on 500 questions per set. The three thresholds and always zooming are the four zoom points (operating points) of a first look. Decoding was greedy. The
+POPE~\cite{pope} (yes/no accuracy), up to 2,000 questions each, following the prompts and parsing of lmms-eval~\cite{lmmseval}. Further zoom runs: thresholds set for zoom rates of 25 and 75\% on training questions and zoom on every question, each on validation and test; a first look at 280 (validation only); ChartQA, TextVQA and POPE; Gemma 4 E2B; one thinking-on run (InfographicVQA validation); and ablations on 500 questions per set. Per first-look budget, the three thresholds (gated points) and always zooming form four zoom points. Decoding was greedy. The
 document sets were scored by ANLS~\cite{stvqa} with threshold 0.5, on
 test by the server's own scorer.
 
 Time to first token, from the decoded image to the first token of the final
 answer, was measured at batch size 1 after 5 warm-up questions as the median
 of 3 repetitions, averaged over 300 random questions per set, on an RTX PRO
-4500 Blackwell Server Edition, the main GPU (validation also on an RTX A4000; ablation times on 100 questions per set on a workstation RTX PRO 4500 on another machine, the second host). A gated point's time combined the stock-560
-and always-zoom times according to where the gate fired; the refiner's own time was the median of its GPU-synchronized call (at budget 280 on an RTX 5090). At budget $R$ the refiner
+4500 Blackwell Server Edition, the main GPU (validation also on an RTX A4000; ablation times on 100 questions per set on a workstation RTX PRO 4500 on another machine, the second host). A gated point's time weighted the stock time of its first-look budget and the always-zoom time by each question's gate decision; the refiner's own time was the median of its GPU-synchronized call (at budget 280 on an RTX 5090). At budget $R$ the refiner
 closes the share $(A_{\text{ref}}-A_R)/(A_{2R}-A_R)$ of the gap to the next
 budget, on the same questions (mean of three seeds). At a
 method's time $t$, the stock line interpolates
