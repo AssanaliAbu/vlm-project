@@ -12,6 +12,7 @@ the visual-token counts of every request, for the retained-token ratio).
 Requests with anything other than exactly one image fall back to the parent class.
 Mechanism after ViCrop (arXiv 2502.17422); see src/qwen_attn/core.py.
 """
+
 import json
 import os
 import sys
@@ -30,8 +31,9 @@ from qwen_attn import core  # noqa: E402
 
 @register_model("qwen2_5_vl_attncrop")
 class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
-    def __init__(self, mode="attn", layer=None, kind="gen", shape="band", frac=0.25, low_factor=2,
-                 log_path=None, **kwargs):
+    def __init__(
+        self, mode="attn", layer=None, kind="gen", shape="band", frac=0.25, low_factor=2, log_path=None, **kwargs
+    ):
         self.mode = str(mode)
         assert self.mode in ("full", "low", "attn", "random"), self.mode
         super().__init__(**kwargs)  # default attention, exactly as the baseline
@@ -42,8 +44,9 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
         assert self.kind in ("gen", "relgen") and self.shape in ("band", "box")
         self.log_path = log_path
         # our images are already at their final sizes; this processor must not rescale them
-        self.proc_free = AutoProcessor.from_pretrained(kwargs["pretrained"], min_pixels=4 * 28 * 28,
-                                                       max_pixels=16384 * 28 * 28)
+        self.proc_free = AutoProcessor.from_pretrained(
+            kwargs["pretrained"], min_pixels=4 * 28 * 28, max_pixels=16384 * 28 * 28
+        )
         self.image_token_id = self.proc_free.image_token_id
         # attention weights need eager attention; only the read-out pass uses it (core.eager_llm)
         self._eager = core.eager_llm(self.model) if self.mode == "attn" else None
@@ -77,7 +80,8 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
             visuals = doc_to_visual(self.task_dict[task][split][doc_id])
             visuals = self.flatten([visuals]) if visuals is not None else []
             if len(visuals) != 1 or not isinstance(visuals[0], Image.Image):
-                res.extend(super().generate_until([req])); pbar.update(1)
+                res.extend(super().generate_until([req]))
+                pbar.update(1)
                 self._log({"task": task, "doc_id": doc_id, "mode": self.mode, "fallback": True})
                 continue
             text = _strip_visual_placeholders(context)
@@ -87,9 +91,18 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
 
             full_img, low_img = core.views(visuals[0], self.image_min_pixels, self.image_max_pixels, self.low_factor)
             gh, gw = low_img.height // core.FACTOR, low_img.width // core.FACTOR
-            images, rec = [low_img], {"task": task, "doc_id": doc_id, "mode": self.mode, "grid": [gh, gw],
-                                      "full_tokens": core.n_tokens(full_img), "low_tokens": core.n_tokens(low_img),
-                                      "crop_tokens": 0}
+            images, rec = (
+                [low_img],
+                {
+                    "task": task,
+                    "doc_id": doc_id,
+                    "mode": self.mode,
+                    "grid": [gh, gw],
+                    "full_tokens": core.n_tokens(full_img),
+                    "low_tokens": core.n_tokens(low_img),
+                    "crop_tokens": 0,
+                },
+            )
             if self.mode in ("attn", "random"):
                 bh, bw = core.window_shape(gh, gw, self.shape, self.frac)
                 r0, c0 = self._window(low_img, text, gh, gw, bh, bw, f"{task}-{doc_id}")
@@ -102,12 +115,19 @@ class Qwen2_5_VL_AttnCrop(Qwen2_5_VL):
             kw = {"max_new_tokens": 32768, "temperature": 0.0, "top_p": None, "num_beams": 1, **gen_kwargs}
             sample = kw["temperature"] is not None and kw["temperature"] > 0
             cont = self.model.generate(
-                **inputs, eos_token_id=self.tokenizer.eos_token_id, pad_token_id=self.tokenizer.pad_token_id,
-                do_sample=sample, temperature=kw["temperature"] if sample else None,
-                top_p=kw["top_p"] if sample else None, num_beams=kw["num_beams"],
-                max_new_tokens=kw["max_new_tokens"], use_cache=self.use_cache)
-            ans = self.processor.batch_decode([cont[0][inputs.input_ids.shape[1]:]], skip_special_tokens=True,
-                                              clean_up_tokenization_spaces=False)[0]
+                **inputs,
+                eos_token_id=self.tokenizer.eos_token_id,
+                pad_token_id=self.tokenizer.pad_token_id,
+                do_sample=sample,
+                temperature=kw["temperature"] if sample else None,
+                top_p=kw["top_p"] if sample else None,
+                num_beams=kw["num_beams"],
+                max_new_tokens=kw["max_new_tokens"],
+                use_cache=self.use_cache,
+            )
+            ans = self.processor.batch_decode(
+                [cont[0][inputs.input_ids.shape[1] :]], skip_special_tokens=True, clean_up_tokenization_spaces=False
+            )[0]
             for term in until:
                 if len(term) > 0:
                     ans = ans.split(term)[0]

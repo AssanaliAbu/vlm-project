@@ -12,12 +12,14 @@ Verified facts this relies on (notes/gemma4_internals.md, transformers 5.15.0):
 - The ViT encoder output doesn't depend on k, so one encoder pass can feed both a k=3 teacher
   and a k=6 student (`EncoderCache`).
 """
+
 import torch
 
 from .modules import Merger
 
 
 def set_pooling_kernel(model, k: int) -> None:
+    """Set the vision pooling window k (k x k patches per token) on a loaded Gemma 4 model."""
     model.config.vision_config.pooling_kernel_size = k
     vt = model.model.vision_tower
     if vt.config is not model.config.vision_config:  # defensive; verified to be the same object
@@ -41,7 +43,7 @@ def _grid_from_positions(hidden: torch.Tensor, pos: torch.Tensor, valid: torch.T
 class MergerPatch:
     """Replaces `vision_tower.pooler.forward`. `enabled=False` gives plain Gemma pooling."""
 
-    def __init__(self, model, merger: Merger | None):
+    def __init__(self, model, merger: Merger | None) -> None:
         self.model = model
         self.merger = merger
         self.enabled = merger is not None
@@ -49,7 +51,8 @@ class MergerPatch:
         self._orig_forward = self.pooler.forward
         self.pooler.forward = self._forward
 
-    def remove(self):
+    def remove(self) -> None:
+        """Restore the stock pooler forward."""
         self.pooler.forward = self._orig_forward
 
     def _forward(self, hidden_states, pixel_position_ids, padding_positions, output_length=None):
@@ -87,14 +90,15 @@ class HybridPatch:
     The high-res grid must be exactly `k_hi` x the low-res token grid on both sides.
     """
 
-    def __init__(self, model, merger: Merger, k_hi: int = 6):
+    def __init__(self, model, merger: Merger, k_hi: int = 6) -> None:
         self.merger, self.k_hi = merger, k_hi
         self.mode, self.hi = "stock", None
         self.pooler = model.model.vision_tower.pooler
         self._orig_forward = self.pooler.forward
         self.pooler.forward = self._forward
 
-    def remove(self):
+    def remove(self) -> None:
+        """Restore the stock pooler forward."""
         self.pooler.forward = self._orig_forward
 
     def _forward(self, hidden_states, pixel_position_ids, padding_positions, output_length=None):
@@ -126,7 +130,7 @@ class HybridPatch:
         return out * pooler.root_hidden_size, mask  # same scale, same fp32 return as stock
 
 
-def token_grid(position_ids: torch.Tensor, k: int):
+def token_grid(position_ids: torch.Tensor, k: int) -> tuple[int, int]:
     """(w, h) of the pooled token grid for one image's patch positions [N, 2] and window k."""
     valid = (position_ids != -1).all(-1)
     p = position_ids[valid]
@@ -141,24 +145,26 @@ class TrainableProjector(torch.nn.Module):
     `swap(model, which)` switches between it and the frozen original (used by the teacher).
     """
 
-    def __init__(self, orig):
+    def __init__(self, orig: torch.nn.Module) -> None:
         super().__init__()
         self.norm = orig.embedding_pre_projection_norm  # no parameters (with_scale=False)
         self.weight = torch.nn.Parameter(orig.embedding_projection.weight.detach().float().clone())
         self.orig = [orig]  # list: keep the frozen original out of this module's parameters
 
-    def forward(self, inputs_embeds):
+    def forward(self, inputs_embeds: torch.Tensor) -> torch.Tensor:
+        """Scale-free RMSNorm, then the projection in the input dtype (as stock embed_vision)."""
         x = self.norm(inputs_embeds)
         return torch.nn.functional.linear(x, self.weight.to(x.dtype))
 
-    def swap(self, model, which: str):
+    def swap(self, model, which: str) -> None:
+        """Install this module ("trainable") or the frozen original (anything else) as embed_vision."""
         model.model.embed_vision = self if which == "trainable" else self.orig[0]
 
 
 class EncoderCache:
     """Reuse one ViT encoder output across forward passes (teacher k=3, student k=6)."""
 
-    def __init__(self, model):
+    def __init__(self, model) -> None:
         self.enc = model.model.vision_tower.encoder
         self._orig = self.enc.forward
         self.out = None
@@ -173,5 +179,6 @@ class EncoderCache:
             self.out = out
         return out
 
-    def remove(self):
+    def remove(self) -> None:
+        """Restore the stock encoder forward."""
         self.enc.forward = self._orig

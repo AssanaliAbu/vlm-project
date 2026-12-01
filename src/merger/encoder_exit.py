@@ -18,6 +18,7 @@ The encoder is run through its own `forward` with `encoder.layers` swapped for t
 list (mask and 2-D RoPE are computed by the stock code); chaining segments is the same sequence of
 ops as one call (checked bitwise in scripts/56 --mode selftest).
 """
+
 import contextlib
 
 import torch
@@ -32,7 +33,7 @@ N_LAYERS = 16
 class Encoder:
     """Run arbitrary layer lists of the frozen vision encoder on valid (trimmed) patches."""
 
-    def __init__(self, vt):
+    def __init__(self, vt: nn.Module) -> None:
         self.vt, self.full = vt, vt.encoder.layers
         assert len(self.full) == N_LAYERS == vt.config.num_hidden_layers
 
@@ -45,22 +46,26 @@ class Encoder:
         finally:
             enc.layers = self.full
 
-    def embed(self, pv, pos):
+    def embed(self, pv: torch.Tensor, pos: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Patch embedding of pixel patches pv [1, N, 768] at positions pos [1, N, 2] -> (x, padding mask)."""
         pad = torch.zeros(pos.shape[:2], dtype=torch.bool, device=pv.device)
         return self.vt.patch_embedder(pv, pos, pad), pad
 
-    def run(self, x, pad, pos, idx):
+    def run(self, x: torch.Tensor, pad: torch.Tensor, pos: torch.Tensor, idx) -> torch.Tensor:
+        """Run the encoder layers with indices `idx` (in that order) on hidden states x; empty idx -> x."""
         if len(idx) == 0:
             return x
         with self._layers(list(idx)):
             return self.vt.encoder(inputs_embeds=x, attention_mask=~pad, pixel_position_ids=pos).last_hidden_state
 
-    def plan(self, pv, pos, layers):
+    def plan(self, pv: torch.Tensor, pos: torch.Tensor, layers: list[int]) -> torch.Tensor:
         """One arm: patch embedding then the given layer list -> [1, N, 768]."""
         x, pad = self.embed(pv, pos)
         return self.run(x, pad, pos, layers)
 
-    def depths(self, pv, pos, depths):
+    def depths(
+        self, pv: torch.Tensor, pos: torch.Tensor, depths: list[int]
+    ) -> tuple[dict[int, torch.Tensor], torch.Tensor]:
         """h[n] for every n in `depths` (sorted, last <= 16), computed by chaining segments."""
         x, pad = self.embed(pv, pos)
         out, cur = {}, 0
@@ -70,34 +75,40 @@ class Encoder:
         return out, pad
 
 
-def exit_layers(k):
+def exit_layers(k: int) -> list[int]:
+    """Layer list of exit_k: layers 0..k-1."""
     return list(range(k))
 
 
-def skip_layers(k):
+def skip_layers(k: int) -> list[int]:
+    """Layer list of skip_k: layers 0..k-3, then the last two layers 14 and 15."""
     return list(range(k - 2)) + [14, 15]
 
 
-def pool3(hs, Wp, Hp, root):
+def pool3(hs: torch.Tensor, Wp: int, Hp: int, root: float) -> torch.Tensor:
     """[1, Hp*Wp, 768] patch features (any float dtype) -> [1, Hp/3*Wp/3, 768] bf16, as the stock
     pooler on unpadded patches (3x3 mean in fp32, x sqrt(768)), as scripts/52 encode_pool3."""
-    return (hs.float().reshape(1, Hp // 3, 3, Wp // 3, 3, -1).mean((2, 4)).reshape(1, -1, hs.shape[-1]) * root).to(torch.bfloat16)
+    return (hs.float().reshape(1, Hp // 3, 3, Wp // 3, 3, -1).mean((2, 4)).reshape(1, -1, hs.shape[-1]) * root).to(
+        torch.bfloat16
+    )
 
 
 class AttnAdapter(Refiner):
     """One pre-norm Transformer block over the full patch grid (GLOBAL attention, flash SDPA),
     fixed 2-D sine/cosine positions, zero-initialised output layer. d = 336, 6 heads (head dim 56)."""
 
-    def __init__(self, dim=768, d=336, heads=6):
+    def __init__(self, dim: int = 768, d: int = 336, heads: int = 6) -> None:
         super().__init__()
         self.d, self.h = d, heads
         self.fc = nn.Linear(dim, d)
         self.n1, self.qkv, self.proj = nn.LayerNorm(d), nn.Linear(d, 3 * d), nn.Linear(d, d)
         self.n2, self.mlp = nn.LayerNorm(d), nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
         self.w_o = nn.Linear(d, dim)
-        nn.init.zeros_(self.w_o.weight); nn.init.zeros_(self.w_o.bias)
+        nn.init.zeros_(self.w_o.weight)
+        nn.init.zeros_(self.w_o.bias)
 
-    def branch(self, x):
+    def branch(self, x: torch.Tensor) -> torch.Tensor:
+        """Global self-attention residual over the [Hp, Wp] patch grid."""
         Hp, Wp, _ = x.shape
         N = Hp * Wp
         y = (self.fc(x) + sincos_2d(Hp, Wp, self.d, x.device)).reshape(1, N, self.d)
@@ -108,22 +119,25 @@ class AttnAdapter(Refiner):
         return self.w_o(y).reshape(Hp, Wp, -1)
 
 
-ADAPTERS = {"cnn": lambda: ConvRefiner(r=320),   # 1,414,528 parameters (the F19 CNN refiner, on patches)
-            "tr": lambda: AttnAdapter()}         # 1,424,064
+ADAPTERS = {
+    "cnn": lambda: ConvRefiner(r=320),  # 1,414,528 parameters (the F19 CNN refiner, on patches)
+    "tr": lambda: AttnAdapter(),  # 1,424,064
+}
 
 
-def build_adapter(name):
+def build_adapter(name: str) -> nn.Module:
+    """A freshly initialised adapter of arm `name` ("cnn" or "tr")."""
     return ADAPTERS[name]()
 
 
-def apply_adapter(m, hs, Wp, Hp):
+def apply_adapter(m: nn.Module, hs: torch.Tensor, Wp: int, Hp: int) -> torch.Tensor:
     """hs [1, Hp*Wp, 768] -> [1, Hp*Wp, 768] fp32 (bf16 autocast inside, as in training)."""
     with torch.autocast("cuda", dtype=torch.bfloat16):
         y = m(hs[0].reshape(Hp, Wp, -1))
     return y.float().reshape(1, Hp * Wp, -1)
 
 
-def feat_loss(p, y):
+def feat_loss(p: torch.Tensor, y: torch.Tensor) -> tuple[torch.Tensor, float, float]:
     """Per-patch regression loss: MSE on target-RMS-normalised vectors + (1 - cosine). p, y [N, 768]."""
     p, y = p.float(), y.float()
     r = y.pow(2).mean(-1, keepdim=True).add(1e-6).sqrt()
@@ -132,7 +146,7 @@ def feat_loss(p, y):
     return (mse + 1 - cos).mean(), float(mse.mean()), float(cos.mean())
 
 
-def pooled_cos(p, y, Wp, Hp):
+def pooled_cos(p: torch.Tensor, y: torch.Tensor, Wp: int, Hp: int) -> float:
     """Mean cosine of the 3x3-pooled vectors (what reaches the LLM: embed_vision's scale-free
     RMSNorm keeps only the direction)."""
     a = p.float().reshape(Hp // 3, 3, Wp // 3, 3, -1).mean((1, 3)).reshape(-1, p.shape[-1])

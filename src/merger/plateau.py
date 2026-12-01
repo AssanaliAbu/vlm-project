@@ -20,11 +20,12 @@ Passes: pass 1 is phase one (file order); continuation pass p >= 2 uses random.R
 identical for all arms; the first n_sched = (n_usable // accum) * accum positions are consumed (the < accum tail of
 the permutation is not consumed in that pass).
 """
+
 import math
 import random
 
 
-def pass_order(p, n):
+def pass_order(p: int, n: int) -> list[int]:
     """Index order (into the usable rows) of pass p (1-based). Pass 1 = file order."""
     idx = list(range(n))
     if p >= 2:
@@ -32,13 +33,13 @@ def pass_order(p, n):
     return idx
 
 
-def cursor(seg_rows, n_sched, first_pass=2):
+def cursor(seg_rows: int, n_sched: int, first_pass: int = 2) -> tuple[int, int, int]:
     """Rows consumed in the continuation -> (pass index, position within the pass, permutation seed)."""
     p = first_pass + seg_rows // n_sched
     return p, seg_rows % n_sched, p
 
 
-def ramp_lr(seg_step, lr_from, lr_to, ramp):
+def ramp_lr(seg_step: int, lr_from: float, lr_to: float, ramp: int) -> float:
     """Learning rate for continuation step seg_step (0-based: the step being taken). Linear from lr_from to lr_to
     over the first `ramp` steps (step ramp - 1 uses lr_to), then lr_to."""
     if ramp <= 0 or seg_step >= ramp:
@@ -47,32 +48,58 @@ def ramp_lr(seg_step, lr_from, lr_to, ramp):
 
 
 class Plateau:
-    FIELDS = ("lr", "best", "best_step", "bad", "halvings", "halve_steps", "stopped", "stop_reason", "stop_step", "n_points")
+    """Per-arm continuation state machine (the rule in the module docstring): improvement threshold `rel`,
+    `patience` non-improving points, then halve the learning rate; stop after `max_halvings` halvings."""
 
-    def __init__(self, lr, rel=0.005, patience=4, max_halvings=3, best=None, best_step=None):
+    FIELDS = (
+        "lr",
+        "best",
+        "best_step",
+        "bad",
+        "halvings",
+        "halve_steps",
+        "stopped",
+        "stop_reason",
+        "stop_step",
+        "n_points",
+    )
+
+    def __init__(
+        self,
+        lr: float,
+        rel: float = 0.005,
+        patience: int = 4,
+        max_halvings: int = 3,
+        best: float | None = None,
+        best_step: int | None = None,
+    ) -> None:
         self.rel, self.patience, self.max_halvings = rel, patience, max_halvings
         self.lr, self.best, self.best_step = lr, best, best_step
         self.bad, self.halvings, self.halve_steps = 0, 0, []
         self.stopped, self.stop_reason, self.stop_step, self.n_points = False, None, None, 0
 
-    def state(self):
+    def state(self) -> dict:
+        """JSON-serialisable snapshot of FIELDS (for the resume file)."""
         return {k: (list(getattr(self, k)) if k == "halve_steps" else getattr(self, k)) for k in self.FIELDS}
 
-    def load(self, st):
+    def load(self, st: dict) -> "Plateau":
+        """Restore FIELDS from a `state()` snapshot; returns self."""
         for k in self.FIELDS:
             setattr(self, k, list(st[k]) if k == "halve_steps" else st[k])
         return self
 
-    def stop(self, step, reason):
+    def stop(self, step: int, reason: str) -> None:
+        """Mark the arm stopped at `step` with `reason` (converged / diverged / cap / time cap)."""
         assert not self.stopped
         self.stopped, self.stop_reason, self.stop_step = True, reason, step
 
-    def update(self, v, step):
+    def update(self, v: float | None, step: int) -> str:
         """One continuation validation point. -> event: improved | no_improve | halved | stopped | diverged."""
         assert not self.stopped, "update on a stopped arm"
         self.n_points += 1
         if v is None or not math.isfinite(v):
-            self.stop(step, "diverged"); return "diverged"
+            self.stop(step, "diverged")
+            return "diverged"
         if self.best is None or v < (1 - self.rel) * self.best:
             self.best, self.best_step, self.bad = v, step, 0
             return "improved"
@@ -80,16 +107,22 @@ class Plateau:
         if self.bad < self.patience:
             return "no_improve"
         if self.halvings < self.max_halvings:
-            self.lr /= 2; self.halvings += 1; self.bad = 0; self.halve_steps.append(step)
+            self.lr /= 2
+            self.halvings += 1
+            self.bad = 0
+            self.halve_steps.append(step)
             return "halved"
         self.stop(step, "converged")
         return "stopped"
 
 
-def init_best(history, spec):
+def init_best(history: list[dict], spec: str) -> tuple[float | None, int | None]:
     """Lowest finite validation KL of `spec` in a list of {"step", "val_kl": {spec: v}} records (tie -> earlier step)."""
-    pts = [(h["val_kl"][spec], h["step"]) for h in history
-           if spec in h["val_kl"] and h["val_kl"][spec] is not None and math.isfinite(h["val_kl"][spec])]
+    pts = [
+        (h["val_kl"][spec], h["step"])
+        for h in history
+        if spec in h["val_kl"] and h["val_kl"][spec] is not None and math.isfinite(h["val_kl"][spec])
+    ]
     if not pts:
         return None, None
     v, s = min(pts)

@@ -17,6 +17,7 @@ SuffixLayers
     against the full forward on the first training sample (logits, bf16 tolerance).
     `prefill.FastPrefill` is the K = 1 case used at evaluation time (generation).
 """
+
 import contextlib
 
 import torch
@@ -25,30 +26,37 @@ from .patch_gemma import _grid_from_positions
 
 
 class PatchCapture:
-    def __init__(self, vt):
+    """Keeps the input of `vt.pooler` (the un-pooled ViT output) from the last forward pass; see the module docstring."""
+
+    def __init__(self, vt: torch.nn.Module) -> None:
         self.pooler, self.last = vt.pooler, None
         self.root = float(vt.pooler.root_hidden_size)
         self.handle = vt.pooler.register_forward_pre_hook(self._hook, with_kwargs=True)
 
     def _hook(self, mod, args, kwargs):
         names = ("hidden_states", "pixel_position_ids", "padding_positions")
-        vals = list(args) + [kwargs.get(n) for n in names[len(args):]]
+        vals = list(args) + [kwargs.get(n) for n in names[len(args) :]]
         self.last = tuple(v.detach() if torch.is_tensor(v) else v for v in vals[:3])
 
-    def grid(self, w, h):
+    def grid(self, w: int, h: int) -> torch.Tensor:
+        """Valid patches of the last captured image as P [3h, 3w, 768] in grid order (token grid w x h)."""
         hs, pos, pad = self.last
         assert hs.shape[0] == 1, "one image per call expected"
         P, H, W = _grid_from_positions(hs[0], pos[0], ~pad[0])
         assert (H, W) == (3 * h, 3 * w), f"patch grid {W}x{H} != 3 x token grid {w}x{h}"
         return P
 
-    def check(self, P, T):
+    def check(self, P: torch.Tensor, T: torch.Tensor) -> tuple[float, float]:
         """P [3h, 3w, 768], T [h, w, 768]: max per-token relative L2 error and min cosine of the reconstruction."""
         h, w = T.shape[:2]
         rec = P.float().reshape(h, 3, w, 3, -1).mean((1, 3)) * self.root
         t = T.float()
         rel = ((rec - t).norm(dim=-1) / t.norm(dim=-1).clamp_min(1e-6)).max().item()
-        cos = torch.nn.functional.cosine_similarity(rec.reshape(-1, rec.shape[-1]), t.reshape(-1, t.shape[-1]), dim=-1).min().item()
+        cos = (
+            torch.nn.functional.cosine_similarity(rec.reshape(-1, rec.shape[-1]), t.reshape(-1, t.shape[-1]), dim=-1)
+            .min()
+            .item()
+        )
         return rel, cos
 
 
@@ -59,15 +67,26 @@ class _LastK(torch.nn.Module):
         super().__init__()
         self.layer, self.owner = layer, owner
 
-    def forward(self, hidden_states, per_layer_input=None, shared_kv_states=None, position_embeddings=None,
-                attention_mask=None, position_ids=None, past_key_values=None, **kw):
+    def forward(
+        self,
+        hidden_states,
+        per_layer_input=None,
+        shared_kv_states=None,
+        position_embeddings=None,
+        attention_mask=None,
+        position_ids=None,
+        past_key_values=None,
+        **kw,
+    ):
         K = self.owner.k
         cos, sin = position_embeddings
         N = cos.shape[1]
-        if attention_mask is None:   # sdpa left the mask implicit (pure causal): give the K queries their causal rows
+        if attention_mask is None:  # sdpa left the mask implicit (pure causal): give the K queries their causal rows
             att = self.layer.self_attn
             win = getattr(att, "sliding_window", None)
-            assert not (getattr(att, "is_sliding", False) and win is not None and N > win), "implicit mask beyond the sliding window"
+            assert not (getattr(att, "is_sliding", False) and win is not None and N > win), (
+                "implicit mask beyond the sliding window"
+            )
             q = torch.arange(N - K, N, device=cos.device)[:, None]
             mask = (torch.arange(N, device=cos.device)[None, :] <= q)[None, None]
         else:
@@ -80,11 +99,15 @@ class _LastK(torch.nn.Module):
             position_embeddings=(cos[:, -K:], sin[:, -K:]),
             attention_mask=mask,
             position_ids=None if position_ids is None else position_ids[:, -K:],
-            past_key_values=past_key_values, **kw)
+            past_key_values=past_key_values,
+            **kw,
+        )
 
 
 class SuffixLayers:
-    def __init__(self, lm):
+    """`with sfx(K):` the KV-shared decoder layers of `lm` run on the last K positions only (module docstring)."""
+
+    def __init__(self, lm: torch.nn.Module) -> None:
         cfg = lm.config
         self.lm, self.n = lm, len(lm.layers)
         self.first = cfg.num_hidden_layers - getattr(cfg, "num_kv_shared_layers", 0)
@@ -95,7 +118,7 @@ class SuffixLayers:
         self.k = None
 
     @contextlib.contextmanager
-    def __call__(self, k):
+    def __call__(self, k: int):
         self.k = int(k)
         try:
             for i in range(self.first, self.n):

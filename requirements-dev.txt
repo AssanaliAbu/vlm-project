@@ -1,0 +1,4 @@
+# Development tools (tests and lint); the runtime dependencies are in requirements.txt.
+# Versions used to write and check the test suite and the ruff configuration (pyproject.toml), 2026-12-01.
+pytest==8.2.0
+ruff==0.17.6

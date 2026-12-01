@@ -16,6 +16,7 @@ Image handling mirrors lmms-eval's qwen2_5_vl wrapper (commit c26b6b2): JPEG qua
 trip, then qwen-vl-utils `smart_resize` to [min_pixels, max_pixels] in multiples of 28 px.
 One visual token = 28 x 28 px (14 px patches, 2 x 2 merge); tokens are row-major.
 """
+
 import io
 import math
 import random
@@ -68,7 +69,8 @@ def n_tokens(img):
 def first_image_span(ids, image_token_id):
     pos = (ids == image_token_id).nonzero().flatten()
     assert pos.numel() > 0, "no image tokens in the prompt"
-    s = int(pos[0]); e = s
+    s = int(pos[0])
+    e = s
     while e < ids.numel() and int(ids[e]) == image_token_id:
         e += 1
     return s, e
@@ -179,7 +181,8 @@ class eager_llm:
             if c is None or "Vision" in name or id(c) in seen or not hasattr(c, "_attn_implementation"):
                 continue
             if name.endswith("VLAttention") or name.endswith("TextModel"):
-                seen.add(id(c)); self.cfgs.append(c)
+                seen.add(id(c))
+                self.cfgs.append(c)
         assert self.cfgs, "no LLM attention config found"
 
     def __enter__(self):

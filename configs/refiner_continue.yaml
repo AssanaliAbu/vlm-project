@@ -1,0 +1,63 @@
+# Refiner continuation to convergence ("refiner run 4"): phase two after the one-pass run of refiner_train.yaml.
+# Transcribed from scripts/run_refiner4.sh (PART=28k; MODE=full) and the launch lines in
+# outputs/results/refiner_run4/rung*/logs/pipeline.log:
+#   rung 140: GIT_COMMIT e3bb6ed, CAP_PASSES 3, CONT_LR 3e-4, CHUNK 6  (RTX PRO 4500 Blackwell Server Edition)
+#   rung 280: GIT_COMMIT 2379464, CAP_PASSES 2, CONT_LR 1e-4, CHUNK 3  (GeForce RTX 5090)
+# Left out (pod-only machinery): commit-stamp check, hard-stop timer and its time guard (--deadline_file, --reserve_s;
+# it never fired: end reasons "all arms stopped" at 140, "step cap" at 280), self-test, dry run, GO, projection, --threads.
+# Feeds: report Table 1 (converged CNN / Transformer rows), "Unseen Datasets" at 140, outputs/results/refiner_run4/.
+# Needs: the output of configs/refiner_train.yaml (R3 = its checkpoint folder: resume.pt, logs, best/) and its data.
+# Run: python3 scripts/run_config.py configs/refiner_continue.yaml [--dry-run]
+name: refiner_continue
+model: google/gemma-4-E4B-it
+seeds: [0, 1, 2]                        # arm seeds (":N" in --arms); continuation pass p reads the rows in random.Random(p) order
+hardware: "rung 140: 1x RTX PRO 4500 Blackwell Server Edition (32 GB), peak 20.2 GB; rung 280: 1x RTX 5090 (32 GB), peak 19.0 GB"
+
+settings:
+  schedule: "plateau (scripts/89 --schedule plateau): ramp over 50 steps from phase one's final lr to cont_lr, then halve
+    the arm's lr after 4 validation points without a 0.5% improvement; stop after the third halving's patience"
+  validation_every_steps: 200
+  rung_140: {cont_lr: 3.0e-4, cap_passes: 3, chunk: 6, steps_cap: 10221}
+  rung_280: {cont_lr: 1.0e-4, cap_passes: 2, chunk: 3, steps_cap: 6814}
+  plateau: {rel: 0.005, patience: 4, halvings: 3, cont_ramp: 50}   # scripts/89 defaults, unchanged by the pipeline
+  selection: "lowest held-out KL over both phases (scripts/95 select --phase1)"
+  original_paths: {checkpoints: "/workspace/ckpt_r4_rung{R}", results: "/workspace/results_r4_rung{R}", run3: /workspace/r3_in}
+
+vars:
+  DATA: data/refiner                          # same mix and split as refiner_train.yaml
+  R3: outputs/repro/ckpt_refiner3/full        # run 3's checkpoint folder (rung{R}_t{4R}/resume.pt, logs, best/)
+  CK140: outputs/repro/ckpt_refiner4/rung140
+  CK280: outputs/repro/ckpt_refiner4/rung280
+  RES140: outputs/repro/refiner_run4/rung140
+  RES280: outputs/repro/refiner_run4/rung280
+
+steps:
+  - name: train_140
+    script: scripts/89_train_refiners3.py
+    args: [--mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --rung, 140,
+           --arms, "conv:0", "conv:1", "conv:2", "attn:0", "attn:1", "attn:2",
+           --chunk, 6, --schedule, plateau, --cont_lr, "3e-4", --max_epochs, 0, --step_cap_full_epochs, 3,
+           --init_from, "${R3}/rung140_t560/resume.pt", --val_every, 200, --out, "${CK140}/28k"]
+  - name: select_140
+    script: scripts/95_refiner4_tools.py
+    args: [select, --dir, "${CK140}/28k/rung140_t560", --phase1, "${R3}/rung140_t560"]
+  - name: copy_logs_140
+    cmd: [sh, -c, "c=${CK140}/28k/rung140_t560; p=${R3}/rung140_t560; o=${RES140}/train/28k/rung140_t560; mkdir -p $o/best $o/phase1 && cp $c/summary.json $c/train_log.jsonl $c/val_log.jsonl $c/plan.json $o/ && cp $c/best/best.json $o/best/ && cp $p/summary.json $p/train_log.jsonl $p/val_log.jsonl $o/phase1/ && cp $p/best/best.json $o/phase1/best.json"]
+  - name: evalmap_140
+    script: scripts/93_refiner3_preflight.py
+    args: [evalmap, --split, "${DATA}/r3_split", --out, "${RES140}/split/eval_qid_dhash.json"]
+
+  - name: train_280
+    script: scripts/89_train_refiners3.py
+    args: [--mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --rung, 280,
+           --arms, "conv:0", "conv:1", "conv:2", "attn:0", "attn:1", "attn:2",
+           --chunk, 3, --schedule, plateau, --cont_lr, "1e-4", --max_epochs, 0, --step_cap_full_epochs, 2,
+           --init_from, "${R3}/rung280_t1120/resume.pt", --val_every, 200, --out, "${CK280}/28k"]
+  - name: select_280
+    script: scripts/95_refiner4_tools.py
+    args: [select, --dir, "${CK280}/28k/rung280_t1120", --phase1, "${R3}/rung280_t1120"]
+  - name: copy_logs_280
+    cmd: [sh, -c, "c=${CK280}/28k/rung280_t1120; p=${R3}/rung280_t1120; o=${RES280}/train/28k/rung280_t1120; mkdir -p $o/best $o/phase1 && cp $c/summary.json $c/train_log.jsonl $c/val_log.jsonl $c/plan.json $o/ && cp $c/best/best.json $o/best/ && cp $p/summary.json $p/train_log.jsonl $p/val_log.jsonl $o/phase1/ && cp $p/best/best.json $o/phase1/best.json"]
+  - name: evalmap_280
+    script: scripts/93_refiner3_preflight.py
+    args: [evalmap, --split, "${DATA}/r3_split", --out, "${RES280}/split/eval_qid_dhash.json"]

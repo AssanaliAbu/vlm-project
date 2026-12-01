@@ -16,6 +16,7 @@ Consequences:
   3. a cache of layers 0..23 for a prompt prefix is all a later pass needs (`crop_cache`).
 The same shortcuts apply to the stock model, so latency comparisons must give them to both sides.
 """
+
 import contextlib
 
 import torch
@@ -29,8 +30,17 @@ class _Last(torch.nn.Module):
         super().__init__()
         self.layer = layer
 
-    def forward(self, hidden_states, per_layer_input=None, shared_kv_states=None, position_embeddings=None,
-                attention_mask=None, position_ids=None, past_key_values=None, **kw):
+    def forward(
+        self,
+        hidden_states,
+        per_layer_input=None,
+        shared_kv_states=None,
+        position_embeddings=None,
+        attention_mask=None,
+        position_ids=None,
+        past_key_values=None,
+        **kw,
+    ):
         cos, sin = position_embeddings
         return self.layer(
             hidden_states[:, -1:],
@@ -39,10 +49,14 @@ class _Last(torch.nn.Module):
             position_embeddings=(cos[:, -1:], sin[:, -1:]),
             attention_mask=None if attention_mask is None else attention_mask[..., -1:, :],
             position_ids=None if position_ids is None else position_ids[:, -1:],
-            past_key_values=past_key_values, **kw)
+            past_key_values=past_key_values,
+            **kw,
+        )
 
 
 class _Skip(torch.nn.Module):
+    """Identity stand-in for a skipped decoder layer."""
+
     def forward(self, hidden_states, *args, **kw):
         return hidden_states
 
@@ -52,7 +66,7 @@ class FastPrefill:
     `with fast(stop_after=29):` layers after 29 are skipped as well (attention read-out pass).
     The language model then returns hidden states for one position: [B, 1, D]."""
 
-    def __init__(self, lm):
+    def __init__(self, lm: torch.nn.Module) -> None:
         cfg = lm.config
         self.lm, self.n = lm, len(lm.layers)
         self.first = cfg.num_hidden_layers - getattr(cfg, "num_kv_shared_layers", 0)
@@ -63,7 +77,7 @@ class FastPrefill:
         self.skip = _Skip()
 
     @contextlib.contextmanager
-    def __call__(self, stop_after=None):
+    def __call__(self, stop_after: int | None = None):
         assert stop_after is None or self.first - 1 <= stop_after < self.n
         try:
             for i in range(self.first, self.n):
@@ -81,9 +95,11 @@ class Readout:
     ([B, heads, K] float32, rows sum to 1). Valid when the last position may see every key
     (causal mask, no padding), which holds for a single un-padded prompt."""
 
-    def __init__(self, lm, layer):
+    def __init__(self, lm: torch.nn.Module, layer: int) -> None:
         self.mod = lm.layers[layer].self_attn
-        assert self.mod.is_kv_shared_layer and not self.mod.is_sliding, f"layer {layer} is not a shared full-attention layer"
+        assert self.mod.is_kv_shared_layer and not self.mod.is_sliding, (
+            f"layer {layer} is not a shared full-attention layer"
+        )
         self.on, self.att = False, None
         self.mod.register_forward_hook(self._hook, with_kwargs=True)
 
@@ -94,12 +110,12 @@ class Readout:
         cos, sin = kwargs["position_embeddings"]
         q = mod.q_norm(mod.q_proj(h).view(h.shape[0], 1, -1, mod.head_dim))
         q = G.apply_rotary_pos_emb(q, cos[:, -1:], sin[:, -1:], unsqueeze_dim=2).transpose(1, 2)  # [B, heads, 1, d]
-        k = kwargs["shared_kv_states"][mod.layer_type][0].to(q.device)                             # [B, kv heads, K, d]
+        k = kwargs["shared_kv_states"][mod.layer_type][0].to(q.device)  # [B, kv heads, K, d]
         w = torch.matmul(q, G.repeat_kv(k, mod.num_key_value_groups).transpose(2, 3)) * mod.scaling
         self.att = torch.softmax(w.float(), dim=-1)[:, :, 0]
 
 
-def crop_cache(cache, n_remove):
+def crop_cache(cache, n_remove: int):
     """Drop the last `n_remove` positions from every filled cache layer (the shared layers never
     fill theirs, and `Cache.crop` would fail on them). Only valid below the sliding window."""
     if n_remove > 0:

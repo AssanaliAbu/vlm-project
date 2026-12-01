@@ -1,0 +1,85 @@
+# Refiner training, first pass ("refiner run 3"): one cosine pass over the 28k training mix.
+# Transcribed from scripts/run_refiner3.sh (MODE=full, launched from commit cb636fa on 2026-11-21) and the argparse
+# defaults of the scripts it calls; checked against outputs/results/refiner_run3/train/*/summary.json and logs/.
+# Left out (pod-only machinery, no effect on the result): commit-stamp check, hard-stop timer, self-test, dry run,
+# GO file, cost projection, --threads (set to the pod's CPU quota; 0 = torch default).
+# Feeds: report Table 1 one-pass comparison (text of Section "Refiner Accuracy"), the converged run's phase one
+# (configs/refiner_continue.yaml starts from this run's resume.pt), and outputs/results/refiner_run3/.
+# Run: python3 scripts/run_config.py configs/refiner_train.yaml [--dry-run]
+name: refiner_train
+model: google/gemma-4-E4B-it            # frozen; snapshot 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c on the pods
+seeds: [0, 1, 2]                        # refiner initialisation seeds: the ":N" of every arm spec in --arms
+data_seed: 0                            # stream shuffle of scripts/06 and 43, image split of scripts/88
+hardware: "1x NVIDIA RTX PRO 4500 Blackwell Server Edition (32 GB); peak GPU memory 20.2 GB (140) / 19.0 GB (280); last training session 9,919 s (140) and 20,229 s (280)"
+
+settings:   # documentation of what the steps below do (values from the pipeline and the scripts' defaults)
+  rungs: {140: {teacher: 560, chunk: 6}, 280: {teacher: 1120, chunk: 3}}   # teacher = 4 x rung (scripts/89 default)
+  arms: [conv, attn]                     # "CNN" (1,414,528 params) and "Transformer" (1,424,064 params)
+  loss: "KL(teacher || student) on teacher-forced answer tokens, answers <= 24 tokens"
+  optimiser: {name: AdamW, lr: 1.0e-3, betas: [0.9, 0.98], weight_decay: 0.0, grad_clip: 1.0}
+  batch: {questions_per_step: 8, accum: 8}           # 8 questions per optimiser step (--accum 8, scripts/89 default)
+  schedule: "linear warm-up 136 steps (round(20 x rows / 4000)), cosine to 0.1 x lr; one pass = 3,407 steps"
+  validation: {held_out_rows: 1000, every_steps: 200, selection: "lowest held-out KL (scripts/90 select)"}
+  data:
+    source: HuggingFaceM4/the_cauldron (train split)
+    mix: {infographic_vqa: 0.35, docvqa: 0.35, chartqa: 0.15, textvqa: 0.15}
+    base_mix_sha256: 878b43aaa02817ee30eb521d3dfbd2533592fbfe69cfc5c5d44efb6b02d799b3   # mix_quick/manifest.jsonl
+    mix_sha256: 6fcbeda25418c17fb8221bb325c79ff067e838d88eaf707f1b34c64be4eed4bf        # mix_32k/manifest.jsonl
+    train_sha256: 11658c4f309c5b5f94d5fedbe5df96b2185d5e6b600d5e80716b92537bfa59c6      # r3_split/train.jsonl, 27,272 rows
+    val_sha256: 89d757aeadb6a3d2f9c1562258f8eea61d7b8f095981cc3b105d6ec8e0f65b9a        # r3_split/val.jsonl, 1,000 rows
+  original_paths: {data: /root/local/data, checkpoints: /workspace/ckpt_r3, results: /workspace/results_r3}
+
+vars:
+  DATA: data/refiner                    # mixes and split (git-ignored, about 30 GB of images)
+  CK: outputs/repro/ckpt_refiner3       # checkpoints (the released ones are in outputs/ckpt_refiner3)
+  RES: outputs/repro/refiner_run3       # logs and summaries (the reported ones are in outputs/results/refiner_run3)
+  REF4K: "."                            # root of the 4k reference checkpoints of runs 1 and 2 (outputs/ckpt_refiner*)
+
+steps:
+  - name: mix_quick                     # 4,000-row base mix, de-duplicated against InfographicVQA / DocVQA val
+    script: scripts/06_build_train_mix.py
+    args: [--n, 4000, --seed, 0, --hashes, outputs/results/smoke_armA/data/eval_hashes.json, --out, "${DATA}/mix_quick"]
+  - name: mix_32k                       # extends the base mix to 28,322 rows; de-dup against all eight eval sets
+    script: scripts/43_build_mix_large.py
+    args: [--base, "${DATA}/mix_quick", --n, 32000, --cap, 12, --seed, 0, --out, "${DATA}/mix_32k",
+           --hashes, {glob: outputs/results/refiner_run2/dedup/hash_*.json}]
+  - name: split                         # 1,000 held-out rows by image, near-duplicate guard of 4 hash bits
+    script: scripts/88_refiner3_split.py
+    args: [--mix, "${DATA}/mix_32k", --out, "${DATA}/r3_split", --n_val, 1000, --seed, 0, --near, 4,
+           --hashes, {glob: outputs/results/refiner_run2/dedup/hash_*.json}]
+  - name: copy_split_reports
+    cmd: [sh, -c, "mkdir -p ${RES}/split && cp ${DATA}/mix_32k/dedup_report.json ${RES}/split/mix_32k_dedup_report.json && cp ${DATA}/r3_split/split_report.json ${RES}/split/"]
+  - name: preflight                     # CPU: every training row through the processor (fails on a bad row)
+    script: scripts/93_refiner3_preflight.py
+    args: [rows, --mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --out, "${RES}/split/preflight.json", --workers, 8]
+  - name: evalmap                       # CPU: evaluation question -> image hash map (near-duplicate sensitivity line)
+    script: scripts/93_refiner3_preflight.py
+    args: [evalmap, --split, "${DATA}/r3_split", --out, "${RES}/split/eval_qid_dhash.json"]
+
+  - name: train_140
+    script: scripts/89_train_refiners3.py
+    args: [--mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --rung, 140,
+           --arms, "conv:0", "conv:1", "conv:2", "attn:0", "attn:1", "attn:2",
+           --chunk, 6, --val_every, 200,
+           --ref_ckpts, "${REF4K}/outputs/ckpt_refiner/rung140/attn_[012]_final.pt",
+                        "${REF4K}/outputs/ckpt_refiner2/runA/rung140_t560/conv_[012]_final.pt",
+           --out, "${CK}/full"]
+  - name: select_140                    # best checkpoint per arm by held-out KL -> best/*_best.pt
+    script: scripts/90_refiner3_tools.py
+    args: [select, --dir, "${CK}/full/rung140_t560"]
+  - name: copy_logs_140
+    cmd: [sh, -c, "o=${RES}/train/rung140_t560; d=${CK}/full/rung140_t560; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $d/val_ref.json $o/ && cp $d/best/best.json $o/best/"]
+
+  - name: train_280
+    script: scripts/89_train_refiners3.py
+    args: [--mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --rung, 280,
+           --arms, "conv:0", "conv:1", "conv:2", "attn:0", "attn:1", "attn:2",
+           --chunk, 3, --val_every, 200,
+           --ref_ckpts, "${REF4K}/outputs/ckpt_refiner/rung280/attn_[012]_final.pt",
+                        "${REF4K}/outputs/ckpt_refiner2/runA/rung280_t1120/conv_[012]_final.pt",
+           --out, "${CK}/full"]
+  - name: select_280
+    script: scripts/90_refiner3_tools.py
+    args: [select, --dir, "${CK}/full/rung280_t1120"]
+  - name: copy_logs_280
+    cmd: [sh, -c, "o=${RES}/train/rung280_t1120; d=${CK}/full/rung280_t1120; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $d/val_ref.json $o/ && cp $d/best/best.json $o/best/"]

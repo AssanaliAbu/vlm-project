@@ -1,0 +1,55 @@
+# Gated zoom on the hidden test sets ("paper P6"): writes the submission files for the benchmark server (RRC).
+# Transcribed from scripts/run_paper_p6.sh (commit 92ed847, 2026-11-18, RTX PRO 4500 Blackwell Server Edition;
+# GO: NOTIMING=0 NO280=0) and the argparse of scripts/76_paper_p6_test.py / 77_paper_p6_summary.py.
+# Thresholds: those of the validation run (outputs/results/paper_p1/thresholds.json, sha256 checked by scripts/76 and 77);
+# only the first look at 560 is gated on test. Test answers are not public: the files in RES/submit/ are uploaded to
+# the Robust Reading Competition server (rrc.cvc.uab.es, challenge ch=17: DocVQA Task 1, InfographicVQA Task 3), one
+# upload per file; the server returns ANLS (upload procedure: notes/decisions.md, P6 entries of 2026-11-18).
+# Left out (pod-only machinery): safety stop, GO wait, --threads. The pipeline timed test questions only on the
+# RTX PRO 4500 Blackwell Server Edition (the validation run's main GPU); on another GPU skip "timing" (--only ...)
+# and scripts/77 composes the time from the validation run's device-a rows.
+# Feeds: report Table "test" (hidden test sets), Section "Hidden Test Sets", outputs/results/paper_p6_test/.
+# Run: python3 scripts/run_config.py configs/zoom_test.yaml [--dry-run]
+name: zoom_test
+model: google/gemma-4-E4B-it
+seeds:
+  timing_sample: 20261118        # scripts/77 --stage sample: np.random.default_rng(20261118), 300 + 300 test questions
+hardware: "1x RTX PRO 4500 Blackwell Server Edition (32 GB)"
+
+settings:
+  dataset: {repo: lmms-lab/DocVQA, revision: 539088ef8a8ada01ac8e2e6d4e372586748a265e,
+            test: {DocVQA: 5188, InfographicVQA: 3288}}
+  rows: [stock280_skip, stock560_skip, stock1120_skip, g25_p560, g50_p560, g75_p560, g100_p560]   # 7 files per set
+  smoke_gate: "first 50 + 50 validation questions must reproduce the validation run's stored rows (scripts/76 --mode smoke)"
+  timing: {sample_n: 300, warmup: 5, reps: 3, real_gate: true}     # scripts/76 defaults + --real
+  thresholds: {file: outputs/results/paper_p1/thresholds.json,
+               sha256: 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521}
+  original_paths: {results: /workspace/results_p6}
+
+vars:
+  RES: outputs/repro/paper_p6_test
+
+steps:
+  - name: ids                           # CPU/network: test id-set checks against the RRC example file
+    script: scripts/76_paper_p6_test.py
+    args: [--mode, ids, --out, "${RES}/ids", --device-tag, a]
+  - name: timing_sample                 # CPU, seeded
+    script: scripts/77_paper_p6_summary.py
+    args: [--stage, sample, --dir, "${RES}"]
+  - name: smoke                         # GPU: must reproduce the validation run on 50 + 50 questions
+    script: scripts/76_paper_p6_test.py
+    args: [--mode, smoke, --n, 50, --out, "${RES}/smoke", --device-tag, a]
+  - name: eval                          # GPU: full test splits, all rows
+    script: scripts/76_paper_p6_test.py
+    args: [--mode, eval, --ids, "${RES}/ids/test_ids.json", --out, "${RES}/eval", --device-tag, a]
+  - name: timing                        # GPU: test timing (only on the RTX PRO 4500 Blackwell Server Edition)
+    script: scripts/76_paper_p6_test.py
+    args: [--mode, timing, --ids, "${RES}/ids/test_ids.json", --sample, "${RES}/timing_sample.json", --real,
+           --out, "${RES}/timing_a", --device-tag, a]
+  - name: submit_files                  # CPU: RES/submit/{docvqa,infovqa}_<row>.json (validated) + summary.md
+    script: scripts/77_paper_p6_summary.py
+    args: [--stage, final, --dir, "${RES}"]
+  - name: server_stats                  # CPU, after the upload: paired statistics from the server's per-sample files
+    manual: true                        # reads the fixed folder outputs/results/paper_p6_test (no arguments)
+    script: scripts/78_paper_p6_server_stats.py
+    args: []

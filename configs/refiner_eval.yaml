@@ -1,0 +1,113 @@
+# Refiner evaluation: InfographicVQA / DocVQA validation subsets (2,000 questions each) and the unseen sets.
+# Transcribed from the scripts/40_eval_transfer.py calls in scripts/run_refiner3.sh and scripts/run_refiner4.sh (PART=28k),
+# checked against the recorded arguments in outputs/results/refiner_run{3,4}/**/meta.json, plus the next-budget stock
+# rows from scripts/run_run2.sh (outputs/results/refiner_run2/stock_next/b{280,560}/meta.json, commit 0434e91).
+# Every 40 call runs one batch per question: row "stock" (the same-budget reference) + one row per checkpoint.
+# Feeds: report Table 1 (stock, CNN, Transformer at 140 / 280: run-4 "28kc" rows; next-budget row: stock_next),
+#   "Unseen Datasets" (140: run-4 transfer; 280: run-3 transfer, one-pass checkpoints), the one-pass vs 4k comparison
+#   (run-3 rows "28k" and "4k"), the refiner timing (module time logged by scripts/40; rung 280 on an RTX 5090),
+#   outputs/results/refiner_run3/summary.md, outputs/results/refiner_run4/rung{140,280}/summary.md.
+# Checkpoints: by default the ones written by refiner_train.yaml / refiner_continue.yaml. To evaluate the released
+#   checkpoints instead: --set CK3=outputs/ckpt_refiner3 CK4_140=outputs/ckpt_refiner4/rung140 CK4_280=outputs/ckpt_refiner4/rung280
+#   (then run only the evaluation steps with --only; the summary steps also need the training logs in RES*/train/).
+# Run: python3 scripts/run_config.py configs/refiner_eval.yaml [--dry-run] [--only STEP ...]
+name: refiner_eval
+model: google/gemma-4-E4B-it
+seeds: [0, 1, 2]                 # the three seeds of every arm are separate rows; bootstrap: numpy default_rng(0), 2,000 resamples
+hardware: "RTX PRO 4500 Blackwell Server Edition (32 GB) for all rows except run-4 rung 280 (GeForce RTX 5090, 32 GB)"
+
+settings:
+  questions: {InfographicVQA: "validation, first 2,000", DocVQA: "validation, every 2nd, first 2,000",
+              unseen: "OCRBench, AI2D, MMStar, POPE: at most 2,000 each, fixed stride (src/merger/lmms_scoring)"}
+  decoding: greedy, non-thinking, batch = all rows of one question
+  fast: "--fast 1: KV-shared layers 24-41 on the last prompt position only; --fast_check 10 re-runs the first 10 questions without it"
+  rows:
+    stock: "unrefined tokens at the same budget"
+    28k: "run 3 best-val (one pass)"          # run-3 batch
+    28kfinal: "run 3 final checkpoint"        # run-3 batch
+    4k: "run-1 Transformer / run-2 CNN finals trained on the first 4,000 rows (inputs; git-ignored, in outputs/ckpt_refiner*)"
+    28kc: "run 4 converged (best-val over both phases)"   # Table 1
+    28k1p: "run 3 one pass, best-val"                     # run-4 batch
+    4k1p: 'same files as "4k"'                            # run-4 batch
+  transfer_sets: {run3: [OCRBench, AI2D, MMStar, POPE], run4_rung140: [OCRBench, AI2D, MMStar, POPE], run4_rung280: []}
+
+vars:
+  CK3: outputs/repro/ckpt_refiner3            # refiner_train.yaml output (released: outputs/ckpt_refiner3)
+  CK4_140: outputs/repro/ckpt_refiner4/rung140
+  CK4_280: outputs/repro/ckpt_refiner4/rung280
+  REF4K: "."                                  # root of outputs/ckpt_refiner (run 1) and outputs/ckpt_refiner2 (run 2)
+  RES3: outputs/repro/refiner_run3
+  RES4_140: outputs/repro/refiner_run4/rung140
+  RES4_280: outputs/repro/refiner_run4/rung280
+  STOCK_NEXT: outputs/repro/refiner_run2      # where the rerun next-budget stock rows go
+  RUN2: outputs/results/refiner_run2          # run-2 rows the summaries read (as the pipelines did; committed)
+
+steps:
+  # ---- next-budget stock rows (Table 1, "Stock, next budget"; the gap-closed share)
+  - name: stock_next_280
+    script: scripts/40_eval_transfer.py
+    args: [--rung, 280, --out, "${STOCK_NEXT}/stock_next/b280", --sets, InfographicVQA, DocVQA, --n, 2000, --fast, 1, --fast_check, 10]
+  - name: stock_next_560
+    script: scripts/40_eval_transfer.py
+    args: [--rung, 560, --out, "${STOCK_NEXT}/stock_next/b560", --sets, InfographicVQA, DocVQA, --n, 2000, --fast, 1, --fast_check, 10]
+
+  # ---- run 3 (one pass): 19 rows per batch on the main sets, 7 rows on the unseen sets
+  - name: run3_eval_140
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 140, --out, "${RES3}/eval/rung140", --sets, InfographicVQA, DocVQA,
+           --ckpt, "28k=${CK3}/full/rung140_t560/best/*_best.pt", --ckpt, "28kfinal=${CK3}/full/rung140_t560/*_final.pt",
+           --ckpt, "4k=${REF4K}/outputs/ckpt_refiner/rung140/attn_[012]_final.pt",
+           --ckpt, "4k=${REF4K}/outputs/ckpt_refiner2/runA/rung140_t560/conv_[012]_final.pt"]
+  - name: run3_eval_280
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 280, --out, "${RES3}/eval/rung280", --sets, InfographicVQA, DocVQA,
+           --ckpt, "28k=${CK3}/full/rung280_t1120/best/*_best.pt", --ckpt, "28kfinal=${CK3}/full/rung280_t1120/*_final.pt",
+           --ckpt, "4k=${REF4K}/outputs/ckpt_refiner/rung280/attn_[012]_final.pt",
+           --ckpt, "4k=${REF4K}/outputs/ckpt_refiner2/runA/rung280_t1120/conv_[012]_final.pt"]
+  - name: run3_transfer_140
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 140, --out, "${RES3}/transfer/rung140",
+           --sets, OCRBench, AI2D, MMStar, POPE, --ckpt, "28k=${CK3}/full/rung140_t560/best/*_best.pt"]
+  - name: run3_transfer_280
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 280, --out, "${RES3}/transfer/rung280",
+           --sets, OCRBench, AI2D, MMStar, POPE, --ckpt, "28k=${CK3}/full/rung280_t1120/best/*_best.pt"]
+
+  # ---- run 4 (converged), PART=28k: 19 rows per batch on the main sets, 13 rows on the unseen sets (rung 140 only)
+  - name: run4_eval_140
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 140, --out, "${RES4_140}/eval/rung140", --sets, InfographicVQA, DocVQA,
+           --ckpt, "28kc=${CK4_140}/28k/rung140_t560/best/*_best.pt", --ckpt, "28k1p=${CK3}/full/rung140_t560/best/*_best.pt",
+           --ckpt, "4k1p=${REF4K}/outputs/ckpt_refiner/rung140/attn_[012]_final.pt",
+           --ckpt, "4k1p=${REF4K}/outputs/ckpt_refiner2/runA/rung140_t560/conv_[012]_final.pt"]
+  - name: run4_transfer_140
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 140, --out, "${RES4_140}/transfer/rung140",
+           --sets, OCRBench, AI2D, MMStar, POPE,
+           --ckpt, "28kc=${CK4_140}/28k/rung140_t560/best/*_best.pt", --ckpt, "28k1p=${CK3}/full/rung140_t560/best/*_best.pt"]
+  - name: run4_eval_280                 # original run on a GeForce RTX 5090 (source of the refiner module times)
+    script: scripts/40_eval_transfer.py
+    args: [--n, 2000, --fast, 1, --fast_check, 10, --rung, 280, --out, "${RES4_280}/eval/rung280", --sets, InfographicVQA, DocVQA,
+           --ckpt, "28kc=${CK4_280}/28k/rung280_t1120/best/*_best.pt", --ckpt, "28k1p=${CK3}/full/rung280_t1120/best/*_best.pt",
+           --ckpt, "4k1p=${REF4K}/outputs/ckpt_refiner/rung280/attn_[012]_final.pt",
+           --ckpt, "4k1p=${REF4K}/outputs/ckpt_refiner2/runA/rung280_t1120/conv_[012]_final.pt"]
+
+  # ---- summaries and figures (CPU; need the training logs copied by the two training configs)
+  - name: summary_run3
+    script: scripts/91_refiner3_summary.py
+    args: [--root, "${RES3}", --run2, "${RUN2}"]
+  - name: figure_run3
+    script: scripts/92_refiner3_figures.py
+    args: [--root, "${RES3}", --out, "${RES3}/refiner3_curves.png"]
+  - name: summary_run4_140
+    script: scripts/96_refiner4_summary.py
+    args: [--root, "${RES4_140}", --rung, 140, --run2, "${RUN2}"]
+  - name: figure_run4_140
+    script: scripts/97_refiner4_figures.py
+    args: [--root, "${RES4_140}", --rung, 140, --out, "${RES4_140}/refiner4_curves_rung140.png"]
+  - name: summary_run4_280
+    script: scripts/96_refiner4_summary.py
+    args: [--root, "${RES4_280}", --rung, 280, --run2, "${RUN2}"]
+  - name: figure_run4_280
+    script: scripts/97_refiner4_figures.py
+    args: [--root, "${RES4_280}", --rung, 280, --out, "${RES4_280}/refiner4_curves_rung280.png"]

@@ -1,0 +1,53 @@
+# Tool configuration only (the project is run as plain scripts; it is not an installable package).
+# Runtime dependencies: requirements.txt. Development tools (pytest, ruff): requirements-dev.txt.
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+# Frozen records, not linted or reformatted:
+#   scripts/          numbered experiment scripts whose commit hashes are cited in the result logs
+#                     (notes/results_log.md); reformatting them would break the link between a logged
+#                     run and its code, so they stay byte-for-byte as run.
+#   tests/refiner4/   the refiner run 4 CPU test harness (script style), part of that record.
+#   outputs/, report/ results, logs and the LaTeX report (notebooks/, results/: generated material).
+#   src/merger/lmms_scoring/{mcq_extract,yes_no_extract,vqa_eval_metric}.py
+#                     vendored verbatim from lmms-eval (commit c26b6b2), marked "Do not edit".
+extend-exclude = [
+    "scripts",
+    "outputs",
+    "report",
+    "notebooks",
+    "results",
+    "tests/refiner4",
+    "src/merger/lmms_scoring/mcq_extract.py",
+    "src/merger/lmms_scoring/yes_no_extract.py",
+    "src/merger/lmms_scoring/vqa_eval_metric.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+# E501: long lines are left to the formatter (it cannot split long strings and comments).
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Names (`l` for a layer index) and lambda helpers kept as they were when the logged runs used them:
+# fixing these would mean renames / refactors in code whose behaviour the results depend on.
+"src/merger/selector.py" = ["E731", "E741"]
+"src/qwen_attn/core.py" = ["E731"]
+# lmms-eval plugin: its own registry import is kept in a separate, last import block on purpose.
+"src/vlm_plugin/models/qwen2_5_vl_attncrop.py" = ["I001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["merger", "qwen_attn", "vlm_plugin"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Same import root as scripts/ (they put <repo>/src on sys.path), so `import merger...` works.
+pythonpath = ["src"]
+# tests/refiner4/test_refiner4.py is a standalone script (reads sys.argv, runs scripts/89 end to end);
+# run it with `python3 tests/refiner4/test_refiner4.py`, not under pytest.
+addopts = "-ra --ignore=tests/refiner4"

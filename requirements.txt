@@ -1,9 +1,17 @@
 # Verified on the RunPod dev pod, 2026-11-05 (see notes/gemma4_internals.md)
 torch==2.8.0          # pod image runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404 (CUDA 12.8)
 transformers==5.15.0  # has gemma4; runs google/gemma-4-E4B-it end-to-end
-accelerate
+accelerate         # version not recorded in any run log: left unpinned
 datasets==5.2.0     # pinned 2026-11-21 (refiner run 3; the version of the P-runs' env logs)
-pillow
-pyyaml
-numpy
-matplotlib         # figures (scripts/80, 81, 92)
+pillow             # version not recorded in any run log: left unpinned
+pyyaml             # configs/*.yaml launcher (scripts/run_config.py); in no pipeline's pip line, version not recorded: unpinned
+numpy==2.1.2       # pinned 2026-12-01 from the env.log of refiner run 3 and run 4 (both rungs)
+matplotlib         # figures (scripts/80, 81, 92); version not recorded in any run log: left unpinned
+# added 2026-12-01 (used by the scripts and installed on every pod, missing here before):
+torchvision==0.23.0   # Gemma image-processor backend; in every env.log of the reported runs (0.23.0+cu128 / +cu126)
+safetensors           # imported by scripts/01, 10, 84, 86, 87; in every pipeline's pip line; version not recorded: unpinned
+# Optional, only for side experiments that are not in the report (install by hand if needed):
+#   rapidocr-onnxruntime==1.4.4 onnxruntime==1.23.2   scripts/17 (as in scripts/pod_setup_mixed.sh)
+#   lmms_eval @ git+https://github.com/EvolvingLMMs-Lab/lmms-eval.git@c26b6b2713c3ec155962ff990f956bf78e0efe45
+#                                                     src/vlm_plugin (Qwen baseline; as in scripts/pod_setup_qwen.sh)
+#   mamba_ssm                                         scripts/34 (Mamba selector arm), version not recorded

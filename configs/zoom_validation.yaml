@@ -1,0 +1,68 @@
+# Training-free gated zoom on the full validation sets ("paper P1 + P2").
+# Transcribed from scripts/run_paper_p1.sh (device a: commit 4d34745, 2026-11-17, RTX PRO 4500 Blackwell Server Edition;
+# device b: same commit, RTX A4000, timing only) and the argparse of scripts/58_paper_p1.py / 59_paper_p1_summary.py.
+# The image-key map (scripts/60, commit 8e64979) and the final summary were separate one-off commands (logs_a/image_keys.*).
+# Left out (pod-only machinery): safety stop, GO wait, smoke runs (5 + 5 calibration, 3 + 3 eval, 2 + 2 timing), --threads.
+# Nothing is trained. Thresholds = entropy quantiles of the first answer token on 1,000 + 1,000 train-split questions,
+# fixed before any validation row (zoom rates 25 / 50 / 75 % on the calibration questions).
+# Feeds: report Fig. "tradeoff" (accuracy vs time to first token), Section "Gated Zoom at Equal Time",
+#   outputs/results/paper_p1/{summary.md, sweep.csv, thresholds.json}; the thresholds are reused by zoom_test.yaml.
+# Run: python3 scripts/run_config.py configs/zoom_validation.yaml [--dry-run]
+#      second GPU (the RTX A4000 timing of the report): python3 scripts/run_config.py configs/zoom_validation.yaml --only timing_b
+name: zoom_validation
+model: google/gemma-4-E4B-it
+seeds:
+  calibration_stream: 0          # The Cauldron train stream: shuffle(seed=0, buffer_size=1000), random.Random(0)
+  timing_sample: 20261117        # scripts/59 --stage sample: np.random.default_rng(20261117), 300 + 300 questions
+  selftest: 0                    # torch.Generator().manual_seed(0) in scripts/58
+  bootstrap: "scripts/59 defaults: 2,000 resamples (--boot), 200 draws (--draws)"
+hardware: "device a: 1x RTX PRO 4500 Blackwell Server Edition (32 GB); device b: 1x RTX A4000 (16 GB), timing only"
+
+settings:
+  first_look_budgets: [280, 560]          # --pages default of scripts/58; stock rows also at 1120
+  band: "layer 29 attention of the last prompt token, 25% of the rows, crop encoded at budget-1120 density"
+  gate: "zoom iff first-answer-token entropy > T; T for zoom rates 25 / 50 / 75 % (thresholds.json), plus always zoom"
+  max_new_tokens: 32
+  timing: {sample_n: 300, warmup: 5, reps: 3, batch: 1}   # scripts/58 defaults; pipeline SAMPLE_N=300
+  calibration: {questions_per_set: 1000, source: "HuggingFaceM4/the_cauldron infographic_vqa / docvqa, train"}
+  validation: {InfographicVQA: 2801, DocVQA: 5349, source: "lmms-lab/DocVQA validation"}
+  reported_thresholds: {file: outputs/results/paper_p1/thresholds.json,
+                        sha256: 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521}
+  original_paths: {results: /workspace/results_p1}
+
+vars:
+  RES: outputs/repro/paper_p1
+  THRESHOLDS: outputs/results/paper_p1/thresholds.json      # the file the reported timing run used (GO sha below)
+  THRESHOLDS_SHA: 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521
+
+steps:
+  - name: timing_sample                 # CPU, seeded: the 300 + 300 validation questions that are timed
+    script: scripts/59_paper_p1_summary.py
+    args: [--stage, sample, --dir, "${RES}"]
+  - name: image_keys                    # CPU: question -> image key map for the image-clustered bootstrap
+    script: scripts/60_image_keys.py
+    args: ["${RES}/image_keys.json"]
+  - name: selftest                      # GPU: bitwise layer-skip check, cache vs two-pass band, HF generate agreement
+    script: scripts/58_paper_p1.py
+    args: [--mode, selftest, --n, 30, --out, "${RES}/selftest_a", --device-tag, a]
+  - name: calib                         # GPU: first look at 280 / 560 on 1,000 + 1,000 train-split questions
+    script: scripts/58_paper_p1.py
+    args: [--mode, calib, --n, 1000, --out, "${RES}/calib", --device-tag, a]
+  - name: thresholds                    # CPU: entropy quantiles -> RES/thresholds.json
+    script: scripts/59_paper_p1_summary.py
+    args: [--stage, thresholds, --dir, "${RES}"]
+  - name: eval                          # GPU: full validation sets, stock 280 / 560 / 1120 and always-zoom rows
+    script: scripts/58_paper_p1.py
+    args: [--mode, eval, --out, "${RES}/eval", --device-tag, a]
+  - name: timing_a                      # GPU: time to first token, incl. the median gate executed for real
+    script: scripts/58_paper_p1.py
+    args: [--mode, timing, --sample, "${RES}/timing_sample.json", --sample-n, 300,
+           --thresholds, "${THRESHOLDS}", --thresholds-sha, "${THRESHOLDS_SHA}", --out, "${RES}/timing_a", --device-tag, a]
+  - name: timing_b                      # second GPU only (report: RTX A4000); run with --only timing_b on that machine
+    manual: true
+    script: scripts/58_paper_p1.py
+    args: [--mode, timing, --sample, "${RES}/timing_sample.json", --sample-n, 300,
+           --thresholds, "${THRESHOLDS}", --thresholds-sha, "${THRESHOLDS_SHA}", --out, "${RES}/timing_b", --device-tag, b]
+  - name: summary                       # CPU: gated points offline, stock line, image-clustered CIs -> summary.md, sweep.csv
+    script: scripts/59_paper_p1_summary.py
+    args: [--stage, final, --dir, "${RES}"]

@@ -36,3 +36,12 @@ outputs/**/hidden_*.f16
 # run-4 checkpoint folder (weights, resume state, copies of the logs; kept locally) and the watcher staging folders
 /outputs/ckpt_refiner4/
 /outputs/results/refiner_run4/*/.staging/
+
+# local tooling caches and environments (packaging, 2026-12-01)
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+# reruns of configs/*.yaml (scripts/run_config.py): outputs that must not overwrite the reported outputs/results/
+/outputs/repro/
