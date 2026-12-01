@@ -1,6 +1,6 @@
 """Refiner run 4 (2026-11-21): continuation with halving on plateau. Pure Python (no torch), CPU-testable.
 
-Rule (notes/decisions.md, "Refiner run 4 rule (coordinator): train to convergence"):
+Rule (notes/decisions.md, entry of 2026-11-21 on refiner run 4, "train to convergence"):
   * every arm starts the continuation at the learning rate `lr` (CONT_LR, default 3e-4), its "best so far" initialised
     from the phase-one validation history (lowest finite value);
   * at each continuation validation point an arm IMPROVES if its validation KL < (1 - rel) * best (rel = 0.005);
