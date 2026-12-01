@@ -1,16 +1,12 @@
 \begin{abstract}
-Small vision-language models read documents well only with many image tokens,
-and tokens cost time; Gemma 4 E4B exposes this as selectable image budgets. We ask whether the frozen model can
-beat its own budgets at equal measured time. First, a 1.4-million-parameter
-refiner, self-distilled from the same model at four times the budget, corrects
+Document question answering with small vision-language models must balance accuracy against response time. Gemma 4 E4B exposes this trade-off as a selectable image token budget: a larger budget raises accuracy and lengthens the response. We ask whether the frozen model can exceed its own budgets at equal measured time. We pursue two independent lines of investigation, one trained and one training-free, evaluated separately rather than combined, and compare what each achieves. In the first, a 1.4-million-parameter refiner, self-distilled from the same model at four times the budget, corrects
 the pooled image tokens at budgets 140 and 280 without adding any. Its
 convolutional version gains 2.2 to 5.9 points of average normalized Levenshtein
 similarity (ANLS) on DocVQA and InfographicVQA validation subsets, closing 24
 to 43\% of the gap to the next budget for under half a millisecond; an
-equal-size Transformer is never ahead. Second, a training-free gated zoom
-answers at budget 560 and, only when its first answer token is uncertain,
+equal-size Transformer is never ahead. In the second, a gated zoom answers at budget 560 and, only when its first answer token is uncertain,
 re-reads the quarter-height band it attends to at the density of budget 1120.
-On the hidden DocVQA and InfographicVQA test sets all four operating points lie above the line through the stock budgets at equal time on both sets (95\% intervals exclude zero), the median-threshold point by 1.2 and 5.0 points. That point needs 61\% and 71\% of the time of budget 1120, scoring 0.5 points lower (interval includes zero) and 2.1 higher. Scope: text-dense images, one model family, test timing on one GPU type.
+On the hidden DocVQA and InfographicVQA test sets all four operating points lie significantly above the line through the stock budgets at equal time on both sets (95\% paired bootstrap), the median-threshold point by 1.2 and 5.0 points. That point needs 61\% and 71\% of the time of budget 1120, scoring 0.5 points lower (not significant) and 2.1 higher. Scope: text-dense images, one model family, test timing on one GPU type.
 \end{abstract}
 
 \begin{IEEEkeywords}

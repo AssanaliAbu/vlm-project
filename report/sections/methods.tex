@@ -78,7 +78,7 @@ $768\to2560$, passes them to the 42-layer language model
 \draw[->] (crop) -- (turn);
 \draw[->] (turn) -- (ans);
 \end{tikzpicture}
-\caption{(a) The refiner sits between the frozen $3\times3$ pooling and the
+\caption{Two separate methods, not stages of one system. (a) The refiner sits between the frozen $3\times3$ pooling and the
 frozen projector and adds a zero-initialized residual to the pooled tokens $T$
 ($s$: per-token RMS). (b) The gated zoom, with nothing trained: a second look
 is taken only when the first answer token is uncertain.}
@@ -95,8 +95,7 @@ s_{ij}=\Big(\tfrac{1}{768}\textstyle\sum_{c}T_{ijc}^{2}+\epsilon\Big)^{1/2},
 \label{eq:refiner}
 \end{equation}
 with $s$ the per-token root mean square (RMS) and $\epsilon=10^{-6}$; $f$ reads RMS-normalized tokens because the projector's RMS normalization discards token norms. The last layer of $f$ is
-zero-initialized, so at step 0 the model equals stock Gemma, which the training
-script checked before the first update. The CNN $f$ is a linear layer
+zero-initialized, so at step 0 the model equals stock Gemma. The CNN $f$ is a linear layer
 $768\to320$, GELU, a $3\times3$ convolution $320\to320$, GELU and a linear
 layer $320\to768$ (1,414,528 parameters). The Transformer $f$ is a linear
 layer $768\to336$ plus fixed 2-D sine-cosine positions, one pre-norm encoder
@@ -117,33 +116,27 @@ Cauldron~\cite{idefics2} (35/35/15/15\%), without images whose 256-bit
 difference hash matched one in eight evaluation sets
 (the validation and unseen sets of Section~\ref{sec:methods-eval}, ChartQA
 test, TextVQA validation). 1,000 rows
-on 722 images were held out by image for a validation loss; dropping 50 later rows within 4 bits of an evaluation or held-out image (7 such rows among the first 4,000 stayed) left 27,272 training rows.
+on 722 images were held out by image for a validation loss. Among the rows after the first 4,000 (used in earlier runs), 50 within 4 hash bits of an evaluation or held-out image were dropped (7 such rows among the first 4,000 stayed), leaving 27,272 training rows.
 
 AdamW ($\beta=(0.9,0.98)$, no weight decay) ran one pass of 3,407 steps of 8
 questions: learning rate $10^{-3}$, 136 warm-up steps, cosine decay to
 $10^{-4}$, clipping at norm 1, Gemma in bfloat16, refiner in float32, seeds 0,
-1 and 2. Each refiner then continued on reshuffled rows at $3\cdot10^{-4}$
-(budget 140) or $10^{-4}$ (280), halved whenever the held-out KL, computed
-every 200 steps, missed a 0.5\% improvement four times in a row, and stopped
-after four more misses following the third halving (cap: three further passes
-at 140, two at 280). The reported checkpoint had the lowest held-out KL of
-both phases.
+1 and 2. Each refiner then continued on reshuffled rows at a learning rate of $3\cdot10^{-4}$ (budget 140) or $10^{-4}$ (280), halved whenever the held-out KL, computed every 200 steps, failed four times in a row to improve by 0.5\%, and stopped at four further failures after the third halving (cap: three further passes at 140, two at 280). The reported checkpoint, called converged, had the lowest held-out KL of both phases.
 
 \subsection{Training-Free Gated Zoom}
 \label{sec:methods-zoom}
-(1) The stock prompt with the image at budget 560 is prefilled and its
+The second approach, the gated zoom, requires no training and is independent of the refiner: it operates on the unmodified model in five steps. (1) The stock prompt with the image at budget 560 is prefilled and its
 key-value cache kept (Fig.~\ref{fig:method}b). (2) The gate zooms if the entropy of the first answer-token distribution $p$,
 $H=-\sum_{v}p_v\log p_v$, exceeds $\tau=0.0897$~nats, the median of $H$ on
 2,000 train-split questions from The Cauldron's InfographicVQA and DocVQA
-subsets, de-duplicated against validation images. (3) At layer 29 (0-indexed) of 42, a full-attention layer, the attention of the last prompt position to each image token is averaged over the 8 heads, summed per token row and spread by vertical overlap onto rows 96~px high at budget-1120 scale, giving row scores $R_i$. The band starts at
+subsets, de-duplicated against validation images. (3) At layer 29 (0-indexed) of 42, a full-attention layer, we average the attention of the last prompt position to each image token over the 8 heads, sum it per token row and map each sum by vertical overlap onto rows 96~px high at budget-1120 scale, giving row scores $R_i$. The band starts at
 \begin{equation}
-s^\ast=\arg\max_{s}\textstyle\sum_{i=s}^{s+k-1}R_i ,
+b^\ast=\arg\max_{b}\textstyle\sum_{i=b}^{b+k-1}R_i ,
 \end{equation}
 where $k$ is a quarter of the number of rows, rounded. (4) The band is cropped from the original image and encoded at budget-1120 density. (5) An empty model turn and a user
 turn (band, question) are appended to the same cache and the answer is
 decoded greedily (at most 32 tokens); without a zoom the first answer is kept.
-Stock and zoom runs alike computed the key-value-sharing layers 24 to 41 at
-the last prompt position only, which leaves the logits unchanged.
+Stock and zoom runs alike computed the key-value-sharing layers 24 to 41 at the last prompt position only, which leaves the logits unchanged.
 
 \subsection{Evaluation and Timing Protocol}
 \label{sec:methods-eval}
@@ -153,14 +146,14 @@ InfographicVQA questions and every second DocVQA question up to 2,000. The
 hidden test sets (DocVQA 5,188 questions, InfographicVQA 3,288) were scored by
 the benchmark server, one upload per file. Never trained on were OCRBench~\cite{ocrbench} (substring match),
 AI2D~\cite{ai2d} and MMStar~\cite{mmstar} (option accuracy) and
-POPE~\cite{pope} (yes/no accuracy), up to 2,000 questions each, following the prompts and parsing of lmms-eval~\cite{lmmseval}. The zoom was also run with thresholds set for zoom rates of 25 and 75\% on training questions and with zoom on every question (validation and test), from a first look at 280 (validation only), on ChartQA, TextVQA and POPE and on Gemma 4 E2B, and ablated on 500 questions per set. Decoding was greedy. The
+POPE~\cite{pope} (yes/no accuracy), up to 2,000 questions each, following the prompts and parsing of lmms-eval~\cite{lmmseval}. Further zoom runs: thresholds set for zoom rates of 25 and 75\% on training questions and zoom on every question, each on validation and test; a first look at 280 (validation only); ChartQA, TextVQA and POPE; Gemma 4 E2B; and ablations on 500 questions per set. The three thresholds and always zooming are the four zoom points (operating points) of a first look. Decoding was greedy. The
 document sets were scored by ANLS~\cite{stvqa} with threshold 0.5, on
 test by the server's own scorer.
 
 Time to first token, from the decoded image to the first token of the final
 answer, was measured at batch size 1 after 5 warm-up questions as the median
 of 3 repetitions, averaged over 300 random questions per set, on an RTX PRO
-4500 Blackwell Server Edition (validation also on an RTX A4000; ablation times on 100 questions per set on a workstation RTX PRO 4500 on another host). A gated point's time combined the stock-560
+4500 Blackwell Server Edition, the main GPU (validation also on an RTX A4000; ablation times on 100 questions per set on a workstation RTX PRO 4500 on another machine, the second host). A gated point's time combined the stock-560
 and always-zoom times according to where the gate fired; the refiner's own time was the median of its GPU-synchronized call (at budget 280 on an RTX 5090). At budget $R$ the refiner
 closes the share $(A_{\text{ref}}-A_R)/(A_{2R}-A_R)$ of the gap to the next
 budget, on the same questions (mean of three seeds). At a
@@ -173,4 +166,4 @@ A_{\text{stock}}(t)=(1-\lambda)A_{\mathrm{lo}}+\lambda A_{\mathrm{hi}},\quad
 \end{equation}
 Intervals are 95\% paired bootstrap intervals (2,000 resamples) over questions
 for the refiner and over images for the zoom (on test with $\lambda$ fixed from
-measured times before any score). Pass rules preceded the results. The image-level bootstrap for the zoom, a stricter choice, was adopted after the validation run had started but before any interval existed, and the test intervals were added after the scores were known; the stock-line comparisons and the median point against budget 1120 were fixed beforehand, the other points' comparisons with budget 1120 were added.
+measured times before any score). We call a difference significant when this interval excludes zero; the intervals themselves are in the result files of the repository. Pass rules preceded the results. The image-level bootstrap for the zoom was adopted after the validation run had started but before any interval existed. On the test sets the intervals, and the comparisons of the three non-median points with budget 1120, were added after the scores were known.
