@@ -45,3 +45,14 @@ outputs/**/hidden_*.f16
 .venv/
 # reruns of configs/*.yaml (scripts/run_config.py): outputs that must not overwrite the reported outputs/results/
 /outputs/repro/
+
+# per-question server scores of the hidden test sets: together with the submitted answers they would reveal
+# which test answers are correct, so they stay out of git (the statistics are in server_stats.json / .md)
+outputs/results/paper_p6_test/server_per_sample/
+
+# local editor / OS files and other environments; a stray figure copy at the root (audit, 2026-12-01)
+venv/
+.vscode/
+.idea/
+.DS_Store
+/refiner3_rung140_curves.png

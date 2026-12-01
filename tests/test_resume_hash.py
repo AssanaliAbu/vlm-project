@@ -42,6 +42,15 @@ def test_optimiser_state_is_covered() -> None:
     assert state_hash([a], 1, 1) != state_hash([b], 1, 1)
 
 
+def test_optimiser_second_moment_is_covered() -> None:
+    a, b = _arm(), _arm()
+    _step(a)
+    _step(b)
+    assert state_hash([a], 1, 1) == state_hash([b], 1, 1)
+    a["opt"].state[a["m"].weight]["exp_avg_sq"].add_(1e-3)
+    assert state_hash([a], 1, 1) != state_hash([b], 1, 1)
+
+
 def test_arm_order_matters() -> None:
     a, b = _arm(0), _arm(1)
     b["spec"] = "attn:0"

@@ -1,11 +1,30 @@
-"""Band selection of the gated zoom (src/merger/fovea.py::band_cells; the paper scripts call it with frac=0.25)."""
+"""Band selection of the gated zoom (src/merger/fovea.py::band_cells; the paper scripts call it with frac=0.25).
+
+fovea.py imports transformers.masking_utils at module level (for the Fovea class), but band_cells and topk_cells
+use only torch. They are therefore compiled from the source of fovea.py itself (ast, the module is not imported),
+so these tests run, and test the current code, whether or not transformers is installed.
+"""
+
+import ast
+from pathlib import Path
 
 import pytest
 import torch
 
-pytest.importorskip("transformers")  # fovea.py imports transformers.masking_utils at module level
+FOVEA = Path(__file__).resolve().parents[1] / "src" / "merger" / "fovea.py"
 
-from merger.fovea import band_cells, topk_cells  # noqa: E402
+
+def _load(*names: str) -> list:
+    """The top-level functions `names` of fovea.py, compiled with only torch in their namespace."""
+    tree = ast.parse(FOVEA.read_text(encoding="utf-8"), filename=str(FOVEA))
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
+    assert sorted(n.name for n in nodes) == sorted(names), f"fovea.py: expected one def each of {names}"
+    ns: dict = {"torch": torch}
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(FOVEA), "exec"), ns)
+    return [ns[n] for n in names]
+
+
+band_cells, topk_cells = _load("band_cells", "topk_cells")
 
 
 def _window_sums(score: torch.Tensor, k: int) -> list[float]:

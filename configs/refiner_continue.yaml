@@ -43,7 +43,9 @@ steps:
     args: [select, --dir, "${CK140}/28k/rung140_t560", --phase1, "${R3}/rung140_t560"]
   - name: copy_logs_140
     cmd: [sh, -c, "c=${CK140}/28k/rung140_t560; p=${R3}/rung140_t560; o=${RES140}/train/28k/rung140_t560; mkdir -p $o/best $o/phase1 && cp $c/summary.json $c/train_log.jsonl $c/val_log.jsonl $c/plan.json $o/ && cp $c/best/best.json $o/best/ && cp $p/summary.json $p/train_log.jsonl $p/val_log.jsonl $o/phase1/ && cp $p/best/best.json $o/phase1/best.json"]
-  - name: evalmap_140
+  - name: split_reports_140               # as scripts/run_refiner4.sh: mkdir -p $RES/split, copy the dedup and split reports
+    cmd: [sh, -c, "mkdir -p ${RES140}/split && cp ${DATA}/mix_32k/dedup_report.json ${RES140}/split/mix_32k_dedup_report.json && cp ${DATA}/r3_split/split_report.json ${RES140}/split/"]
+  - name: evalmap_140                     # CPU; needs split_reports_140 (scripts/93 does not create ${RES140}/split)
     script: scripts/93_refiner3_preflight.py
     args: [evalmap, --split, "${DATA}/r3_split", --out, "${RES140}/split/eval_qid_dhash.json"]
 
@@ -58,6 +60,8 @@ steps:
     args: [select, --dir, "${CK280}/28k/rung280_t1120", --phase1, "${R3}/rung280_t1120"]
   - name: copy_logs_280
     cmd: [sh, -c, "c=${CK280}/28k/rung280_t1120; p=${R3}/rung280_t1120; o=${RES280}/train/28k/rung280_t1120; mkdir -p $o/best $o/phase1 && cp $c/summary.json $c/train_log.jsonl $c/val_log.jsonl $c/plan.json $o/ && cp $c/best/best.json $o/best/ && cp $p/summary.json $p/train_log.jsonl $p/val_log.jsonl $o/phase1/ && cp $p/best/best.json $o/phase1/best.json"]
-  - name: evalmap_280
+  - name: split_reports_280               # as scripts/run_refiner4.sh: mkdir -p $RES/split, copy the dedup and split reports
+    cmd: [sh, -c, "mkdir -p ${RES280}/split && cp ${DATA}/mix_32k/dedup_report.json ${RES280}/split/mix_32k_dedup_report.json && cp ${DATA}/r3_split/split_report.json ${RES280}/split/"]
+  - name: evalmap_280                     # CPU; needs split_reports_280 (scripts/93 does not create ${RES280}/split)
     script: scripts/93_refiner3_preflight.py
     args: [evalmap, --split, "${DATA}/r3_split", --out, "${RES280}/split/eval_qid_dhash.json"]

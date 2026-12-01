@@ -1,13 +1,46 @@
 # More detail from a frozen edge VLM at the same response time (Gemma 4 E4B)
 
-One-semester PhD course project. This README is the starting point for someone new to the
-project. It was rewritten on 2026-11-17; the original plan (a learned token merger) is in the git
-history of this file and is summarised in section 3.
+PhD course project by Assanali Abu and Yerassyl Kadirzhanov (School of Computing and Artificial Intelligence, Nazarbayev
+University). Gemma 4 E4B lets the caller choose an image token budget (70, 140, 280, 560 or 1120 tokens); a larger
+budget raises accuracy and lengthens the response. With every weight of the model frozen, we ask whether it can do
+better than its own budgets at equal measured time, on document question answering. We report two separate studies,
+evaluated separately and never combined: (1) a trained refiner, a 1.4M-parameter module that corrects the pooled image
+tokens at budgets 140 and 280 and is self-distilled from the same model at four times the budget; (2) a training-free
+gated zoom that answers at budget 560 and, only when its first answer token is uncertain, re-reads the quarter-height
+band of the page that it attends to at the density of budget 1120. The final report is [report/main.pdf](report/main.pdf).
 
-- **Day-to-day state, every finding with its evidence:** [notes/STATE.md](notes/STATE.md) (findings F1–F41)
-- **Working rules for this repo:** [CLAUDE.md](CLAUDE.md)
-- **Raw numbers:** [notes/results_log.md](notes/results_log.md). **Decisions and the rules fixed before each run:** [notes/decisions.md](notes/decisions.md)
-- **Literature:** [notes/related_work.md](notes/related_work.md). **Spend:** [notes/budget.md](notes/budget.md)
+Code map: [scripts/README.md](scripts/README.md) (report section to script). Saved outputs:
+[outputs/README.md](outputs/README.md). Run settings: [configs/README.md](configs/README.md). Tables and figures:
+[results/README.md](results/README.md).
+
+## Results in brief
+
+Report Table 1, refiner ANLS on the 2,000-question validation subsets, mean of three seeds, converged checkpoints ([results/metrics_refiner.md](results/metrics_refiner.md)):
+
+| Row | Budget 140 InfoVQA | Budget 140 DocVQA | Budget 280 InfoVQA | Budget 280 DocVQA |
+|---|---|---|---|---|
+| Stock, same budget | 0.342 | 0.640 | 0.458 | 0.776 |
+| CNN | 0.377 | 0.699 | 0.480 | 0.805 |
+| Transformer | 0.357 | 0.679 | 0.475 | 0.791 |
+| Stock, next budget | 0.457 | 0.777 | 0.551 | 0.845 |
+
+Report Table 2, gated zoom (first look at 560) on the hidden test sets: server ANLS, time to first token as % of stock 1120 (221.0 and 216.7 ms; 300 timed questions per set), zoom rate r; rows name the training-question zoom rate that set each threshold ([results/metrics_zoom_test.md](results/metrics_zoom_test.md)):
+
+| Row | DocVQA ANLS | DocVQA % time | DocVQA r | InfoVQA ANLS | InfoVQA % time | InfoVQA r |
+|---|---|---|---|---|---|---|
+| Stock 280 | 0.8059 | 29.9 | -- | 0.4939 | 30.5 | -- |
+| Stock 560 | 0.8694 | 47.6 | -- | 0.5847 | 49.5 | -- |
+| Zoom, 25% | 0.8801 | 53.4 | 0.18 | 0.6376 | 62.5 | 0.40 |
+| Zoom, median | 0.8867 | 61.0 | 0.43 | 0.6574 | 71.2 | 0.68 |
+| Zoom, 75% | 0.8905 | 69.7 | 0.70 | 0.6628 | 78.3 | 0.90 |
+| Zoom, always | 0.8914 | 79.1 | 1.00 | 0.6629 | 81.5 | 1.00 |
+| Stock 1120 | 0.8915 | 100.0 | -- | 0.6365 | 100.0 | -- |
+
+The CNN refiner gains 3.5 and 5.9 points over stock at budget 140 and 2.2 and 2.8 at 280 (InfographicVQA, DocVQA; all significant) for under half a millisecond, closing 30 and 43% (140) and 24 and 41% (280) of the gap to the next budget; it leads the equal-size Transformer by 2.0 and 2.0 points at 140 and by 0.5 (not significant) and 1.3 at 280.
+
+On both hidden test sets all four zoom points lie significantly above the stock line (0.8 to 1.2 points on DocVQA, 4.0 to 5.0 on InfographicVQA). Against budget 1120 the median threshold is 2.1 points higher on InfographicVQA at 71% of the time and 0.5 lower on DocVQA (not significant) at 61%, so the verdict of the test rule fixed beforehand is "partly".
+
+Scope: text-dense images, one model family, test timing on one GPU type.
 
 ## Quick start: reproduce the report
 
@@ -27,7 +60,8 @@ training-free gated zoom are two separate studies; they were never combined.
 | `notes/` | Findings (`STATE.md`), rules fixed before each run (`decisions.md`), verified model facts |
 
 ### Setup
-Python 3.11 or 3.12 (the reported pods ran 3.12); a CUDA 12.8 GPU for training and evaluation.
+Python 3.11 or 3.12 for the GPU runs (the pods ran 3.12); the CPU targets also run on 3.10. A CUDA 12.8 GPU for
+training and evaluation.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 make setup            # pip install -r requirements.txt -r requirements-dev.txt
@@ -51,9 +85,11 @@ experiment scripts stream every dataset from the Hub at run time, so a run needs
 for checking access and for offline copies.
 
 ### Checkpoints
-Release `v1.0` carries `refiner_checkpoints_v1.0.tar.gz` (about 250 MB, 48 files) and `SHA256SUMS.txt`. Extract it
-at the repository root; the files land where the configs expect them:
+Release `v1.0` carries `refiner_checkpoints_v1.0.tar.gz` (about 250 MB: 48 checkpoints and 4 selection records) and `SHA256SUMS.txt`. Download both
+(or take them from the Releases page of the repository) and extract the archive at the repository root; the files land
+where the configs expect them. `SHA256SUMS.txt` lists the 48 extracted `.pt` files with repository-relative paths:
 ```bash
+gh release download v1.0 --repo AssanaliAbu/vlm-project
 tar -xzf refiner_checkpoints_v1.0.tar.gz && sha256sum -c SHA256SUMS.txt
 ```
 - `outputs/ckpt_refiner4/rung{140,280}/28k/.../best/*_best.pt`: the converged CNN (`conv`) and Transformer
@@ -72,19 +108,21 @@ make train            # configs/refiner_train.yaml (one pass), then configs/refi
 ```
 Builds the 28k training mix and the held-out split under `data/refiner/`, trains the CNN and Transformer refiners
 at budgets 140 (teacher 560) and 280 (teacher 1120) with seeds 0, 1, 2, and writes checkpoints and logs to
-`outputs/repro/` (git-ignored, so a rerun cannot overwrite the reported `outputs/results/`). It reads the
+`outputs/repro/` (git-ignored, so the rerun steps do not write into the reported `outputs/results/`). It reads the
 4,000-row reference checkpoints from the release. One step at a time:
 `python3 scripts/run_config.py configs/refiner_train.yaml --only train_140`.
 
 ### Evaluate
 ```bash
 make eval DRY=1
-make eval             # configs/refiner_eval.yaml + configs/zoom_validation.yaml
+make eval             # configs/zoom_validation.yaml (no checkpoint needed), then configs/refiner_eval.yaml (needs make train)
+make eval-release     # refiner evaluation of the released checkpoints (archive unpacked at the repository root)
 make eval-test        # configs/zoom_test.yaml: hidden-test answers -> outputs/repro/paper_p6_test/submit/*.json
 ```
 The hidden test sets have no public answers: each file in `submit/` is uploaded to the Robust Reading
-Competition server (DocVQA Task 1, InfographicVQA Task 3), which returns ANLS. To evaluate the released refiner
-checkpoints without retraining:
+Competition server (DocVQA Task 1, InfographicVQA Task 3), which returns ANLS. `make eval` evaluates the refiner
+checkpoints written by `make train` (`outputs/repro/`); on a clone with only the released checkpoints use
+`make eval-release` (Table 1 rows at budgets 140 and 280, unseen sets at 140), which runs:
 ```bash
 python3 scripts/run_config.py configs/refiner_eval.yaml --set CK3=outputs/ckpt_refiner3 \
   CK4_140=outputs/ckpt_refiner4/rung140 CK4_280=outputs/ckpt_refiner4/rung280 \
@@ -96,12 +134,18 @@ python3 scripts/run_config.py configs/refiner_eval.yaml --set CK3=outputs/ckpt_r
 make results          # CPU, about 10 s: results/ tables and figures from the saved outputs in outputs/results/
 make report           # CPU: the LaTeX report (report/Makefile)
 ```
+`make report` needs a TeX engine (latexmk, pdflatex with bibtex, or tectonic); the built `report/main.pdf` is committed.
 `make results` recomputes the refiner statistics from the per-question predictions and checks itself against the
 stored summaries. Every table and figure of the report is mapped to its file in [results/README.md](results/README.md).
 
+The reported numbers come from the saved outputs of the original runs. The configs transcribe those runs'
+settings and were checked by dry run (every option against the script it is passed to); no step was re-executed on
+a GPU after the packaging, and `src/` has since received docstrings, type hints and formatting only (syntax trees
+unchanged).
+
 ### Tests and code style
 ```bash
-make test             # 80 unit tests, CPU, a few seconds, no model or network
+make test             # 99 unit tests, CPU, a few seconds, no model or network
 make lint             # ruff check + ruff format --check (settings in pyproject.toml)
 python3 tests/refiner4/test_refiner4.py   # longer end-to-end check of the continuation tools on a fake model (about 5 min)
 ```
@@ -110,10 +154,13 @@ were run from.
 
 ### Seeds
 - Refiner initialisation: seeds 0, 1, 2 (one arm per seed: `--arms conv:0 conv:1 conv:2 attn:0 attn:1 attn:2`).
-- Training data: seed 0 for the stream shuffle and the per-image question choice (`scripts/06`, `43`) and for the
-  held-out split by image (`scripts/88`); continuation pass p reads the rows in `random.Random(p)` order.
+- Training data: `scripts/06` uses seed 0 (`--seed 0`) for the stream shuffle, the per-image question choice and the
+  row shuffle of the 4,000-row base mix; `scripts/43` streams with the same seed-0 shuffle (`--seed 0`) but uses a fixed
+  `random.Random(1)` for the per-image question choice and the shuffle of the new rows; `scripts/88` uses seed 0 for the
+  held-out split by image; continuation pass p reads the rows in `random.Random(p)` order.
 - Zoom calibration questions: The Cauldron stream shuffled with seed 0. Timing samples: 20261117 (validation),
-  20261118 (test). Bootstrap intervals: `numpy.random.default_rng(0)`, 2,000 resamples.
+  20261118 (test). Bootstrap intervals: `numpy.random.default_rng(0)`, 2,000 resamples (`scripts/59` also uses seed 2
+  for the timing-subset intervals and `default_rng(1)` for its 200 random-gate draws).
 - Decoding is greedy (non-thinking mode). Gemma runs in bfloat16, whose GPU kernels are not bit-identical across
   devices, so single answers can differ on another GPU.
 
@@ -121,254 +168,50 @@ were run from.
 - Training and evaluation: one CUDA GPU with at least 24 GB. The reported runs used an NVIDIA RTX PRO 4500
   Blackwell Server Edition (32 GB; peak 20.2 GB during training); the budget-280 continuation and its evaluation
   used a GeForce RTX 5090 (32 GB); the second timing device of the zoom validation was an RTX A4000 (16 GB).
-- `make results`, `make test`, `make lint`, `make report` and every `DRY=1` target run on a CPU.
+- `make results`, `make test`, `make lint`, `make report` (with a TeX engine) and every `DRY=1` target run on a CPU.
 
-## 1. The project in short
+## Limitations
 
-**Model.** `google/gemma-4-E4B-it`, a small vision-language model built for edge devices. It lets
-the user choose how many image tokens to spend per image: 70, 140, 280, 560 or 1120 (the "stock
-budgets"). A higher budget means a larger input image, better reading of small text, and more
-time.
+From the Limitations subsection of the report:
 
-**Question.** Can we get more accuracy out of the frozen model than its own stock budgets give
-at the same measured response time, on text-heavy images (documents, infographics)?
+- Scope: one model family, text-dense images, batch size 1, thinking mode off. The refiner and the zoom were never
+  combined.
+- We compare only with the model's own budgets; no published method was re-run on our benchmarks.
+- The time saving depends on the machine: on a second host (workstation RTX PRO 4500) always zooming took 99.5 to
+  112.3% of the time of stock 1120, and gated points were not timed there.
+- Hidden test sets: the intervals were computed after the scores were known, and test time rests on 300 questions per
+  set on one GPU type.
+- Refiner: evaluated on validation subsets only; its intervals resample questions, not images; learning rates were set
+  without a search; the converged budget-280 refiners were not run on the unseen datasets.
+- Neither training nor calibration images were de-duplicated against the hidden test images.
 
-**Scope.**
-- Gemma's weights stay frozen. Only small added modules may train (about 0.5–5M parameters).
-- Total compute budget $50 on RunPod. About $42.5 is spent.
-- Main test sets: InfographicVQA and DocVQA validation, scored with ANLS (0–1, higher is better).
-  In this file a pair such as "0.467 / 0.783" always means InfographicVQA / DocVQA.
-- Time means measured wall-clock time from the input image to the first answer token, one
-  request at a time, on one GPU. Token counts alone do not count as a result.
+## How the project got here
 
-**Success criterion (agreed 2026-11-13).** Higher accuracy than stock E4B at the same measured
-time, at two or more operating points, on two or more datasets, with a trained component. The
-course grader also asks for a clear problem statement with research questions, a real data and
-training process, and a CNN-versus-Transformer comparison.
+The two final studies are the last two rows. Finding ids refer to [notes/STATE.md](notes/STATE.md); the phases overlap
+in time (the refiner work started on 2026-11-14, before the zoom). The mid-November state of the project, with the
+numbers of that time, is archived in [notes/README_2026-11-17_research_log.md](notes/README_2026-11-17_research_log.md).
 
-## 2. Where we stand
-
-| Question | Answer |
-|---|---|
-| Is the criterion met? | Yes as worded, by the trained CNN refiner (section 4). The gain is small. |
-| Do we have a new method that clearly beats the stock trade-off? | Yes. Single-prefill gated zoom (section 4.4), nothing trained, confirmed on the full validation sets on two GPUs (F29). |
-| What do we have instead? | A set of measured facts about what a frozen edge VLM can and cannot use (section 5). |
-| Is anything running? | No. The paper set P0–P5 is complete (F29–F33). |
-| What is missing? | A write-up, figures, slides, a full novelty search, and several checks (section 8). |
-
-## 3. How the project changed direction
-
-The original plan was a learned token merger: keep the image large, pool 6×6 instead of 3×3
-(560 → 140 tokens), and train a tiny module to keep the detail. That plan failed early, and each
-later direction came from what the previous one showed.
-
-| Phase | Idea | Outcome |
-|---|---|---|
-| 1. Learned merger (F1–F7) | Merge more tokens of a large image, train a small merger | Failed. Simply downscaling the image (Stock-140) beats every merger at the same token count, and is faster |
-| 2. Sharp rows where the question needs them (F8–F13) | Low-budget page plus full-detail rows chosen by the model's own attention | Works on tokens (beats Stock-280 at equal tokens). Not a time win for single requests |
-| 3. Trained row selectors, encoder shortcuts (F14–F17) | Train a small head to choose the rows; skip blank regions; encode in bands | All failed. No trained selector beats the model's own attention |
-| 4. Trained refiner (F19, F23) | A small module improves the stock tokens, taught by the same model at a higher budget | Small, significant gain at the same time. Meets the criterion as worded |
-| 5. Foveation inside the encoder (F20, F21) | Merge unimportant patches inside the vision encoder; or pool less | Failed completely. The frozen model cannot read tokens it was not trained on |
-| 6. Two-scale input (F22, F24) | Stock page plus one separately encoded full-detail band, one LLM pass | Passes with a perfect band choice. A real band choice needs an extra LLM pass |
-| 7. Confidence-gated zoom (F25) | Zoom only when the model is unsure of its first answer | No win. The gate works, the zoom is too expensive |
-
-## 4. Best results
-
-### 4.1 Reference: the stock model
-
-Accuracy on the full validation sets (2,801 InfographicVQA and 5,349 DocVQA questions), and time
-for one request on an RTX PRO 4500 (F18). Stock-1120 accuracy comes from a 500 + 500 question
-subset (F24), so it is not exactly comparable to the other rows.
-
-| Budget | InfographicVQA | DocVQA | Time, ms (DocVQA / InfographicVQA pages) |
+| Phase | Idea | Finding | Ids |
 |---|---|---|---|
-| Stock-140 | 0.351 | 0.653 | 113 / 114 |
-| Stock-280 | 0.467 | 0.783 | 115 / 115 |
-| Stock-560 | 0.561 | 0.851 | 129 / 139 |
-| Stock-1120 | 0.617 | 0.874 | 191 / 209 |
+| 1. Learned token merger (original plan) | Pool a 560-budget image 6×6 into about 128 tokens and train a small merger | Lost to the stock budgets: 3.8 and 18.0 points below stock 140 (InfographicVQA, DocVQA) | F1–F7 |
+| 2. Row selectors, encoder changes, encoder early exit | Sharp rows chosen by the model's attention; trained row selectors; merging or un-pooling inside the encoder; early exit of the vision encoder with a trained adapter | The model's own attention finds the answer rows; trained selectors, encoder changes and early exit lost to their baselines | F8–F11, F13–F17, F20, F21, F28 |
+| 3. Two-pass zoom | Stock page plus a band at full detail, chosen by attention in a separate language-model pass, optionally gated by confidence | Accurate, but the extra pass removed the time gain | F12, F18, F22, F24, F25 |
+| 4. Single-prefill gated zoom (study 2) | Append the band as a second turn to the same key-value cache, only when the first answer token is uncertain | Above the stock line on the validation sets and the hidden test sets; ablations, other datasets, Gemma 4 E2B, thinking-mode checks | F26, F27, F29–F38 |
+| 5. Refiner trained to convergence (study 1) | Self-distilled refiner on the pooled tokens: 4,000 rows, then one pass on 27k rows, then continued to convergence | CNN gains 2.2 to 5.9 points and closes 24 to 43% of the gap to the next budget; CNN ahead of the Transformer | F19, F23, F39, F39b, F40, F41 |
 
-Two facts in this table shape everything else:
+## Project notes
 
-- **The LLM pass costs about 70 ms whatever the number of image tokens** (up to about 1,000
-  tokens on this GPU). Only image preprocessing and the vision encoder get slower with the
-  budget.
-- **So the stock budgets are almost free up to 560.** Going from 140 to 280 costs 2 ms; 280 to
-  560 costs 14–24 ms. Any method that reduces tokens but keeps a large image saves almost nothing.
+Working notes kept during the project. They record how the work was done and are not the entry point; the report and
+`results/` are the reference for every number.
 
-### 4.2 Best result for the course requirements: the trained CNN refiner (F19, F23)
-
-A small module (1.41M parameters, one 3×3 convolution block with a zero-initialised residual)
-sits on the stock image tokens. The teacher is the same frozen model at four times the budget;
-the student is trained to match the teacher's answer distribution. Gemma stays frozen, and at
-step 0 the output equals the stock model exactly.
-
-Gain over the stock model at the same budget, 3 seeds, 2,000 questions per set, paired 95%
-intervals:
-
-| Budget | Module | InfographicVQA | DocVQA | Added time |
-|---|---|---|---|---|
-| 140 | CNN | +0.016 [+0.005, +0.028] | +0.041 [+0.029, +0.054] | 0.4 ms |
-| 140 | Transformer | −0.001 [−0.013, +0.011] | +0.015 [+0.003, +0.029] | 0.8 ms |
-| 280 | CNN | +0.020 [+0.009, +0.031] | +0.020 [+0.011, +0.029] | 0.4 ms |
-| 280 | Transformer | −0.013 [−0.025, −0.001] | +0.002 [−0.009, +0.012] | 0.8 ms |
-
-- **Criterion:** met for the CNN. A trained component, more accurate than stock at the same
-  measured time, two operating points, two datasets.
-- **CNN versus Transformer:** the CNN is better on every cell, by 0.017–0.033, with all
-  intervals excluding zero.
-- **Second, larger run (F23):** the gains repeat (+0.017 / +0.042 at 140, +0.019 / +0.020 at
-  280). A 3.5× larger CNN and a variant that reads raw patches are no better.
-- **Transfer to other test sets at 140:** ChartQA +0.045, OCRBench +0.022, TextVQA +0.017, AI2D
-  0, MMStar +0.010 (not significant), POPE −0.016. At 280 the effect is neutral.
-
-Weaknesses that must be stated in any write-up:
-
-- **The next stock budget is better and nearly free.** Refined-140 (about 0.357 / 0.679) loses
-  to plain Stock-280 (0.467 / 0.783), which costs 2 ms more. The refiner improves each budget;
-  it is not a reason to choose a lower one.
-- **The gain is small.** It closes 15–30% of the gap to the next budget (F23), below the bar we
-  set for calling it a strong result.
-- **Held-out transfer is weak.** Leave-one-dataset-out arms reached the bar on 1 of 4 cells.
-
-### 4.3 Best accuracy-for-time result that needs no training: zoom
-
-The model first sees the page at a low budget. Its own attention (LLM layer 29, last prompt
-token) marks the rows that matter. Those rows are encoded separately at full detail and added to
-the prompt.
-
-| Setting (500 + 500 questions, F24, F25) | InfographicVQA | DocVQA | Time vs Stock-1120 |
-|---|---|---|---|
-| Stock-560 | 0.557 | 0.857 | 66–67% |
-| Stock-1120 | 0.617 | 0.874 | 100% |
-| Page 280 + band, band chosen with the answer location known (upper bound) | 0.607 | 0.888 | 72–76% |
-| Page 560 + band, upper bound | 0.633 | 0.894 | 84% |
-| Page 560 + band chosen by attention, two LLM passes | 0.619 | 0.890 | 116–120% |
-| Page 560 + band, zoom only when unsure (threshold b) | 0.605 | 0.888 | 94% / 80% |
-| Page 560 + two bands chosen by attention | 0.632 | 0.892 | slower than Stock-1120 |
-
-- **Upper bound:** with a perfect band choice the method beats the stock trade-off on both sets.
-- **Real selector:** the band choice needs a first LLM pass, which costs about 70 ms, so the time
-  win disappears.
-- **Gated version:** on DocVQA it reaches Stock-1120 accuracy at 70–80% of its time. On
-  InfographicVQA it is no better than mixing Stock-560 and Stock-1120.
-- **Most accurate setting overall:** two bands at page 560, +0.015 / +0.018 over Stock-1120
-  (significant on DocVQA only), but slower than Stock-1120.
-
-### 4.4 Single-prefill gated zoom (nothing trained; F26, F27, F29): the main result
-
-In Gemma 4 E4B the top 18 LLM layers reuse the keys and values stored by layers 22/23. Two
-things follow. The top layers need to run only on the last position during prefill. And a zoom
-can be appended to the same cache, so the page is never processed twice.
-
-The method: answer the stock prompt at a low budget. If the first answer token is uncertain
-(entropy above a threshold set on train-split questions), read the band from the model's own
-attention, append the band and the question as a new turn on the same cache, and answer again.
-If the model is certain, the request is a plain stock request.
-
-Full validation sets (2,801 InfographicVQA and 5,349 DocVQA questions), time on an RTX PRO 4500
-Server Edition for InfographicVQA / DocVQA pages:
-
-| Setting | InfographicVQA | DocVQA | Time vs Stock-1120 |
-|---|---|---|---|
-| Stock-280 | 0.470 | 0.784 | 30% / 30% |
-| Stock-560 | 0.559 | 0.851 | 48% / 47% |
-| Stock-1120 | 0.620 | 0.873 | 100% |
-| Page 280, zoom on 50% of calibration questions | 0.586 | 0.848 | 51% / 42% |
-| Page 560, zoom on 25% | 0.615 | 0.871 | 61% / 52% |
-| Page 560, zoom on 50% | 0.630 | 0.880 | 68% / 58% |
-| Page 560, always zoom | 0.637 | 0.885 | 79% / 77% |
-
-Seven of eight operating points lie above the stock trade-off line on both datasets and on both
-GPUs (the second is an RTX A4000), with confidence intervals that resample whole images. The
-rule, thresholds and statistics were fixed before the results. Full tables and the
-accuracy–time curve: `outputs/results/paper_p1/summary.md`, `sweep.csv`.
-
-## 5. What we learned (the findings that hold)
-
-1. **Downscaling beats merging.** At equal tokens, a smaller input image is far better than
-   averaging the tokens of a larger one (0.351 / 0.653 against 0.261 / 0.326), and trained
-   mergers recover only half of the gap (F1, F2).
-2. **On this model, resolution is the cost lever, not token count.** The vision encoder and
-   preprocessing carry most of the cost (F5, F18). On the workstation RTX PRO 4500 the LLM pass
-   is flat in tokens; on the Server Edition card and on an RTX A4000 it grows with tokens
-   (F26, F27).
-3. **The frozen model reads only what it was trained on.** Tokens merged inside the encoder
-   give 0.10 / 0.05 ANLS; pooling less than 3×3 is worse at every budget. Extra detail is
-   accepted only as a separately encoded view at the stock token density (F20, F21, F24).
-4. **The model knows where to look, from layer 23 onward.** Attention at the late full-attention
-   layers finds the answer rows; early layers are at chance. No trained selector (CNN,
-   Transformer, per-cell MLP) beats it, and more training data does not help (F15, F17).
-5. **The model knows when it is wrong.** The entropy of the first answer token predicts a wrong
-   first answer with AUROC 0.85 (F25).
-6. **A full second LLM pass cannot pay for itself for single requests** (about 30% of the
-   Stock-1120 time, F18, F25). **Appending the zoom to the same cache can** (F26, F27).
-7. **The stock Hugging Face vision path wastes 9–38% of its time** by encoding padding. All our
-   timings give the stock model a trimmed path, so comparisons are fair (F14, F18).
-8. **A small trained CNN on the stock tokens gives a small, significant gain; a Transformer of
-   the same size does not** (F19, F23).
-
-## 6. What did not work
-
-| Attempt | Result | Finding |
-|---|---|---|
-| Trained mergers (MLP on the average, retrained projector) | Below Stock-140 by about 0.04 / 0.18 | F1, F2 |
-| Hybrid merger reading high-resolution patches | No better than a control that does not read them | F7 |
-| Trained row selectors (CNN, Transformer, MLP) | Below the model's own attention | F15 |
-| Skipping blank regions, encoding in bands | Loses accuracy, or saves no time | F14 |
-| Same idea on Qwen2.5-VL-7B | Works on documents and charts, fails our rule, below published methods | F11 |
-| Merging patches inside the encoder | Collapses to 0.10 / 0.05 | F20 |
-| Pooling less than 3×3 | Worse at every budget | F21 |
-| Two-pass gated zoom | Equal to mixing stock budgets on InfographicVQA (the single-prefill version works, section 4.4) | F25 |
-| Stopping the vision encoder early, with a trained CNN or Transformer adapter | 0.02–0.14 ANLS up to layer 12; at layer 14 of 16 still 0.11–0.18 below stock for a 5% time saving | F28 |
-
-## 7. In progress
-
-The paper experiment set (`notes/decisions.md`, 2026-11-17): P0 thinking-mode reference check
-against Google's reported numbers (done, F30: with thinking on, stock E4B scores 58.3 / 71.3 on
-InfographicVQA validation at 280 / 1120 against Google's 54.8 / 70.0; with thinking off, as in
-all our comparisons, 47.0 / 62.0), P3 more datasets (done, F32: helps on ChartQA and TextVQA by 1–2 points, hurts on POPE), P4 Gemma 4 E2B (done, F33: PARTIAL on one device; two page-560 points pass, page-280 zoom is
-below stock), P5 one ablation
-table (done, F31: the band must come from attention and be at 1120 density; layer and gate
-signal do not matter; on a workstation RTX PRO 4500 the method is not faster than Stock-1120), and a test-server submission of the final method (F35: on the hidden test sets the 50% gate beats stock at
-equal measured time by +0.012 on DocVQA and +0.050 on InfographicVQA, CIs exclude 0; six of fourteen
-files scored). A zoom-plus-thinking test (F36) found no gain over thinking alone. P1 and P2 are done (F29).
-
-## 8. What is still missing
-
-- **Write-up.** No report, figures or slides exist yet.
-- **Novelty search.** We read 21 related papers in full
-  ([notes/related_work.md](notes/related_work.md), section 29). We have not searched the ICLR
-  2027 submissions, and one cited method paper (SD-RPN) is unread.
-- **Novelty itself.** Zoom by the model's own attention is published (ViCrop and later work),
-  and so are entropy gates. Our contribution so far is the measurements on a frozen edge model,
-  with controls and real timing, plus the refiner.
-- **Timing on edge hardware.** All timings are on large GPUs (A40, L40S, RTX PRO 4500), where the
-  LLM pass is flat in tokens. On slower hardware the picture may differ. The run in section 7
-  gives the first such measurement.
-- **Batched timing.** An early result suggested zoom is faster than stock in batches of 8
-  (F12). An audit found it unreliable (preprocessing was not timed, few distinct pages). It was
-  never redone.
-- **A second model.** Qwen was tried once (F11). Claims of the form "Gemma does this, others do
-  not" are untested.
-- **Refiner checks.** Held-out transfer with the CNN, and a refiner at the 560 budget, were not
-  run. Possible thread oversubscription in the timings of F18 and F22 was not checked.
-- **Housekeeping.** No git remote; `CLAUDE.md` still describes the original merger plan in its
-  "Project in one paragraph" and milestones.
-
-## 9. Working in this repo
-
-- **Read first:** [notes/STATE.md](notes/STATE.md), then [CLAUDE.md](CLAUDE.md) for the hard
-  rules (frozen weights, no test leakage, non-thinking mode, budget cap, commit before each run).
-- **Compute:** all inference and training runs on RunPod, not on a laptop. Each run is shipped
-  from a commit, logs its commit hash, copies results back and stops its own pod.
-- **Rules before results:** every experiment has its pass rule written in
-  [notes/decisions.md](notes/decisions.md) before the test numbers exist.
-- **Environment:** Python 3.11 or 3.12, `torch==2.8.0`, `transformers==5.15.0` (see `requirements.txt`).
-
-| Path | Content |
-|---|---|
-| `src/merger/` | Reusable code: model patching, mergers, refiner, zoom, timing |
-| `scripts/` | Numbered experiment scripts (`36`/`37` refiner, `38` strict timing, `45`–`51` foveation and two-scale, `52`/`53` gated zoom) and `run_*.sh` pipelines |
-| `outputs/results/` | Result folders with a `summary.md` each and per-question predictions |
-| `notes/gemma4_internals.md` | Verified facts about the model, with source file and line numbers |
-| `notes/related_works/` | Paper PDFs (not in git) |
+- [notes/STATE.md](notes/STATE.md): findings log (F1–F41) with evidence, plan and run history.
+- [notes/decisions.md](notes/decisions.md): decisions and the pass rules fixed before each run.
+- [notes/gemma4_internals.md](notes/gemma4_internals.md): verified facts about the model, with source file and line numbers.
+- [notes/related_work.md](notes/related_work.md): reading notes on related papers.
+- [notes/budget.md](notes/budget.md): GPU spend per run.
+- [notes/results_log.md](notes/results_log.md): raw numbers of the early runs.
+- [notes/README_2026-11-17_research_log.md](notes/README_2026-11-17_research_log.md): the archived mid-November research log.
+- [CLAUDE.md](CLAUDE.md): the working rules given to the AI coding assistant (Claude Code) used in the project: hard
+  rules (frozen weights, step-0 equivalence, no test leakage, non-thinking mode, budget, checkpointing) and
+  code conventions. Its project description and milestones are the original plan (the learned token merger of phase 1),
+  not the two final studies.

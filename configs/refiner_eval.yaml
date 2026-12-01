@@ -10,6 +10,7 @@
 # Checkpoints: by default the ones written by refiner_train.yaml / refiner_continue.yaml. To evaluate the released
 #   checkpoints instead: --set CK3=outputs/ckpt_refiner3 CK4_140=outputs/ckpt_refiner4/rung140 CK4_280=outputs/ckpt_refiner4/rung280
 #   (then run only the evaluation steps with --only; the summary steps also need the training logs in RES*/train/).
+#   `make eval-release` does exactly this for run4_eval_140, run4_transfer_140 and run4_eval_280.
 # Run: python3 scripts/run_config.py configs/refiner_eval.yaml [--dry-run] [--only STEP ...]
 name: refiner_eval
 model: google/gemma-4-E4B-it

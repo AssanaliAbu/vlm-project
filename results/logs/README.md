@@ -1,6 +1,6 @@
 # Logs of the reported runs
 
-Pointers to the tracked training and evaluation logs (nothing is copied here). Paths are relative to the repository root. Every run folder also holds `env.log` (software versions) and `pipeline.log` (job order).
+Pointers to the tracked training and evaluation logs (nothing is copied here). Paths are relative to the repository root. Every run folder also holds `pipeline.log` (job order) and, except refiner run 2 (`outputs/results/refiner_run2/logs/`), `env.log` (software versions).
 
 | Run | Log | Size |
 |---|---|---|

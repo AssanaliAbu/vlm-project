@@ -1,7 +1,10 @@
 """Download the public datasets used by the reported runs, or a small sample of each.
 
-The ids, configs, splits and revisions below are the ones the experiment scripts pass to `datasets.load_dataset`
-(source script in `used_by`). Note: the experiment scripts read every dataset with `streaming=True`, i.e. straight
+The ids, configs and splits below are the ones the experiment scripts pass to `datasets.load_dataset` (source
+script in `used_by`). Revisions: the DocVQA / InfographicVQA revision is the one scripts/76 pins (the hub head since
+2024-04-18); scripts/40, 58 and 60 stream the hub head without a revision, and scripts/40 reads the same rows under the
+alias `lmms-lab-encoder/DocVQA`. The other sets are not pinned here (scripts/70 pins its own ChartQA / TextVQA / POPE
+revisions and reads POPE from another configuration; it is not covered by this list). Note: the experiment scripts read every dataset with `streaming=True`, i.e. straight
 from the Hugging Face Hub at run time, so they need network access whatever this script did. Use this script to
 check access before a paid run, to keep a local copy for offline inspection (`--what ...`, written to the `datasets`
 cache under --cache-dir), or to make the small sample dataset (`--sample N`: the first N rows of each set, streamed,
@@ -27,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 MODEL_ID = "google/gemma-4-E4B-it"
-DOCVQA_REV = "539088ef8a8ada01ac8e2e6d4e372586748a265e"  # pinned in scripts/76_paper_p6_test.py
+DOCVQA_REV = "539088ef8a8ada01ac8e2e6d4e372586748a265e"  # pinned in scripts/76 only (40, 58, 60: hub head)
 
 
 @dataclass(frozen=True)
@@ -62,8 +65,8 @@ SPECS: list[DatasetSpec] = [
     DatasetSpec("ai2d", "eval", "lmms-lab-encoder/ai2d", None, "test", None, "scripts/40"),
     DatasetSpec("mmstar", "eval", "Lin-Chen/MMStar", "val", "val", None, "scripts/40"),
     DatasetSpec("pope", "eval", "lmms-lab-encoder/POPE", None, "test", None, "scripts/40"),
-    DatasetSpec("chartqa_test", "eval", "lmms-lab-encoder/ChartQA", None, "test", None, "scripts/40, 70"),
-    DatasetSpec("textvqa_val", "eval", "lmms-lab-encoder/textvqa", None, "validation", None, "scripts/40, 70"),
+    DatasetSpec("chartqa_test", "eval", "lmms-lab-encoder/ChartQA", None, "test", None, "scripts/40"),
+    DatasetSpec("textvqa_val", "eval", "lmms-lab-encoder/textvqa", None, "validation", None, "scripts/40"),
 ]
 
 

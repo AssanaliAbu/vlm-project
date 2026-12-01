@@ -8,6 +8,8 @@ python3 scripts/make_results.py          # or: make results
 
 If a user-site numpy breaks the system matplotlib, the script re-runs itself with `PYTHONNOUSERSITE=1` (same as `PYTHONNOUSERSITE=1 python3 scripts/make_results.py`). It ends with a self-check that recomputes derived quantities (time shares, stock-line interpolation, refiner statistics against the stored summaries, server scores against their record) and stops on any disagreement. `notebooks/results_overview.ipynb` displays the tables and the trade-off plot.
 
+The report's Fig. 2 is drawn in LaTeX from the same values (pgfplots coordinates in `report/sections/results.tex`); `figures/tradeoff_validation.png` and `figures/tradeoff_validation.pdf` are the regenerated equivalent.
+
 ## Index
 
 | Report item | File in results/ | Raw source |

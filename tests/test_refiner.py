@@ -76,8 +76,49 @@ def test_parameter_counts(arch: str, expected: int) -> None:
 
 
 def test_report_arms_are_matched_within_one_percent() -> None:
-    conv, attn = PARAM_COUNTS["conv"], PARAM_COUNTS["attn"]
+    conv, attn = (sum(p.numel() for p in build_refiner(a).parameters()) for a in ("conv", "attn"))
     assert abs(attn - conv) / conv < 0.01
+
+
+def _live(arch: str) -> torch.nn.Module:
+    """A refiner whose zero-initialised output layer has been given non-zero weights and bias."""
+    m = build_refiner(arch).eval()
+    with torch.no_grad():
+        m.w_o.weight.normal_(std=0.05)
+        m.w_o.bias.normal_(std=0.05)
+    return m
+
+
+@pytest.mark.parametrize("arch", TOKEN_ARMS)
+@pytest.mark.parametrize("c", [0.25, 4.0])
+def test_correction_scales_linearly_with_the_input(arch: str, c: float) -> None:
+    """T' = T + s * f(T / s): multiplying T by c > 0 multiplies the correction T' - T by c exactly.
+
+    Fails if the branch reads un-normalised tokens (f(c T) != f(T)) or if the correction is not
+    rescaled by the per-token RMS s (it would then not grow with c)."""
+    m = _live(arch)
+    T = _tokens(3, 4)
+    with torch.no_grad():
+        corr = m(T) - T
+        corr_c = m(c * T) - c * T
+    assert corr.abs().max() > 1e-2  # the branch is live, so the check below is not 0 == 0
+    torch.testing.assert_close(corr_c, c * corr, rtol=1e-4, atol=1e-4 * c * float(corr.abs().max()))
+
+
+def test_transformer_uses_its_2d_positions() -> None:
+    """Self-attention alone is permutation-equivariant; with the fixed 2-D positions, moving the tokens
+    to other grid cells must change the output beyond the same permutation."""
+    m = _live("attn")
+    h, w = 3, 4
+    T = _tokens(h, w)
+    perm = torch.randperm(h * w)
+    assert not torch.equal(perm, torch.arange(h * w))
+    T_perm = T.reshape(h * w, -1)[perm].reshape(h, w, -1)  # same [h, w, 768] shape, tokens moved
+    with torch.no_grad():
+        out = m(T).reshape(h * w, -1)[perm]
+        out_perm = m(T_perm).reshape(h * w, -1)
+    corr = (out - T.reshape(h * w, -1)[perm]).abs().max()
+    assert (out_perm - out).abs().max() > 0.05 * corr
 
 
 def test_patch_reading_refiner_identity_and_shape() -> None:

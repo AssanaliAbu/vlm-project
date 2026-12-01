@@ -50,6 +50,10 @@ steps:
     script: scripts/77_paper_p6_summary.py
     args: [--stage, final, --dir, "${RES}"]
   - name: server_stats                  # CPU, after the upload: paired statistics from the server's per-sample files
-    manual: true                        # reads the fixed folder outputs/results/paper_p6_test (no arguments)
+    # NOT a rerun step: scripts/78 takes no arguments and ignores ${RES}. It hard-codes outputs/results/paper_p6_test,
+    # reads the server's per-sample CSV downloads there (results/{docvqa,infovqa}/, git-ignored, not in the repository)
+    # and OVERWRITES outputs/results/paper_p6_test/server_stats.json and server_stats.md, the reported files.
+    # Kept for the record; run it only on purpose, with --only server_stats.
+    manual: true
     script: scripts/78_paper_p6_server_stats.py
     args: []

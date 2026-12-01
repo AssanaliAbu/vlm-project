@@ -50,6 +50,7 @@ steps:
   - name: copy_split_reports
     cmd: [sh, -c, "mkdir -p ${RES}/split && cp ${DATA}/mix_32k/dedup_report.json ${RES}/split/mix_32k_dedup_report.json && cp ${DATA}/r3_split/split_report.json ${RES}/split/"]
   - name: preflight                     # CPU: every training row through the processor (fails on a bad row)
+    #                                     preflight and evalmap need copy_split_reports first: scripts/93 does not create ${RES}/split
     script: scripts/93_refiner3_preflight.py
     args: [rows, --mix, "${DATA}/mix_32k", --split, "${DATA}/r3_split", --out, "${RES}/split/preflight.json", --workers, 8]
   - name: evalmap                       # CPU: evaluation question -> image hash map (near-duplicate sensitivity line)
@@ -67,8 +68,9 @@ steps:
   - name: select_140                    # best checkpoint per arm by held-out KL -> best/*_best.pt
     script: scripts/90_refiner3_tools.py
     args: [select, --dir, "${CK}/full/rung140_t560"]
-  - name: copy_logs_140
-    cmd: [sh, -c, "o=${RES}/train/rung140_t560; d=${CK}/full/rung140_t560; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $d/val_ref.json $o/ && cp $d/best/best.json $o/best/"]
+  - name: copy_logs_140                 # val_ref.json optional, as in scripts/run_refiner3.sh (scripts/89 writes
+    #                                     val_ref_error.json instead when the 4k reference pass fails)
+    cmd: [sh, -c, "o=${RES}/train/rung140_t560; d=${CK}/full/rung140_t560; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $o/ && { cp $d/val_ref.json $o/ 2>/dev/null || true; } && cp $d/best/best.json $o/best/"]
 
   - name: train_280
     script: scripts/89_train_refiners3.py
@@ -81,5 +83,5 @@ steps:
   - name: select_280
     script: scripts/90_refiner3_tools.py
     args: [select, --dir, "${CK}/full/rung280_t1120"]
-  - name: copy_logs_280
-    cmd: [sh, -c, "o=${RES}/train/rung280_t1120; d=${CK}/full/rung280_t1120; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $d/val_ref.json $o/ && cp $d/best/best.json $o/best/"]
+  - name: copy_logs_280                 # val_ref.json optional (see copy_logs_140)
+    cmd: [sh, -c, "o=${RES}/train/rung280_t1120; d=${CK}/full/rung280_t1120; mkdir -p $o/best && cp $d/summary.json $d/train_log.jsonl $d/val_log.jsonl $o/ && { cp $d/val_ref.json $o/ 2>/dev/null || true; } && cp $d/best/best.json $o/best/"]

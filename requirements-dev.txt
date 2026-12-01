@@ -1,4 +1,6 @@
 # Development tools (tests and lint); the runtime dependencies are in requirements.txt.
 # Versions used to write and check the test suite and the ruff configuration (pyproject.toml), 2026-12-01.
+# The unit tests also need the runtime packages of requirements.txt (torch; pyyaml for tests/test_run_config.py).
+# Opening notebooks/ needs Jupyter (`pip install notebook`); not pinned here because no version was recorded.
 pytest==8.2.0
 ruff==0.17.6

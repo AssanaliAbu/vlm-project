@@ -32,14 +32,16 @@ settings:
 
 vars:
   RES: outputs/repro/paper_p1
-  THRESHOLDS: outputs/results/paper_p1/thresholds.json      # the file the reported timing run used (GO sha below)
-  THRESHOLDS_SHA: 90b2d899a97f6327c2f88c53c2c14a2e91927b7e6fb73aa776dce36ff6e46521
+# The timing steps read this run's own ${RES}/thresholds.json (step "thresholds"), as scripts/run_paper_p1.sh did
+# (REAL=(--thresholds "$RES/thresholds.json" ...)) and as scripts/59 --stage final does. --thresholds-sha is left out:
+# the pipeline checked against its GO file (sha of the same file); the reported sha above holds only for the reported file.
 
 steps:
   - name: timing_sample                 # CPU, seeded: the 300 + 300 validation questions that are timed
     script: scripts/59_paper_p1_summary.py
     args: [--stage, sample, --dir, "${RES}"]
   - name: image_keys                    # CPU: question -> image key map for the image-clustered bootstrap
+    #                                     needs ${RES} to exist (created by timing_sample; scripts/60 does not create it)
     script: scripts/60_image_keys.py
     args: ["${RES}/image_keys.json"]
   - name: selftest                      # GPU: bitwise layer-skip check, cache vs two-pass band, HF generate agreement
@@ -57,12 +59,14 @@ steps:
   - name: timing_a                      # GPU: time to first token, incl. the median gate executed for real
     script: scripts/58_paper_p1.py
     args: [--mode, timing, --sample, "${RES}/timing_sample.json", --sample-n, 300,
-           --thresholds, "${THRESHOLDS}", --thresholds-sha, "${THRESHOLDS_SHA}", --out, "${RES}/timing_a", --device-tag, a]
+           --thresholds, "${RES}/thresholds.json", --out, "${RES}/timing_a", --device-tag, a]
   - name: timing_b                      # second GPU only (report: RTX A4000); run with --only timing_b on that machine
+    #                                     first copy device a's ${RES}/thresholds.json and ${RES}/timing_sample.json to the
+    #                                     same paths there (the pipeline's device b had thresholds.json copied in before GO)
     manual: true
     script: scripts/58_paper_p1.py
     args: [--mode, timing, --sample, "${RES}/timing_sample.json", --sample-n, 300,
-           --thresholds, "${THRESHOLDS}", --thresholds-sha, "${THRESHOLDS_SHA}", --out, "${RES}/timing_b", --device-tag, b]
+           --thresholds, "${RES}/thresholds.json", --out, "${RES}/timing_b", --device-tag, b]
   - name: summary                       # CPU: gated points offline, stock line, image-clustered CIs -> summary.md, sweep.csv
     script: scripts/59_paper_p1_summary.py
     args: [--stage, final, --dir, "${RES}"]
