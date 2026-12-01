@@ -1,5 +1,11 @@
 # Design decisions (one line of reasoning each)
 
+*Reading note.* This is the project's decision log: each entry was written on the date it carries, and the pass rules
+were written before the runs they govern (the git history of this file shows when). The entries are kept as they were
+written. They sometimes cite the authors' working notes, which are not part of the repository: finding ids such as
+"F29", `notes/STATE.md`, `notes/related_work.md`, `notes/results_log.md`, `notes/budget.md` and `CLAUDE.md`. The results
+those entries refer to are in `results/` and `outputs/results/` (index: `outputs/README.md`).
+
 - **2026-11-05: Add the standard training-free token-reduction eval suite** (GQA, MMBench, MME, POPE, ScienceQA-IMG, VQAv2, TextVQA, MMMU, SEED-Bench; confirm the exact list against the VisionZip/FastV/SparseVLM tables). Reason: lets reviewers place the results next to the token-pruning literature and shows no regression on general images. The OCR/document sets stay the headline. Caveats: published numbers are on LLaVA/Qwen, so any comparison needs the baselines rerun on Gemma 4; VQAv2 test-dev needs EvalAI server submission (or a val subset, which isn't directly comparable); subsample large sets to keep within the $50 budget.
 - **2026-11-05: Add a training-free pruning baseline arm** (attention-free, e.g. DivPrune or DART, applied to the 560 stock 3×3 tokens to keep 140). Reason: the real question is whether a trained merger beats a *free* reducer at matched tokens and compute. Untrained, so rule 3 (arms differ only in the merger) still holds. Method still to choose.
 - **2026-11-06: Allow training Gemma's projector (`embed_vision`, 1.97M params); first as Arm P = 6×6 pooling + projector fine-tune.** Reason: the user's call. This is the adaptation VisionZip‡ uses (projector-only, 1/10 of LLaVA-1.5 SFT data, 30 min on 8× A800), so it's a recognized baseline, and cheap. Same 4K mix, KL loss and sample budget as Arm B. The teacher keeps a frozen copy of the original projector so its targets don't drift. The projector trains at lr 1e-4 (pretrained weights; the zero-init merger uses 1e-3): a justified per-parameter-type deviation from rule 3's "same LR".

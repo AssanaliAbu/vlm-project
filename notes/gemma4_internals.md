@@ -1,5 +1,11 @@
 # Gemma 4 E4B internals: verified facts
 
+*Reading note.* The entries are kept as written during the project. "Rule N" refers to the authors' project rules
+(rule 2: a merger must equal plain average pooling at initialisation; rule 5: thinking mode off everywhere; rule 6:
+`max_soft_tokens` set explicitly on every processor call). Ids such as "F18" refer to the authors' findings log, and
+"the README" in the entries of 2026-11-05 means the original project plan; neither is part of the repository. The
+runtime checks `m1_checks.py` and `m1_pool_check.py` were run on the development pod and were not kept.
+
 **Source checked:** `transformers==5.15.0` on the RunPod dev pod, at
 `/workspace/venv/lib/python3.12/site-packages/transformers/models/gemma4/`.
 Model: `google/gemma-4-E4B-it`, snapshot `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` (`config.json` says it was written with `transformers 5.5.0.dev0`).
@@ -7,7 +13,7 @@ Line numbers refer to `modeling_gemma4.py` unless another file is named. Runtime
 
 ✅ = verified in code/config (and at runtime where noted), ❌ = belief was wrong, ⚠️ = verified, with a caveat that matters for us.
 
-## Beliefs from CLAUDE.md
+## Beliefs held before verification
 
 | Belief | Status | Evidence |
 |---|---|---|
@@ -29,7 +35,7 @@ Line numbers refer to `modeling_gemma4.py` unless another file is named. Runtime
 | Processor computes N from `pooling_kernel_size` | ✅ | `image_processing_gemma4.py` L248; `processing_gemma4.py` L229, L244 |
 | Vision tower ~150M params | ⚠️ | Runtime: **167.4M** |
 
-## Open questions from CLAUDE.md, answered
+## Open questions, answered
 
 1. **Decoder layers and attention pattern.** 42 layers: 35 sliding-window (window 512) and 7 full-attention, repeating 5 sliding : 1 full (`config.json` `layer_types`). 8 query heads, 2 KV heads, head_dim 256 (global head_dim 512). `num_kv_shared_layers: 18` (KV sharing across layers). Full-attention RoPE θ = 1e6 with `partial_rotary_factor` 0.25; sliding RoPE θ = 1e4.
    - **Image tokens use plain causal attention in E4B.** `text_config.use_bidirectional_attention` is `None` (runtime-confirmed), so L2398–2409 takes the `create_masks_for_generate` path; the bidirectional-vision mask (L2093–2145) is only for models with `use_bidirectional_attention == "vision"`.
@@ -72,7 +78,7 @@ Line numbers refer to `modeling_gemma4.py` unless another file is named. Runtime
   | stock-560 | 1296×960 | 81×60 | 540 | `$24.74` |
   | Arm A (6×6 at 560 budget) | 1248×960 | 78×60 | 130 | `24.74` |
 
-  ⚠️ Arm A's resolution differs slightly from stock-560 (96-px vs 48-px rounding). For the fixed-resolution arms, use one custom resize on the 192-px grid (CLAUDE.md convention) for every arm, so A/B/CA/Conv/Attn/prune all see identical patches.
+  ⚠️ Arm A's resolution differs slightly from stock-560 (96-px vs 48-px rounding). For the fixed-resolution arms, use one custom resize on the 192-px grid (project convention) for every arm, so A/B/CA/Conv/Attn/prune all see identical patches.
 - **k=6 pooling is numerically correct.** HF k=6 vs an fp32 6×6 reference from the same encoder output: per-token relative L2 ≤ 2.1e-3, min cosine 0.999998. The max absolute gap (~55) comes from bf16 rounding: `_avg_pool_by_positions` casts back to bf16 (L662) **before** scaling, and ViT outlier channels reach |x| ≈ 3×10⁴ after scaling.
 - ⚠️ **Rule 2's example tolerance can't be met in pooled space.** "max abs diff < 1e-3" fails under bf16 at these magnitudes. Proposal (needs sign-off, since it changes a hard-rule example): run the step-0 check in **fp32** and require the trainable residual to be exactly zero at init (zero-init `W_o` or α = 0 makes it bitwise zero), plus per-token relative L2 < 1e-5 vs the fp32 k×k average. Then a bf16 end-to-end check: identical greedy outputs on a small set.
 - **The vision tower returns a flat `[N_valid, 768]` tensor** (padding stripped at L2055), not `[B, H, W, 768]`. The merger wrapper must rebuild the grid from `pixel_position_ids` (inside the pooler, before stripping, is the easiest place).

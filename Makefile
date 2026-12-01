@@ -1,13 +1,12 @@
 # One-command entry points. Every GPU target runs the steps of a YAML config in configs/ through
 # scripts/run_config.py; add DRY=1 to print (and check) the commands without running anything.
-# The report has its own Makefile in report/ (make report).
 
 PYTHON ?= python3
 RUN    := $(PYTHON) scripts/run_config.py
 DRYFLAG := $(if $(filter 1 yes true,$(DRY)),--dry-run,)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup data sample-data train eval eval-release eval-test results test lint report clean
+.PHONY: help setup data sample-data train eval eval-release eval-test results test lint clean
 
 help:  ## list the targets
 	@echo "Usage: make <target> [DRY=1]"
@@ -28,7 +27,6 @@ help:  ## list the targets
 	  results     "tables and figures from the saved outputs (make_results.py)"    "CPU" \
 	  test        "python3 -m pytest -q"                                            "CPU" \
 	  lint        "ruff check + ruff format --check"                                "CPU" \
-	  report      "build the LaTeX report (report/Makefile)"                        "CPU" \
 	  clean       "remove Python and tool caches (keeps data/ and outputs/)"        "CPU"
 	@echo ""
 	@echo "  DRY=1 with train / eval / eval-release / eval-test: check and print the commands, run nothing (no GPU)."
@@ -72,9 +70,6 @@ test:
 
 lint:
 	$(PYTHON) -m ruff check . && $(PYTHON) -m ruff format --check .
-
-report:
-	$(MAKE) -C report
 
 clean:
 	find . -name __pycache__ -type d -prune -not -path "./.git/*" -exec rm -rf {} +

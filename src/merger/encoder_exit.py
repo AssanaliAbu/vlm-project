@@ -120,7 +120,7 @@ class AttnAdapter(Refiner):
 
 
 ADAPTERS = {
-    "cnn": lambda: ConvRefiner(r=320),  # 1,414,528 parameters (the F19 CNN refiner, on patches)
+    "cnn": lambda: ConvRefiner(r=320),  # 1,414,528 parameters (the CNN refiner of refiner run 1, on patches)
     "tr": lambda: AttnAdapter(),  # 1,424,064
 }
 

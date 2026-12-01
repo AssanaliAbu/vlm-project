@@ -1,9 +1,0 @@
-# LaTeX build files (main.pdf is tracked on purpose)
-*.aux
-*.log
-*.bbl
-*.blg
-*.out
-*.fls
-*.fdb_latexmk
-*.synctex.gz

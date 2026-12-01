@@ -643,7 +643,7 @@ def check_zoom_test(rows: list[dict], timing: dict) -> list[str]:
                 problems.append(
                     f"{tag}: server-score margin {r['margin_server']:.4f} vs per-sample margin {r['margin']:.4f}"
                 )
-    # server scores against the user's record in server_scores.md
+    # server scores against the authors' record in server_scores.md
     recorded: dict[tuple[str, str], float] = {}
     for line in read_text(P6 / "server_scores.md").splitlines():
         m = SCORE_ROW.match(line)
@@ -1529,7 +1529,7 @@ def write_index(out: Path) -> None:
     L = [
         "# Results",
         "",
-        "Saved outputs of the experiments in the final report (`report/`): metrics tables, plots and pointers to logs. "
+        "Saved outputs of the experiments in the final report: metrics tables, plots and pointers to logs. "
         "Every number here is regenerated from the tracked run outputs under `outputs/results/` by one CPU-only command "
         "(no GPU, no model, no download; about ten seconds):",
         "",
@@ -1543,9 +1543,8 @@ def write_index(out: Path) -> None:
         "server scores against their record) and stops on any disagreement. `notebooks/results_overview.ipynb` "
         "displays the tables and the trade-off plot.",
         "",
-        "The report's Fig. 2 is drawn in LaTeX from the same values (pgfplots coordinates in "
-        "`report/sections/results.tex`); `figures/tradeoff_validation.png` and `figures/tradeoff_validation.pdf` are "
-        "the regenerated equivalent.",
+        "The report's Fig. 2 plots the same values; `figures/tradeoff_validation.png` and "
+        "`figures/tradeoff_validation.pdf` are the regenerated figure.",
         "",
         "## Index",
         "",
@@ -1566,7 +1565,7 @@ def write_index(out: Path) -> None:
             "`metrics_refiner.md` (last table)",
             "`outputs/results/refiner_run4/rung140/transfer/`, `outputs/results/refiner_run3/transfer/rung280/`",
         ],
-        ["Fig. 1 (method diagram)", "none (no data; drawn in TikZ in `report/sections/methods.tex`)", "--"],
+        ["Fig. 1 (method diagram)", "none (a method diagram, no data)", "--"],
         [
             "Fig. 2 (accuracy against time, validation)",
             "`figures/tradeoff_validation.png`, `figures/tradeoff_validation.pdf`, `metrics_zoom_validation.csv`, `metrics_zoom_validation.md`",
@@ -1601,9 +1600,9 @@ def write_index(out: Path) -> None:
     L += md_table(["Report item", "File in results/", "Raw source"], rows)
     L += [
         "",
-        "Run folders map to the findings in `notes/STATE.md`: refiner run 4 = F40 / F41, run 3 = F39 / F39b, "
-        "P1 = F29, P6 = F35, P5 = F31, P3 = F32, P4 = F33, P7 = F36, encoder exit = F28, un-pooling = F21, "
-        "selector heads = F15.",
+        "Every run folder under `outputs/results/` is described in `outputs/README.md` (experiment, and whether and "
+        "where it feeds the report); the pass rules, each written before the run it governs, are in "
+        "`notes/decisions.md`.",
         "",
     ]
     (out / "README.md").write_text("\n".join(L), encoding="utf-8")

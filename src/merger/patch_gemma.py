@@ -5,7 +5,7 @@ Verified facts this relies on (notes/gemma4_internals.md, transformers 5.15.0):
   We add the merger residual *before* that scale, on top of Gemma's own pooled output, so at
   init (residual == 0) the output is bit-identical to stock Gemma.
 - The window size k is read from `config.vision_config.pooling_kernel_size` (the same object as
-  `vision_tower.config`), and the processor must be called with the same k (rule 6: pass
+  `vision_tower.config`), and the processor must be called with the same k (pass
   `max_soft_tokens` and `pooling_kernel_size` explicitly on every call).
 - Patches are row-major (y outer, x inner) with padding at the end; both grid sides must be
   divisible by k, or Gemma's pooling silently mixes rows. Asserted here.
@@ -138,7 +138,8 @@ def token_grid(position_ids: torch.Tensor, k: int) -> tuple[int, int]:
 
 
 class TrainableProjector(torch.nn.Module):
-    """Trainable stand-in for `model.model.embed_vision` (CLAUDE.md rule 1 amendment, 2026-11-06).
+    """Trainable stand-in for `model.model.embed_vision` (the 2026-11-06 decision that the vision
+    projector may also train, recorded in notes/decisions.md).
 
     Holds an fp32 master copy of `embedding_projection.weight` but computes exactly like stock
     (scale-free RMSNorm, then a bf16 matmul), so at init it is bit-identical to the original.

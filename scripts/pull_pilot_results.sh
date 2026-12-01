@@ -2,7 +2,7 @@
 # Local watcher (rule 8: results off-pod): every 5 min copy the hybrid pilot's results, logs and
 # final checkpoints from the pod into outputs/. Exits after the pipeline has ended (three final
 # pulls inside the pod's 420 s stop grace) or when the pod is unreachable 5 times in a row.
-#   bash scripts/pull_pilot_results.sh "ssh -i ~/.ssh/runpod_ed25519 -p 22109 root@194.68.245.150"
+#   bash scripts/pull_pilot_results.sh "ssh -i <key> -p <port> root@<host>"
 set -u
 SSH="$1 -o ConnectTimeout=20"
 OUT="$(cd "$(dirname "$0")/.." && pwd)/outputs"

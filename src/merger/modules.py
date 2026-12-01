@@ -1,13 +1,13 @@
 """Merger modules.
 
-API (CLAUDE.md): a merger reads the unpooled ViT patch grid and returns the pooled tokens
+API (fixed for every merger of the project): a merger reads the unpooled ViT patch grid and returns the pooled tokens
 *before* Gemma's sqrt(768) scale:
 
     forward(patches[B, H, W, D], k) -> avg_k(patches) + residual   # [B, H/k, W/k, D]
 
 The base path is always the plain k x k average. The trainable branch ends in a
 zero-initialized layer, so at init residual == 0 exactly and the merger is plain average
-pooling (rule 2). `patch_gemma.py` adds `residual(...)` to Gemma's own pooled output, so the
+pooling (step-0 equivalence: at initialisation the merger output equals plain average pooling). `patch_gemma.py` adds `residual(...)` to Gemma's own pooled output, so the
 base path stays bit-identical to stock Gemma.
 """
 
@@ -69,7 +69,7 @@ class HiResConv(Merger):
     In the hybrid setup the base is the stock low-res token (downscaled image, 3x3 pool), not
     the k x k average of `patches`. Branch: per-patch RMS-norm -> Linear(D, r) -> k x k conv
     with stride k (order-aware: each window slot has its own weights) -> + Linear(base) -> GELU
-    -> zero-init W_o, rescaled by the base token's RMS. Zero at init (rule 2).
+    -> zero-init W_o, rescaled by the base token's RMS. Zero at init (step-0 equivalence).
     """
 
     def __init__(self, dim: int = 768, r: int = 32, hidden: int = 512, k: int = 6) -> None:

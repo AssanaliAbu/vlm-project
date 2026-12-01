@@ -1,10 +1,17 @@
 # scripts/
 
-Map from each part of the final report ([report/main.pdf](../report/main.pdf)) to the code that produced it. The numbered
+Map from each part of the final report to the code that produced it. The numbered
 scripts are the frozen record of the runs: result logs cite the commit they ran from, so they are not reformatted or
 renamed. Every reported GPU run can be repeated through a config in [configs/](../configs/README.md) with
 `python3 scripts/run_config.py configs/<file>.yaml [--only <step>]`. Output folders are under `outputs/results/` (index:
 [outputs/README.md](../outputs/README.md)); a rerun through a config writes to `outputs/repro/` instead.
+
+Comments inside the numbered scripts and the shell pipelines are part of the frozen record of the runs and sometimes
+cite the authors' working notes (`notes/STATE.md`, finding ids such as "F29", `notes/results_log.md`,
+`notes/budget.md`, `CLAUDE.md`), which are not part of the repository. The rules those comments cite are in
+[notes/decisions.md](../notes/decisions.md), the model facts in
+[notes/gemma4_internals.md](../notes/gemma4_internals.md), and the results in [results/](../results/README.md) and
+`outputs/results/`. Where a comment cites "rule N" or "hard rule N", it means the authors' project rules: (1) Gemma's weights stay frozen; (2) a trained module must equal the stock model at initialisation; (3) compared arms differ only in the module under test; (4) no test leakage, training images de-duplicated against the evaluation sets; (5) thinking mode off everywhere; (6) `max_soft_tokens` set explicitly on every processor call; (7) a spending cap with a dry run and a cost estimate before each paid run; (8) frequent checkpoints saved off the pod; (9) no model fact stated as verified unless checked in code or config.
 
 ## Report item to code
 
@@ -29,8 +36,8 @@ renamed. Every reported GPU run can be repeated through a config in [configs/](.
 | All tables and figures in `results/`, with a self-check | `make results` | `make_results.py` (CPU, reads `outputs/results/` only) | writes `results/` |
 | Training-curve figures (not in the report) | `refiner_eval.yaml`: `figure_run3`, `figure_run4_140` / `figure_run4_280` | `92_refiner3_figures.py`, `97_refiner4_figures.py`; slide figures `98_refiner_slide_figure.py`, `80_refiner_figures.py` | `refiner_run3/refiner3_curves.png`, `refiner_run4/rung*/refiner4_curves_rung*.png`; `outputs/figures/` |
 
-The report's Fig. 1 (method diagram) and Fig. 2 are drawn in LaTeX in `report/sections/methods.tex` and
-`report/sections/results.tex`; `make_results.py` regenerates Fig. 2 as `results/figures/tradeoff_validation.*`.
+The report's Fig. 1 is a method diagram with no data; `make_results.py` regenerates Fig. 2 as
+`results/figures/tradeoff_validation.*`.
 
 ## Where the gated zoom lives
 
@@ -62,20 +69,20 @@ are `ConvRefiner` and `AttnRefiner` in `src/merger/refiner.py`.
 `download_data.py` fetches the public datasets. Five numbers are used twice: `06_build_train_mix.py` /
 `06_eval_hashes.py`, `56_encoder_exit.py` / `56_prefill_zoom_v2.py`, `57_encoder_exit_summary.py` /
 `57_prefill_zoom_v2_summary.py`, `60_image_keys.py` / `60_thinking_check.py`, `70_lmms_metrics.py` / `70_paper_p3.py`.
-The remaining numbered scripts belong to earlier phases (findings in `notes/STATE.md`):
+The remaining numbered scripts belong to earlier phases ("How the project got here" in the [README](../README.md)):
 
-- Learned token merger, 6×6 pooling (F1–F8): `01` step-0 equivalence of the mergers, `10`–`12` hybrid pilot (step-0
+- Learned token merger, 6×6 pooling: `01` step-0 equivalence of the mergers, `10`–`12` hybrid pilot (step-0
   check, training, evaluation), `14` resolution-sensitive subset, `15` latency with vision timed inside the time to first
   token, `16` per-question budget-router headroom.
-- Sharp rows chosen by attention (F9–F13, F16, F17): `17` OCR answer locations, `18`–`19` mixed-token oracle, `20`–`21`
+- Sharp rows chosen by attention: `17` OCR answer locations, `18`–`19` mixed-token oracle, `20`–`21`
   attention selector, `22`–`23` attention rows on the full validation sets, `24`–`25` placement before the question,
   `26`–`27` Qwen2.5-VL-7B port, `28`–`29` two-pass latency, `31` ceilings from the action tables, `33` placebo and recall
   probes, `35` training-free selectors from stored features.
-- Encoder-side levers (F14): `32`.
-- Refiner runs 1 and 2 on 4,000 rows (F18, F19, F23): `38` strict timing, `44` choice of the run-B arm.
-- Foveation and two-scale input (F20–F22, F24): `45`–`47` in-encoder foveation and diagnostics, `50`–`51` two-scale
+- Encoder-side levers: `32`.
+- Refiner runs 1 and 2 on 4,000 rows: `38` strict timing, `44` choice of the run-B arm.
+- Foveation and two-scale input: `45`–`47` in-encoder foveation and diagnostics, `50`–`51` two-scale
   control.
-- Two-pass and early single-prefill zoom (F25–F27): `52`–`53` confidence-gated zoom, `54`–`55` single-prefill zoom,
+- Two-pass and early single-prefill zoom: `52`–`53` confidence-gated zoom, `54`–`55` single-prefill zoom,
   `56_prefill_zoom_v2.py`, `57_prefill_zoom_v2_summary.py` multi-turn zoom.
-- Cascade with thinking mode, not in the report (F38): `84`–`87`.
+- Cascade with thinking mode, not in the report: `84`–`87`.
 - Slide figure of the accuracy-time story: `81`.

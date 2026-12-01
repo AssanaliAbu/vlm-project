@@ -57,5 +57,19 @@ venv/
 .DS_Store
 /refiner3_rung140_curves.png
 
-# local instructions file for the AI coding assistant (the project rules it contained are in notes/project_rules.md)
+# local instructions file for the AI coding assistant
 /CLAUDE.md
+
+# the authors' working notes (hand-over log, spend, idea lists, reading notes, archived README): kept locally,
+# not part of the repository; the rules fixed before each run and the verified model facts stay tracked
+/notes/STATE.md
+/notes/budget.md
+/notes/ideas_2026-11-13.md
+/notes/related_work.md
+/notes/related_work_quotes_qgvtc_ps3_foveated_ipcv.md
+/notes/results_log.md
+/notes/README_2026-11-17_research_log.md
+/notes/project_rules.md
+
+# the course report (LaTeX sources and PDF) is submitted separately and is not part of the repository
+/report/

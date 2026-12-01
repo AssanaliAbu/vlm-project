@@ -9,7 +9,8 @@ The residual is computed on RMS-normalised tokens and rescaled by each token's R
 `modules.PostPoolMLP`. `embed_vision` starts with a scale-free RMSNorm, so adding
 `rms(T) * g(T / rms(T))` to the already scaled pooler output T is the same as adding the residual
 before Gemma's sqrt(768) scale. Every arm ends in a zero-initialised layer: at step 0 the output
-is exactly T (CLAUDE.md rule 2).
+is exactly T (the step-0 equivalence rule: at initialisation the refined tokens equal the input
+tokens).
 
 Arms, matched at about 1.40M parameters:
   mlp   per token, no context (the pilot's `Bwide`, `modules.PostPoolMLPWide`)
@@ -121,7 +122,7 @@ class PatchConvRefiner(nn.Module):
     the pooler's input, so no second ViT pass). P and T are each RMS-normalised per vector.
     P -> Linear(768->d) -> Conv2d(d->d, kernel 3, stride 3) gives [h, w, d] (one output per 3x3
     window); + Linear(768->d)(T); GELU; Conv2d 3x3 (d->d); GELU; Linear(d->768, zero-init).
-    Output T + rms(T) * branch, so at step 0 it equals T exactly (rule 2).
+    Output T + rms(T) * branch, so at step 0 it equals T exactly (step-0 equivalence).
     d = 224: 1,420,928 parameters (CNN arm: 1,414,528; +0.45%). d = 466: 4,985,104 (pconvL)."""
 
     needs_patches = True

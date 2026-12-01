@@ -5,13 +5,13 @@
 target-version = "py310"   # the CPU targets (make test / lint / results) were checked on Python 3.10.12
 line-length = 120
 # Frozen records, not linted or reformatted:
-#   scripts/[0-9]*.py numbered experiment scripts whose commit hashes are cited in the result logs
-#                     (notes/results_log.md); reformatting them would break the link between a logged
+#   scripts/[0-9]*.py numbered experiment scripts whose commit hashes are cited in the run logs
+#                     (outputs/results/); reformatting them would break the link between a logged
 #                     run and its code, so they stay byte-for-byte as run. (The shell pipelines next to them,
 #                     run_*.sh / watch_*.sh / pod_setup_*.sh, are not Python and not seen by ruff.)
 #                     scripts/run_config.py, download_data.py and make_results.py ARE linted and formatted.
 #   tests/refiner4/   the refiner run 4 CPU test harness (script style), part of that record.
-#   outputs/, report/ results, logs and the LaTeX report (notebooks/, results/: generated material).
+#   outputs/          results and logs of the runs (notebooks/, results/: generated material).
 #   src/merger/lmms_scoring/{mcq_extract,yes_no_extract,vqa_eval_metric}.py
 #                     vendored verbatim from lmms-eval (commit c26b6b2), marked "Do not edit".
 extend-exclude = [

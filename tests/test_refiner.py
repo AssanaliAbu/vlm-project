@@ -156,7 +156,7 @@ def test_sincos_2d_shape_and_range() -> None:
 
 @pytest.mark.parametrize("name,k", [("B", 3), ("B", 6), ("Bwide", 3)])
 def test_merger_equals_average_pooling_at_init(name: str, k: int) -> None:
-    """CLAUDE.md rule 2 (step-0 equivalence) on a tiny 12 x 12 patch grid."""
+    """Step-0 equivalence (at initialisation the merger equals plain average pooling) on a 12 x 12 patch grid."""
     m = build_merger(name).eval()
     patches = torch.randn(1, 12, 12, 768)
     with torch.no_grad():

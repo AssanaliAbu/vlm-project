@@ -3,7 +3,7 @@
 Shared by scripts/20_attention_selector.py and later scripts. The same logic first appeared
 inline in scripts/18_mixed_token_oracle.py (commit d417b84), which is left untouched because
 logged results depend on it; the self-tests there verified the injection and sparse-encoding
-paths (notes/results_log.md, 2026-11-12).
+paths (self-test logs of 2026-11-12: outputs/logs_mixed/smoke2.log).
 
 Geometry: with max_soft_tokens=140 the processor at pooling_kernel_size=3 gives the coarse
 (Stock-140) token grid w x h; at pooling_kernel_size=6 it gives the high-res patch grid whose
@@ -47,7 +47,8 @@ def prompt_for(proc, question: str, layout: tuple[str, ...]) -> str:
 
 
 def batch(proc, question: str, images: list, layout: tuple[str, ...], dev: str = "cuda"):
-    """Stock-140 processing of every image (rule 6: both kwargs explicit on every call)."""
+    """Stock-140 processing of every image (both processor kwargs are passed explicitly on every call, because the
+    processor keeps per-call overrides as its new defaults)."""
     return proc(
         text=[prompt_for(proc, question, layout)],
         images=[images],
