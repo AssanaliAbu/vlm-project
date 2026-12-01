@@ -7,7 +7,7 @@
 \begin{table}[t]
 \centering
 \caption{Refiner accuracy (ANLS) on the 2,000-question validation subsets,
-mean of three seeds, at the checkpoint with the lowest held-out loss over both training phases (one Transformer seed at 280 reached the step cap). The next-budget row (stock 280 and 560) comes from a separate run on the same questions, hence its small differences from the stock 280 cells. InfoVQA: InfographicVQA.}
+mean of three seeds, at the checkpoint with the lowest held-out loss over both training phases (one Transformer seed at 280 reached the step cap). The next-budget row (stock 280 and 560) comes from a separate run on the same questions, hence its small differences from the stock 280 cells. Bold: best at the same budget. InfoVQA: InfographicVQA.}
 \label{tab:refiner}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -18,7 +18,7 @@ mean of three seeds, at the checkpoint with the lowest held-out loss over both t
 Row & InfoVQA & DocVQA & InfoVQA & DocVQA \\
 \midrule
 Stock, same budget      & 0.342 & 0.640 & 0.458 & 0.776 \\
-CNN                     & 0.377 & 0.699 & 0.480 & 0.805 \\
+CNN                     & \textbf{0.377} & \textbf{0.699} & \textbf{0.480} & \textbf{0.805} \\
 Transformer             & 0.357 & 0.679 & 0.475 & 0.791 \\
 Stock, next budget      & 0.457 & 0.777 & 0.551 & 0.845 \\
 \bottomrule
