@@ -56,3 +56,6 @@ venv/
 .idea/
 .DS_Store
 /refiner3_rung140_curves.png
+
+# local instructions file for the AI coding assistant (the project rules it contained are in notes/project_rules.md)
+/CLAUDE.md

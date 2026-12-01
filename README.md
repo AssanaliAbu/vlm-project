@@ -211,7 +211,6 @@ Working notes kept during the project. They record how the work was done and are
 - [notes/budget.md](notes/budget.md): GPU spend per run.
 - [notes/results_log.md](notes/results_log.md): raw numbers of the early runs.
 - [notes/README_2026-11-17_research_log.md](notes/README_2026-11-17_research_log.md): the archived mid-November research log.
-- [CLAUDE.md](CLAUDE.md): the working rules given to the AI coding assistant (Claude Code) used in the project: hard
-  rules (frozen weights, step-0 equivalence, no test leakage, non-thinking mode, budget, checkpointing) and
-  code conventions. Its project description and milestones are the original plan (the learned token merger of phase 1),
-  not the two final studies.
+- [notes/project_rules.md](notes/project_rules.md): the hard rules the project was run under (frozen weights, step-0
+  equivalence, no test leakage, non-thinking mode, budget) with their amendments; code comments that cite
+  "CLAUDE.md rule N" refer to rule N in that file.
