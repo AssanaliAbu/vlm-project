@@ -139,7 +139,7 @@ def token_grid(position_ids: torch.Tensor, k: int) -> tuple[int, int]:
 
 class TrainableProjector(torch.nn.Module):
     """Trainable stand-in for `model.model.embed_vision` (the 2026-11-06 decision that the vision
-    projector may also train, recorded in notes/decisions.md).
+    projector may also train).
 
     Holds an fp32 master copy of `embedding_projection.weight` but computes exactly like stock
     (scale-free RMSNorm, then a bf16 matmul), so at init it is bit-identical to the original.

@@ -7,9 +7,9 @@ renamed. Every reported GPU run can be repeated through a config in [configs/](.
 [outputs/README.md](../outputs/README.md)); a rerun through a config writes to `outputs/repro/` instead.
 
 Comments inside the numbered scripts and the shell pipelines are part of the frozen record of the runs and sometimes
-cite the authors' working notes (`notes/STATE.md`, finding ids such as "F29", `notes/results_log.md`,
-`notes/budget.md`, `CLAUDE.md`), which are not part of the repository. The rules those comments cite are in
-[notes/decisions.md](../notes/decisions.md), the model facts in
+cite the authors' working notes (`notes/decisions.md`, `notes/STATE.md`, finding ids such as "F29",
+`notes/results_log.md`, `notes/budget.md`, `CLAUDE.md`), which are not part of the repository. The pass rules that
+the reported results rely on are quoted in [notes/pass_rules.md](../notes/pass_rules.md), the model facts are in
 [notes/gemma4_internals.md](../notes/gemma4_internals.md), and the results in [results/](../results/README.md) and
 `outputs/results/`. Where a comment cites "rule N" or "hard rule N", it means the authors' project rules: (1) Gemma's weights stay frozen; (2) a trained module must equal the stock model at initialisation; (3) compared arms differ only in the module under test; (4) no test leakage, training images de-duplicated against the evaluation sets; (5) thinking mode off everywhere; (6) `max_soft_tokens` set explicitly on every processor call; (7) a spending cap with a dry run and a cost estimate before each paid run; (8) frequent checkpoints saved off the pod; (9) no model fact stated as verified unless checked in code or config.
 

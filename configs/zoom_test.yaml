@@ -4,7 +4,7 @@
 # Thresholds: those of the validation run (outputs/results/paper_p1/thresholds.json, sha256 checked by scripts/76 and 77);
 # only the first look at 560 is gated on test. Test answers are not public: the files in RES/submit/ are uploaded to
 # the Robust Reading Competition server (rrc.cvc.uab.es, challenge ch=17: DocVQA Task 1, InfographicVQA Task 3), one
-# upload per file; the server returns ANLS (upload procedure: notes/decisions.md, P6 entries of 2026-11-18).
+# upload per file; the server returns ANLS.
 # Left out (pod-only machinery): safety stop, GO wait, --threads. The pipeline timed test questions only on the
 # RTX PRO 4500 Blackwell Server Edition (the validation run's main GPU); on another GPU skip "timing" (--only ...)
 # and scripts/77 composes the time from the validation run's device-a rows.

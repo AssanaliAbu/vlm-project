@@ -1602,7 +1602,7 @@ def write_index(out: Path) -> None:
         "",
         "Every run folder under `outputs/results/` is described in `outputs/README.md` (experiment, and whether and "
         "where it feeds the report); the pass rules, each written before the run it governs, are in "
-        "`notes/decisions.md`.",
+        "`notes/pass_rules.md`.",
         "",
     ]
     (out / "README.md").write_text("\n".join(L), encoding="utf-8")

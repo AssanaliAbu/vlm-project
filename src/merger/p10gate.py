@@ -1,7 +1,7 @@
 """P10 trained gate (stage 2 -> 3 of the "look closer or think" cascade): features and the matched arms.
 
 Target: y = 1 iff the thinking answer a3 (`zt_p1120`) scores strictly higher than the zoom answer a2.
-Feature groups (fixed in notes/decisions.md before any fitting row; group H added by the 2026-11-20 amendment):
+Feature groups (fixed in the project's decision log before any fitting row; group H added by the 2026-11-20 amendment):
   S (7 scalars): e1, e2 (first-answer-token entropies before / after the zoom), maxp1, maxp2, margin1, margin2,
          same = float(a1 == a2); standardised with the mean / std of the fitting split.
   A (2 x 16 x 16 maps): layer-29 attention of the last prompt position, head mean, (1) first look over the page tokens

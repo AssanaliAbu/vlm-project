@@ -61,8 +61,9 @@ venv/
 /CLAUDE.md
 
 # the authors' working notes (hand-over log, spend, idea lists, reading notes, archived README): kept locally,
-# not part of the repository; the rules fixed before each run and the verified model facts stay tracked
+# not part of the repository; the pass rules (notes/pass_rules.md) and the verified model facts stay tracked
 /notes/STATE.md
+/notes/decisions.md
 /notes/budget.md
 /notes/ideas_2026-11-13.md
 /notes/related_work.md

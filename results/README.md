@@ -25,4 +25,4 @@ The report's Fig. 2 plots the same values; `figures/tradeoff_validation.png` and
 | Discussion, time breakdown of a zoomed question | `metrics_zoom_test.md` (last table) | `outputs/results/paper_p6_test/summary.json` |
 | Training and evaluation logs | `logs/README.md` | `outputs/results/*/logs*/`, `outputs/results/refiner_run4/*/train/` |
 
-Every run folder under `outputs/results/` is described in `outputs/README.md` (experiment, and whether and where it feeds the report); the pass rules, each written before the run it governs, are in `notes/decisions.md`.
+Every run folder under `outputs/results/` is described in `outputs/README.md` (experiment, and whether and where it feeds the report); the pass rules, each written before the run it governs, are in `notes/pass_rules.md`.
