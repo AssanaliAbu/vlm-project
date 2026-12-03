@@ -14,6 +14,16 @@ Code map: [scripts/README.md](scripts/README.md) (report section to script). Sav
 [outputs/README.md](outputs/README.md). Run settings: [configs/README.md](configs/README.md). Tables and figures:
 [results/README.md](results/README.md).
 
+## Headliner Approach: Gated Zoom
+
+![Gated zoom in four steps: a quick look at the whole page at budget 560; a check of whether the first answer token is certain; the layer-29 attention map that selects a quarter-height band; the band re-read at budget-1120 detail. Below: time and ANLS of budget 560, gated zoom and budget 1120 on the validation and hidden test sets of DocVQA and InfographicVQA.](docs/gated_zoom_diagram.png)
+
+The example is one DocVQA validation page: the page, the attention map, the band and both answers are the model's own
+outputs, and the blur in the "first look" box is exaggerated for illustration. The bars give the time to the first
+answer token as a percentage of budget 1120 for the median threshold on the main GPU; all values are in
+[results/metrics_zoom_validation.md](results/metrics_zoom_validation.md) and
+[results/metrics_zoom_test.md](results/metrics_zoom_test.md).
+
 ## Results in brief
 
 Report Table 1, refiner ANLS on the 2,000-question validation subsets, mean of three seeds, converged checkpoints ([results/metrics_refiner.md](results/metrics_refiner.md)):
